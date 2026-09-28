@@ -13,6 +13,7 @@
 #include "ofxCore.h"
 #include "filmvizofxprocessor.h"
 #include "filmvizsavedialog.h"
+#include "filmvizopenurl.h"
 #include "filmvizofxlog.h"
 #include "filmcolorresponse.h"
 #include "filmformat.h"
@@ -56,6 +57,8 @@ namespace
 constexpr const char* kPluginIdentifier = "com.github.mikaelsundell.filmviz";
 constexpr const char* kPluginLabel = "FilmViz " FILMVIZ_VERSION_STRING;
 constexpr const char* kPluginGrouping = "FilmViz";
+constexpr const char* kProjectUrl = "https://github.com/mikaelsundell/filmviz";
+constexpr const char* kIssuesUrl = "https://github.com/mikaelsundell/filmviz/issues";
 
 constexpr const char* kParamInputProfile = "inputProfile";
 constexpr const char* kParamInputSpace = "inputColorSpace";
@@ -92,6 +95,22 @@ constexpr const char* kParamEnableHalation = "enableHalation";
 constexpr const char* kParamHalationStrength = "halationStrength";
 constexpr const char* kParamHalationRadius = "halationRadius";
 constexpr const char* kParamHalationThreshold = "halationThreshold";
+constexpr const char* kParamEffectsEnabled = "effectsEnabled";
+constexpr const char* kParamEffectsCenterX = "effectsCenterX";
+constexpr const char* kParamEffectsCenterY = "effectsCenterY";
+constexpr const char* kParamEffectsFocusFalloff = "effectsFocusFalloff";
+constexpr const char* kParamEffectsFocusSwirl = "effectsFocusSwirl";
+constexpr const char* kParamEffectsOvalFocusShape = "effectsOvalFocusShape";
+constexpr const char* kParamEffectsDistortion = "effectsDistortion";
+constexpr const char* kParamEffectsColorFringing = "effectsColorFringing";
+constexpr const char* kParamEffectsVignette = "effectsVignette";
+constexpr const char* kParamEffectsSpectralTint = "effectsSpectralTint";
+constexpr const char* kParamEffectsHighlightGlow = "effectsHighlightGlow";
+constexpr const char* kParamEffectsGlowRadius = "effectsGlowRadius";
+constexpr const char* kParamEffectsHighlightThreshold = "effectsHighlightThreshold";
+constexpr const char* kParamEffectsHorizontalFlare = "effectsHorizontalFlare";
+constexpr const char* kParamEffectsFlareLength = "effectsFlareLength";
+constexpr const char* kParamEffectsFlareGhosts = "effectsFlareGhosts";
 
 constexpr const char* kGroupSetup = "groupSetup";
 constexpr const char* kGroupNegative = "groupNegative";
@@ -99,7 +118,11 @@ constexpr const char* kGroupPrint = "groupPrint";
 constexpr const char* kGroupSpatial = "groupSpatial";
 constexpr const char* kGroupGrain = "groupGrain";
 constexpr const char* kGroupHalation = "groupHalation";
+constexpr const char* kGroupEffects = "groupOpticalEffects";
 constexpr const char* kGroupAdvanced = "groupAdvanced";
+constexpr const char* kGroupAbout = "groupAbout";
+constexpr const char* kParamProjectWebsite = "aboutProjectWebsite";
+constexpr const char* kParamReportIssue = "aboutReportIssue";
 
 OfxHost* gHost = nullptr;
 const OfxImageEffectSuiteV1* gEffectSuite = nullptr;
@@ -200,6 +223,22 @@ struct InstanceData
     OfxParamHandle halation_strength = nullptr;
     OfxParamHandle halation_radius = nullptr;
     OfxParamHandle halation_threshold = nullptr;
+    OfxParamHandle lens_enabled = nullptr;
+    OfxParamHandle lens_center_x = nullptr;
+    OfxParamHandle lens_center_y = nullptr;
+    OfxParamHandle lens_edge_softness = nullptr;
+    OfxParamHandle lens_swirl = nullptr;
+    OfxParamHandle lens_oval = nullptr;
+    OfxParamHandle lens_distortion = nullptr;
+    OfxParamHandle lens_chromatic_spread = nullptr;
+    OfxParamHandle lens_vignette = nullptr;
+    OfxParamHandle lens_glass_tone = nullptr;
+    OfxParamHandle lens_bloom = nullptr;
+    OfxParamHandle lens_bloom_radius = nullptr;
+    OfxParamHandle lens_highlight_threshold = nullptr;
+    OfxParamHandle lens_flare = nullptr;
+    OfxParamHandle lens_flare_length = nullptr;
+    OfxParamHandle lens_ghost = nullptr;
 
     std::string resources_directory;
 #if FILMVIZ_HAS_METAL
@@ -401,6 +440,7 @@ read_settings(
     int grain_enabled = 0;
     int grain_seed = 1;
     int halation_enabled = 0;
+    int lens_enabled = 0;
 
     double exposure = 0.0;
     double negative_flash = 0.0;
@@ -427,6 +467,14 @@ read_settings(
     double halation_strength = 0.0;
     double halation_radius = 12.0;
     double halation_threshold = 0.7;
+    double lens_center_x = 0.5, lens_center_y = 0.5;
+    double lens_edge_softness = 0.0, lens_swirl = 0.0;
+    double lens_oval = 0.0;
+    double lens_distortion = 0.0;
+    double lens_chromatic_spread = 0.0, lens_vignette = 0.0, lens_glass_tone = 0.0;
+    double lens_bloom = 0.0, lens_bloom_radius = 24.0, lens_highlight_threshold = 0.8;
+    double lens_flare = 0.0, lens_flare_length = 160.0;
+    double lens_ghost = 0.0;
 
     const OfxStatus status[] = {
         gParameterSuite->paramGetValueAtTime(instance.input, time, &input),
@@ -459,7 +507,23 @@ read_settings(
         gParameterSuite->paramGetValueAtTime(instance.halation_enabled, time, &halation_enabled),
         gParameterSuite->paramGetValueAtTime(instance.halation_strength, time, &halation_strength),
         gParameterSuite->paramGetValueAtTime(instance.halation_radius, time, &halation_radius),
-        gParameterSuite->paramGetValueAtTime(instance.halation_threshold, time, &halation_threshold)
+        gParameterSuite->paramGetValueAtTime(instance.halation_threshold, time, &halation_threshold),
+        gParameterSuite->paramGetValueAtTime(instance.lens_enabled, time, &lens_enabled),
+        gParameterSuite->paramGetValueAtTime(instance.lens_center_x, time, &lens_center_x),
+        gParameterSuite->paramGetValueAtTime(instance.lens_center_y, time, &lens_center_y),
+        gParameterSuite->paramGetValueAtTime(instance.lens_edge_softness, time, &lens_edge_softness),
+        gParameterSuite->paramGetValueAtTime(instance.lens_swirl, time, &lens_swirl),
+        gParameterSuite->paramGetValueAtTime(instance.lens_oval, time, &lens_oval),
+        gParameterSuite->paramGetValueAtTime(instance.lens_distortion, time, &lens_distortion),
+        gParameterSuite->paramGetValueAtTime(instance.lens_chromatic_spread, time, &lens_chromatic_spread),
+        gParameterSuite->paramGetValueAtTime(instance.lens_vignette, time, &lens_vignette),
+        gParameterSuite->paramGetValueAtTime(instance.lens_glass_tone, time, &lens_glass_tone),
+        gParameterSuite->paramGetValueAtTime(instance.lens_bloom, time, &lens_bloom),
+        gParameterSuite->paramGetValueAtTime(instance.lens_bloom_radius, time, &lens_bloom_radius),
+        gParameterSuite->paramGetValueAtTime(instance.lens_highlight_threshold, time, &lens_highlight_threshold),
+        gParameterSuite->paramGetValueAtTime(instance.lens_flare, time, &lens_flare),
+        gParameterSuite->paramGetValueAtTime(instance.lens_flare_length, time, &lens_flare_length),
+        gParameterSuite->paramGetValueAtTime(instance.lens_ghost, time, &lens_ghost)
     };
 
     for (OfxStatus value : status) {
@@ -570,6 +634,22 @@ read_settings(
     settings.halation_strength = static_cast<float>(halation_strength);
     settings.halation_radius = static_cast<float>(halation_radius);
     settings.halation_threshold = static_cast<float>(halation_threshold);
+    settings.lens.enabled = lens_enabled != 0;
+    settings.lens.center_x = static_cast<float>(lens_center_x);
+    settings.lens.center_y = static_cast<float>(lens_center_y);
+    settings.lens.edge_softness = static_cast<float>(lens_edge_softness);
+    settings.lens.swirl = static_cast<float>(lens_swirl);
+    settings.lens.oval = static_cast<float>(lens_oval);
+    settings.lens.distortion = static_cast<float>(lens_distortion);
+    settings.lens.chromatic_spread = static_cast<float>(lens_chromatic_spread);
+    settings.lens.vignette_stops = static_cast<float>(lens_vignette);
+    settings.lens.glass_tone = static_cast<float>(lens_glass_tone);
+    settings.lens.bloom_strength = static_cast<float>(lens_bloom);
+    settings.lens.bloom_radius = static_cast<float>(lens_bloom_radius);
+    settings.lens.highlight_threshold = static_cast<float>(lens_highlight_threshold);
+    settings.lens.flare_strength = static_cast<float>(lens_flare);
+    settings.lens.flare_length = static_cast<float>(lens_flare_length);
+    settings.lens.ghost_strength = static_cast<float>(lens_ghost);
 
     return true;
 }
@@ -660,7 +740,23 @@ create_instance(
         && fetch_param(parameter_set, kParamEnableHalation, instance->halation_enabled)
         && fetch_param(parameter_set, kParamHalationStrength, instance->halation_strength)
         && fetch_param(parameter_set, kParamHalationRadius, instance->halation_radius)
-        && fetch_param(parameter_set, kParamHalationThreshold, instance->halation_threshold);
+        && fetch_param(parameter_set, kParamHalationThreshold, instance->halation_threshold)
+        && fetch_param(parameter_set, kParamEffectsEnabled, instance->lens_enabled)
+        && fetch_param(parameter_set, kParamEffectsCenterX, instance->lens_center_x)
+        && fetch_param(parameter_set, kParamEffectsCenterY, instance->lens_center_y)
+        && fetch_param(parameter_set, kParamEffectsFocusFalloff, instance->lens_edge_softness)
+        && fetch_param(parameter_set, kParamEffectsFocusSwirl, instance->lens_swirl)
+        && fetch_param(parameter_set, kParamEffectsOvalFocusShape, instance->lens_oval)
+        && fetch_param(parameter_set, kParamEffectsDistortion, instance->lens_distortion)
+        && fetch_param(parameter_set, kParamEffectsColorFringing, instance->lens_chromatic_spread)
+        && fetch_param(parameter_set, kParamEffectsVignette, instance->lens_vignette)
+        && fetch_param(parameter_set, kParamEffectsSpectralTint, instance->lens_glass_tone)
+        && fetch_param(parameter_set, kParamEffectsHighlightGlow, instance->lens_bloom)
+        && fetch_param(parameter_set, kParamEffectsGlowRadius, instance->lens_bloom_radius)
+        && fetch_param(parameter_set, kParamEffectsHighlightThreshold, instance->lens_highlight_threshold)
+        && fetch_param(parameter_set, kParamEffectsHorizontalFlare, instance->lens_flare)
+        && fetch_param(parameter_set, kParamEffectsFlareLength, instance->lens_flare_length)
+        && fetch_param(parameter_set, kParamEffectsFlareGhosts, instance->lens_ghost);
 
     if (!ok) {
         return kOfxStatFailed;
@@ -1240,6 +1336,36 @@ define_lut_export_parameters(OfxParamSetHandle parameters)
     return true;
 }
 
+bool
+define_about_link(OfxParamSetHandle parameters, const char* name,
+    const char* label, const char* url)
+{
+    OfxPropertySetHandle properties = nullptr;
+    if (gParameterSuite->paramDefine(parameters, kOfxParamTypePushButton, name,
+            &properties) != kOfxStatOK || !properties) return false;
+    if (!set_parameter_parent(properties, kGroupAbout)) return false;
+    gPropertySuite->propSetString(properties, kOfxPropLabel, 0, label);
+    gPropertySuite->propSetString(properties, kOfxParamPropHint, 0, url);
+    gPropertySuite->propSetInt(properties, kOfxParamPropAnimates, 0, 0);
+    gPropertySuite->propSetInt(properties, kOfxParamPropPersistant, 0, 0);
+    gPropertySuite->propSetInt(properties, kOfxParamPropEvaluateOnChange, 0, 0);
+    return true;
+}
+
+OfxStatus
+open_about_link(OfxImageEffectHandle effect, OfxPropertySetHandle arguments,
+    const char* url)
+{
+    char* reason = nullptr;
+    if (gPropertySuite->propGetString(arguments, kOfxPropChangeReason, 0, &reason) != kOfxStatOK
+        || !reason || std::strcmp(reason, kOfxChangeUserEdited) != 0) return kOfxStatOK;
+    if (!filmviz_open_url(url) && gMessageSuiteV1) {
+        gMessageSuiteV1->message(effect, kOfxMessageError, "filmviz.about",
+            "Could not open %s", url);
+    }
+    return kOfxStatOK;
+}
+
 OfxStatus
 export_lut(OfxImageEffectHandle effect, OfxPropertySetHandle arguments)
 {
@@ -1348,19 +1474,18 @@ describe_in_context(
     for (const auto& output : outputs) output_profiles.push_back(output.c_str());
 
     if (!define_group_parameter(parameter_set, kGroupSetup, "Pipeline", true)
+        || !define_group_parameter(parameter_set, kGroupSpatial, "Format MTF", false)
         || !define_group_parameter(parameter_set, kGroupNegative, "Negative", true)
         || !define_group_parameter(parameter_set, kGroupPrint, "Print", true)
-        || !define_group_parameter(parameter_set, kGroupSpatial, "Spatial Response", false)
         || !define_group_parameter(parameter_set, kGroupGrain, "Grain", false)
         || !define_group_parameter(parameter_set, kGroupHalation, "Halation", false)
+        || !define_group_parameter(parameter_set, kGroupEffects, "Optical Effects", false)
         || !define_choice_parameter(parameter_set, kParamInputProfile, "Input profile", input_profiles.data(), static_cast<int>(input_profiles.size()), 0, kGroupSetup)
         || !define_color_selectors(parameter_set, false)
         || !define_choice_parameter(parameter_set, kParamNegativeProfile, "Stock", negative_options.data(), static_cast<int>(negative_options.size()), 0, kGroupNegative)
         || !define_double_parameter(parameter_set, kParamExposure, "Exposure", 0.0, -8.0, 8.0, kGroupNegative)
         || !define_double_parameter(parameter_set, kParamNegativeFlash, "Flash (%)", 0.0, 0.0, 25.0, kGroupNegative)
         || !define_double_parameter(parameter_set, kParamPushPull, "Push / Pull", 0.0, -3.0, 3.0, kGroupNegative)
-        || !define_double_parameter(parameter_set, kParamColorDensity, "Color Separation", 0.0, FilmColorResponse::minimum_trim, FilmColorResponse::maximum_trim, kGroupNegative)
-        || !define_double_parameter(parameter_set, kParamColorDepth, "Color Depth", FilmColorResponse::standard_color_depth, FilmColorResponse::minimum_color_depth, FilmColorResponse::maximum_color_depth, kGroupNegative)
         || !define_double_parameter(parameter_set, kParamNegativeBleachBypass, "Bleach Bypass", 0.0, 0.0, 1.0, kGroupNegative)
         || !define_choice_parameter(parameter_set, kParamPrintProfile, "Stock", print_options.data(), static_cast<int>(print_options.size()), 0, kGroupPrint)
         || !define_double_parameter(parameter_set, kParamPrintFlash, "Flash (%)", 0.0, 0.0, 25.0, kGroupPrint)
@@ -1376,6 +1501,8 @@ describe_in_context(
         || !define_double_parameter(parameter_set, kParamNegativeMtf, "Negative MTF", 0.0, 0.0, 2.0, kGroupSpatial)
         || !define_double_parameter(parameter_set, kParamPrintMtf, "Print MTF", 0.0, 0.0, 2.0, kGroupSpatial)
         || !define_group_parameter(parameter_set, "groupColorResponse", "Color Response", false)
+        || !define_double_parameter(parameter_set, kParamColorDensity, "Color Separation", 0.0, FilmColorResponse::minimum_trim, FilmColorResponse::maximum_trim, "groupColorResponse")
+        || !define_double_parameter(parameter_set, kParamColorDepth, "Color Depth", FilmColorResponse::standard_color_depth, FilmColorResponse::minimum_color_depth, FilmColorResponse::maximum_color_depth, "groupColorResponse")
         || !define_double_parameter(parameter_set, "grainShadows", "Shadow grain", 1, 0, 2, kGroupGrain)
         || !define_double_parameter(parameter_set, "grainMidtones", "Midtone grain", 1, 0, 2, kGroupGrain)
         || !define_double_parameter(parameter_set, "grainHighlights", "Highlight grain", 1, 0, 2, kGroupGrain)
@@ -1401,9 +1528,28 @@ describe_in_context(
         || !define_double_parameter(parameter_set, kParamHalationStrength, "Strength", 0.0, 0.0, 1.0, kGroupHalation)
         || !define_double_parameter(parameter_set, kParamHalationRadius, "Radius", 12.0, 0.0, 200.0, kGroupHalation)
         || !define_double_parameter(parameter_set, kParamHalationThreshold, "Threshold", 0.7, 0.0, 4.0, kGroupHalation)
+        || !define_boolean_parameter(parameter_set, kParamEffectsEnabled, "Enable Optical Effects", 0, kGroupEffects)
+        || !define_double_parameter(parameter_set, kParamEffectsCenterX, "Optical Center X", 0.5, 0.0, 1.0, kGroupEffects)
+        || !define_double_parameter(parameter_set, kParamEffectsCenterY, "Optical Center Y", 0.5, 0.0, 1.0, kGroupEffects)
+        || !define_double_parameter(parameter_set, kParamEffectsFocusFalloff, "Focus Falloff", 0.0, 0.0, 8.0, kGroupEffects)
+        || !define_double_parameter(parameter_set, kParamEffectsFocusSwirl, "Focus Swirl", 0.0, -1.0, 1.0, kGroupEffects)
+        || !define_double_parameter(parameter_set, kParamEffectsOvalFocusShape, "Oval Focus Shape", 0.0, 0.0, 1.0, kGroupEffects)
+        || !define_double_parameter(parameter_set, kParamEffectsDistortion, "Distortion", 0.0, -0.5, 0.5, kGroupEffects)
+        || !define_double_parameter(parameter_set, kParamEffectsColorFringing, "Color Fringing", 0.0, 0.0, 4.0, kGroupEffects)
+        || !define_double_parameter(parameter_set, kParamEffectsVignette, "Vignette", 0.0, 0.0, 10.0, kGroupEffects)
+        || !define_double_parameter(parameter_set, kParamEffectsSpectralTint, "Spectral Tint", 0.0, -1.0, 1.0, kGroupEffects)
+        || !define_double_parameter(parameter_set, kParamEffectsHighlightGlow, "Highlight Glow", 0.0, 0.0, 2.0, kGroupEffects)
+        || !define_double_parameter(parameter_set, kParamEffectsGlowRadius, "Glow Radius", 24.0, 1.0, 100.0, kGroupEffects)
+        || !define_double_parameter(parameter_set, kParamEffectsHighlightThreshold, "Highlight Threshold", 0.8, 0.0, 4.0, kGroupEffects)
+        || !define_double_parameter(parameter_set, kParamEffectsHorizontalFlare, "Horizontal Flare", 0.0, 0.0, 2.0, kGroupEffects)
+        || !define_double_parameter(parameter_set, kParamEffectsFlareLength, "Flare Length", 160.0, 1.0, 3000.0, kGroupEffects)
+        || !define_double_parameter(parameter_set, kParamEffectsFlareGhosts, "Flare Ghosts", 0.0, 0.0, 2.0, kGroupEffects)
         || !define_group_parameter(parameter_set, kGroupAdvanced, "Advanced", false)
         || !define_double_parameter(parameter_set, kParamMiddleGray, "Middle Gray", 0.18, 0.01, 1.0, kGroupAdvanced)
-        || !define_lut_export_parameters(parameter_set)) {
+        || !define_lut_export_parameters(parameter_set)
+        || !define_group_parameter(parameter_set, kGroupAbout, "About", false)
+        || !define_about_link(parameter_set, kParamProjectWebsite, "Project website", kProjectUrl)
+        || !define_about_link(parameter_set, kParamReportIssue, "Report an issue", kIssuesUrl)) {
 
         return kOfxStatFailed;
     }
@@ -1895,6 +2041,10 @@ try {
         }
         if (parameter && std::strcmp(parameter, "exportLut") == 0)
             return export_lut(effect, in_args);
+        if (parameter && std::strcmp(parameter, kParamProjectWebsite) == 0)
+            return open_about_link(effect, in_args, kProjectUrl);
+        if (parameter && std::strcmp(parameter, kParamReportIssue) == 0)
+            return open_about_link(effect, in_args, kIssuesUrl);
         return color_controls_changed(effect, in_args);
     }
 

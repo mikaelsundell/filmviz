@@ -6,6 +6,7 @@
 #include "filmcolorresponse.h"
 #include "filmdata.h"
 #include "filmformat.h"
+#include "lensmodel.h"
 #include "negativeprofile.h"
 #include "printprofile.h"
 
@@ -85,6 +86,8 @@ struct FilmVizOfxRenderSettings
     float halation_strength = 0.0f;
     float halation_radius = 12.0f;
     float halation_threshold = 0.7f;
+
+    LensModel::Settings lens;
 
     bool operator==(const FilmVizOfxRenderSettings& other) const;
     bool operator!=(const FilmVizOfxRenderSettings& other) const

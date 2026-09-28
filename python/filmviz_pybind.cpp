@@ -1001,6 +1001,22 @@ metal_preview_settings(
     settings.halation_enabled =
         settings.halation_strength > 0.0f
         && settings.halation_radius > 0.0f;
+    settings.lens.enabled = dictionary_value<bool>(values, "effects_enabled", false);
+    settings.lens.center_x = dictionary_value<float>(values, "effects_center_x", 0.5f);
+    settings.lens.center_y = dictionary_value<float>(values, "effects_center_y", 0.5f);
+    settings.lens.edge_softness = dictionary_value<float>(values, "effects_focus_falloff", 0.0f);
+    settings.lens.swirl = dictionary_value<float>(values, "effects_focus_swirl", 0.0f);
+    settings.lens.oval = dictionary_value<float>(values, "effects_oval_focus_shape", 0.0f);
+    settings.lens.distortion = dictionary_value<float>(values, "effects_distortion", 0.0f);
+    settings.lens.chromatic_spread = dictionary_value<float>(values, "effects_color_fringing", 0.0f);
+    settings.lens.vignette_stops = dictionary_value<float>(values, "effects_vignette", 0.0f);
+    settings.lens.glass_tone = dictionary_value<float>(values, "effects_spectral_tint", 0.0f);
+    settings.lens.bloom_strength = dictionary_value<float>(values, "effects_highlight_glow", 0.0f);
+    settings.lens.bloom_radius = dictionary_value<float>(values, "effects_glow_radius", 24.0f);
+    settings.lens.highlight_threshold = dictionary_value<float>(values, "effects_highlight_threshold", 0.8f);
+    settings.lens.flare_strength = dictionary_value<float>(values, "effects_horizontal_flare", 0.0f);
+    settings.lens.flare_length = dictionary_value<float>(values, "effects_flare_length", 160.0f);
+    settings.lens.ghost_strength = dictionary_value<float>(values, "effects_flare_ghosts", 0.0f);
     return settings;
 }
 #endif

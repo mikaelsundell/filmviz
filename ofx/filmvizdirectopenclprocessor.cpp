@@ -187,6 +187,7 @@ void populate_params(
     p.response_warm_hue_center=settings.color_response.warm_hue_center;
     p.response_warm_hue_width=settings.color_response.warm_hue_width;
     p.response_warm_hue_shift=settings.color_response.warm_hue_shift;
+    p.reserved_response[0]=settings.lens.enabled ? settings.lens.glass_tone : 0.0f;
 
     p.negative_bleach_bypass=settings.negative_bleach_bypass; p.print_bleach_bypass=settings.print_bleach_bypass;
     p.printer_light_red=settings.printer_light_red; p.printer_light_green=settings.printer_light_green;
@@ -254,6 +255,7 @@ bool FilmVizDirectOpenCLProcessor::configure(
     std::string& error)
 {
     error.clear();
+    if (!LensModel::valid(settings.lens)) { error="invalid lens settings"; return false; }
     if (!std::isfinite(settings.grain_size) || settings.grain_size <= 0.0f
         || !std::isfinite(settings.image_width_mm) || settings.image_width_mm <= 0.0f
         || !std::isfinite(settings.negative_grain) || settings.negative_grain < 0.0f
@@ -401,6 +403,9 @@ bool FilmVizDirectOpenCLProcessor::render(
     try {
         impl_->input_transform->apply_rgba(input_pixels.data(),static_cast<int>(source_width),
             static_cast<int>(source_height),source.row_bytes);
+        LensModel::Workspace lens_workspace;
+        LensModel::apply_rgba(input_pixels.data(),static_cast<int>(source_width),
+            static_cast<int>(source_height),source.row_bytes,settings.lens,lens_workspace);
     } catch(const std::exception& exception) { error=exception.what(); return false; }
     source_buffer=make_constant(input_pixels.data(),input_bytes);
     if(status!=CL_SUCCESS) { error=opencl_error("OCIO input upload",status); return false; }

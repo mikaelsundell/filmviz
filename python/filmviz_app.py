@@ -4011,6 +4011,62 @@ class FilmVizWindow(QMainWindow):
         self.tabs.addTab(image_scroll, "Convert Image")
         self._film_format_changed()
 
+        effects_tab = QWidget()
+        effects_layout = QVBoxLayout(effects_tab)
+        effects_header = QHBoxLayout()
+        effects_header.addStretch(1)
+        self.effects_reset_button = _reset_button()
+        self.effects_reset_button.clicked.connect(self._reset_effects_settings)
+        effects_header.addWidget(self.effects_reset_button)
+        effects_layout.addLayout(effects_header)
+        effects_form = QFormLayout()
+        effects_layout.addLayout(effects_form)
+        self.effects_enabled = QCheckBox("Enable Optical Effects")
+        self.effects_enabled.setToolTip(
+            "Apply optical effects before film exposure in realtime Metal preview. "
+            "This first version is not included in Convert Image or LUT export.")
+        self.effects_center_x = _double(0.5, 0.0, 1.0, 0.01, 2)
+        self.effects_center_y = _double(0.5, 0.0, 1.0, 0.01, 2)
+        self.effects_focus_falloff = _double(0.0, 0.0, 8.0, 0.1, 1)
+        self.effects_focus_swirl = _double(0.0, -1.0, 1.0, 0.05, 2)
+        self.effects_oval_focus_shape = _double(0.0, 0.0, 1.0, 0.05, 2)
+        self.effects_oval_focus_shape.setToolTip("Stretches the Focus Falloff kernel vertically; requires Focus Falloff above zero.")
+        self.effects_distortion = _double(0.0, -0.5, 0.5, 0.01, 2)
+        self.effects_distortion.setToolTip("Positive bends toward barrel distortion; negative bends toward pincushion. The frame stays filled.")
+        self.effects_color_fringing = _double(0.0, 0.0, 4.0, 0.1, 1)
+        self.effects_vignette = _double(0.0, 0.0, 10.0, 0.05, 2)
+        self.effects_spectral_tint = _double(0.0, -1.0, 1.0, 0.05, 2)
+        self.effects_highlight_glow = _double(0.0, 0.0, 2.0, 0.05, 2)
+        self.effects_glow_radius = _double(24.0, 1.0, 100.0, 1.0, 1)
+        self.effects_highlight_threshold = _double(0.8, 0.0, 4.0, 0.05, 2)
+        self.effects_horizontal_flare = _double(0.0, 0.0, 2.0, 0.05, 2)
+        self.effects_flare_length = _double(160.0, 1.0, 3000.0, 10.0, 1)
+        self.effects_flare_ghosts = _double(0.0, 0.0, 2.0, 0.05, 2)
+        self.effects_highlight_threshold.setToolTip("Scene-linear AP0 luminance where Highlight Glow and Flare begin.")
+        effects_form.addRow(self.effects_enabled)
+        for label, control in (
+            ("Optical Center X", self.effects_center_x),
+            ("Optical Center Y", self.effects_center_y),
+            ("Focus Falloff", self.effects_focus_falloff),
+            ("Focus Swirl", self.effects_focus_swirl),
+            ("Oval Focus Shape", self.effects_oval_focus_shape),
+            ("Distortion", self.effects_distortion),
+            ("Color Fringing", self.effects_color_fringing),
+            ("Vignette", self.effects_vignette),
+            ("Spectral Tint", self.effects_spectral_tint),
+            ("Highlight Glow", self.effects_highlight_glow),
+            ("Glow Radius", self.effects_glow_radius),
+            ("Highlight Threshold", self.effects_highlight_threshold),
+            ("Horizontal Flare", self.effects_horizontal_flare),
+            ("Flare Length", self.effects_flare_length),
+            ("Flare Ghosts", self.effects_flare_ghosts),
+        ):
+            effects_form.addRow(label, SliderSpinRow(control))
+            control.valueChanged.connect(self._schedule_metal_preview)
+        self.effects_enabled.toggled.connect(self._schedule_metal_preview)
+        effects_layout.addStretch(1)
+        self.tabs.addTab(effects_tab, "Optical Effects")
+
         lut_tab = QWidget()
         lut_tab.setSizePolicy(
             QSizePolicy.Policy.Expanding,
@@ -4502,6 +4558,23 @@ class FilmVizWindow(QMainWindow):
         self.halation_radius.setValue(12.0)
         self.halation_threshold.setValue(0.7)
         self._film_format_changed()
+
+    @Slot()
+    def _reset_effects_settings(self):
+        self.effects_enabled.setChecked(False)
+        for control, value in (
+            (self.effects_center_x, 0.5), (self.effects_center_y, 0.5),
+            (self.effects_focus_falloff, 0.0), (self.effects_focus_swirl, 0.0),
+            (self.effects_oval_focus_shape, 0.0),
+            (self.effects_distortion, 0.0),
+            (self.effects_color_fringing, 0.0), (self.effects_vignette, 0.0),
+            (self.effects_spectral_tint, 0.0),
+            (self.effects_highlight_glow, 0.0), (self.effects_glow_radius, 24.0),
+            (self.effects_highlight_threshold, 0.8),
+            (self.effects_horizontal_flare, 0.0), (self.effects_flare_length, 160.0),
+            (self.effects_flare_ghosts, 0.0),
+        ):
+            control.setValue(value)
 
     @Slot()
     def _reset_lut_settings(self):
@@ -5825,6 +5898,22 @@ class FilmVizWindow(QMainWindow):
             halation_strength=self.halation_strength.value() if self.halation_enabled.isChecked() else 0.0,
             halation_radius=self.halation_radius.value(),
             halation_threshold=self.halation_threshold.value(),
+            effects_enabled=self.effects_enabled.isChecked(),
+            effects_center_x=self.effects_center_x.value(),
+            effects_center_y=self.effects_center_y.value(),
+            effects_focus_falloff=self.effects_focus_falloff.value(),
+            effects_focus_swirl=self.effects_focus_swirl.value(),
+            effects_oval_focus_shape=self.effects_oval_focus_shape.value(),
+            effects_distortion=self.effects_distortion.value(),
+            effects_color_fringing=self.effects_color_fringing.value(),
+            effects_vignette=self.effects_vignette.value(),
+            effects_spectral_tint=self.effects_spectral_tint.value(),
+            effects_highlight_glow=self.effects_highlight_glow.value(),
+            effects_glow_radius=self.effects_glow_radius.value(),
+            effects_highlight_threshold=self.effects_highlight_threshold.value(),
+            effects_horizontal_flare=self.effects_horizontal_flare.value(),
+            effects_flare_length=self.effects_flare_length.value(),
+            effects_flare_ghosts=self.effects_flare_ghosts.value(),
         )
         settings.pop("resources", None)
         settings.pop("lut_size", None)
@@ -5981,9 +6070,31 @@ class FilmVizWindow(QMainWindow):
         "middle_gray", "printer_temperature", "negative_grain", "print_grain",
         "grain_size", "grain_chroma", "grain_seed", "grain_shadows", "grain_midtones",
         "grain_highlights", "image_width_mm", "negative_mtf", "print_mtf",
-        "halation_strength", "halation_radius", "halation_threshold")
-    _preset_switches = ("grain_enabled", "halation_enabled", "grain_tonal_enabled", "response_bypass")
+        "halation_strength", "halation_radius", "halation_threshold",
+        "effects_center_x", "effects_center_y", "effects_focus_falloff", "effects_focus_swirl", "effects_oval_focus_shape", "effects_distortion",
+        "effects_color_fringing", "effects_vignette", "effects_spectral_tint",
+        "effects_highlight_glow", "effects_glow_radius", "effects_highlight_threshold",
+        "effects_horizontal_flare", "effects_flare_length", "effects_flare_ghosts")
+    _preset_switches = ("grain_enabled", "halation_enabled", "grain_tonal_enabled", "response_bypass", "effects_enabled")
     _preset_combos = ("negative_profile", "print_profile", "film_format")
+    _legacy_effect_keys = {
+        "lens_enabled": "effects_enabled",
+        "lens_center_x": "effects_center_x",
+        "lens_center_y": "effects_center_y",
+        "lens_edge_softness": "effects_focus_falloff",
+        "lens_swirl": "effects_focus_swirl",
+        "lens_oval": "effects_oval_focus_shape",
+        "lens_distortion": "effects_distortion",
+        "lens_chromatic_spread": "effects_color_fringing",
+        "lens_vignette_stops": "effects_vignette",
+        "lens_glass_tone": "effects_spectral_tint",
+        "lens_bloom": "effects_highlight_glow",
+        "lens_bloom_radius": "effects_glow_radius",
+        "lens_highlight_threshold": "effects_highlight_threshold",
+        "lens_flare": "effects_horizontal_flare",
+        "lens_flare_length": "effects_flare_length",
+        "lens_ghost": "effects_flare_ghosts",
+    }
 
     def _read_presets(self):
         raw = self._preset_settings.value("look_presets_v1", "{}")
@@ -6046,6 +6157,19 @@ class FilmVizWindow(QMainWindow):
             if preset.get("version") != 1:
                 raise ValueError("Unsupported preset version")
             values = preset["values"]
+            for old_key, new_key in self._legacy_effect_keys.items():
+                if old_key in values and new_key not in values:
+                    values[new_key] = values[old_key]
+            for key, default in (("effects_center_x", 0.5), ("effects_center_y", 0.5),
+                                 ("effects_focus_falloff", 0.0), ("effects_focus_swirl", 0.0), ("effects_oval_focus_shape", 0.0),
+                                 ("effects_distortion", 0.0),
+                                 ("effects_color_fringing", 0.0), ("effects_vignette", 0.0),
+                                 ("effects_spectral_tint", 0.0), ("effects_highlight_glow", 0.0),
+                                 ("effects_glow_radius", 24.0), ("effects_highlight_threshold", 0.8),
+                                 ("effects_horizontal_flare", 0.0), ("effects_flare_length", 160.0),
+                                 ("effects_flare_ghosts", 0.0),
+                                 ("effects_enabled", False)):
+                values.setdefault(key, default)
             # Validate everything before changing controls.
             controls = [(getattr(self, key), values[key]) for key in self._preset_numbers]
             controls += [(control, values["color_response"][key])
@@ -6143,6 +6267,11 @@ class FilmVizWindow(QMainWindow):
 
     @Slot()
     def convert_image(self):
+        if self.effects_enabled.isChecked():
+            QMessageBox.information(
+                self, "Optical Effects", "Optical Effects currently run in realtime Metal preview. "
+                "Disable Optical Effects to use Convert Image with the calibrated baseline.")
+            return
         arguments = self._common()
         arguments.update(
             input_filename=self.input_image.value(),

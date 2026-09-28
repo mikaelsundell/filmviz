@@ -340,6 +340,8 @@ the selected GPU API is unavailable.
 
 See [ofx/README.md](ofx/README.md) for backend details, controls, build,
 installation and standalone comparison tools.
+See [OPTICAL_EFFECTS.md](OPTICAL_EFFECTS.md) for the Optical Effects controls' units, defaults, ranges,
+dependencies and OFX/Python parameter identifiers.
 
 ## Python API and application
 

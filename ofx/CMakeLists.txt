@@ -75,9 +75,9 @@ add_library(filmviz_ofx MODULE
 )
 
 if(NOT APPLE)
-    target_sources(filmviz_ofx PRIVATE filmvizsavedialog.cpp)
+    target_sources(filmviz_ofx PRIVATE filmvizsavedialog.cpp filmvizopenurl.cpp)
     if(WIN32)
-        target_link_libraries(filmviz_ofx PRIVATE comdlg32)
+        target_link_libraries(filmviz_ofx PRIVATE comdlg32 shell32)
     endif()
 endif()
 
@@ -129,6 +129,7 @@ if(APPLE)
         PRIVATE
             filmvizdirectmetalprocessor.mm
             filmvizsavedialog.mm
+            filmvizopenurl.mm
             filmvizdirectmetalprocessor.h
     )
 

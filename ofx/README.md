@@ -186,18 +186,24 @@ Keep the normal log enabled (`FILMVIZ_OFX_LOG` must not be `0`).
 
 ## Controls
 
-Resolve presents the controls in collapsible groups:
+Resolve presents the controls in collapsible groups. Format MTF appears
+immediately after Pipeline, above Negative:
 
-Setup:
+Pipeline:
 
 - Input and output profiles
+
+Format MTF:
+
+- Film format: Regular 8, Super 8, 16mm, Super 16, 35mm, Super 35, 65mm, Custom
+- Custom image width in millimetres
+- Measured negative MTF amount
+- Measured print MTF amount
 
 Negative:
 
 - Stock: Kodak Verita 200D 5206/7206 or Kodak Vision3 50D 5203/7203
 - Exposure, flash and push/pull
-- Color Separation
-- Color Depth
 - Bleach bypass
 
 Print:
@@ -207,12 +213,11 @@ Print:
 - Printer R/G/B lights, neutral at 25/25/25
 - Printer master timing
 
-Spatial Response:
+Color Response:
 
-- Film format: Regular 8, Super 8, 16mm, Super 16, 35mm, Super 35, 65mm, Custom
-- Custom image width in millimetres
-- Measured negative MTF amount
-- Measured print MTF amount
+- Color Separation and Color Depth
+- Response amount, chroma compression and knee
+- Density and warm-direction tuning
 
 Grain:
 
@@ -230,10 +235,37 @@ Halation:
 - Radius
 - Threshold
 
+Optical Effects:
+
+- Optional focus, distortion, fringing, vignette, spectral tint, glow and flare controls
+
 Advanced:
 
 - Middle gray
 - Worker threads
+
+About (at the bottom of the OFX controls):
+
+- **Project website** opens the [FilmViz repository](https://github.com/mikaelsundell/filmviz).
+- **Report an issue** opens the [FilmViz issue tracker](https://github.com/mikaelsundell/filmviz/issues).
+
+The Optical Effects group is disabled by default. Direct Metal and
+OpenCL apply its field-dependent AP0 controls before film exposure; Spectral Tint
+modifies the reconstructed spectrum at the negative-exposure integration.
+See [the Optical Effects controls reference](../OPTICAL_EFFECTS.md) for units, ranges, defaults,
+parameter identifiers and control interactions.
+Focus Falloff applies a directional point-spread function with a nearly sharp
+center and increasing astigmatism toward the corners. Oval Focus Shape adjusts
+this falloff. Highlight Glow and Horizontal Flare use
+the shared Highlight Threshold on scene-linear AP0 before film exposure.
+Vignette reaches ten stops at the corners and uses a broad, smooth falloff.
+Flare builds layered round glows, a soft horizontal beam with gently varying
+intensity and width, and a faint central streak from the strongest distinct
+bright sources. Ghosts reflect those sources around the
+Optical Center.
+Signed Distortion provides barrel or pincushion bending with automatic frame fill.
+This first version is not available in the CPU reference renderer or LUT export.
+It is an empirical lens look, not a measured model of a named lens.
 
 MTF, grain and halation are disabled by default. Enabling MTF uses the measured
 cycles/mm response and the selected active-image width. Metal Direct and
@@ -299,6 +331,64 @@ The bundle is produced at:
 ```text
 build/ofx/FilmViz.ofx.bundle
 ```
+
+## Signed macOS release archive
+
+Use `ofx/scripts/build_release_macos.sh` to create a downloadable GitHub Release
+asset. It builds the Release OFX target, copies its relocatable bundle to a
+staging directory, signs every bundled library and the plug-in with a
+**Developer ID Application** certificate, notarizes it with Apple, staples the
+ticket to the bundle, and creates a ZIP plus SHA-256 checksum in `dist/`.
+The normal CMake bundle uses an ad hoc signature for local development.
+
+Prerequisites: Xcode command-line tools, CMake, the [FilmViz build
+dependencies](../README.md), a Developer ID Application certificate installed
+in your keychain, and Apple notary credentials. The App Store application and
+installer identities in the example script are for a different distribution
+path; this direct-download OFX ZIP uses Developer ID Application. Check the
+available certificate names and save notarization credentials once:
+
+```bash
+security find-identity -v -p codesigning
+xcrun notarytool store-credentials filmviz-ofx \
+  --apple-id YOUR_APPLE_ID --team-id YOUR_TEAM_ID
+```
+
+`store-credentials` prompts for an app-specific password and saves it in your
+keychain. Then run (replace the example identity and dependency prefix):
+
+```bash
+./ofx/scripts/build_release_macos.sh \
+  --identity 'Developer ID Application: Your Name (YOUR_TEAM_ID)' \
+  --team-id YOUR_TEAM_ID \
+  --notary-profile filmviz-ofx \
+  --prefix /path/to/filmviz-dependencies/arm64.release
+```
+
+The script also accepts `FILMVIZ_CODESIGN_IDENTITY`, `FILMVIZ_APPLE_TEAM_ID`,
+`FILMVIZ_NOTARY_PROFILE`, and `CMAKE_PREFIX_PATH` as environment inputs. Pass
+`--build-dir build.release` to reuse an existing CMake build. It never deletes
+that build directory or modifies its local OFX bundle. Run `--help` for all
+options. No password or private key is stored in the repository or archive.
+
+Upload `dist/FilmViz-OFX-<version>-macos-<arch>.zip` and its `.sha256` file to
+the matching GitHub Release. The ZIP contains `FilmViz.ofx.bundle` at its root;
+it does not install the plug-in. The script keeps the Apple submission response
+as `dist/FilmViz-OFX-<version>-macos-<arch>-notary.json` for release records. It refuses to
+replace an existing release ZIP. If notarization is rejected, inspect the
+generated `-notary-log.json` before trying again.
+
+After creating the matching GitHub Release, you can upload the two assets in
+the web UI or with GitHub CLI (adjust the tag, version and architecture):
+
+```bash
+gh release upload v0.1.1 \
+  dist/FilmViz-OFX-0.1.1-macos-arm64.zip \
+  dist/FilmViz-OFX-0.1.1-macos-arm64.zip.sha256
+```
+
+The signing workflow follows [Apple's notarization requirements](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
+and [custom notarization workflow](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow).
 
 ## Bundle layout
 
@@ -370,7 +460,7 @@ shaping and shadow, midtone and highlight gains. These use the same settings
 as the Python application and preserve the measured stock profiles.
 
 **Enable Grain** and **Enable Halation** provide manual A/B control without
-changing the stored strengths. Under Spatial Response, **Enable both in
+changing the stored strengths. Under Format MTF, **Enable both in
 full-quality renders** optionally overrides both switches for non-draft renders.
 It defaults off. Set nonzero effect strengths before using the override.
 

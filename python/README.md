@@ -117,13 +117,40 @@ response LUT preparation is more expensive. The stage MTF no longer blurs both
 grain components as one finished image. No additional strength boost is applied.
 # Tonal grain rendering controls
 
+## Optical Effects preview
+
+The Optical Effects tab adds an opt-in scene-linear stage to realtime Metal preview.
+See [the Optical Effects controls reference](../OPTICAL_EFFECTS.md) for units, ranges, defaults,
+parameter identifiers and control interactions.
+Focus Falloff, Focus Swirl, Oval Focus Shape, Color Fringing and Vignette vary from
+the Optical Center to the corners. Focus Falloff gives a nearly sharp center
+and a directional falloff that grows toward the corners; Oval Focus Shape
+adjusts that falloff and requires nonzero Focus Falloff. Vignette reaches ten
+stops at the corners and
+uses a broad, smooth field falloff.
+Highlight Glow and Horizontal Flare spread source
+highlights above a shared scene-linear threshold before film exposure. The
+flare builds layered round glows, a soft horizontal beam with gently varying
+intensity and width, and a faint central streak from
+the strongest distinct bright sources rather than spreading the entire
+highlight mask; Ghosts reflect those sources around the Optical Center.
+Signed Distortion bends the image radially around the Optical Center: positive
+for barrel, negative for pincushion, with automatic frame fill.
+Spectral Tint applies a smooth wavelength-dependent transmission
+curve after scene-spectrum reconstruction and before negative exposure. These
+are generic look controls, not measured lens profiles or depth-aware refocus.
+Zero amounts or disabled Optical Effects preserve the calibrated film baseline.
+The first version is preview-only: Convert Image and `.cube` export do not
+include Optical Effects.
+
 The **Preset** row saves named looks in local application settings (QSettings,
 organization/application `FilmViz`). Save creates a preset or confirms replacing
 an existing name; Load restores it; Delete confirms removal. Names are sorted
 alphabetically and presets persist across app restarts.
 
 Presets include input/output color profiles, film stocks, color response,
-exposure and printer controls, film format, grain, MTF, halation and effect
+exposure and printer controls, film format, grain, MTF, halation, experimental
+lens controls and effect
 bypasses. They retain slider values even for bypassed effects. They exclude
 file/resource paths, runtime edits to measured profile curves, performance
 settings and preview state. Loading validates available profiles before

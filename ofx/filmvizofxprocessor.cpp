@@ -387,7 +387,23 @@ FilmVizOfxRenderSettings::operator==(
         && halation_enabled == other.halation_enabled
         && halation_strength == other.halation_strength
         && halation_radius == other.halation_radius
-        && halation_threshold == other.halation_threshold;
+        && halation_threshold == other.halation_threshold
+        && lens.enabled == other.lens.enabled
+        && lens.center_x == other.lens.center_x
+        && lens.center_y == other.lens.center_y
+        && lens.edge_softness == other.lens.edge_softness
+        && lens.swirl == other.lens.swirl
+        && lens.oval == other.lens.oval
+        && lens.distortion == other.lens.distortion
+        && lens.chromatic_spread == other.lens.chromatic_spread
+        && lens.vignette_stops == other.lens.vignette_stops
+        && lens.glass_tone == other.lens.glass_tone
+        && lens.bloom_strength == other.lens.bloom_strength
+        && lens.bloom_radius == other.lens.bloom_radius
+        && lens.highlight_threshold == other.lens.highlight_threshold
+        && lens.flare_strength == other.lens.flare_strength
+        && lens.flare_length == other.lens.flare_length
+        && lens.ghost_strength == other.lens.ghost_strength;
 }
 
 FilmVizOfxProcessor::FilmVizOfxProcessor() = default;
@@ -1218,6 +1234,11 @@ FilmVizOfxProcessor::render(
         || !cache->negative_exposure_lut) {
 
         error = "FilmViz OFX processor is not configured";
+        return false;
+    }
+
+    if (settings.lens.enabled) {
+        error = "experimental Lens stage currently requires Direct Metal or OpenCL rendering";
         return false;
     }
 

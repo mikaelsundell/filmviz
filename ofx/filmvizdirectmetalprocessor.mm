@@ -16,6 +16,7 @@
 #include "negativeprofile.h"
 #include "printprofile.h"
 #include "spatialresponsemodel.h"
+#include "lensmodel.h"
 
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
@@ -497,7 +498,8 @@ kernel void filmviz_direct(
         spectrum_scale*=scene_scale;
         for(uint i=0;i<p.spectral_count;++i) {
             float4 s=negative_exposure_data[i];
-            negative_exposure+=s.yzw*(spectrum_scale*spectrum(coeff,s.x));
+            negative_exposure+=s.yzw*(spectrum_scale*spectrum(coeff,s.x)
+                * exp2(p.reserved_response[0]*(s.x-560.0f)/320.0f));
         }
         float3 reference_flash=p.reference_negative_exposure.xyz*(p.middle_gray/0.18f);
         negative_exposure+=reference_flash*(p.negative_flash_percent*0.01f);
@@ -623,7 +625,8 @@ kernel void filmviz_prepare_halation(
     float3 exposure=float3(0.0f);
     for(uint i=0;i<p.spectral_count;++i) {
         float4 s=negative_exposure_data[i];
-        exposure+=s.yzw*(spectrum_scale*spectrum(coeff,s.x));
+        exposure+=s.yzw*(spectrum_scale*spectrum(coeff,s.x)
+            * exp2(p.reserved_response[0]*(s.x-560.0f)/320.0f));
     }
     float3 reference=p.reference_negative_exposure.xyz*(p.middle_gray/0.18f);
     exposure=(exposure+reference*(p.negative_flash_percent*0.01f))*exposure_scale;
@@ -819,6 +822,7 @@ struct FilmVizDirectMetalProcessor::Impl
     id<MTLBuffer> dense_a=nil,dense_b=nil;
     id<MTLBuffer> mtf_weights=nil,grain_weights=nil;
     id<MTLBuffer> output_staging=nil;
+    LensModel::Workspace lens_workspace;
     std::shared_ptr<RenderCompletion> last_render_completion;
     FilmDirectData data;
     SpatialResponseModel spatial_response;
@@ -854,6 +858,7 @@ bool FilmVizDirectMetalProcessor::configure(const FilmVizOfxRenderSettings& sett
     // Host worker threads may retain their autorelease pool across many renders.
     @autoreleasepool {
     error.clear();
+    if (!LensModel::valid(settings.lens)) { error="invalid lens settings"; return false; }
     if (!std::isfinite(settings.grain_size) || settings.grain_size <= 0.0f
         || !std::isfinite(settings.image_width_mm) || settings.image_width_mm <= 0.0f
         || !std::isfinite(settings.negative_grain) || settings.negative_grain < 0.0f
@@ -1051,6 +1056,7 @@ bool FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& setting
     p.response_warm_hue_center=settings.color_response.warm_hue_center;
     p.response_warm_hue_width=settings.color_response.warm_hue_width;
     p.response_warm_hue_shift=settings.color_response.warm_hue_shift;
+    p.reserved_response[0]=settings.lens.enabled ? settings.lens.glass_tone : 0.0f;
 
     p.negative_bleach_bypass=settings.negative_bleach_bypass; p.print_bleach_bypass=settings.print_bleach_bypass;
     p.printer_light_red=settings.printer_light_red; p.printer_light_green=settings.printer_light_green;
@@ -1118,6 +1124,9 @@ bool FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& setting
     try {
         impl_->input_transform->apply_rgba(static_cast<float*>(converted.contents),
             static_cast<int>(source_width), static_cast<int>(source_height), source.row_bytes);
+        LensModel::apply_rgba(static_cast<float*>(converted.contents),
+            static_cast<int>(source_width), static_cast<int>(source_height),
+            source.row_bytes, settings.lens, impl_->lens_workspace);
     } catch(const std::exception& exception) { error=exception.what(); return false; }
     id<MTLCommandBuffer> command=[queue commandBuffer];
     const MTLResourceOptions temporary_options=MTLResourceStorageModePrivate;
