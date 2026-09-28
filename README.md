@@ -216,7 +216,7 @@ another aperture or crop. MTF is image-only and cannot be stored in a `.cube`.
 process-wide worker limit shared by LUT sampling and image-row conversion.
 
 The examples use only the current C++ API and measured CSV resources. They do
-not load profile JSON files. See [examples/README.md](examples/README.md).
+not load profile JSON files. See [examples/](examples/).
 
 ## Resources
 

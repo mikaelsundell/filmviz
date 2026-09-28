@@ -37,6 +37,13 @@ recorded directly in `CALIBRATION.md`. The production architecture follows the
 documented Status-M closure, chromatic-closure and end-to-end pipeline results,
 not the retired empirical contrast multiplier or the names of old executables.
 
+`test_regression_set` compares current pipeline values with
+`regression_set/reference_stats.csv`. Refresh the reference with the
+`update_regression_set` CMake target only after explaining each changed stage
+and confirming the focused model tests. A passing regenerated stamp detects
+future changes; it does not by itself validate the new output against measured
+film or a visual target.
+
 ## What must remain true
 
 When changing the negative calibration:

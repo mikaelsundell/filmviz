@@ -173,6 +173,20 @@ depth preserves the common coordinate while separation remains active. These rem
 rendering decisions rather than new measured stock calibration or a claim that
 the warm lobe reconstructs interimage chemistry.
 
+### Regression reference refresh (2026-09-28)
+
+The checked-in `regression_set/reference_stats.csv` still reflected the
+2026-09-06 model although the test had since gained Color Response and
+calibrated-bypass probes. It now records all 450 current values instead of
+270. Existing baseline negative-exposure, Status-M and calibrated-density
+values are unchanged; the neutral baseline output and all spatial probes are
+unchanged. Baseline print/output changes occur after the added empirical Color
+Response stage. The shaped 50D case also reflects the documented correction
+to its spectral-sensitivity digitization. The reference MTF image did not
+change. The refresh records the current implementation for future regression
+checks; it is not independent evidence of photographic accuracy. All 21
+Release CTests passed with the refreshed reference.
+
 ## Scene-exposure spectral reconstruction
 
 Bright saturated AP0 reds exposed a bounded-reflectance failure in the direct
@@ -424,12 +438,6 @@ seeds and multiple comparisons limit their interpretation. This supports
 retaining the CPU mean normalization for this configuration, not a claim of
 universal validation.
 
-Flat scan appearance references show differing spatial spectra: the supplied
-2383 sample has lower neighbor correlation and more fine-frequency energy
-than the supplied 250D sample. Their processing and physical scale are unknown.
-They are used with production frames to guide an explicitly empirical stage
-distinction, not to redigitize stock data or infer crystal sizes.
-
 Negative texture retains lattice scales 0.85/1.80 times grain size with 75/25
 reference-aperture variance. Print now uses 0.50/1.10 with 90/10 variance.
 These are provisional rendering choices, shared across stock selections within
@@ -447,12 +455,12 @@ CPU/GPU agreement remain pending. No density-dependent size law is introduced.
 
 ## Empirical grain visibility comparison
 
-User review of the matched-scene 250D appearance reference requests gentler
-grain, particularly in bright regions. The next comparison applies an explicit
-output look trim after signed residual filtering and chroma mixing. Residual
-amplitude is 0.80 in low working-RGB values, fading with smoothstep between
-maximum linear RGB 0.12 and 0.65 to 0.35 in highlights. The thresholds and
-amounts are provisional artistic choices, not recovered film measurements.
+User review requests gentler grain, particularly in bright regions. The next
+comparison applies an explicit output look trim after signed residual filtering
+and chroma mixing. Residual amplitude is 0.80 in low working-RGB values, fading
+with smoothstep between maximum linear RGB 0.12 and 0.65 to 0.35 in highlights.
+The thresholds and amounts are provisional artistic choices, not recovered film
+measurements.
 The maximum-channel convention is working-space dependent and also protects
 bright saturated colors; it is not a physical luminance or density estimate.
 

@@ -87,8 +87,7 @@ statistics need not add numerically to the combined row.
 Next decision: identify the dominant stage and color contribution before
 choosing an empirical density-dependent coarse-band weight. Preserve the
 reference-aperture variance if redistributing power between bands; account for
-mean shift separately. The delivered film JPEGs remain appearance references,
-not measurements of crystals or a quantitative calibration target.
+mean shift separately. Do not infer crystal properties from rendered images.
 
 ## Multi-seed mean diagnostic
 
@@ -121,17 +120,3 @@ For the user's debug build:
 ```
 
 The extended source has not been built or run by the assistant.
-
-## Retained scan appearance references
-
-`Reference_50D.png`, `Reference_250D.png`, and `Reference_2383.png` under
-`resources/references/images/` are likely photographed midgray, according to
-the user. Processing history, scan scale, and neutrality adjustments are
-unknown. Use them alongside real production frames, not as absolute stock
-calibration or evidence for density-dependent grain size.
-
-Nine detrended 512px patches in each original 3659x2051 PNG gave encoded-luma
-SD / horizontal lag-one correlation / energy above 0.25 cycles per pixel:
-50D 5.63 / 0.55 / 37%; 250D 6.28 / 0.66 / 22%; 2383 7.38 / 0.46 / 45%.
-Full-image RGB correlations span 0.985..0.997. These describe the supplied
-files, including any scan/postprocessing, not intrinsic emulsion covariance.
