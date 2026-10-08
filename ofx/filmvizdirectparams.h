@@ -63,7 +63,8 @@ struct alignas(16) FilmVizDirectParams
     float grain_highlights = 1.0f;
     float granularity_density_min = 0.0f;
     float granularity_density_max = 4.0f;
-    float reserved_grain_float[2] = {}; // Reference aperture in pixels, then reserved.
+    float grain_reference_aperture_pixels = 0.0f;
+    float negative_zero_stop_log_exposure = -0.515f;
 
     float response_response_amount = 1.0f;
     float response_chroma_compression = 0.22f;

@@ -11,6 +11,7 @@
 
 #include <array>
 #include <memory>
+#include <limits>
 #include <string>
 
 class ColorTransform;
@@ -22,6 +23,7 @@ class GranularityModel;
 class PrintFilmProcessor;
 class PrintFilmStock;
 class PrintViewer;
+class MonochromePrintModel;
 class SpectralIlluminant;
 class SpectralReconstructor;
 
@@ -42,7 +44,8 @@ public:
         std::string print_profile = PrintProfileCatalog::default_profile().identifier;
 
         float middle_gray = 0.18f;
-        float negative_zero_stop_log_exposure = -0.515f;
+        // NaN selects the published zero-stop exposure for the negative.
+        float negative_zero_stop_log_exposure = std::numeric_limits<float>::quiet_NaN();
         float exposure_stops = 0.0f;
 
         // Uniform exposure added before negative development, expressed as a
@@ -190,6 +193,8 @@ private:
     Settings settings_;
     std::string error_;
     bool valid_ = false;
+    bool monochrome_ = false;
+    float monochrome_minimum_density_ = 0.0f;
 
     std::unique_ptr<SpectralReconstructor> reconstructor_;
     std::unique_ptr<SpectralIlluminant> scene_illuminant_;
@@ -202,6 +207,7 @@ private:
     std::unique_ptr<PrintFilmStock> print_stock_;
     std::unique_ptr<PrintFilmProcessor> print_processor_;
     std::unique_ptr<PrintViewer> viewer_;
+    std::unique_ptr<MonochromePrintModel> monochrome_print_model_;
     std::unique_ptr<ColorTransform> ap0_to_rec709_;
 
     FilmExposure reference_negative_exposure_;

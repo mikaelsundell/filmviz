@@ -67,6 +67,7 @@ set(FILMVIZ_CORE_SOURCES
     outputtransform.cpp
     lut3d.cpp
     negativeprofile.cpp
+    monochromeprintmodel.cpp
     printdyemodel.cpp
     printprofile.cpp
     printercalibration.cpp
@@ -157,6 +158,7 @@ if(BUILD_TESTING)
         tests/test_bleach_bypass.cpp
         tests/test_film_color_response.cpp
         tests/test_density_calibration.cpp
+        tests/test_double_x_profile.cpp
         tests/test_display_gamut_compressor.cpp
         tests/test_exposure_boundary.cpp
         tests/test_granularity.cpp

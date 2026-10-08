@@ -125,8 +125,8 @@ int main()
     const auto radial = spot_spread(0.0f);
     const auto swirled = spot_spread(1.0f);
     if (!require(radial.first > radial.second, "neutral falloff is not radial")
-        || !require(swirled.second > 1.3f * swirled.first,
-            "maximum swirl does not produce a visible tangential PSF")) return 1;
+        || !require(swirled.second > 1.8f * swirled.first,
+            "maximum swirl does not produce a visible mid-field tangential PSF")) return 1;
 
     settings.enabled = false;
     pixels = source;

@@ -255,6 +255,30 @@ main()
             "Kodak Vision3 50D 5203/7203 neutral exposure remains monotonic through print");
     }
 
+    FilmPipeline::Settings exr_settings = settings;
+    exr_settings.negative_profile = "exr-50d-5245";
+    FilmPipeline exr_pipeline;
+    passed &= test::check(
+        exr_pipeline.initialize(exr_settings),
+        std::string("Eastman EXR 50D pipeline initializes: ") + exr_pipeline.error());
+
+    if (exr_pipeline.valid()) {
+        const auto shadow = exr_pipeline.process({{0.02f, 0.02f, 0.02f}});
+        const auto middle = exr_pipeline.process({{0.18f, 0.18f, 0.18f}});
+        const auto highlight = exr_pipeline.process({{0.80f, 0.80f, 0.80f}});
+        passed &= test::check(
+            shadow.valid && middle.valid && highlight.valid
+                && finite_density(middle.negative_status_m_density)
+                && finite_density(middle.calibrated_negative_density)
+                && finite_density(middle.negative_granularity_sigma)
+                && finite_rgb(middle.ap0)
+                && ap0_luminance(shadow.ap0) < ap0_luminance(middle.ap0)
+                && ap0_luminance(middle.ap0) < ap0_luminance(highlight.ap0),
+            "Eastman EXR 50D spectral and print path is finite and monotonic");
+        passed &= test::near(middle.negative_status_m_density.red, 0.896512, 2e-4,
+                             "Eastman EXR 50D uses its profile-specific zero-stop exposure");
+    }
+
     return
         test::finish(
             passed,

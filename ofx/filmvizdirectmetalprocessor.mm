@@ -63,7 +63,8 @@ struct DirectParams
     uint granularity_count; uint frame_seed; uint grain_enabled; uint reserved_grain;
     float negative_grain; float print_grain; float grain_size; float grain_chroma;
     uint grain_tonal_enabled; float grain_shadows; float grain_midtones; float grain_highlights;
-    float granularity_density_min; float granularity_density_max; float2 reserved_grain_float;
+    float granularity_density_min; float granularity_density_max;
+    float grain_reference_aperture_pixels; float negative_zero_stop_log_exposure;
     float response_response_amount;
     float response_chroma_compression;
     float response_chroma_knee;
@@ -436,8 +437,8 @@ inline float texture_field(uint seed,int x,int y,int stage,int channel,constant 
     float coarse_scale=p.grain_size*(print?1.10f:1.80f);
     float fine=texture_band(seed^0xa511e9b3u,x,y,stage,channel,fine_scale);
     float coarse=texture_band(seed^0x63d83595u,x,y,stage,channel,coarse_scale);
-    float fine_norm=1.0f/aperture_energy(p.reserved_grain_float.x/fine_scale);
-    float coarse_norm=1.0f/aperture_energy(p.reserved_grain_float.x/coarse_scale);
+    float fine_norm=1.0f/aperture_energy(p.grain_reference_aperture_pixels/fine_scale);
+    float coarse_norm=1.0f/aperture_energy(p.grain_reference_aperture_pixels/coarse_scale);
     return (print?0.948683298f:0.866025404f)*fine_norm*fine
          +(print?0.316227766f:0.5f)*coarse_norm*coarse;
 }
@@ -505,7 +506,7 @@ kernel void filmviz_direct(
         negative_exposure+=reference_flash*(p.negative_flash_percent*0.01f);
     }
     float3 reference=p.reference_negative_exposure.xyz*(p.middle_gray/0.18f);
-    float3 log_exposure=-0.515f+(p.reserved_header0!=0u?0.0f:0.301029995664f*p.exposure_stops)+log10(max(negative_exposure,float3(1e-20f))/max(reference,float3(1e-20f)));
+    float3 log_exposure=p.negative_zero_stop_log_exposure+(p.reserved_header0!=0u?0.0f:0.301029995664f*p.exposure_stops)+log10(max(negative_exposure,float3(1e-20f))/max(reference,float3(1e-20f)));
     float3 negative_status=float3(
         curve_sample(curves,p.curve_negative_01.x,p.curve_negative_01.y,log_exposure.x),
         curve_sample(curves,p.curve_negative_01.z,p.curve_negative_01.w,log_exposure.y),
@@ -517,6 +518,39 @@ kernel void filmviz_direct(
     float3 negative_noise=float3(0.0f),print_noise=float3(0.0f);
     if(use_grain&&p.negative_grain>0.0f) for(int c=0;c<3;++c)
         negative_noise[c]=p.negative_grain*ns[c]*spatial_normal(p.frame_seed,x,y,0,c,p);
+    if(p.reserved_header1!=0u) {
+        float base_signal, noisy_signal;
+        if(p.reserved_header2!=0u) {
+            float light=(p.printer_light_blue+p.printer_light_master-25.0f)*0.025f;
+            float base_log=p.print_target_log_exposure.x
+                +log10(pow(10.0f,p.reference_negative_density.x-negative_status.x)
+                    +p.print_flash_percent*0.01f)+light;
+            float noisy_log=p.print_target_log_exposure.x
+                +log10(pow(10.0f,p.reference_negative_density.x-negative_status.x-negative_noise.x)
+                    +p.print_flash_percent*0.01f)+light;
+            float base_density=curve_sample(curves,p.curve_negative_2_print_0.z,
+                p.curve_negative_2_print_0.w,base_log);
+            float noisy_density=curve_sample(curves,p.curve_negative_2_print_0.z,
+                p.curve_negative_2_print_0.w,noisy_log);
+            base_signal=pow(10.0f,-(base_density-p.calibration_minimum_status_m.x));
+            noisy_signal=pow(10.0f,-(noisy_density-p.calibration_minimum_status_m.x));
+        } else {
+            base_signal=p.middle_gray*pow(10.0f,negative_status.x-p.reference_negative_density.x);
+            noisy_signal=p.middle_gray*pow(10.0f,
+                negative_status.x+negative_noise.x-p.reference_negative_density.x);
+        }
+        float3 base=float3(max(base_signal,0.0f));
+        float3 output=p.output_profile==1
+            ?pow(max(gamut_compress(ap0_to_rec709(base)),0.0f),float3(1.0f/2.4f)):base;
+        if(use_grain) {
+            uint width=uint(p.render_x2-p.render_x1);
+            uint index=uint(y-p.render_y1)*width+uint(x-p.render_x1);
+            negative_residual[index]=float4(float3(max(noisy_signal,0.0f))-base,0.0f);
+            print_residual[index]=float4(0.0f);
+        }
+        write_pixel(destination,p.destination_row_bytes,x,y,p.destination_x1,p.destination_y1,float4(output,src.w));
+        return;
+    }
     float3 outputs[3];
     float3 baseline_print_record=float3(0.0f);
     for(int pass=0;pass<(use_grain?3:1);++pass) {
@@ -1036,6 +1070,9 @@ bool FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& setting
         error="FilmViz granularity table exceeds the GPU parameter layout"; return false;
     }
     FilmVizDirectParams p;
+    p.reserved_header[1]=NegativeProfileCatalog::find(settings.negative_profile)->monochrome?1u:0u;
+    p.reserved_header[2]=settings.print_profile!="none"
+        && PrintProfileCatalog::find(settings.print_profile)->monochrome?1u:0u;
     p.spectral_count=impl_->data.spectral_count; p.rgb2spec_resolution=impl_->data.rgb2spec_resolution;
     p.rgb2spec_forward_count=impl_->data.rgb2spec_forward_count;
     p.input_profile=1; p.output_profile=settings.output_profile;
@@ -1072,8 +1109,8 @@ bool FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& setting
     p.grain_shadows=settings.grain_shadows;
     p.grain_midtones=settings.grain_midtones;
     p.grain_highlights=settings.grain_highlights;
-    p.reserved_grain_float[0]=grain_texture.aperture_pixels;
-    p.reserved_grain_float[1]=0.0f;
+    p.grain_reference_aperture_pixels=grain_texture.aperture_pixels;
+    p.negative_zero_stop_log_exposure=NegativeProfileCatalog::find(settings.negative_profile)->zero_stop_log_exposure;
     p.granularity_density_min=impl_->data.granularity_density_min; p.granularity_density_max=impl_->data.granularity_density_max;
     auto copy3=[](float* dst,const std::array<float,3>& src){ for(int i=0;i<3;++i) dst[i]=src[i]; };
     copy3(p.reference_negative_exposure,impl_->data.reference_negative_exposure);
@@ -1090,7 +1127,8 @@ bool FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& setting
     p.curve_negative_2_print_0[0]=n[2].offset; p.curve_negative_2_print_0[1]=n[2].count; p.curve_negative_2_print_0[2]=q[0].offset; p.curve_negative_2_print_0[3]=q[0].count;
     p.curve_print_12[0]=q[1].offset; p.curve_print_12[1]=q[1].count; p.curve_print_12[2]=q[2].offset; p.curve_print_12[3]=q[2].count;
     const bool use_halation=settings.halation_enabled&&settings.halation_strength>0.0f&&settings.halation_radius>0.0f;
-    const bool use_mtf=settings.negative_mtf_amount>0.0f||settings.print_mtf_amount>0.0f;
+    const float print_mtf_amount=settings.print_profile=="none"?0.0f:settings.print_mtf_amount;
+    const bool use_mtf=settings.negative_mtf_amount>0.0f||print_mtf_amount>0.0f;
     const bool use_grain=settings.grain_enabled&&(settings.negative_grain>0.0f||settings.print_grain>0.0f);
     if(use_mtf&&!impl_->spatial_response_valid) { error="FilmViz measured MTF response is unavailable"; return false; }
     id<MTLCommandQueue> queue=(__bridge id<MTLCommandQueue>)command_queue;
@@ -1225,10 +1263,10 @@ bool FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& setting
             [e setBuffer:weight_buffer offset:0 atIndex:2]; [e setBytes:&spatial length:sizeof(spatial) atIndex:3];
         });
     };
-    if(use_mtf&&!filter(dense_a,settings.negative_mtf_amount,settings.print_mtf_amount,settings.output_profile==1,use_grain,impl_->mtf_weights)) {
+    if(use_mtf&&!filter(dense_a,settings.negative_mtf_amount,print_mtf_amount,settings.output_profile==1,use_grain,impl_->mtf_weights)) {
         error="could not encode FilmViz image MTF"; return false;
     }
-    if(use_grain&&settings.print_mtf_amount>0.0f&&!filter(negative_residual,0.0f,settings.print_mtf_amount,false,true,impl_->grain_weights)) {
+    if(use_grain&&print_mtf_amount>0.0f&&!filter(negative_residual,0.0f,print_mtf_amount,false,true,impl_->grain_weights)) {
         error="could not encode FilmViz negative grain MTF"; return false;
     }
     if(use_mtf||use_grain) {

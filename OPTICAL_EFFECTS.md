@@ -25,7 +25,7 @@ limits exposed by both interfaces.
 | Optical Center X | normalized image width | 0.5 | 0–1 | Horizontal center for field effects, flare asymmetry, and ghosts; 0 is left, 1 is right. |
 | Optical Center Y | normalized image height | 0.5 | 0–1 | Vertical center; 0 is top, 1 is bottom. |
 | Focus Falloff | px, nominal PSF radius | 0 | 0–8 | Directional focus falloff. Near zero at the optical center; the nominal major-axis radius reaches the setting at the most distant corner. It does not infer scene depth. |
-| Focus Swirl | signed amount | 0 | −1–1 | Rotates the Focus Falloff axis tangentially across the field and narrows its cross-axis spread. At the outermost field, ±1 corresponds to approximately ±90°. Requires Focus Falloff above zero. |
+| Focus Swirl | signed amount | 0 | −1–1 | Rotates the Focus Falloff axis tangentially, extends its blur through the mid-field, and narrows its cross-axis spread. At the outermost field, ±1 corresponds to approximately ±90°. Requires Focus Falloff above zero. |
 | Oval Focus Shape | amount | 0 | 0–1 | Turns the Focus Falloff axis toward vertical and narrows its perpendicular axis. Requires Focus Falloff above zero. It changes the spatial PSF, including non-highlight detail; it is not depth-aware bokeh. |
 | Distortion | signed radial coefficient | 0 | −0.5–0.5 | Positive gives barrel, negative pincushion. The render is scaled to fill the frame. |
 | Color Fringing | px, per-channel offset | 0 | 0–4 | Opposite radial red/blue displacements that grow from center to edge; green is not displaced. The maximum red-to-blue separation is approximately twice the setting. |

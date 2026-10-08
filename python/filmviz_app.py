@@ -11,6 +11,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import shutil
 import sys
 import tempfile
@@ -3636,7 +3637,15 @@ class FilmVizWindow(QMainWindow):
             self.negative_profile.addItem(
                 profile["display_name"],
                 profile["identifier"])
-        common_form.addRow("Negative", self.negative_profile)
+        self.negative_stock = QComboBox()
+        self.negative_development = QComboBox()
+        for profile in self.negative_profiles:
+            family = profile["resource_directory"]
+            if self.negative_stock.findData(family) < 0:
+                self.negative_stock.addItem(
+                    profile["display_name"].split(" (", 1)[0], family)
+        common_form.addRow("Negative", self.negative_stock)
+        common_form.addRow("Development", self.negative_development)
 
         self.print_profile = QComboBox()
         for profile in self.print_profiles:
@@ -3644,7 +3653,16 @@ class FilmVizWindow(QMainWindow):
                 profile["display_name"],
                 profile["identifier"])
         self.print_profile.addItem("None — view negative", "none")
-        common_form.addRow("Print", self.print_profile)
+        self.print_stock = QComboBox()
+        self.print_development = QComboBox()
+        for profile in self.print_profiles:
+            family = profile["resource_directory"]
+            if self.print_stock.findData(family) < 0:
+                self.print_stock.addItem(
+                    profile["display_name"].split(" (", 1)[0], family)
+        self.print_stock.addItem("None — view negative", "none")
+        common_form.addRow("Print", self.print_stock)
+        common_form.addRow("Development", self.print_development)
 
         self.output_profile = ColorProfileSelector(profiles["output_details"], self)
         self.output_profile.setCurrentText("rec709-gamma24")
@@ -3776,9 +3794,20 @@ class FilmVizWindow(QMainWindow):
         common_form.addRow(controls)
         self.print_profile.currentIndexChanged.connect(
             self._print_profile_changed)
+        self.negative_profile.currentIndexChanged.connect(
+            self._negative_profile_changed)
+        self.negative_stock.currentIndexChanged.connect(
+            lambda: self._stock_selected(False))
+        self.print_stock.currentIndexChanged.connect(
+            lambda: self._stock_selected(True))
+        self.negative_development.currentIndexChanged.connect(
+            lambda: self._development_selected(False))
+        self.print_development.currentIndexChanged.connect(
+            lambda: self._development_selected(True))
 
         controls_splitter = QSplitter(Qt.Orientation.Vertical)
         controls_splitter.setChildrenCollapsible(False)
+        controls_splitter.setHandleWidth(8)
 
         pipeline_tabs = QTabWidget()
         pipeline_tabs.setMinimumWidth(360)
@@ -3845,6 +3874,7 @@ class FilmVizWindow(QMainWindow):
         response_scroll = QScrollArea()
         response_scroll.setWidgetResizable(True)
         response_scroll.setWidget(response_page)
+        self.color_response_page = response_scroll
         pipeline_tabs.addTab(response_scroll, "Color Response")
 
         controls_splitter.addWidget(pipeline_tabs)
@@ -4065,7 +4095,15 @@ class FilmVizWindow(QMainWindow):
             control.valueChanged.connect(self._schedule_metal_preview)
         self.effects_enabled.toggled.connect(self._schedule_metal_preview)
         effects_layout.addStretch(1)
-        self.tabs.addTab(effects_tab, "Optical Effects")
+        effects_scroll = QScrollArea()
+        effects_scroll.setWidgetResizable(True)
+        effects_scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        effects_scroll.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        effects_scroll.setVerticalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        effects_scroll.setWidget(effects_tab)
+        self.tabs.addTab(effects_scroll, "Optical Effects")
 
         lut_tab = QWidget()
         lut_tab.setSizePolicy(
@@ -4247,7 +4285,7 @@ class FilmVizWindow(QMainWindow):
 
         self.tabs.addTab(profiles_scroll, "Profiles")
         self._profile_family_changed()
-        self._print_profile_changed()
+        self._negative_profile_changed()
 
         self.pipeline_reset_button.clicked.connect(
             self._reset_pipeline)
@@ -4586,8 +4624,67 @@ class FilmVizWindow(QMainWindow):
         self._discard_runtime_resources()
         self._reload_profile_plot()
 
+    def _sync_stock_development(self, printing):
+        profile_control = self.print_profile if printing else self.negative_profile
+        stock_control = self.print_stock if printing else self.negative_stock
+        development_control = self.print_development if printing else self.negative_development
+        profiles = self.print_profiles if printing else self.negative_profiles
+        identifier = profile_control.currentData()
+        profile = next((entry for entry in profiles
+                        if entry["identifier"] == identifier), None)
+        family = profile["resource_directory"] if profile else "none"
+        blocked = stock_control.blockSignals(True)
+        stock_control.setCurrentIndex(stock_control.findData(family))
+        stock_control.blockSignals(blocked)
+        blocked = development_control.blockSignals(True)
+        development_control.clear()
+        variants = [entry for entry in profiles
+                    if entry["resource_directory"] == family]
+        def development_time(entry):
+            match = re.search(r"([\d.]+) min\)", entry["display_name"])
+            return float(match.group(1)) if match else 0.0
+        for entry in sorted(variants, key=development_time):
+            name = entry["display_name"]
+            label = name.rsplit(" (", 1)[-1].removesuffix(")") if len(variants) > 1 else "Standard"
+            development_control.addItem(label, entry["identifier"])
+        development_control.setCurrentIndex(development_control.findData(identifier))
+        development_control.setEnabled(len(variants) > 1)
+        development_control.blockSignals(blocked)
+
+    def _stock_selected(self, printing):
+        profile_control = self.print_profile if printing else self.negative_profile
+        stock_control = self.print_stock if printing else self.negative_stock
+        profiles = self.print_profiles if printing else self.negative_profiles
+        family = stock_control.currentData()
+        if family == "none":
+            identifier = "none"
+        else:
+            current = next((entry for entry in profiles
+                            if entry["identifier"] == profile_control.currentData()), None)
+            if current and current["resource_directory"] == family:
+                return
+            identifier = next(entry["identifier"] for entry in profiles
+                              if entry["resource_directory"] == family)
+        profile_control.setCurrentIndex(profile_control.findData(identifier))
+
+    def _development_selected(self, printing):
+        profile_control = self.print_profile if printing else self.negative_profile
+        development_control = self.print_development if printing else self.negative_development
+        index = profile_control.findData(development_control.currentData())
+        if index >= 0:
+            profile_control.setCurrentIndex(index)
+
     @Slot()
     def _print_profile_changed(self):
+        self._sync_stock_development(True)
+        print_entry = self.print_profiles_by_id.get(self.print_profile.currentData())
+        negative_entry = self.negative_profiles_by_id.get(self.negative_profile.currentData(), {})
+        if print_entry and bool(print_entry.get("monochrome", False)) != bool(negative_entry.get("monochrome", False)):
+            for entry in self.negative_profiles:
+                if bool(entry.get("monochrome", False)) == bool(print_entry.get("monochrome", False)):
+                    self.negative_profile.setCurrentIndex(
+                        self.negative_profile.findData(entry["identifier"]))
+                    break
         negative_only = self.print_profile.currentData() == "none"
         for widget in (
             self.print_flash_control,
@@ -4601,6 +4698,30 @@ class FilmVizWindow(QMainWindow):
             self.print_mtf_control,
         ):
             widget.setEnabled(not negative_only)
+
+    @Slot()
+    def _negative_profile_changed(self):
+        self._sync_stock_development(False)
+        profile = self.negative_profiles_by_id.get(
+            self.negative_profile.currentData(), {})
+        monochrome = bool(profile.get("monochrome", False))
+        current = self.print_profiles_by_id.get(self.print_profile.currentData(), {})
+        if bool(current.get("monochrome", False)) != monochrome:
+            for entry in self.print_profiles:
+                if bool(entry.get("monochrome", False)) == monochrome:
+                    self.print_profile.setCurrentIndex(
+                        self.print_profile.findData(entry["identifier"]))
+                    break
+        for index in range(self.print_profile.count()):
+            identifier = self.print_profile.itemData(index)
+            entry = self.print_profiles_by_id.get(identifier, {})
+            allowed = identifier == "none" or bool(entry.get("monochrome", False)) == monochrome
+            self.print_profile.model().item(index).setEnabled(allowed)
+        self.print_profile.setEnabled(True)
+        self.color_response_page.setEnabled(not monochrome)
+        self.color_density_control.setEnabled(not monochrome)
+        self.negative_bleach_bypass_control.setEnabled(not monochrome)
+        self._print_profile_changed()
 
     @Slot()
     def _film_format_changed(self):
@@ -5616,10 +5737,11 @@ class FilmVizWindow(QMainWindow):
             prefix = profile["resource_prefix"]
             entries = [
                 ("Spectral sensitivity", f"{prefix}_spectral_sensitivity_curves.csv"),
-                ("Sensitometric curves", f"{prefix}_sensitometric_curves.csv"),
-                ("Spectral dye density", f"{prefix}_spectral_dye_density_curves.csv"),
+                ("Sensitometric curves", profile["characteristic_filename"]),
                 ("Diffuse RMS granularity", f"{prefix}_diffuse_rms_granularity_curves.csv"),
             ]
+            if not profile.get("monochrome", False):
+                entries.insert(2, ("Spectral dye density", f"{prefix}_spectral_dye_density_curves.csv"))
 
             mtf_filename = f"{prefix}_modulation_transfer_function_curves.csv"
             mtf_path = (
@@ -5631,13 +5753,16 @@ class FilmVizWindow(QMainWindow):
                 entries.insert(3, ("MTF", mtf_filename))
         else:
             profile = self.print_profiles_by_id[identifier]
-            entries = (
-                ("Spectral sensitivity", profile["sensitivity_filename"]),
-                ("Sensitometric curves", profile["characteristic_filename"]),
-                ("Spectral dye density", profile["dye_density_filename"]),
-                ("MTF", profile["mtf_filename"]),
-                ("Diffuse RMS granularity", profile["granularity_filename"]),
-            )
+            if profile.get("monochrome", False):
+                entries = (("Characteristic curve", profile["characteristic_filename"]),)
+            else:
+                entries = (
+                    ("Spectral sensitivity", profile["sensitivity_filename"]),
+                    ("Sensitometric curves", profile["characteristic_filename"]),
+                    ("Spectral dye density", profile["dye_density_filename"]),
+                    ("MTF", profile["mtf_filename"]),
+                    ("Diffuse RMS granularity", profile["granularity_filename"]),
+                )
 
         for label, filename in entries:
             self.profile_curve_type.addItem(label, filename)
@@ -5714,7 +5839,9 @@ class FilmVizWindow(QMainWindow):
                     "curve_mid_density",
                     "curve_low_density",
                 )
-                stop_axis = (-8.0, 8.0, -0.515)
+                zero_stop = self.negative_profiles_by_id[identifier][
+                    "zero_stop_log_exposure"]
+                stop_axis = (-8.0, 8.0, zero_stop)
 
         x_label, curves = _read_curve_csv(
             path,

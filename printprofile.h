@@ -18,6 +18,7 @@ public:
         std::string dye_density_filename;
         std::string mtf_filename;
         std::string granularity_filename;
+        bool monochrome = false;
     };
 
     static const std::vector<Profile>& profiles();

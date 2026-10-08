@@ -167,6 +167,9 @@ void populate_params(
     int render_x1,int render_y1,int render_x2,int render_y2,double time)
 {
     p.spectral_count=data.spectral_count; p.rgb2spec_resolution=data.rgb2spec_resolution;
+    p.reserved_header[1]=NegativeProfileCatalog::find(settings.negative_profile)->monochrome?1u:0u;
+    p.reserved_header[2]=settings.print_profile!="none"
+        && PrintProfileCatalog::find(settings.print_profile)->monochrome?1u:0u;
     p.rgb2spec_forward_count=data.rgb2spec_forward_count;
     p.input_profile=1; p.output_profile=settings.output_profile;
     p.source_x1=source.x1; p.source_y1=source.y1; p.source_x2=source.x2; p.source_y2=source.y2;
@@ -203,8 +206,8 @@ void populate_params(
     p.grain_shadows=settings.grain_shadows;
     p.grain_midtones=settings.grain_midtones;
     p.grain_highlights=settings.grain_highlights;
-    p.reserved_grain_float[0]=grain_texture.aperture_pixels;
-    p.reserved_grain_float[1]=0.0f;
+    p.grain_reference_aperture_pixels=grain_texture.aperture_pixels;
+    p.negative_zero_stop_log_exposure=NegativeProfileCatalog::find(settings.negative_profile)->zero_stop_log_exposure;
     p.granularity_density_min=data.granularity_density_min; p.granularity_density_max=data.granularity_density_max;
     auto copy3=[](float* destination_values,const std::array<float,3>& source_values) {
         for(int i=0;i<3;++i) destination_values[i]=source_values[i];
@@ -370,7 +373,8 @@ bool FilmVizDirectOpenCLProcessor::render(
     cl_mem source_buffer=reinterpret_cast<cl_mem>(source.buffer);
     cl_mem destination_buffer=reinterpret_cast<cl_mem>(destination.buffer);
     const bool use_halation=settings.halation_enabled&&settings.halation_strength>0.0f&&settings.halation_radius>0.0f;
-    const bool use_mtf=settings.negative_mtf_amount>0.0f||settings.print_mtf_amount>0.0f;
+    const float print_mtf_amount=settings.print_profile=="none"?0.0f:settings.print_mtf_amount;
+    const bool use_mtf=settings.negative_mtf_amount>0.0f||print_mtf_amount>0.0f;
     const bool use_grain=settings.grain_enabled&&(settings.negative_grain>0.0f||settings.print_grain>0.0f);
     if(use_mtf&&!impl_->resources->spatial_response_valid) { error="FilmViz measured MTF response is unavailable"; return false; }
     const std::size_t source_width=source.x2-source.x1,source_height=source.y2-source.y1;
@@ -502,8 +506,8 @@ bool FilmVizDirectOpenCLProcessor::render(
         };
         run_mtf(input,dense_b,1); run_mtf(dense_b,input,0);
     };
-    if(use_mtf) filter(dense_a,settings.negative_mtf_amount,settings.print_mtf_amount,settings.output_profile==1,use_grain);
-    if(use_grain&&settings.print_mtf_amount>0.0f) filter(negative_residual,0.0f,settings.print_mtf_amount,false,true);
+    if(use_mtf) filter(dense_a,settings.negative_mtf_amount,print_mtf_amount,settings.output_profile==1,use_grain);
+    if(use_grain&&print_mtf_amount>0.0f) filter(negative_residual,0.0f,print_mtf_amount,false,true);
     if(use_mtf||use_grain) {
         cl_mem output_params=make_constant(&params,sizeof(params)); cl_kernel copy=make_kernel("filmviz_copy_dense");
         if(status==CL_SUCCESS) status=clSetKernelArg(copy,0,sizeof(dense_a),&dense_a);

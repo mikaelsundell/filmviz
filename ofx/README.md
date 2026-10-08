@@ -63,7 +63,7 @@ export FILMVIZ_OFX_CACHE_DIR=/path/to/cache
 
 A normal OFX build pre-generates the neutral/common CPU reference combinations at LUT
 size 33 when `FILMVIZ_OFX_PREBAKE_CACHE=ON` (default). The generated cache
-contains both negative stocks, both input profiles, and both output profiles,
+contains the supported negative stocks, both input profiles, and both output profiles,
 with Kodak Vision 2383/3383, 25/25/25 printer lights, 3200 K, zero push/pull,
 zero bleach
 bypass, and middle gray 0.18. Each `.fvcache` contains the input-to-negative-
@@ -202,7 +202,8 @@ Format MTF:
 
 Negative:
 
-- Stock: Kodak Verita 200D 5206/7206 or Kodak Vision3 50D 5203/7203
+- Stock: Kodak Verita 200D 5206/7206, Kodak Vision3 50D 5203/7203,
+  or Eastman EXR 50D 5245/7245
 - Exposure, flash and push/pull
 - Bleach bypass
 

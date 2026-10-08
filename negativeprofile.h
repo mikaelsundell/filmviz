@@ -16,6 +16,10 @@ public:
         std::string display_name;
         std::string resource_directory;
         std::string resource_prefix;
+        float zero_stop_log_exposure;
+        bool monochrome = false;
+        // Optional alternate measured development curve in the same directory.
+        std::string characteristic_filename;
     };
 
     static const std::vector<Profile>& profiles();

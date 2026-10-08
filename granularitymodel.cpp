@@ -85,6 +85,15 @@ GranularityModel::load(const std::string& negative_filename, const std::string& 
 }
 
 bool
+GranularityModel::load_negative_only(const std::string& negative_filename)
+{
+    negative_ = Curves();
+    print_ = Curves();
+    valid_ = load_curves(negative_filename, true, negative_);
+    return valid_;
+}
+
+bool
 GranularityModel::valid() const
 {
     return valid_;

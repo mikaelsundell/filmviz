@@ -98,6 +98,7 @@ main(
     for (int input = 0; input < 2; ++input) {
         for (const auto& negative : NegativeProfileCatalog::profiles()) {
             for (const auto& print : PrintProfileCatalog::profiles()) {
+                if (negative.monochrome != print.monochrome) continue;
                 for (int output = 0; output < 2; ++output) {
                     FilmVizOfxRenderSettings settings;
                     settings.input_profile = input;

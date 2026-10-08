@@ -52,7 +52,8 @@ The default production profile is:
 
 - input: any colour space from the bundled OCIO Studio config (ARRI LogC3 EI800 by default)
 - negative: Kodak Verita 200D 5206/7206
-- alternate supported negative: Kodak Vision3 50D 5203/7203
+- alternate supported color negatives: Kodak Vision3 50D 5203/7203 and Eastman EXR 50D 5245/7245
+- monochrome negative: Eastman Double-X 5222/7222 with selectable measured D-96 6.5-minute and 9-minute characteristic curves. It uses a single Status M (blue) density record and a direct positive view; color dye synthesis and print are bypassed. Printer controls have no effect on this stock.
 - negative densitometry: ISO Status-M
 - print: corrected Kodak Vision 2383/3383
 - printer illuminant approximation: 3200 K
@@ -231,6 +232,13 @@ Runtime resources are grouped by purpose beneath `resources/profiles/`,
 `resources/colorimetry/` and `resources/spectral/`. Reference images, charts
 and source publications live under `resources/references/`. Editable working
 material is kept outside the runtime tree under `working/`.
+
+The EXR 50D PDF-vector digitization and its source-overlay workflow are
+documented in [working/profile_sources/exr_50d_5245/README.md](working/profile_sources/exr_50d_5245/README.md).
+The source PDF is supplied separately; the generated CSVs are the runtime data.
+For new stocks, [DIGITIZATION.md](DIGITIZATION.md) gives the PDF trace package,
+graph filenames, visual overlays, numeric acceptance checks, and a ChatGPT
+handoff prompt.
 
 ## Basic use
 

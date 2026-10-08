@@ -13,6 +13,7 @@
 #include "filmprocessor.h"
 #include "filmstock.h"
 #include "granularitymodel.h"
+#include "monochromeprintmodel.h"
 #include "printfilmprocessor.h"
 #include "printfilmstock.h"
 #include "printviewer.h"
@@ -47,6 +48,9 @@ FilmPipeline::initialize(const Settings& settings)
     settings_ = settings;
     error_.clear();
     valid_ = false;
+    monochrome_ = false;
+    monochrome_minimum_density_ = 0.0f;
+    monochrome_print_model_.reset();
 
     const auto valid_unit_control = [](float value) { return std::isfinite(value) && value >= 0.0f && value <= 1.0f; };
 
@@ -82,6 +86,22 @@ FilmPipeline::initialize(const Settings& settings)
         return false;
     }
 
+    monochrome_ = negative_profile->monochrome;
+    const auto* selected_print = PrintProfileCatalog::find(settings_.print_profile);
+    if (selected_print && selected_print->monochrome != monochrome_) {
+        error_ = "negative and print stock must both be colour or both be black and white";
+        return false;
+    }
+
+    if (std::isnan(settings_.negative_zero_stop_log_exposure)) {
+        settings_.negative_zero_stop_log_exposure = negative_profile->zero_stop_log_exposure;
+    }
+
+    if (!std::isfinite(settings_.negative_zero_stop_log_exposure)) {
+        error_ = "invalid negative zero-stop log exposure";
+        return false;
+    }
+
     const PrintProfileCatalog::Profile* print_profile = settings_.print_profile == "none"
                                                             ? &PrintProfileCatalog::default_profile()
                                                             : PrintProfileCatalog::find(settings_.print_profile);
@@ -91,7 +111,10 @@ FilmPipeline::initialize(const Settings& settings)
                                                                 + "_spectral_sensitivity_curves.csv");
 
     const std::string negative_characteristic_file = resource_path(
-        negative_profile->resource_directory + "/" + negative_profile->resource_prefix + "_sensitometric_curves.csv");
+        negative_profile->resource_directory + "/"
+        + (negative_profile->characteristic_filename.empty()
+               ? negative_profile->resource_prefix + "_sensitometric_curves.csv"
+               : negative_profile->characteristic_filename));
 
     const std::string negative_dye_file = resource_path(negative_profile->resource_directory + "/"
                                                         + negative_profile->resource_prefix
@@ -118,7 +141,9 @@ FilmPipeline::initialize(const Settings& settings)
 
     granularity_model_ = std::make_unique<GranularityModel>();
 
-    if (!granularity_model_->load(negative_granularity_file, print_granularity_file)) {
+    if (!(monochrome_ && settings_.print_profile == "none"
+              ? granularity_model_->load_negative_only(negative_granularity_file)
+              : granularity_model_->load(negative_granularity_file, print_granularity_file))) {
         error_ = "could not initialize measured granularity resources";
 
         return false;
@@ -153,6 +178,47 @@ FilmPipeline::initialize(const Settings& settings)
     negative_processor_ = std::make_unique<FilmProcessor>(nullptr, *negative_stock_, scene_illuminant_->curve(),
                                                           negative_settings);
 
+    const std::array<float, 3> reference_ap0
+        = { { settings_.middle_gray, settings_.middle_gray, settings_.middle_gray } };
+    const SampledCurve reference_factor = reconstruct_scene_factor(reference_ap0);
+    const SampledCurve reference_illuminated = scene_illuminant_->illuminate(reference_factor);
+    reference_negative_exposure_ = negative_processor_->expose(reference_illuminated);
+    reference_negative_density_ = negative_processor_->develop(
+        FilmLogExposure { settings_.negative_zero_stop_log_exposure, settings_.negative_zero_stop_log_exposure,
+                          settings_.negative_zero_stop_log_exposure });
+    ap0_to_rec709_ = std::make_unique<ColorTransform>(ColorTransform::ColorSpace::ACES2065_1,
+                                                      ColorTransform::TransferFunction::Linear,
+                                                      ColorTransform::ColorSpace::Rec709,
+                                                      ColorTransform::TransferFunction::Gamma24);
+    if (monochrome_) {
+        const auto& densities = negative_stock_->characteristic().red_density.y;
+        if (densities.empty()) {
+            error_ = "monochrome characteristic curve is empty";
+            return false;
+        }
+        monochrome_minimum_density_ = *std::min_element(densities.begin(), densities.end());
+        if (!(monochrome_minimum_density_ < reference_negative_density_.red)) {
+            error_ = "monochrome minimum density must be below reference density";
+            return false;
+        }
+        monochrome_print_model_.reset();
+        if (settings_.print_profile != "none") {
+            monochrome_print_model_ = std::make_unique<MonochromePrintModel>();
+            if (!monochrome_print_model_->load(print_characteristic_file, settings_.middle_gray)) {
+                error_ = "could not initialize black and white print characteristic curve";
+                return false;
+            }
+        }
+        negative_dye_model_.reset();
+        negative_density_calibration_.reset();
+        color_response_.reset();
+        print_stock_.reset();
+        print_processor_.reset();
+        viewer_.reset();
+        valid_ = true;
+        return true;
+    }
+
     negative_dye_model_ = std::make_unique<FilmDyeModel>();
 
     if (!negative_dye_model_->load_and_estimate(negative_dye_file, *negative_stock_, settings_.wavelength_min_nm,
@@ -171,19 +237,6 @@ FilmPipeline::initialize(const Settings& settings)
 
         return false;
     }
-
-    const std::array<float, 3> reference_ap0
-        = { { settings_.middle_gray, settings_.middle_gray, settings_.middle_gray } };
-
-    const SampledCurve reference_factor = reconstruct_scene_factor(reference_ap0);
-
-    const SampledCurve reference_illuminated = scene_illuminant_->illuminate(reference_factor);
-
-    reference_negative_exposure_ = negative_processor_->expose(reference_illuminated);
-
-    reference_negative_density_ = negative_processor_->develop(
-        FilmLogExposure { settings_.negative_zero_stop_log_exposure, settings_.negative_zero_stop_log_exposure,
-                          settings_.negative_zero_stop_log_exposure });
 
     const SampledCurve reference_negative_spectral_density = negative_dye_model_->synthesize_density(
         reference_negative_density_);
@@ -255,11 +308,6 @@ FilmPipeline::initialize(const Settings& settings)
 
         return false;
     }
-
-    ap0_to_rec709_ = std::make_unique<ColorTransform>(ColorTransform::ColorSpace::ACES2065_1,
-                                                      ColorTransform::TransferFunction::Linear,
-                                                      ColorTransform::ColorSpace::Rec709,
-                                                      ColorTransform::TransferFunction::Gamma24);
 
     valid_ = true;
     return true;
@@ -370,6 +418,34 @@ FilmPipeline::process_density_noise(const Result& baseline, const FilmDensity& n
     result.negative_status_m_density.red += negative_noise.red;
     result.negative_status_m_density.green += negative_noise.green;
     result.negative_status_m_density.blue += negative_noise.blue;
+
+    if (monochrome_) {
+        // Status M (blue) density is a single silver-image record. The three
+        // mirrored CSV columns only adapt it to FilmStock's colour schema.
+        const float density = result.negative_status_m_density.red;
+        float signal = settings_.middle_gray
+                       * std::pow(10.0f, density - reference_negative_density_.red);
+        if (monochrome_print_model_) {
+            const float nominal_print_density = monochrome_print_model_->density(
+                density, reference_negative_density_.red, settings_.printer_light_blue,
+                settings_.printer_light_master, settings_.print_flash_percent);
+            const FilmDensity print_coordinate { nominal_print_density, nominal_print_density,
+                                                 nominal_print_density };
+            result.print_granularity_sigma = granularity_model_->print_sigma(print_coordinate);
+            const float print_density = nominal_print_density + print_noise.red;
+            result.print_density = { print_density, print_density, print_density };
+            signal = monochrome_print_model_->viewed_signal(print_density);
+        }
+        if (!std::isfinite(signal)) return result;
+        result.calibrated_negative_density = { density, density, density };
+        result.color_response_negative_density = result.calibrated_negative_density;
+        result.ap0 = { { std::max(signal, 0.0f), std::max(signal, 0.0f), std::max(signal, 0.0f) } };
+        result.rec709_linear_unclamped = ap0_to_rec709_->transform_linear(result.ap0);
+        result.rec709_gamma24 = ap0_to_rec709_->encode_transfer(
+            DisplayGamutCompressor::compress_rec709(result.rec709_linear_unclamped));
+        result.valid = finite_rgb(result.ap0) && finite_rgb(result.rec709_gamma24);
+        return result;
+    }
 
     if (!negative_density_calibration_->calibrate(result.negative_status_m_density,
                                                   result.calibrated_negative_density)) {
@@ -541,8 +617,9 @@ FilmPipeline::direct_data(FilmDirectData& data) const
 {
     data = FilmDirectData();
 
-    if (!valid_ || !reconstructor_ || !scene_illuminant_ || !negative_stock_ || !negative_dye_model_
-        || !negative_density_calibration_ || !print_stock_ || !print_processor_ || !viewer_) {
+    if (!valid_ || !reconstructor_ || !scene_illuminant_ || !negative_stock_
+        || (!monochrome_ && (!negative_dye_model_ || !negative_density_calibration_
+                             || !print_stock_ || !print_processor_ || !viewer_))) {
         return false;
     }
 
@@ -556,6 +633,70 @@ FilmPipeline::direct_data(FilmDirectData& data) const
     data.spectral_count = static_cast<std::uint32_t>(
         std::floor((settings_.wavelength_max_nm - settings_.wavelength_min_nm) / settings_.wavelength_step_nm + 0.5f)
         + 1.0f);
+
+    if (monochrome_) {
+        const auto& sensitivity = negative_stock_->sensitivity();
+        const SampledCurve illumination = scene_illuminant_->curve();
+        for (std::uint32_t i = 0; i < data.spectral_count; ++i) {
+            const float wavelength = data.wavelength_min_nm + i * data.wavelength_step_nm;
+            const float log_sensitivity = sensitivity.red_sensitive_log.sample(wavelength, -20.0f);
+            const float weight = illumination.sample(wavelength, 0.0f)
+                                 * std::pow(10.0f, log_sensitivity) * data.wavelength_step_nm;
+            data.negative_exposure_samples.insert(data.negative_exposure_samples.end(),
+                                                  { wavelength, weight, weight, weight });
+        }
+        const std::size_t spectral_values = static_cast<std::size_t>(data.spectral_count) * 4u;
+        data.negative_density_samples.assign(spectral_values, 0.0f);
+        data.status_m_samples.assign(spectral_values, 0.0f);
+        data.print_exposure_samples.assign(spectral_values, 0.0f);
+        data.print_density_samples.assign(spectral_values, 0.0f);
+        data.viewer_ap0_samples.assign(spectral_values, 0.0f);
+        const SampledCurve& curve = negative_stock_->characteristic().red_density;
+        for (std::size_t i = 0; i < curve.x.size(); ++i) {
+            data.characteristic_points.push_back(curve.x[i]);
+            data.characteristic_points.push_back(curve.y[i]);
+        }
+        for (auto& characteristic : data.negative_characteristic)
+            characteristic = { 0u, static_cast<std::uint32_t>(curve.x.size()) };
+        if (monochrome_print_model_) {
+            const SampledCurve& print_curve = monochrome_print_model_->characteristic();
+            const std::uint32_t offset = static_cast<std::uint32_t>(data.characteristic_points.size() / 2u);
+            for (std::size_t i = 0; i < print_curve.x.size(); ++i) {
+                data.characteristic_points.push_back(print_curve.x[i]);
+                data.characteristic_points.push_back(print_curve.y[i]);
+            }
+            for (auto& characteristic : data.print_characteristic)
+                characteristic = { offset, static_cast<std::uint32_t>(print_curve.x.size()) };
+            data.print_target_log_exposure = { { monochrome_print_model_->reference_log_exposure(), 0.0f, 0.0f } };
+            data.calibration_minimum_status_m = { { monochrome_print_model_->minimum_density(), 0.0f, 0.0f } };
+        } else {
+            for (auto& characteristic : data.print_characteristic)
+                characteristic = data.negative_characteristic[0];
+        }
+        constexpr int granularity_samples = 256;
+        for (int i = 0; i < granularity_samples; ++i) {
+            const float density = data.granularity_density_min
+                                  + (data.granularity_density_max - data.granularity_density_min)
+                                        * i / (granularity_samples - 1.0f);
+            const FilmDensity coordinate { density, density, density };
+            const float sigma = granularity_model_->negative_sigma(coordinate).red;
+            data.negative_granularity_samples.insert(data.negative_granularity_samples.end(),
+                                                     { sigma, sigma, sigma, 0.0f });
+            const float print_sigma = monochrome_print_model_
+                                          ? granularity_model_->print_sigma(coordinate).red : 0.0f;
+            data.print_granularity_samples.insert(data.print_granularity_samples.end(),
+                                                  { print_sigma, print_sigma, print_sigma, 0.0f });
+        }
+        data.reference_negative_exposure = { { reference_negative_exposure_.red,
+                                               reference_negative_exposure_.green,
+                                               reference_negative_exposure_.blue } };
+        data.reference_negative_density = { { reference_negative_density_.red,
+                                              reference_negative_density_.green,
+                                              reference_negative_density_.blue } };
+        data.minimum_negative_coordinate = { { monochrome_minimum_density_, monochrome_minimum_density_,
+                                                monochrome_minimum_density_ } };
+        return data.valid();
+    }
 
     const auto sample_log_linear = [](const SampledCurve& curve, float wavelength) {
         if (!curve.valid() || wavelength < curve.x.front() || wavelength > curve.x.back()) {

@@ -265,24 +265,12 @@ initialize_dye_model(
 {
     namespace fs = std::filesystem;
 
-    std::string negative_directory;
-    std::string negative_prefix;
-
-    if (stock == "verita-200d") {
-        negative_directory =
-            "profiles/verita_200d";
-        negative_prefix =
-            "kodak_verita_200d";
-    }
-    else if (stock == "kodak-50d") {
-        negative_directory =
-            "profiles/kodak_50d";
-        negative_prefix =
-            "kodak_50d";
-    }
-    else {
+    const auto* profile = NegativeProfileCatalog::find(stock);
+    if (!profile) {
         return false;
     }
+    const std::string& negative_directory = profile->resource_directory;
+    const std::string& negative_prefix = profile->resource_prefix;
 
     const fs::path root(
         settings.resources_directory);
@@ -325,6 +313,8 @@ run_stock(
         FILMVIZ_TEST_RESOURCE_DIR;
     settings.negative_profile =
         stock;
+    settings.negative_zero_stop_log_exposure =
+        NegativeProfileCatalog::find(stock)->zero_stop_log_exposure;
     settings.print_profile =
         "none";
     settings.exposure_stops =
@@ -697,6 +687,12 @@ main()
         run_stock(
             "kodak-50d",
             "Kodak Vision3 50D 5203/7203",
+            output_directory);
+
+    passed &=
+        run_stock(
+            "exr-50d-5245",
+            "Eastman EXR 50D 5245/7245",
             output_directory);
 
     return

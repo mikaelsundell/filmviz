@@ -31,6 +31,94 @@ trace at 5 nm gives yellow/magenta/cyan-forming peaks of 2.677431 at 465 nm,
 2.456505 at 545 nm and 2.410890 at 645 nm respectively. The curve supports and
 wavelength positions are unchanged.
 
+## Eastman Double-X 5222/7222 monochrome profile (Kodak H-1-5222)
+
+The March 2026 Kodak technical sheet provides raster graphs for D-96
+sensitometry, spectral sensitivity, and tungsten-exposure MTF. The checked-in
+script under `working/profile_sources/double_x_5222/` traces the embedded
+raster curves and produces red source overlays for inspection. The selected
+6.5-minute D-96 characteristic has labeled gamma 0.66, within the sheet's
+recommended control-gamma range of 0.65–0.70. The spectral curve is the
+upper D = 0.3 above gross fog criterion. The published EI 200 tungsten / 250
+daylight is a camera rating and is not used as a density calibration.
+The 4-, 5-, 9-, and 12-minute D-96 curves (labeled gamma 0.50, 0.56, 0.84,
+and 1.05) are separate traced development variants, not results of FilmViz's
+generic push/pull slope multiplier. The plotted lines end near log exposure
+-0.4. Above the plotted range,
+the profile CSVs extend the labeled straight-line gamma rather than inventing
+a shoulder or clamping to the last density. This is explicit extrapolation.
+
+This is a single panchromatic silver-image record. The characteristic is
+Status M (blue); the sensitivity criterion and granularity point are labeled
+diffuse visual. No conversion between these densitometric systems is inferred.
+The color negative's three dye basis, Status-M closure, color response,
+and color print stages are inapplicable. A separate monochrome branch develops
+the measured negative curve and maps relative density to a neutral positive
+signal. That mapping is a viewing approximation, not a measured print or
+scanner response. Its zero-stop log exposure (-1.7) remains provisional.
+The direct-positive view removes the measured minimum-density signal before
+placing the zero-stop reference at middle gray. This maps unexposed film to
+black instead of retaining a raised display floor from negative fog density;
+it does not alter the sensitometric characteristic or emulate print contrast.
+
+The repository's `logctool_LogC3_stepchart_DCI_2K.exr` is a useful end-to-end
+diagnostic, but not a calibrated Double-X scan or print target. Its zero-stop
+patch is encoded LogC3 0.391007 and decodes to AP0 0.180000; the 6.5-minute
+profile produces Status-M density 0.824 and direct-view linear 0.180 (Rec.709
+Gamma 2.4 code value 0.489). At zero exposure compensation, the direct view
+maps the −4-stop patch to black, −3 to code value 0.159, +3 to 0.961, and +4
+to linear 1.398, which clips in the 8-bit preview. The 9-minute curve does not
+remove this display-range limitation. CPU probes and Metal preview samples
+agree at these patches. The chart also contains a continuous gradient below
+the discrete patches; its diagonal waveform trace is expected. These checks
+confirm input decoding and CPU/Metal agreement, not the accuracy of the
+unmeasured density-to-positive view. A reference scan/print response and a
+calibrated zero-stop film exposure are needed before treating its displayed
+contrast or black/white points as a reproduction of Double-X photography.
+
+Only one granularity point is reported: diffuse RMS 14 at net density 1.0 with
+a 48 µm aperture. The flat 0.014-density-unit table is explicitly an
+extrapolation; it does not establish a density-dependent grain law. Spectral
+dye density is absent, so none is invented.
+
+## Eastman EXR 50D 5245/7245 profile (Kodak H-1-5245t)
+
+The May 2003 source PDF was extracted from its vector graph paths rather than
+visually traced pixel by pixel. Its SHA-256 is
+`a9feb879fdbc0953721239bfaa194b41956eb813a9cdf6e38b5ec4912cfa6d71`.
+The extraction scripts, path selections, graph-axis anchors, and instructions
+to draw the generated CSVs back over the source pixels are in
+`working/profile_sources/exr_50d_5245/`. The source PDF is not bundled.
+
+The EXR characteristic graph specifies daylight, 1/50 second, ECN-2, and
+Status-M densities. Its camera-stop axis places zero at approximately −0.7
+log lux-seconds. This is EXR's profile-specific middle-gray exposure anchor;
+the original Verita and Vision3 anchors remain −0.515. The negative records
+map high/mid/low density to B/G/R. The PDF paths only cover approximately
+−6.4..+3.1 camera stops. Runtime curves hold endpoint densities outside the
+drawn domain, which is explicitly an approximation rather than a measured toe
+or shoulder. Source ticks are rounded; FilmViz uses exact `log10(2)` spacing.
+
+The PDF also supplies sensitivity, D-min and midscale neutral spectral dye
+density, negative MTF, and diffuse RMS granularity. The dye plots provide the
+same spectral reference inputs required by `FilmDyeModel`; Kodak's published
+Status-M characteristic densities still pass through `FilmDensityCalibration`.
+Granularity lacks a numbered exposure axis, so the paired density and RMS
+curves use common normalized graph position. The PDF's 48 µm granularity
+aperture and tungsten MTF/granularity illuminant are measurement conditions,
+not user-adjustable profile values.
+
+The CSV-over-PDF overlay agrees visually with the source paths. The focused
+negative-profile test checks the digitized Status-M ramp against `FilmPipeline`
+at −8..+8 stops, including the EXR zero-stop row R/G/B
+`0.896512 / 1.360037 / 1.786172`. The production pipeline test checks
+initialization, finite spectral/print outputs, and monotonic neutral exposure.
+The direct Metal parity test checks EXR at standard settings against CPU
+samples; its maximum AP0 channel difference was 0.00889 in the Release
+diagnostic.
+These are implementation checks, not independent colorimetric validation of
+the publication or a guarantee of per-batch stock matching.
+
 ## Kodak spectral vs sensitometric coordinates
 
 Measured Verita spectral midscale, remeasured with Status M:

@@ -42,6 +42,7 @@
 #include <memory>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #if defined(_WIN32)
@@ -67,6 +68,10 @@ constexpr const char* kParamOutputSpace = "outputColorSpace";
 constexpr const char* kParamOutputTransfer = "outputTransferFunction";
 constexpr const char* kParamNegativeProfile = "negativeProfile";
 constexpr const char* kParamPrintProfile = "printProfile";
+constexpr const char* kParamNegativeStock = "negativeStock";
+constexpr const char* kParamNegativeDevelopment = "negativeDevelopment";
+constexpr const char* kParamPrintStock = "printStock";
+constexpr const char* kParamPrintDevelopment = "printDevelopment";
 constexpr const char* kParamOutputProfile = "outputProfile";
 constexpr const char* kParamExposure = "exposure";
 constexpr const char* kParamNegativeFlash = "negativeFlash";
@@ -176,8 +181,13 @@ struct InstanceData
     std::vector<ColorProfileCatalog::Entry> input_entries;
     std::vector<ColorProfileCatalog::Entry> output_entries;
     bool syncing_color_controls = false;
+    bool syncing_stock_controls = false;
     OfxParamHandle negative = nullptr;
     OfxParamHandle print = nullptr;
+    OfxParamHandle negative_stock = nullptr;
+    OfxParamHandle negative_development = nullptr;
+    OfxParamHandle print_stock = nullptr;
+    OfxParamHandle print_development = nullptr;
     OfxParamHandle output = nullptr;
     OfxParamHandle exposure = nullptr;
     OfxParamHandle negative_flash = nullptr;
@@ -422,6 +432,110 @@ color_controls_changed(OfxImageEffectHandle effect, OfxPropertySetHandle in_args
         gParameterSuite->paramSetValue(profile, selected->profile_index);
     }
     sync_color_controls(*instance, output);
+    return kOfxStatOK;
+}
+
+OfxStatus
+stock_controls_changed(OfxImageEffectHandle effect, const char* name)
+{
+    auto* instance = instance_data(effect);
+    if (!instance || instance->syncing_stock_controls || !name) return kOfxStatReplyDefault;
+    const bool negative_changed = std::strcmp(name, kParamNegativeProfile) == 0
+        || std::strcmp(name, kParamNegativeStock) == 0
+        || std::strcmp(name, kParamNegativeDevelopment) == 0;
+    const bool print_changed = std::strcmp(name, kParamPrintProfile) == 0
+        || std::strcmp(name, kParamPrintStock) == 0
+        || std::strcmp(name, kParamPrintDevelopment) == 0;
+    if (!negative_changed && !print_changed)
+        return kOfxStatReplyDefault;
+    instance->syncing_stock_controls = true;
+    const auto& negatives = NegativeProfileCatalog::profiles();
+    const auto& prints = PrintProfileCatalog::profiles();
+    const auto negative_index = [&](const char* identifier) {
+        for (std::size_t i = 0; i < negatives.size(); ++i)
+            if (negatives[i].identifier == identifier) return static_cast<int>(i);
+        return 0;
+    };
+    const auto print_index = [&](const char* identifier) {
+        for (std::size_t i = 0; i < prints.size(); ++i)
+            if (prints[i].identifier == identifier) return static_cast<int>(i);
+        return 0;
+    };
+    int negative = 0, print = 0;
+    if (gParameterSuite->paramGetValue(instance->negative, &negative) != kOfxStatOK
+        || gParameterSuite->paramGetValue(instance->print, &print) != kOfxStatOK) {
+        instance->syncing_stock_controls = false;
+        return kOfxStatReplyDefault;
+    }
+    if (negative < 0 || negative >= static_cast<int>(negatives.size())
+        || print < 0 || print >= static_cast<int>(prints.size())) {
+        instance->syncing_stock_controls = false;
+        return kOfxStatReplyDefault;
+    }
+    if (std::strcmp(name, kParamNegativeStock) == 0
+        || std::strcmp(name, kParamNegativeDevelopment) == 0) {
+        int stock = 0, development = 2;
+        gParameterSuite->paramGetValue(instance->negative_stock, &stock);
+        gParameterSuite->paramGetValue(instance->negative_development, &development);
+        const char* ids[] = { "double-x-5222-d96-4m", "double-x-5222-d96-5m",
+                              "double-x-5222", "double-x-5222-d96-9m", "double-x-5222-d96-12m" };
+        negative = stock == 3 ? negative_index(ids[std::max(0, std::min(4, development))])
+                              : std::max(0, std::min(2, stock));
+        gParameterSuite->paramSetValue(instance->negative, negative);
+    } else if (std::strcmp(name, kParamPrintStock) == 0
+               || std::strcmp(name, kParamPrintDevelopment) == 0) {
+        int stock = 0, development = 2;
+        gParameterSuite->paramGetValue(instance->print_stock, &stock);
+        gParameterSuite->paramGetValue(instance->print_development, &development);
+        const char* ids[] = { "kodak-2302-d97-2m", "kodak-2302-d97-3_5m",
+                              "kodak-2302", "kodak-2302-d97-7m", "kodak-2302-d97-9m" };
+        print = stock == 1 ? print_index(ids[std::max(0, std::min(4, development))]) : 0;
+        gParameterSuite->paramSetValue(instance->print, print);
+    }
+    if (negatives[negative].monochrome != prints[print].monochrome) {
+        if (negative_changed) {
+            for (std::size_t i = 0; i < prints.size(); ++i) {
+                if (prints[i].monochrome == negatives[negative].monochrome) {
+                    print = static_cast<int>(i);
+                    gParameterSuite->paramSetValue(instance->print, print);
+                    break;
+                }
+            }
+        } else {
+            for (std::size_t i = 0; i < negatives.size(); ++i) {
+                if (negatives[i].monochrome == prints[print].monochrome) {
+                    negative = static_cast<int>(i);
+                    gParameterSuite->paramSetValue(instance->negative, negative);
+                    break;
+                }
+            }
+        }
+    }
+    const std::string& negative_id = negatives[negative].identifier;
+    const std::string& print_id = prints[print].identifier;
+    int negative_stock = negative < 3 ? negative : 3;
+    int negative_development = 2;
+    if (negative_id == "double-x-5222-d96-4m") negative_development = 0;
+    else if (negative_id == "double-x-5222-d96-5m") negative_development = 1;
+    else if (negative_id == "double-x-5222-d96-9m") negative_development = 3;
+    else if (negative_id == "double-x-5222-d96-12m") negative_development = 4;
+    int print_stock = print == 0 ? 0 : 1;
+    int print_development = 2;
+    if (print_id == "kodak-2302-d97-2m") print_development = 0;
+    else if (print_id == "kodak-2302-d97-3_5m") print_development = 1;
+    else if (print_id == "kodak-2302-d97-7m") print_development = 3;
+    else if (print_id == "kodak-2302-d97-9m") print_development = 4;
+    gParameterSuite->paramSetValue(instance->negative_stock, negative_stock);
+    gParameterSuite->paramSetValue(instance->negative_development, negative_development);
+    gParameterSuite->paramSetValue(instance->print_stock, print_stock);
+    gParameterSuite->paramSetValue(instance->print_development, print_development);
+    for (const auto& control : { std::pair<OfxParamHandle, bool>{ instance->negative_development, negative_stock == 3 },
+                                 { instance->print_development, print_stock == 1 } }) {
+        OfxPropertySetHandle properties = nullptr;
+        if (gParameterSuite->paramGetPropertySet(control.first, &properties) == kOfxStatOK && properties)
+            gPropertySuite->propSetInt(properties, kOfxParamPropEnabled, 0, control.second ? 1 : 0);
+    }
+    instance->syncing_stock_controls = false;
     return kOfxStatOK;
 }
 
@@ -698,6 +812,10 @@ create_instance(
         && fetch_param(parameter_set, kParamOutputTransfer, instance->output_transfer)
         && fetch_param(parameter_set, kParamNegativeProfile, instance->negative)
         && fetch_param(parameter_set, kParamPrintProfile, instance->print)
+        && fetch_param(parameter_set, kParamNegativeStock, instance->negative_stock)
+        && fetch_param(parameter_set, kParamNegativeDevelopment, instance->negative_development)
+        && fetch_param(parameter_set, kParamPrintStock, instance->print_stock)
+        && fetch_param(parameter_set, kParamPrintDevelopment, instance->print_development)
         && fetch_param(parameter_set, kParamOutputProfile, instance->output)
         && fetch_param(parameter_set, kParamExposure, instance->exposure)
         && fetch_param(parameter_set, kParamNegativeFlash, instance->negative_flash)
@@ -787,6 +905,8 @@ create_instance(
         kOfxPropInstanceData,
         0,
         instance.release());
+
+    stock_controls_changed(effect, kParamNegativeProfile);
 
     {
         std::ostringstream stream;
@@ -1172,10 +1292,13 @@ define_choice_parameter(
             options[i]);
     }
 
-    if (std::strcmp(name, kParamInputProfile) == 0 || std::strcmp(name, kParamOutputProfile) == 0) {
+    if (std::strcmp(name, kParamInputProfile) == 0 || std::strcmp(name, kParamOutputProfile) == 0
+        || std::strcmp(name, kParamNegativeProfile) == 0 || std::strcmp(name, kParamPrintProfile) == 0) {
         gPropertySuite->propSetInt(properties, kOfxParamPropSecret, 0, 1);
     } else if (std::strcmp(name, kParamInputSpace) == 0 || std::strcmp(name, kParamInputTransfer) == 0
-        || std::strcmp(name, kParamOutputSpace) == 0 || std::strcmp(name, kParamOutputTransfer) == 0) {
+        || std::strcmp(name, kParamOutputSpace) == 0 || std::strcmp(name, kParamOutputTransfer) == 0
+        || std::strcmp(name, kParamNegativeStock) == 0 || std::strcmp(name, kParamNegativeDevelopment) == 0
+        || std::strcmp(name, kParamPrintStock) == 0 || std::strcmp(name, kParamPrintDevelopment) == 0) {
         gPropertySuite->propSetInt(properties, kOfxParamPropAnimates, 0, 0);
         gPropertySuite->propSetInt(properties, kOfxParamPropPersistant, 0, 0);
         gPropertySuite->propSetInt(properties, kOfxParamPropEvaluateOnChange, 0, 0);
@@ -1452,6 +1575,16 @@ describe_in_context(
         print_options.push_back(profile.display_name.c_str());
     }
 
+    const char* negative_stock_options[] = { "Kodak Verita 200D 5206/7206",
+        "Kodak Vision3 50D 5203/7203", "Eastman EXR 50D 5245/7245",
+        "Eastman Double-X 5222/7222" };
+    const char* negative_development_options[] = { "D-96 4 min", "D-96 5 min",
+        "D-96 6.5 min", "D-96 9 min", "D-96 12 min" };
+    const char* print_stock_options[] = { "Kodak Vision 2383/3383",
+        "Kodak B&W Print 2302/3302" };
+    const char* print_development_options[] = { "D-97 2 min", "D-97 3.5 min",
+        "D-97 5 min", "D-97 7 min", "D-97 9 min" };
+
     const auto& supported_formats =
         FilmFormatCatalog::formats();
     std::vector<const char*> format_options;
@@ -1483,11 +1616,15 @@ describe_in_context(
         || !define_choice_parameter(parameter_set, kParamInputProfile, "Input profile", input_profiles.data(), static_cast<int>(input_profiles.size()), 0, kGroupSetup)
         || !define_color_selectors(parameter_set, false)
         || !define_choice_parameter(parameter_set, kParamNegativeProfile, "Stock", negative_options.data(), static_cast<int>(negative_options.size()), 0, kGroupNegative)
+        || !define_choice_parameter(parameter_set, kParamNegativeStock, "Stock", negative_stock_options, 4, 0, kGroupNegative)
+        || !define_choice_parameter(parameter_set, kParamNegativeDevelopment, "Development", negative_development_options, 5, 2, kGroupNegative)
         || !define_double_parameter(parameter_set, kParamExposure, "Exposure", 0.0, -8.0, 8.0, kGroupNegative)
         || !define_double_parameter(parameter_set, kParamNegativeFlash, "Flash (%)", 0.0, 0.0, 25.0, kGroupNegative)
         || !define_double_parameter(parameter_set, kParamPushPull, "Push / Pull", 0.0, -3.0, 3.0, kGroupNegative)
         || !define_double_parameter(parameter_set, kParamNegativeBleachBypass, "Bleach Bypass", 0.0, 0.0, 1.0, kGroupNegative)
         || !define_choice_parameter(parameter_set, kParamPrintProfile, "Stock", print_options.data(), static_cast<int>(print_options.size()), 0, kGroupPrint)
+        || !define_choice_parameter(parameter_set, kParamPrintStock, "Stock", print_stock_options, 2, 0, kGroupPrint)
+        || !define_choice_parameter(parameter_set, kParamPrintDevelopment, "Development", print_development_options, 5, 2, kGroupPrint)
         || !define_double_parameter(parameter_set, kParamPrintFlash, "Flash (%)", 0.0, 0.0, 25.0, kGroupPrint)
         || !define_double_parameter(parameter_set, kParamPrintBleachBypass, "Bleach Bypass", 0.0, 0.0, 1.0, kGroupPrint)
         || !define_double_parameter(parameter_set, kParamPrinterLightRed, "Printer Light Red", 25.0, 0.0, 50.0, kGroupPrint)
@@ -2045,6 +2182,8 @@ try {
             return open_about_link(effect, in_args, kProjectUrl);
         if (parameter && std::strcmp(parameter, kParamReportIssue) == 0)
             return open_about_link(effect, in_args, kIssuesUrl);
+        const OfxStatus stock_status = stock_controls_changed(effect, parameter);
+        if (stock_status != kOfxStatReplyDefault) return stock_status;
         return color_controls_changed(effect, in_args);
     }
 

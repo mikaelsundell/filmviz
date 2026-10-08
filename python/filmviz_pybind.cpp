@@ -63,16 +63,19 @@ validate_stock_profiles(
     const std::string& negative,
     const std::string& print)
 {
-    if (!NegativeProfileCatalog::find(negative)) {
+    const auto* negative_profile = NegativeProfileCatalog::find(negative);
+    if (!negative_profile) {
         throw std::invalid_argument(
             "unknown negative profile: " + negative);
     }
 
-    if (!PrintProfileCatalog::find(print)
-        && print != "none") {
+    const auto* print_profile = PrintProfileCatalog::find(print);
+    if (!print_profile && print != "none") {
         throw std::invalid_argument(
             "unknown print profile: " + print);
     }
+    if (print_profile && negative_profile->monochrome != print_profile->monochrome)
+        throw std::invalid_argument("negative and print must both be colour or both be black and white");
 }
 
 FilmColorResponse::Tuning
@@ -1170,6 +1173,11 @@ PYBIND11_MODULE(filmviz_python, module)
                 detail["display_name"] = profile.display_name;
                 detail["resource_directory"] = profile.resource_directory;
                 detail["resource_prefix"] = profile.resource_prefix;
+                detail["zero_stop_log_exposure"] = profile.zero_stop_log_exposure;
+                detail["monochrome"] = profile.monochrome;
+                detail["characteristic_filename"] = profile.characteristic_filename.empty()
+                    ? profile.resource_prefix + "_sensitometric_curves.csv"
+                    : profile.characteristic_filename;
                 negative_details.append(detail);
             }
 
@@ -1194,6 +1202,7 @@ PYBIND11_MODULE(filmviz_python, module)
                 detail["mtf_filename"] = profile.mtf_filename;
                 detail["granularity_filename"] =
                     profile.granularity_filename;
+                detail["monochrome"] = profile.monochrome;
                 print_details.append(detail);
             }
 

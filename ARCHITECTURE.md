@@ -13,7 +13,7 @@ Three density domains must be kept distinct:
 
 1. **Scene/log exposure** — physical negative exposure and the x-axis of the
    characteristic curves.
-2. **Published sensitometric density** — Kodak Verita R/G/B characteristic
+2. **Published sensitometric density** — each negative's R/G/B characteristic
    curves, interpreted as ISO Status-M measurements.
 3. **Spectral-model coordinates** — the internal coefficients consumed by
    `FilmDyeModel` to synthesize wavelength-dependent optical density.
@@ -42,17 +42,27 @@ different metamer.
 
 ### `NegativeProfileCatalog`
 
-Owns the canonical identifiers, display names and resource locations for every
+Owns the canonical identifiers, display names, zero-stop log exposure anchors,
+monochrome flags, and resource locations for every
 camera-negative profile supported by `FilmPipeline`. CLI, Python and OpenFX
 adapters read this catalog rather than maintaining interface-specific stock
 names. It contains profile metadata only; loading and spectral processing stay
 within their existing model classes.
 
+Double-X is a single-record monochrome exception to the color path below.
+It uses the same spectral scene exposure and its measured Status M (blue)
+characteristic, then subtracts the minimum-density signal and maps the
+reference density to middle gray in a neutral positive view.
+It does not instantiate the three-dye spectral basis, Status-M closure, or
+print processor. Direct GPU data marks this branch explicitly, so OFX and
+Python follow the same interpretation. The positive mapping is a viewing
+approximation; no black-and-white print stock has been measured.
+
 ### `FilmProcessor`
 
 Integrates the illuminated scene spectrum against the negative stock's measured
-spectral sensitivities and evaluates the characteristic curves. For Verita,
-the returned `FilmDensity` is a Status-M sensitometric coordinate.
+spectral sensitivities and evaluates the characteristic curves. The returned
+`FilmDensity` is a Status-M sensitometric coordinate.
 
 ### `FilmDyeModel`
 

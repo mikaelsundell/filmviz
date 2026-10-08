@@ -2,6 +2,7 @@
 // Copyright (c) 2025 - present Mikael Sundell.
 
 #include "filmpipeline.h"
+#include "spatialresponsemodel.h"
 #include "test_common.h"
 
 #include <algorithm>
@@ -234,6 +235,15 @@ run_profile(
         profile_id
             + " sensitometric CSV loads");
 
+    SpatialResponseModel spatial;
+    const std::string negative_mtf = std::string(FILMVIZ_TEST_RESOURCE_DIR)
+        + "/profiles/" + directory + "/" + prefix
+        + "_modulation_transfer_function_curves.csv";
+    const std::string print_mtf = std::string(FILMVIZ_TEST_RESOURCE_DIR)
+        + "/profiles/kodak_2383/kodak_2383_modulation_transfer_function_curves.csv";
+    passed &= test::check(spatial.load(negative_mtf, print_mtf),
+                          profile_id + " measured MTF loads for image rendering");
+
     if (!passed) {
         return false;
     }
@@ -241,8 +251,8 @@ run_profile(
     constexpr double log10_two =
         0.3010299956639812;
 
-    constexpr double zero_stop_log_exposure =
-        -0.515;
+    const double zero_stop_log_exposure =
+        NegativeProfileCatalog::find(profile_id)->zero_stop_log_exposure;
 
     std::cout
         << "\n"
@@ -376,6 +386,12 @@ main()
             "kodak-50d",
             "kodak_50d",
             "kodak_50d");
+
+    passed &=
+        run_profile(
+            "exr-50d-5245",
+            "exr_50d_5245",
+            "eastman_exr_50d_5245");
 
     return
         test::finish(

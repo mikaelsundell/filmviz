@@ -13,6 +13,7 @@
 class GranularityModel {
 public:
     bool load(const std::string& negative_filename, const std::string& print_filename);
+    bool load_negative_only(const std::string& negative_filename);
 
     bool valid() const;
 

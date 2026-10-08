@@ -436,6 +436,12 @@ public:
                 const float minor_blur = blur * (1.0f - 0.25f * f)
                     * (1.0f - 0.8f * settings.oval)
                     * (1.0f - 0.75f * std::abs(settings.swirl) * f);
+                // The base falloff is deliberately gentle through the
+                // mid-field. Extend only the swirled major axis there so its
+                // tangential shape reads before the extreme corners; the
+                // center and the configured corner radius stay unchanged.
+                const float major_blur = blur
+                    * (1.0f + 2.0f * std::abs(settings.swirl) * (1.0f - f));
                 // Reach deeper into the image while retaining the requested
                 // stop value at the corners and a smooth neutral center.
                 const float vignette_field = f * (1.5f - 0.5f * f);
@@ -449,7 +455,7 @@ public:
                     float value = displacement == 0.0f && settings.distortion == 0.0f
                         ? pixels[index + channel] : sample(sx, sy, channel);
                     if (blur > 0.0f) {
-                        const float mx = major_x * blur, my = major_y * blur;
+                        const float mx = major_x * major_blur, my = major_y * major_blur;
                         const float nx = minor_x * minor_blur, ny = minor_y * minor_blur;
                         // A rotated 3x3 binomial PSF has a continuous core
                         // and directional loss of fine detail. Positive taps
