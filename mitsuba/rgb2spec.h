@@ -38,8 +38,9 @@ void rgb2spec_free(RGB2Spec *model);
 /// Convert an RGB value into a RGB2Spec coefficient representation
 void rgb2spec_fetch(RGB2Spec *model, float rgb[3], float out[RGB2SPEC_N_COEFFS]);
 
-/// Like rgb2spec_fetch(), but performs one Levenberg-Marquardt step to refine
-/// the solution and mitigate interpolation error. ~16 times slower.
+/// Like rgb2spec_fetch(), with one bounded, column-scaled LM refinement.
+/// The published FP32 packet must improve the forward objective. Analytic
+/// neutrals and lookup packets without a reliable improvement are preserved.
 void rgb2spec_fetch_opt(RGB2Spec *model, float rgb[3], float out[RGB2SPEC_N_COEFFS]);
 
 /// Evaluate the model for a given wavelength

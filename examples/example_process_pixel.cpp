@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// Copyright (c) 2025 - present Mikael Sundell.
+// Copyright (c) 2025 - present Mikael Sundell
+// https://github.com/mikaelsundell/filmviz
 
 #include "filmpipeline.h"
 #include "inputtransform.h"
@@ -12,43 +13,21 @@
 namespace {
 
 void
-print_density(
-    const char* label,
-    const FilmDensity& density)
+print_density(const char* label, const FilmDensity& density)
 {
-    std::cout
-        << label
-        << " = ("
-        << density.red
-        << ", "
-        << density.green
-        << ", "
-        << density.blue
-        << ")\n";
+    std::cout << label << " = (" << density.red << ", " << density.green << ", " << density.blue << ")\n";
 }
 
 void
-print_rgb(
-    const char* label,
-    const std::array<float, 3>& rgb)
+print_rgb(const char* label, const std::array<float, 3>& rgb)
 {
-    std::cout
-        << label
-        << " = ("
-        << rgb[0]
-        << ", "
-        << rgb[1]
-        << ", "
-        << rgb[2]
-        << ")\n";
+    std::cout << label << " = (" << rgb[0] << ", " << rgb[1] << ", " << rgb[2] << ")\n";
 }
 
-} // namespace
+}  // namespace
 
 int
-main(
-    int argc,
-    const char* argv[])
+main(int argc, const char* argv[])
 {
     FilmPipeline::Settings settings;
 
@@ -66,52 +45,37 @@ main(
 
     FilmPipeline pipeline;
 
-    if (!pipeline.initialize(
-            settings)) {
-
-        std::cerr
-            << "Could not initialize FilmViz: "
-            << pipeline.error()
-            << "\n";
+    if (!pipeline.initialize(settings)) {
+        std::cerr << "Could not initialize FilmViz: " << pipeline.error() << "\n";
 
         return EXIT_FAILURE;
     }
 
-    const InputTransform input(
-        InputTransform::Encoding::AWG3_LogC3_EI800);
+    const InputTransform input(InputTransform::Encoding::AWG3_LogC3_EI800);
 
-    const std::array<float, 3> encoded = {{
-        0.49f,
-        0.44f,
-        0.42f
-    }};
+    const std::array<float, 3> encoded = { { 0.49f, 0.44f, 0.42f } };
 
-    const std::array<float, 3> ap0 =
-        input.to_ap0(
-            encoded);
+    const std::array<float, 3> ap0 = input.to_ap0(encoded);
 
-    const FilmPipeline::Result result =
-        pipeline.process(
-            ap0);
+    const FilmPipeline::Result result = pipeline.process(ap0);
 
     if (!result.valid) {
         std::cerr << "The spectral pipeline did not produce a valid result.\n";
+
         return EXIT_FAILURE;
     }
 
     std::cout << std::setprecision(8);
+
     print_rgb("input AP0", ap0);
     print_density("negative Status-M", result.negative_status_m_density);
     print_density("negative spectral coordinates", result.calibrated_negative_density);
     print_density("print records", result.print_density);
-    std::cout
-        << "negative/print bleach bypass = "
-        << settings.negative_bleach_bypass << " / "
-        << settings.print_bleach_bypass << "\n"
-        << "printer lights R/G/B = "
-        << settings.printer_light_red << " / "
-        << settings.printer_light_green << " / "
-        << settings.printer_light_blue << "\n";
+    std::cout << "negative/print bleach bypass = " << settings.negative_bleach_bypass << " / "
+              << settings.print_bleach_bypass << "\n"
+              << "printer lights R/G/B = " << settings.printer_light_red << " / " << settings.printer_light_green
+              << " / " << settings.printer_light_blue << "\n";
+
     print_rgb("viewed print AP0", result.ap0);
     print_rgb("Rec.709/Gamma 2.4 preview", result.rec709_gamma24);
 

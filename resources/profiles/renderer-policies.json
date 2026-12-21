@@ -1,0 +1,549 @@
+{
+  "version": 1,
+  "notes": "Consumer calibration and compatibility aliases, not measured source data. Selector indices preserve saved OFX projects; append new indices, never reorder them. Unlisted stock variants remain inspectable without inventing calibration.",
+  "defaults": {
+    "allow_draft": true,
+    "preserve_native_density_support": true
+  },
+  "policies": [
+    {
+      "stock": "verita200d5206",
+      "variant": "standard-negative",
+      "identifier": "verita-200d",
+      "selector_index": 0,
+      "zero_stop_log_exposure": -0.515,
+      "allow_relative_sensitivity": true,
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "kodak-50d",
+      "variant": "standard",
+      "identifier": "kodak-50d",
+      "selector_index": 1,
+      "zero_stop_log_exposure": -0.515,
+      "stop_zero_log_exposure": -0.515,
+      "log_exposure_per_stop": 0.3,
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "exr-50d-5245",
+      "variant": "standard",
+      "identifier": "exr-50d-5245",
+      "selector_index": 2,
+      "zero_stop_log_exposure": -0.7,
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "double-x-5222",
+      "variant": "d96-6p5m",
+      "identifier": "double-x-5222",
+      "selector_index": 3,
+      "zero_stop_log_exposure": -1.7,
+      "sensitivity_variant": "recommended_control",
+      "sensitivity_role": "sensitivity_dmin_0p3",
+      "effects_variant": "recommended_control",
+      "granularity_variant": "d96-4m",
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Single-record monochrome processing is used. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "double-x-5222",
+      "variant": "d96-9m",
+      "identifier": "double-x-5222-d96-9m",
+      "selector_index": 4,
+      "zero_stop_log_exposure": -1.7,
+      "sensitivity_variant": "recommended_control",
+      "sensitivity_role": "sensitivity_dmin_0p3",
+      "effects_variant": "recommended_control",
+      "granularity_variant": "d96-4m",
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Single-record monochrome processing is used. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "double-x-5222",
+      "variant": "d96-4m",
+      "identifier": "double-x-5222-d96-4m",
+      "selector_index": 5,
+      "zero_stop_log_exposure": -1.7,
+      "sensitivity_variant": "recommended_control",
+      "sensitivity_role": "sensitivity_dmin_0p3",
+      "effects_variant": "recommended_control",
+      "granularity_variant": "d96-4m",
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Single-record monochrome processing is used. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "double-x-5222",
+      "variant": "d96-5m",
+      "identifier": "double-x-5222-d96-5m",
+      "selector_index": 6,
+      "zero_stop_log_exposure": -1.7,
+      "sensitivity_variant": "recommended_control",
+      "sensitivity_role": "sensitivity_dmin_0p3",
+      "effects_variant": "recommended_control",
+      "granularity_variant": "d96-4m",
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Single-record monochrome processing is used. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "double-x-5222",
+      "variant": "d96-12m",
+      "identifier": "double-x-5222-d96-12m",
+      "selector_index": 7,
+      "zero_stop_log_exposure": -1.7,
+      "sensitivity_variant": "recommended_control",
+      "sensitivity_role": "sensitivity_dmin_0p3",
+      "effects_variant": "recommended_control",
+      "granularity_variant": "d96-4m",
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Single-record monochrome processing is used. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "kodak-2383",
+      "variant": "standard",
+      "identifier": "kodak-2383",
+      "selector_index": 0,
+      "print_density_amplitudes": [
+        1.10093,
+        1.0965,
+        1.14626
+      ],
+      "approximation": "Print rendering from the packaged characteristic and density data, using the configured illuminant and viewing model. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "kodak-2302",
+      "variant": "d97-5m",
+      "identifier": "kodak-2302",
+      "selector_index": 1,
+      "effects_variant": "d97-3p5m",
+      "approximation": "Print rendering from the packaged characteristic and density data, using the configured illuminant and viewing model. Single-record monochrome processing is used. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "kodak-2302",
+      "variant": "d97-2m",
+      "identifier": "kodak-2302-d97-2m",
+      "selector_index": 2,
+      "effects_variant": "d97-3p5m",
+      "approximation": "Print rendering from the packaged characteristic and density data, using the configured illuminant and viewing model. Single-record monochrome processing is used. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "kodak-2302",
+      "variant": "d97-3p5m",
+      "identifier": "kodak-2302-d97-3_5m",
+      "selector_index": 3,
+      "effects_variant": "d97-3p5m",
+      "approximation": "Print rendering from the packaged characteristic and density data, using the configured illuminant and viewing model. Single-record monochrome processing is used. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "kodak-2302",
+      "variant": "d97-7m",
+      "identifier": "kodak-2302-d97-7m",
+      "selector_index": 4,
+      "effects_variant": "d97-3p5m",
+      "approximation": "Print rendering from the packaged characteristic and density data, using the configured illuminant and viewing model. Single-record monochrome processing is used. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "kodak-2302",
+      "variant": "d97-9m",
+      "identifier": "kodak-2302-d97-9m",
+      "selector_index": 5,
+      "effects_variant": "d97-3p5m",
+      "approximation": "Print rendering from the packaged characteristic and density data, using the configured illuminant and viewing model. Single-record monochrome processing is used. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "exr100t",
+      "variant": "standard",
+      "identifier": "exr100t",
+      "selector_index": 8,
+      "zero_stop_log_exposure": -1.0,
+      "reference_evidence": {
+        "source": "H-1-7248",
+        "page": 3,
+        "observation": "Normal camera stop N aligns with upper log exposure -1.0; see native characteristic group notes."
+      },
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "exr200t",
+      "variant": "standard",
+      "identifier": "exr200t",
+      "selector_index": 9,
+      "zero_stop_log_exposure": -1.3,
+      "reference_evidence": {
+        "source": "H-1-5293t",
+        "page": 3,
+        "normal_mark_pdf_x": 179.0234375,
+        "log_exposure_marks": [
+          [
+            126.8,
+            -3
+          ],
+          [
+            157.5,
+            -2
+          ],
+          [
+            188.2,
+            -1
+          ],
+          [
+            218.9,
+            0
+          ],
+          [
+            249.6,
+            1
+          ]
+        ],
+        "mapped_normal_log_exposure": -1.298910830618891,
+        "renderer_anchor_rounding": "-1.30 at chart precision; source mark registration uncertainty approximately 0.003 logE"
+      },
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "kodak-200t",
+      "variant": "standard",
+      "identifier": "kodak-200t",
+      "selector_index": 10,
+      "exposure_coordinate": "relative_camera_stops",
+      "allow_relative_sensitivity": true,
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "kodak-250d",
+      "variant": "standard",
+      "identifier": "kodak-250d",
+      "selector_index": 11,
+      "exposure_coordinate": "relative_camera_stops",
+      "allow_relative_sensitivity": true,
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "kodak-500t",
+      "variant": "standard",
+      "identifier": "kodak-500t",
+      "selector_index": 12,
+      "exposure_coordinate": "relative_camera_stops",
+      "allow_relative_sensitivity": true,
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "kodak500t5230",
+      "variant": "standard-negative",
+      "identifier": "kodak500t5230",
+      "selector_index": 13,
+      "exposure_coordinate": "relative_camera_stops",
+      "allow_relative_sensitivity": true,
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "vision250d5246",
+      "variant": "standard-negative",
+      "identifier": "vision250d5246",
+      "selector_index": 14,
+      "exposure_coordinate": "relative_camera_stops",
+      "allow_relative_sensitivity": true,
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "exr500t",
+      "variant": "standard",
+      "identifier": "exr500t",
+      "selector_index": 15,
+      "exposure_coordinate": "source_midscale_reference",
+      "allow_relative_sensitivity": true,
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "f125",
+      "variant": "standard-negative",
+      "identifier": "f125",
+      "selector_index": 16,
+      "exposure_coordinate": "source_midscale_reference",
+      "allow_relative_sensitivity": true,
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "f250",
+      "variant": "standard-negative",
+      "identifier": "f250",
+      "selector_index": 17,
+      "exposure_coordinate": "source_midscale_reference",
+      "allow_relative_sensitivity": true,
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "f400",
+      "variant": "standard-negative",
+      "identifier": "f400",
+      "selector_index": 18,
+      "exposure_coordinate": "source_midscale_reference",
+      "allow_relative_sensitivity": true,
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "f500",
+      "variant": "standard-negative",
+      "identifier": "f500",
+      "selector_index": 19,
+      "exposure_coordinate": "source_midscale_reference",
+      "allow_relative_sensitivity": true,
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "reala500d",
+      "variant": "standard-negative",
+      "identifier": "reala500d",
+      "selector_index": 20,
+      "exposure_coordinate": "source_midscale_reference",
+      "allow_relative_sensitivity": true,
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "kodak-2393",
+      "variant": "standard",
+      "identifier": "kodak-2393",
+      "selector_index": 6,
+      "print_coordinate_model": "native_status_a_fixed_basis",
+      "approximation": "Print rendering from the packaged characteristic and density data, using the configured illuminant and viewing model. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "exrprint5386",
+      "variant": "standard-print",
+      "identifier": "exrprint5386",
+      "selector_index": 7,
+      "print_coordinate_model": "native_status_a_fixed_basis",
+      "approximation": "Print rendering from the packaged characteristic and density data, using the configured illuminant and viewing model. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "ekt100d5285",
+      "variant": "standard-reversal",
+      "identifier": "ekt100d5285",
+      "selector_index": 21,
+      "camera_process": "color_reversal",
+      "exposure_coordinate": "relative_camera_stops",
+      "approximation": "Positive-film rendering from the packaged characteristic and spectral data. Fixed-basis and independent-layer assumptions remain approximations. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "kodak-ektachrome-160d-5239-7239",
+      "variant": "standard",
+      "identifier": "kodak-ektachrome-160d-5239-7239",
+      "selector_index": 22,
+      "camera_process": "color_reversal",
+      "exposure_coordinate": "reversal_source_neutral_green",
+      "approximation": "Positive-film rendering from the packaged characteristic and spectral data. Fixed-basis and independent-layer assumptions remain approximations. Exposure uses a relative preview convention, not a physical speed calibration. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "ekt400d2253",
+      "variant": "standard-reversal",
+      "identifier": "ekt400d2253",
+      "selector_index": 23,
+      "camera_process": "color_reversal",
+      "exposure_coordinate": "reversal_source_neutral_green",
+      "approximation": "Positive-film rendering from the packaged characteristic and spectral data. Fixed-basis and independent-layer assumptions remain approximations. Exposure uses a relative preview convention, not a physical speed calibration. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "kodakektachrome64t7280",
+      "variant": "standard-reversal",
+      "identifier": "kodakektachrome64t7280",
+      "selector_index": 24,
+      "camera_process": "color_reversal",
+      "exposure_coordinate": "source_camera_stop_zero",
+      "zero_stop_log_exposure": -0.7997099758680681,
+      "approximation": "Positive-film rendering from the packaged characteristic and spectral data. Fixed-basis and independent-layer assumptions remain approximations. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "kodachrome25d7267",
+      "variant": "standard-reversal",
+      "identifier": "kodachrome25d7267",
+      "selector_index": 25,
+      "camera_process": "color_reversal",
+      "exposure_coordinate": "reversal_source_neutral_green",
+      "reversal_dye_basis": "source_defined_density",
+      "approximation": "Positive-film rendering from the packaged characteristic and spectral data. Fixed-basis and independent-layer assumptions remain approximations. Exposure uses a relative preview convention, not a physical speed calibration. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "plus-x-reversal-7276",
+      "variant": "standard",
+      "identifier": "plus-x-reversal-7276",
+      "selector_index": 26,
+      "camera_process": "monochrome_reversal",
+      "exposure_coordinate": "native_density_reference",
+      "monochrome_reference_density": 1.0,
+      "approximation": "Positive-film rendering from the packaged characteristic and spectral data. Fixed-basis and independent-layer assumptions remain approximations. Single-record monochrome processing is used. Exposure uses a relative preview convention, not a physical speed calibration. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "plusxrev7265",
+      "variant": "standard-reversal",
+      "identifier": "plusxrev7265",
+      "selector_index": 27,
+      "camera_process": "monochrome_reversal",
+      "exposure_coordinate": "native_density_reference",
+      "monochrome_reference_density": 1.0,
+      "approximation": "Positive-film rendering from the packaged characteristic and spectral data. Fixed-basis and independent-layer assumptions remain approximations. Single-record monochrome processing is used. Exposure uses a relative preview convention, not a physical speed calibration. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "trix7266",
+      "variant": "standard-reversal",
+      "identifier": "trix7266",
+      "selector_index": 28,
+      "camera_process": "monochrome_reversal",
+      "exposure_coordinate": "native_density_reference",
+      "monochrome_reference_density": 1.0,
+      "approximation": "Positive-film rendering from the packaged characteristic and spectral data. Fixed-basis and independent-layer assumptions remain approximations. Single-record monochrome processing is used. Exposure uses a relative preview convention, not a physical speed calibration. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "plus-x-5231",
+      "variant": "d96-5m",
+      "identifier": "plus-x-5231",
+      "selector_index": 29,
+      "exposure_coordinate": "native_density_reference",
+      "monochrome_reference_density": 1.0,
+      "monochrome_reference_variant": "d96-5m",
+      "sensitivity_variant": "recommended_control",
+      "sensitivity_role": "sensitivity_dmin_0p3",
+      "effects_variant": "recommended_control",
+      "granularity_variant": "recommended_control",
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Single-record monochrome processing is used. Exposure uses a relative preview convention, not a physical speed calibration. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "plus-x-5231",
+      "variant": "d96-4m",
+      "identifier": "plus-x-5231-d96-4m",
+      "selector_index": 30,
+      "exposure_coordinate": "native_density_reference",
+      "monochrome_reference_density": 1.0,
+      "monochrome_reference_variant": "d96-5m",
+      "sensitivity_variant": "recommended_control",
+      "sensitivity_role": "sensitivity_dmin_0p3",
+      "effects_variant": "recommended_control",
+      "granularity_variant": "recommended_control",
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Single-record monochrome processing is used. Exposure uses a relative preview convention, not a physical speed calibration. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "plus-x-5231",
+      "variant": "d96-6m",
+      "identifier": "plus-x-5231-d96-6m",
+      "selector_index": 31,
+      "exposure_coordinate": "native_density_reference",
+      "monochrome_reference_density": 1.0,
+      "monochrome_reference_variant": "d96-5m",
+      "sensitivity_variant": "recommended_control",
+      "sensitivity_role": "sensitivity_dmin_0p3",
+      "effects_variant": "recommended_control",
+      "granularity_variant": "recommended_control",
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Single-record monochrome processing is used. Exposure uses a relative preview convention, not a physical speed calibration. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "fuji64d",
+      "variant": "standard-negative",
+      "identifier": "fuji64d",
+      "selector_index": 32,
+      "exposure_coordinate": "source_midscale_reference",
+      "allow_relative_sensitivity": true,
+      "source_log_exposure_per_coordinate": 0.017616463649334217,
+      "source_exposure_coordinate_origin": 593.0390014648438,
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "vision320t5277",
+      "variant": "standard-negative",
+      "identifier": "vision320t5277",
+      "selector_index": 33,
+      "exposure_coordinate": "relative_camera_stops",
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "vision500t5263",
+      "variant": "standard-negative",
+      "identifier": "vision500t5263",
+      "selector_index": 34,
+      "exposure_coordinate": "relative_camera_stops",
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "vision500t5279",
+      "variant": "standard-negative",
+      "identifier": "vision500t5279",
+      "selector_index": 35,
+      "zero_stop_log_exposure": -1.7979965599387562,
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "vision_expression500t5284",
+      "variant": "standard-negative",
+      "identifier": "vision_expression500t5284",
+      "selector_index": 36,
+      "characteristic_group": "characteristic_log_exposure",
+      "zero_stop_log_exposure": -1.8,
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "vision2_100t5212",
+      "variant": "standard-negative",
+      "identifier": "vision2_100t5212",
+      "selector_index": 37,
+      "exposure_coordinate": "relative_camera_stops",
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "vision2_200t5217",
+      "variant": "standard-negative",
+      "identifier": "vision2_200t5217",
+      "selector_index": 38,
+      "exposure_coordinate": "relative_camera_stops",
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "vision2_250d5205",
+      "variant": "standard-negative",
+      "identifier": "vision2_250d5205",
+      "selector_index": 39,
+      "exposure_coordinate": "relative_camera_stops",
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "vision2_500t5218",
+      "variant": "standard-negative",
+      "identifier": "vision2_500t5218",
+      "selector_index": 40,
+      "exposure_coordinate": "relative_camera_stops",
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "vision2_500t5260",
+      "variant": "standard-negative",
+      "identifier": "vision2_500t5260",
+      "selector_index": 41,
+      "exposure_coordinate": "relative_camera_stops",
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "vision2_50d5201",
+      "variant": "standard-negative",
+      "identifier": "vision2_50d5201",
+      "selector_index": 42,
+      "exposure_coordinate": "relative_camera_stops",
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "vision2_expression500t5229",
+      "variant": "standard-negative",
+      "identifier": "vision2_expression500t5229",
+      "selector_index": 43,
+      "exposure_coordinate": "relative_camera_stops",
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "vision200t5274",
+      "variant": "standard-negative",
+      "identifier": "vision200t5274",
+      "selector_index": 44,
+      "exposure_coordinate": "relative_camera_stops",
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    },
+    {
+      "stock": "vision800t5289",
+      "variant": "standard-negative",
+      "identifier": "vision800t5289",
+      "selector_index": 45,
+      "exposure_coordinate": "relative_camera_stops",
+      "approximation": "Negative rendering from the packaged data with calibrated density-coordinate conversion. Spectral-basis reconstruction remains an approximation. Grain and spatial support depend on the packaged capability data."
+    }
+  ]
+}

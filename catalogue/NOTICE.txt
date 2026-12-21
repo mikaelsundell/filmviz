@@ -1,0 +1,18 @@
+FilmViz generated pointwise looks
+Copyright (c) 2025 - present Mikael Sundell.
+FilmViz source license: BSD 3-Clause (included as LICENSE.txt).
+
+Generated with FilmViz: https://github.com/mikaelsundell/filmviz
+The manifest records the recipe, resource and native catalogue fingerprints.
+No original measurement documents, reference footage or Adobe SDK code are
+included in these packs. Original reference material retains its own rights.
+
+FilmViz uses rgb2spec by Wenzel Jakob and Johannes Hanika, and OpenColorIO
+and OpenColorIO-Config-ACES by their respective contributors.
+https://github.com/mitsuba-renderer/rgb2spec
+https://github.com/AcademySoftwareFoundation/OpenColorIO
+https://github.com/AcademySoftwareFoundation/OpenColorIO-Config-ACES
+
+Kodak, ARRI, Adobe, Lightroom, Camera Raw and DaVinci Resolve are trademarks
+of their respective owners. These experimental files are independently
+produced and are not affiliated with or endorsed by those companies.

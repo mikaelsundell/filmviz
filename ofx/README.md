@@ -253,7 +253,7 @@ About (at the bottom of the OFX controls):
 The Optical Effects group is disabled by default. Direct Metal and
 OpenCL apply its field-dependent AP0 controls before film exposure; Spectral Tint
 modifies the reconstructed spectrum at the negative-exposure integration.
-See [the Optical Effects controls reference](../OPTICAL_EFFECTS.md) for units, ranges, defaults,
+See [the Optical Effects controls reference](../skills/edit-filmviz-effects/references/optical-effects.md) for units, ranges, defaults,
 parameter identifiers and control interactions.
 Focus Falloff applies a directional point-spread function with a nearly sharp
 center and increasing astigmatism toward the corners. Oval Focus Shape adjusts

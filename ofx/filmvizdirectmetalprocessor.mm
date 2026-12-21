@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// Copyright (c) 2025 - present Mikael Sundell.
+// Copyright (c) 2025 - present Mikael Sundell
+// https://github.com/mikaelsundell/filmviz
 
 #include "outputtransform.h"
 #include "inputtransform.h"
@@ -14,6 +15,7 @@
 #include "filmpipeline.h"
 #include "granularitymodel.h"
 #include "negativeprofile.h"
+#include "runtimeprofiles.h"
 #include "printprofile.h"
 #include "spatialresponsemodel.h"
 #include "lensmodel.h"
@@ -55,7 +57,7 @@ struct DirectParams
     int source_x1; int source_y1; int source_x2; int source_y2;
     int destination_x1; int destination_y1; int destination_x2; int destination_y2;
     int render_x1; int render_y1; int render_x2; int render_y2;
-    uint source_row_bytes; uint destination_row_bytes; uint reserved0; uint reserved1;
+    uint source_row_bytes; uint destination_row_bytes; uint print_coordinate_count; uint reserved1;
     float exposure_stops; float negative_flash_percent; float print_flash_percent; float push_pull_stops;
     float color_density; float color_depth; float negative_bleach_bypass; float print_bleach_bypass;
     float printer_light_red; float printer_light_green; float printer_light_blue; float printer_light_master;
@@ -154,7 +156,7 @@ inline float3 rgb2spec_fetch(device const float* scale, device const float* data
 inline float spectrum(float3 coeff, float wavelength)
 {
     float v=(coeff.x*wavelength+coeff.y)*wavelength+coeff.z;
-    return 0.5f*v*rsqrt(v*v+1.0f)+0.5f;
+    return clamp(0.5f*v*rsqrt(v*v+1.0f)+0.5f,0.0f,1.0f);
 }
 
 inline float curve_sample(device const float2* points, uint offset, uint count, float x)
@@ -202,8 +204,7 @@ inline float rgb2spec_cost(float3 c,float3 target_lab,device const float* fwd,ui
     device const float* weights=fwd+n;
     float3 rgb=float3(0.0f);
     for(uint i=0;i<n;++i) {
-        float l=fwd[i], v=(c.x*l+c.y)*l+c.z;
-        float s=0.5f*v*rsqrt(1.0f+v*v)+0.5f;
+        float s=spectrum(c,360.0f+470.0f*fwd[i]);
         rgb+=float3(weights[i],weights[n+i],weights[2*n+i])*s;
     }
     float3 residual=target_lab-rgb_to_lab(rgb,fwd,n);
@@ -224,7 +225,7 @@ inline float3 rgb2spec_optimize(float3 wavelength_coeff,float3 target,
     float dout[3][3]={{0,0,0},{0,0,0},{0,0,0}};
     for(uint i=0;i<n;++i) {
         float l=fwd[i], P=(c.x*l+c.y)*l+c.z, q=rsqrt(1.0f+P*P);
-        float s=0.5f*P*q+0.5f, derivative=0.5f*q*q*q;
+        float s=clamp(0.5f*P*q+0.5f,0.0f,1.0f), derivative=0.5f*q*q*q;
         float3 w=float3(weights[i],weights[n+i],weights[2*n+i]); reproduced+=w*s;
         for(int o=0;o<3;++o) { dout[o][0]+=w[o]*derivative*l*l; dout[o][1]+=w[o]*derivative*l; dout[o][2]+=w[o]*derivative; }
     }
@@ -240,16 +241,34 @@ inline float3 rgb2spec_optimize(float3 wavelength_coeff,float3 target,
     float J[3][3];
     for(int a=0;a<3;++a) for(int b=0;b<3;++b) { J[a][b]=0; for(int k=0;k<3;++k) J[a][b]-=lab_rgb[a][k]*dout[k][b]; }
     float3 target_lab=rgb_to_lab(target,fwd,n), residual=target_lab-rgb_to_lab(reproduced,fwd,n);
-    float base=dot(residual,residual), normal[3][3]; float3 rhs=float3(0.0f);
+    float normal[3][3]; float3 rhs=float3(0.0f);
     for(int a=0;a<3;++a) { for(int b=0;b<3;++b) { normal[a][b]=0; for(int k=0;k<3;++k) normal[a][b]+=J[k][a]*J[k][b]; } for(int k=0;k<3;++k) rhs[a]+=J[k][a]*residual[k]; }
-    float lambda=0.0f;
+    const float epsilon=1.1920928955078125e-7f;
+    float largest=max(normal[0][0],max(normal[1][1],normal[2][2]));
+    if(!(largest>0.0f)||!isfinite(largest))return wavelength_coeff;
+    float3 diagonal=float3(sqrt(max(normal[0][0],largest*epsilon)),sqrt(max(normal[1][1],largest*epsilon)),sqrt(max(normal[2][2],largest*epsilon)));
+    float3 right=rhs/diagonal;
+    float base=rgb2spec_cost(wavelength_coeff,target_lab,fwd,n);
+    float lambda=sqrt(epsilon);
     for(int trial=0;trial<20;++trial) {
-        float M[3][3]; for(int a=0;a<3;++a) for(int b=0;b<3;++b) M[a][b]=normal[a][b]+(a==b?lambda:0.0f);
+        float M[3][3]; for(int a=0;a<3;++a) for(int b=0;b<3;++b) M[a][b]=normal[a][b]/(diagonal[a]*diagonal[b])+(a==b?lambda:0.0f);
         float3 step;
-        if(solve3(M,rhs,step) && rgb2spec_cost(c-step,target_lab,fwd,n)<base) { c-=step; break; }
-        lambda=lambda>0.0f?lambda*10.0f:1e-3f;
+        if(solve3(M,right,step)) {
+            step/=diagonal;
+            float bound=max(abs(step[2]),abs(step[0]+step[1]+step[2]));
+            if(step[0]!=0.0f) {
+                float extremum=-0.5f*step[1]/step[0];
+                if(extremum>0.0f&&extremum<1.0f)bound=max(bound,abs((step[0]*extremum+step[1])*extremum+step[2]));
+            }
+            float3 candidate=c-step/max(1.0f,bound);
+            float3 packet=float3(candidate.x*scale*scale,candidate.y*scale-2.0f*candidate.x*origin*scale*scale,
+                candidate.z-candidate.y*origin*scale+candidate.x*(origin*scale)*(origin*scale));
+            float cost=rgb2spec_cost(packet,target_lab,fwd,n);
+            if(isfinite(cost)&&cost<base-8.0f*epsilon*(1.0f+base))return packet;
+        }
+        lambda*=10.0f;
     }
-    return float3(c.x*scale*scale,c.y*scale-2.0f*c.x*origin*scale*scale,c.z-c.y*origin*scale+c.x*(origin*scale)*(origin*scale));
+    return wavelength_coeff;
 }
 
 inline float3 measure_status(
@@ -259,17 +278,19 @@ inline float3 measure_status(
 {
     float numerator[3]={0,0,0}, denominator[3]={0,0,0};
     float derivative[3][3]={{0,0,0},{0,0,0},{0,0,0}};
-    float3 active=select(float3(0.0f),float3(1.0f),coordinate>p.minimum_negative_coordinate.xyz);
+    float3 active=float3(1.0f);
     float3 amount=max(coordinate-p.minimum_negative_coordinate.xyz,0.0f);
     for(uint i=0;i<p.spectral_count;++i) {
         float4 d=density_data[i];
+        if(d.x<0.0f) continue;
         float3 basis=float3(d.y,d.z,d.w);
-        float optical=max(0.0f,d.x+dot(amount,basis));
+        float raw_optical=d.x+dot(amount,basis);
+        float optical=max(0.0f,raw_optical);
         float transmission=pow(10.0f,-optical);
         float3 weights=status_data[i].xyz;
         for(int o=0;o<3;++o) {
             float wt=weights[o]; denominator[o]+=wt; numerator[o]+=wt*transmission;
-            for(int c=0;c<3;++c) derivative[o][c]+=wt*transmission*basis[c]*active[c];
+            for(int c=0;c<3;++c) derivative[o][c]+=raw_optical>=0.0f?wt*transmission*basis[c]*active[c]:0.0f;
         }
     }
     float3 measured;
@@ -290,23 +311,123 @@ inline float3 calibrate_density(float3 target, constant DirectParams& p,
                     {p.calibration_jacobian_2.x,p.calibration_jacobian_2.y,p.calibration_jacobian_2.z}};
     float3 delta;
     if(!solve3(A0,desired-p.calibration_zero_measured.xyz,delta)) return target;
-    float3 input=p.calibration_zero_target.xyz+delta;
-    for(int iteration=0;iteration<10;++iteration) {
+    float3 floor=p.minimum_negative_coordinate.xyz;
+    float3 input=max(p.calibration_zero_target.xyz+delta,floor);
+    for(int iteration=0;iteration<64;++iteration) {
         float J[3][3];
         float3 measured=measure_status(input,p,density_data,status_data,J);
         float3 residual=desired-measured;
-        if(max(max(abs(residual.x),abs(residual.y)),abs(residual.z))<2e-5f) break;
-        float normal[3][3]; float3 rhs=float3(0.0f);
+        float normal[3][3];float3 rhs=float3(0.0f);
         for(int r=0;r<3;++r) {
-            for(int c=0;c<3;++c) { normal[r][c]=0.0f; for(int o=0;o<3;++o) normal[r][c]+=J[o][r]*J[o][c]; }
-            normal[r][r]+=1e-5f;
+            for(int c=0;c<3;++c) {normal[r][c]=0.0f;for(int o=0;o<3;++o) normal[r][c]+=J[o][r]*J[o][c];}
             for(int o=0;o<3;++o) rhs[r]+=J[o][r]*residual[o];
         }
-        float3 update;
-        if(!solve3(normal,rhs,update)) break;
-        float maximum=max(max(abs(update.x),abs(update.y)),abs(update.z));
-        if(maximum>0.5f) update*=0.5f/maximum;
-        input+=update;
+        float3 projected=rhs;
+        for(int c=0;c<3;++c) if(input[c]==floor[c]&&rhs[c]<0.0f) projected[c]=0.0f;
+        if(max(max(abs(projected.x),abs(projected.y)),abs(projected.z))<2e-6f) break;
+        for(int c=0;c<3;++c) normal[c][c]+=1e-5f;
+        float3 update=float3(0.0f);float best=0.0f;
+        for(int free_mask=0;free_mask<8;++free_mask) {
+            float M[3][3];float3 right=rhs;
+            for(int r=0;r<3;++r) for(int c=0;c<3;++c) M[r][c]=normal[r][c];
+            for(int r=0;r<3;++r) if(!(free_mask&(1<<r))) {
+                float fixed=floor[r]-input[r];
+                for(int c=0;c<3;++c) if(free_mask&(1<<c)) right[c]-=normal[c][r]*fixed;
+                for(int c=0;c<3;++c) M[r][c]=M[c][r]=0.0f;
+                M[r][r]=1.0f;right[r]=fixed;
+            }
+            float3 step;
+            if(!solve3(M,right,step)) continue;
+            bool feasible=true;
+            for(int c=0;c<3;++c) if((free_mask&(1<<c))&&input[c]+step[c]<floor[c]) feasible=false;
+            if(!feasible) continue;
+            float cost=-dot(rhs,step);
+            for(int r=0;r<3;++r) for(int c=0;c<3;++c) cost+=0.5f*step[r]*normal[r][c]*step[c];
+            if(cost<best) {best=cost;update=step;}
+        }
+        if(best>=0.0f) break;
+        float scale=min(1.0f,0.5f/max(1e-20f,max(max(abs(update.x),abs(update.y)),abs(update.z))));
+        bool accepted=false;
+        for(int line=0;line<8;++line) {
+            float3 candidate=max(input+scale*update,floor);
+            float unused[3][3];float3 candidate_residual=desired-measure_status(candidate,p,density_data,status_data,unused);
+            if(dot(candidate_residual,candidate_residual)<dot(residual,residual)) {input=candidate;accepted=true;break;}
+            scale*=0.5f;
+        }
+        if(!accepted) break;
+    }
+    return input;
+}
+
+inline float3 measure_print(float3 amount, constant DirectParams& p,
+    device const float4* data, thread float J[3][3])
+{
+    device const float4* rows=data+p.spectral_count+3;
+    float3 sums=float3(0.0f),denominator=float3(0.0f);
+    for(int ch=0;ch<3;++ch)for(int j=0;j<3;++j)J[ch][j]=0.0f;
+    for(uint i=0;i<p.print_coordinate_count;++i) {
+        float3 basis=rows[2*i].xyz,weights=rows[2*i+1].xyz;
+        float raw=dot(amount,basis);
+        float3 power=weights*pow(10.0f,-max(0.0f,raw));
+        sums+=power;denominator+=weights;
+        if(raw>=0.0f)for(int ch=0;ch<3;++ch)for(int j=0;j<3;++j)J[ch][j]+=power[ch]*basis[j];
+    }
+    for(int ch=0;ch<3;++ch)for(int j=0;j<3;++j)J[ch][j]/=max(sums[ch],1e-20f);
+    return -log10(max(sums/max(denominator,float3(1e-20f)),float3(1e-20f)));
+}
+
+inline float3 calibrate_print(float3 target, constant DirectParams& p,
+    device const float4* density_data)
+{
+    float3 desired=target;
+    device const float4* rows=density_data+p.spectral_count;
+    float A0[3][3]={{rows[0].x,rows[0].y,rows[0].z},{rows[1].x,rows[1].y,rows[1].z},{rows[2].x,rows[2].y,rows[2].z}};
+    float3 delta;
+    if(!solve3(A0,desired,delta))return float3(0.0f);
+    float3 floor=float3(0.0f);
+    float3 input=max(delta,floor);
+    for(int iteration=0;iteration<64;++iteration) {
+        float J[3][3];
+        float3 measured=measure_print(input,p,density_data,J);
+        float3 residual=desired-measured;
+        float normal[3][3];float3 rhs=float3(0.0f);
+        for(int r=0;r<3;++r) {
+            for(int c=0;c<3;++c) {normal[r][c]=0.0f;for(int o=0;o<3;++o) normal[r][c]+=J[o][r]*J[o][c];}
+            for(int o=0;o<3;++o) rhs[r]+=J[o][r]*residual[o];
+        }
+        float3 projected=rhs;
+        for(int c=0;c<3;++c) if(input[c]==floor[c]&&rhs[c]<0.0f) projected[c]=0.0f;
+        if(max(max(abs(projected.x),abs(projected.y)),abs(projected.z))<2e-6f) break;
+        for(int c=0;c<3;++c) normal[c][c]+=1e-5f;
+        float3 update=float3(0.0f);float best=0.0f;
+        for(int free_mask=0;free_mask<8;++free_mask) {
+            float M[3][3];float3 right=rhs;
+            for(int r=0;r<3;++r) for(int c=0;c<3;++c) M[r][c]=normal[r][c];
+            for(int r=0;r<3;++r) if(!(free_mask&(1<<r))) {
+                float fixed=floor[r]-input[r];
+                for(int c=0;c<3;++c) if(free_mask&(1<<c)) right[c]-=normal[c][r]*fixed;
+                for(int c=0;c<3;++c) M[r][c]=M[c][r]=0.0f;
+                M[r][r]=1.0f;right[r]=fixed;
+            }
+            float3 step;
+            if(!solve3(M,right,step)) continue;
+            bool feasible=true;
+            for(int c=0;c<3;++c) if((free_mask&(1<<c))&&input[c]+step[c]<floor[c]) feasible=false;
+            if(!feasible) continue;
+            float cost=-dot(rhs,step);
+            for(int r=0;r<3;++r) for(int c=0;c<3;++c) cost+=0.5f*step[r]*normal[r][c]*step[c];
+            if(cost<best) {best=cost;update=step;}
+        }
+        if(best>=0.0f) break;
+        float scale=min(1.0f,0.5f/max(1e-20f,max(max(abs(update.x),abs(update.y)),abs(update.z))));
+        bool accepted=false;
+        for(int line=0;line<8;++line) {
+            float3 candidate=max(input+scale*update,floor);
+            float unused[3][3];float3 candidate_residual=desired-measure_print(candidate,p,density_data,unused);
+            if(dot(candidate_residual,candidate_residual)<dot(residual,residual)) {input=candidate;accepted=true;break;}
+            scale*=0.5f;
+        }
+        if(!accepted) break;
     }
     return input;
 }
@@ -493,9 +614,15 @@ kernel void filmviz_direct(
         float3 reconstruction=ap0/scene_scale;
         float spectrum_scale=max(1.0f,max(max(reconstruction.x,reconstruction.y),reconstruction.z));
         float3 coeff=rgb2spec_fetch(rgb_scale,rgb_data,p.rgb2spec_resolution,reconstruction/spectrum_scale);
+        if(p.reserved_response[1]==4.0f) {
+            write_pixel(destination,p.destination_row_bytes,x,y,p.destination_x1,p.destination_y1,float4(coeff,src.w));return;
+        }
         float3 rgb_target=clamp(reconstruction/spectrum_scale,0.0f,1.0f);
         if(!(rgb_target.x==rgb_target.y && rgb_target.y==rgb_target.z))
             coeff=rgb2spec_optimize(coeff,rgb_target,rgb_forward,p.rgb2spec_forward_count);
+        if(p.reserved_response[1]==5.0f) {
+            write_pixel(destination,p.destination_row_bytes,x,y,p.destination_x1,p.destination_y1,float4(coeff,src.w));return;
+        }
         spectrum_scale*=scene_scale;
         for(uint i=0;i<p.spectral_count;++i) {
             float4 s=negative_exposure_data[i];
@@ -506,16 +633,32 @@ kernel void filmviz_direct(
         negative_exposure+=reference_flash*(p.negative_flash_percent*0.01f);
     }
     float3 reference=p.reference_negative_exposure.xyz*(p.middle_gray/0.18f);
+    if(p.reserved_response[1]==1.0f) {
+        write_pixel(destination,p.destination_row_bytes,x,y,p.destination_x1,p.destination_y1,float4(negative_exposure,src.w));return;
+    }
     float3 log_exposure=p.negative_zero_stop_log_exposure+(p.reserved_header0!=0u?0.0f:0.301029995664f*p.exposure_stops)+log10(max(negative_exposure,float3(1e-20f))/max(reference,float3(1e-20f)));
     float3 negative_status=float3(
         curve_sample(curves,p.curve_negative_01.x,p.curve_negative_01.y,log_exposure.x),
         curve_sample(curves,p.curve_negative_01.z,p.curve_negative_01.w,log_exposure.y),
         curve_sample(curves,p.curve_negative_2_print_0.x,p.curve_negative_2_print_0.y,log_exposure.z));
+    float3 reversal_amount=float3(0.0f);
+    if(p.reserved_header2==3u) {
+        reversal_amount=float3(curve_sample(curves,p.curve_negative_2_print_0.z,p.curve_negative_2_print_0.w,log_exposure.x),
+            curve_sample(curves,p.curve_print_12.x,p.curve_print_12.y,log_exposure.y),
+            curve_sample(curves,p.curve_print_12.z,p.curve_print_12.w,log_exposure.z));
+        if(p.grain_enabled!=0u && p.negative_grain>0.0f) {
+            float unused[3][3];negative_status=measure_print(reversal_amount,p,print_density_data,unused);
+        }
+    }
     float contrast=exp2(0.2f*p.push_pull_stops);
     negative_status=p.reference_negative_density.xyz+contrast*(negative_status-p.reference_negative_density.xyz);
     bool use_grain=p.grain_enabled!=0u&&(p.negative_grain>0.0f||p.print_grain>0.0f);
     float3 ns=granularity_sigma(negative_granularity,p.granularity_count,negative_status,p.granularity_density_min,p.granularity_density_max);
     float3 negative_noise=float3(0.0f),print_noise=float3(0.0f);
+    if(p.reserved_response[1]>=2.0f) {
+        float3 diagnostic=p.reserved_response[1]==2.0f?negative_status:calibrate_density(negative_status,p,negative_density_data,status_m_data);
+        write_pixel(destination,p.destination_row_bytes,x,y,p.destination_x1,p.destination_y1,float4(diagnostic,src.w));return;
+    }
     if(use_grain&&p.negative_grain>0.0f) for(int c=0;c<3;++c)
         negative_noise[c]=p.negative_grain*ns[c]*spatial_normal(p.frame_seed,x,y,0,c,p);
     if(p.reserved_header1!=0u) {
@@ -534,6 +677,9 @@ kernel void filmviz_direct(
                 p.curve_negative_2_print_0.w,noisy_log);
             base_signal=pow(10.0f,-(base_density-p.calibration_minimum_status_m.x));
             noisy_signal=pow(10.0f,-(noisy_density-p.calibration_minimum_status_m.x));
+        } else if(p.reserved_header1==2u) {
+            base_signal=pow(10.0f,-max(0.0f,negative_status.x));
+            noisy_signal=pow(10.0f,-max(0.0f,negative_status.x+negative_noise.x));
         } else {
             base_signal=p.middle_gray*pow(10.0f,negative_status.x-p.reference_negative_density.x);
             noisy_signal=p.middle_gray*pow(10.0f,
@@ -551,11 +697,32 @@ kernel void filmviz_direct(
         write_pixel(destination,p.destination_row_bytes,x,y,p.destination_x1,p.destination_y1,float4(output,src.w));
         return;
     }
+    uint negative_first=0,negative_last=p.spectral_count-1;
+    while(negative_first<negative_last&&negative_density_data[negative_first].x<0.0f) ++negative_first;
+    while(negative_last>negative_first&&negative_density_data[negative_last].x<0.0f) --negative_last;
     float3 outputs[3];
     float3 baseline_print_record=float3(0.0f);
     for(int pass=0;pass<(use_grain?3:1);++pass) {
         if((pass==1&&p.negative_grain<=0.0f)||(pass==2&&p.print_grain<=0.0f)) {
             outputs[pass]=outputs[0]; continue;
+        }
+        if(p.reserved_header2==3u) {
+            if(pass==2){outputs[pass]=outputs[0];continue;}
+            float3 amount=pass==1?calibrate_print(negative_status+negative_noise,p,print_density_data):reversal_amount;
+            float3 viewed=float3(0.0f);
+            for(uint i=0;i<p.spectral_count;++i) {
+                if(print_density_data[i].w<0.0f)continue;
+                viewed+=viewer_data[i].xyz*pow(10.0f,-max(0.0f,dot(amount,print_density_data[i].xyz)));
+            }
+            outputs[pass]=p.output_profile==1?pow(max(gamut_compress(ap0_to_rec709(viewed)),0.0f),float3(1.0f/2.4f)):viewed;
+            continue;
+        }
+        if(p.reserved_header2==2u) {
+            float3 coordinate=color_response(calibrate_density(negative_status+(pass==1?negative_noise:float3(0.0f)),p,negative_density_data,status_m_data),p);
+            float3 reference_coordinate=p.minimum_negative_coordinate.xyz+p.neutral_negative_increment.xyz;
+            outputs[pass]=p.middle_gray*pow(float3(10.0f),coordinate-reference_coordinate);
+            if(pass==2) outputs[pass]=outputs[0];
+            continue;
         }
         float3 print_record;
         if(pass==2) {
@@ -566,15 +733,16 @@ kernel void filmviz_direct(
             float3 dye_amount=max(coordinate-p.minimum_negative_coordinate.xyz,0.0f);
             float bypass_scale=0.14f*clamp(p.negative_bleach_bypass,0.0f,1.0f);
             if(bypass_scale>0.0f) for(uint i=0;i<p.spectral_count;++i) {
-                float4 d=negative_density_data[i]; float density=max(0.0f,d.x+dot(dye_amount,d.yzw));
-                float shape=1.0f-2.0f*float(i)/float(max(p.spectral_count-1,1u));
+                float4 d=negative_density_data[i]; if(d.x<0.0f) continue; float density=max(0.0f,d.x+dot(dye_amount,d.yzw));
+                float shape=1.0f-2.0f*float(i-negative_first)/float(max(negative_last-negative_first,1u));
                 if(shape<0.0f) bypass_scale=min(bypass_scale,density/-shape);
             }
             float3 print_exposure=float3(0.0f), print_reference=float3(0.0f);
             for(uint i=0;i<p.spectral_count;++i) {
                 float4 d=negative_density_data[i];
+                if(d.x<0.0f) continue;
                 float density=max(0.0f,d.x+dot(dye_amount,d.yzw));
-                float shape=1.0f-2.0f*float(i)/float(max(p.spectral_count-1,1u));
+                float shape=1.0f-2.0f*float(i-negative_first)/float(max(negative_last-negative_first,1u));
                 float transmission=pow(10.0f,-max(0.0f,density+bypass_scale*shape));
                 float4 pe=print_exposure_data[i];
                 if(pe.w<=0.0f) transmission=0.0f;
@@ -596,17 +764,21 @@ kernel void filmviz_direct(
                 for(int c=0;c<3;++c) print_noise[c]=p.print_grain*ps[c]*spatial_normal(p.frame_seed,x,y,1,c,p);
             }
         }
-        float mean_density=0.0f;
+        float3 print_amount=p.print_coordinate_count?calibrate_print(print_record,p,print_density_data):print_record;
+        float mean_density=0.0f;uint supported_print_count=0u;
         for(uint i=0;i<p.spectral_count;++i) {
-            float density=dot(print_record,print_density_data[i].xyz);
-            mean_density+=pass==2?max(0.0f,density):density;
+            if(print_density_data[i].w<0.0f)continue;
+            ++supported_print_count;
+            float density=dot(print_amount,print_density_data[i].xyz);
+            mean_density+=(pass==2||p.print_coordinate_count)?max(0.0f,density):density;
         }
-        mean_density/=float(p.spectral_count);
+        mean_density/=float(max(supported_print_count,1u));
         float chroma_scale=1.0f-0.8f*clamp(p.print_bleach_bypass,0.0f,1.0f);
         float3 viewed=float3(0.0f);
         for(uint i=0;i<p.spectral_count;++i) {
-            float density=dot(print_record,print_density_data[i].xyz);
-            if(pass==2) density=max(0.0f,density);
+            if(print_density_data[i].w<0.0f)continue;
+            float density=dot(print_amount,print_density_data[i].xyz);
+            if(pass==2||p.print_coordinate_count) density=max(0.0f,density);
             density=mean_density+chroma_scale*(density-mean_density);
             viewed+=viewer_data[i].xyz*pow(10.0f,-density);
         }
@@ -765,6 +937,7 @@ MTLSize threadgroup_size(id<MTLComputePipelineState> pipeline)
 {
     const NSUInteger width=std::max<NSUInteger>(1,std::min<NSUInteger>(pipeline.threadExecutionWidth,16));
     const NSUInteger height=std::max<NSUInteger>(1,std::min<NSUInteger>(pipeline.maxTotalThreadsPerThreadgroup/width,16));
+
     return MTLSizeMake(width,height,1);
 }
 
@@ -772,7 +945,9 @@ bool encode_2d(id<MTLCommandBuffer> command,id<MTLComputePipelineState> pipeline
     NSUInteger width,NSUInteger height,const std::function<void(id<MTLComputeCommandEncoder>)>& bind)
 {
     id<MTLComputeCommandEncoder> encoder=[command computeCommandEncoder];
+
     if(!encoder) return false;
+
     [encoder setComputePipelineState:pipeline]; bind(encoder);
     [encoder dispatchThreads:MTLSizeMake(width,height,1) threadsPerThreadgroup:threadgroup_size(pipeline)];
     [encoder endEncoding]; return true;
@@ -810,7 +985,9 @@ void log_metal_memory(const char* event, id<MTLDevice> device,
     std::size_t temporary_bytes = 0, std::size_t reusable_bytes = 0)
 {
     if (!FilmVizOfxLog::memory_enabled()) return;
+
     std::ostringstream details;
+
     details << "metal_device_bytes=" << device.currentAllocatedSize
             << " plugin_temporary_bytes=" << temporary_bytes
             << " plugin_reusable_input_bytes=" << reusable_bytes;
@@ -824,6 +1001,9 @@ void log_metal_memory(const char* event, id<MTLDevice> device,
 
 struct FilmVizDirectMetalProcessor::Impl
 {
+    unsigned diagnostic_stage=0;
+    const NegativeProfileCatalog::Profile* negative_profile = nullptr;
+    const PrintProfileCatalog::Profile* print_profile = nullptr;
     std::unique_ptr<InputTransform> input_transform;
     std::string input_key;
     std::unique_ptr<OutputTransform> output_transform;
@@ -867,12 +1047,16 @@ struct FilmVizDirectMetalProcessor::Impl
 };
 
 FilmVizDirectMetalProcessor::FilmVizDirectMetalProcessor():impl_(std::make_unique<Impl>()) {}
+
 FilmVizDirectMetalProcessor::~FilmVizDirectMetalProcessor()=default;
+void FilmVizDirectMetalProcessor::set_diagnostic_stage(unsigned stage) { impl_->diagnostic_stage=stage<=5?stage:0; }
 
 std::size_t FilmVizDirectMetalProcessor::device_allocated_bytes(void* command_queue)
 {
     if (!command_queue) return 0;
+
     id<MTLCommandQueue> queue=(__bridge id<MTLCommandQueue>)command_queue;
+
     return static_cast<std::size_t>(queue.device.currentAllocatedSize);
 }
 
@@ -902,6 +1086,24 @@ bool FilmVizDirectMetalProcessor::configure(const FilmVizOfxRenderSettings& sett
     }
     if (!FilmColorResponse::valid_tuning(settings.color_response)) { error="Invalid color response tuning"; return false; }
     try {
+    impl_->negative_profile = NegativeProfileCatalog::find(settings.negative_profile, resources_directory);
+    impl_->print_profile = settings.print_profile == "none" ? nullptr : PrintProfileCatalog::find(settings.print_profile, resources_directory);
+    if (!impl_->negative_profile || !impl_->negative_profile->renderable
+        || (settings.print_profile != "none" && (!impl_->print_profile || !impl_->print_profile->renderable))) {
+        error="Selected profile has no renderer policy; inspect the native inventory for details"; return false;
+    }
+    if (impl_->negative_profile->reversal && (settings.print_profile != "none"
+        || settings.push_pull_stops != 0 || settings.negative_bleach_bypass != 0)) {
+        error="Reversal requires no print and does not use negative push/pull or bleach models"; return false;
+    }
+    if ((settings.negative_mtf_amount>0 && !impl_->negative_profile->mtf_available)
+        || (settings.print_mtf_amount>0 && impl_->print_profile && !impl_->print_profile->mtf_available)) {
+        error="MTF is not measured for the selected stock; CTF is not substituted";return false;
+    }
+    if (settings.grain_enabled && ((settings.negative_grain > 0 && !impl_->negative_profile->grain_available)
+        || (settings.print_grain > 0 && impl_->print_profile && !impl_->print_profile->grain_available))) {
+        error="Requested grain has no assigned native measurements; disable that grain stage"; return false;
+    }
         const std::string output_key = resources_directory + ':' + std::to_string(settings.output_profile);
         if (!impl_->output_transform || impl_->output_key != output_key) {
             impl_->output_transform = std::make_unique<OutputTransform>(
@@ -941,6 +1143,7 @@ bool FilmVizDirectMetalProcessor::configure(const FilmVizOfxRenderSettings& sett
         NSError* pipeline_error=nil;
         auto make_pipeline=[&](NSString* name)->id<MTLComputePipelineState> {
             id<MTLFunction> function=[impl_->library newFunctionWithName:name];
+
             return function?[device newComputePipelineStateWithFunction:function error:&pipeline_error]:nil;
         };
         impl_->pipeline=make_pipeline(@"filmviz_direct");
@@ -953,18 +1156,12 @@ bool FilmVizDirectMetalProcessor::configure(const FilmVizOfxRenderSettings& sett
             error=pipeline_error?[[pipeline_error localizedDescription] UTF8String]:"could not create FilmViz Metal pipelines"; return false;
         }
     }
-    const std::string profile_key=resources_directory+'\n'+settings.negative_profile+'\n'+settings.print_profile;
+    const auto fingerprint=RuntimeProfiles::fingerprint(resources_directory,settings.negative_profile,settings.print_profile);
+    if(fingerprint.empty()) {error="native profile catalog/package missing or invalid";return false;}
+    const std::string profile_key=resources_directory+'\n'+settings.negative_profile+'\n'+settings.print_profile+'\n'+fingerprint;
     if(profile_key!=impl_->spatial_profile_key) {
-        const auto* negative_profile=NegativeProfileCatalog::find(settings.negative_profile);
-        const auto* print_profile=PrintProfileCatalog::find(settings.print_profile=="none"
-            ?PrintProfileCatalog::default_profile().identifier:settings.print_profile);
-        impl_->spatial_response_valid=false;
-        if(negative_profile&&print_profile) {
-            const std::filesystem::path resources(resources_directory);
-            impl_->spatial_response_valid=impl_->spatial_response.load(
-                (resources/negative_profile->resource_directory/(negative_profile->resource_prefix+"_modulation_transfer_function_curves.csv")).string(),
-                (resources/print_profile->resource_directory/print_profile->mtf_filename).string());
-        }
+        impl_->spatial_response_valid=RuntimeProfiles::spatial_response(resources_directory,
+            settings.negative_profile,settings.print_profile,impl_->spatial_response);
         impl_->spatial_profile_key=profile_key;
     }
     const std::string key=std::to_string(reinterpret_cast<std::uintptr_t>((__bridge void*)device))+'\n'+profile_key;
@@ -1070,9 +1267,10 @@ bool FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& setting
         error="FilmViz granularity table exceeds the GPU parameter layout"; return false;
     }
     FilmVizDirectParams p;
-    p.reserved_header[1]=NegativeProfileCatalog::find(settings.negative_profile)->monochrome?1u:0u;
+    p.reserved_header[1]=impl_->negative_profile->monochrome?(impl_->negative_profile->reversal?2u:1u):0u;
     p.reserved_header[2]=settings.print_profile!="none"
-        && PrintProfileCatalog::find(settings.print_profile)->monochrome?1u:0u;
+        && impl_->print_profile->monochrome?1u:0u;
+    if(p.reserved_header[1]==0u && settings.print_profile=="none") p.reserved_header[2]=impl_->negative_profile->reversal?3u:2u;
     p.spectral_count=impl_->data.spectral_count; p.rgb2spec_resolution=impl_->data.rgb2spec_resolution;
     p.rgb2spec_forward_count=impl_->data.rgb2spec_forward_count;
     p.input_profile=1; p.output_profile=settings.output_profile;
@@ -1094,6 +1292,7 @@ bool FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& setting
     p.response_warm_hue_width=settings.color_response.warm_hue_width;
     p.response_warm_hue_shift=settings.color_response.warm_hue_shift;
     p.reserved_response[0]=settings.lens.enabled ? settings.lens.glass_tone : 0.0f;
+    p.reserved_response[1]=static_cast<float>(impl_->diagnostic_stage);
 
     p.negative_bleach_bypass=settings.negative_bleach_bypass; p.print_bleach_bypass=settings.print_bleach_bypass;
     p.printer_light_red=settings.printer_light_red; p.printer_light_green=settings.printer_light_green;
@@ -1110,13 +1309,14 @@ bool FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& setting
     p.grain_midtones=settings.grain_midtones;
     p.grain_highlights=settings.grain_highlights;
     p.grain_reference_aperture_pixels=grain_texture.aperture_pixels;
-    p.negative_zero_stop_log_exposure=NegativeProfileCatalog::find(settings.negative_profile)->zero_stop_log_exposure;
+    p.negative_zero_stop_log_exposure=impl_->negative_profile->zero_stop_log_exposure;
     p.granularity_density_min=impl_->data.granularity_density_min; p.granularity_density_max=impl_->data.granularity_density_max;
     auto copy3=[](float* dst,const std::array<float,3>& src){ for(int i=0;i<3;++i) dst[i]=src[i]; };
     copy3(p.reference_negative_exposure,impl_->data.reference_negative_exposure);
     copy3(p.reference_negative_density,impl_->data.reference_negative_density);
     copy3(p.minimum_negative_coordinate,impl_->data.minimum_negative_coordinate);
     copy3(p.neutral_negative_increment,impl_->data.neutral_negative_increment);
+    p.print_coordinate_count=impl_->data.print_coordinate_count;
     copy3(p.calibration_zero_target,impl_->data.calibration_zero_target);
     copy3(p.calibration_zero_measured,impl_->data.calibration_zero_measured);
     copy3(p.calibration_minimum_status_m,impl_->data.calibration_minimum_status_m);
@@ -1168,8 +1368,9 @@ bool FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& setting
     } catch(const std::exception& exception) { error=exception.what(); return false; }
     id<MTLCommandBuffer> command=[queue commandBuffer];
     const MTLResourceOptions temporary_options=MTLResourceStorageModePrivate;
-    const auto scratch=[&](id<MTLBuffer>& buffer,NSUInteger bytes,MTLResourceOptions options) -> id<MTLBuffer> {
+    const auto scratch=[&](id<MTLBuffer> __strong& buffer,NSUInteger bytes,MTLResourceOptions options) -> id<MTLBuffer> {
         if(!buffer||buffer.length<bytes) buffer=[device newBufferWithLength:bytes options:options];
+
         return buffer;
     };
     id<MTLBuffer> prepared=converted;
@@ -1192,12 +1393,17 @@ bool FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& setting
         })) { error="could not encode FilmViz Metal halation preparation"; return false; }
         auto blur_three=[&](id<MTLBuffer> initial,id<MTLBuffer> a,id<MTLBuffer> b,int radius) {
             spatial.radius=static_cast<std::uint32_t>(radius);
+
             for(int pass=0;pass<3;++pass) {
                 spatial.horizontal=1; id<MTLBuffer> input=pass==0?initial:a;
+
                 if(!encode_2d(command,impl_->box_blur,source_width,source_height,[&](id<MTLComputeCommandEncoder> e){ [e setBuffer:input offset:0 atIndex:0]; [e setBuffer:b offset:0 atIndex:1]; [e setBytes:&spatial length:sizeof(spatial) atIndex:2]; })) return false;
+
                 spatial.horizontal=0;
+
                 if(!encode_2d(command,impl_->box_blur,source_width,source_height,[&](id<MTLComputeCommandEncoder> e){ [e setBuffer:b offset:0 atIndex:0]; [e setBuffer:a offset:0 atIndex:1]; [e setBytes:&spatial length:sizeof(spatial) atIndex:2]; })) return false;
             }
+
             return true;
         };
         if(!blur_three(highlight,near_a,near_b,filmviz_halation_box_radius(settings.halation_radius))
@@ -1234,30 +1440,42 @@ bool FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& setting
         [e setBytes:&direct_p length:sizeof(direct_p) atIndex:14]; [e setBuffer:prepared offset:0 atIndex:15];
         [e setBuffer:negative_residual offset:0 atIndex:16]; [e setBuffer:print_residual offset:0 atIndex:17];
     })) { error="could not encode FilmViz direct Metal render"; return false; }
-    const auto filter=[&](id<MTLBuffer> input,float negative_amount,float print_amount,bool gamma24,bool signed_residual,id<MTLBuffer>& weight_slot) {
+    const auto filter=[&](id<MTLBuffer> input,float negative_amount,float print_amount,bool gamma24,bool signed_residual,id<MTLBuffer> __strong& weight_slot) {
         SpatialResponseModel::Settings settings_mtf;
+
         settings_mtf.image_width_mm=settings.image_width_mm;
         settings_mtf.negative_amount=negative_amount; settings_mtf.print_amount=print_amount;
         settings_mtf.sampling_width_pixels=static_cast<int>(source_width);
+
         std::array<std::vector<float>,3> channel_weights;
+
         if(!impl_->spatial_response.kernels(static_cast<int>(render_width),settings_mtf,channel_weights)) return false;
+
         std::vector<float> weights;
+
         for(const auto& channel:channel_weights) weights.insert(weights.end(),channel.begin(),channel.end());
         if(weights.empty()) return false;
+
         const NSUInteger weight_bytes=weights.size()*sizeof(float);
+
         id<MTLBuffer> weight_buffer=scratch(weight_slot,weight_bytes,MTLResourceStorageModeShared);
+
         if(!weight_buffer) return false;
+
         std::memcpy(weight_buffer.contents,weights.data(),weight_bytes);
         weight_buffer_bytes += weight_buffer.length;
         spatial.width=render_width; spatial.height=render_height;
         spatial.radius=static_cast<std::uint32_t>(channel_weights[0].size()/2u);
         spatial.gamma24=gamma24?1u:0u; spatial.reserved[0]=signed_residual?1u:0u;
         spatial.horizontal=1;
+
         if(!encode_2d(command,impl_->mtf,render_width,render_height,[&](id<MTLComputeCommandEncoder> e){
             [e setBuffer:input offset:0 atIndex:0]; [e setBuffer:dense_b offset:0 atIndex:1];
             [e setBuffer:weight_buffer offset:0 atIndex:2]; [e setBytes:&spatial length:sizeof(spatial) atIndex:3];
         })) return false;
+
         spatial.horizontal=0;
+
         return encode_2d(command,impl_->mtf,render_width,render_height,[&](id<MTLComputeCommandEncoder> e){
             [e setBuffer:dense_b offset:0 atIndex:0]; [e setBuffer:input offset:0 atIndex:1];
             [e setBuffer:weight_buffer offset:0 atIndex:2]; [e setBytes:&spatial length:sizeof(spatial) atIndex:3];

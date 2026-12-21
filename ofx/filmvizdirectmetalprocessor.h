@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// Copyright (c) 2025 - present Mikael Sundell.
+// Copyright (c) 2025 - present Mikael Sundell
+// https://github.com/mikaelsundell/filmviz
 
 #pragma once
+
+/**
+ * @file filmvizdirectmetalprocessor.h
+ * @brief Adapts direct film processing to host-provided Metal frames and queues.
+ */
 
 #include "filmvizofxprocessor.h"
 
@@ -9,8 +15,10 @@
 #include <memory>
 #include <string>
 
-struct FilmVizOfxMetalFrame
-{
+/**
+ * @brief Host-owned Metal image buffer, pixel bounds and row stride in bytes.
+ */
+struct FilmVizOfxMetalFrame {
     int x1 = 0;
     int y1 = 0;
     int x2 = 0;
@@ -19,53 +27,75 @@ struct FilmVizOfxMetalFrame
     void* buffer = nullptr;
 };
 
-// Direct spectral Metal backend. This renderer does not sample a transform
-// LUT: measured tables are uploaded once and the film pipeline is evaluated
-// for each pixel with live controls.
-class FilmVizDirectMetalProcessor
-{
+/**
+ * @class FilmVizDirectMetalProcessor
+ * @brief Direct spectral Metal backend. This renderer does not sample a transform
+ * LUT: measured tables are uploaded once and the film pipeline is evaluated
+ * for each pixel with live controls.
+ */
+class FilmVizDirectMetalProcessor {
 public:
+    /**
+     * @brief Creates a FilmVizDirectMetalProcessor instance.
+     */
     FilmVizDirectMetalProcessor();
+
+    /**
+     * @brief Releases resources owned by the FilmVizDirectMetalProcessor instance.
+     */
     ~FilmVizDirectMetalProcessor();
 
+    /**
+     * @brief Disables copying because this object owns noncopyable processing state.
+     */
     FilmVizDirectMetalProcessor(const FilmVizDirectMetalProcessor&) = delete;
+
+    /**
+     * @brief Disables assignment because this object owns noncopyable processing state.
+     */
     FilmVizDirectMetalProcessor& operator=(const FilmVizDirectMetalProcessor&) = delete;
 
+    /**
+     * @brief Drops cached profile-dependent state so the next configuration rebuilds it.
+     */
     void invalidate_profiles();
 
-    // Includes allocations from all users of the host-provided Metal device.
+    /**
+     * @brief Diagnostic only: 0=normal, 1=exposure, 2=Status-M, 3=coordinates,
+     * 4=rgb2spec lookup coefficients, 5=refined coefficients. AP0 output only.
+     */
+    void set_diagnostic_stage(unsigned stage);
+
+    /**
+     * @brief Includes allocations from all users of the host-provided Metal device.
+     */
     static std::size_t device_allocated_bytes(void* command_queue);
 
-    bool configure(
-        const FilmVizOfxRenderSettings& settings,
-        const std::string& resources_directory,
-        void* command_queue,
-        std::string& error);
+    /**
+     * @brief Prepares profile data and Metal resources for the host command queue.
+     *
+     * @return False with an explanatory error if backend configuration fails.
+     */
+    bool configure(const FilmVizOfxRenderSettings& settings, const std::string& resources_directory,
+                   void* command_queue, std::string& error);
 
-    bool render(
-        const FilmVizOfxRenderSettings& settings,
-        void* command_queue,
-        const FilmVizOfxMetalFrame& source,
-        const FilmVizOfxMetalFrame& destination,
-        int render_x1,
-        int render_y1,
-        int render_x2,
-        int render_y2,
-        double time,
-        std::string& error);
+    /**
+     * @brief Evaluates the direct spectral pipeline within the requested destination rectangle.
+     *
+     * @return False with an explanatory error if GPU rendering fails.
+     */
+    bool render(const FilmVizOfxRenderSettings& settings, void* command_queue, const FilmVizOfxMetalFrame& source,
+                const FilmVizOfxMetalFrame& destination, int render_x1, int render_y1, int render_x2, int render_y2,
+                double time, std::string& error);
 
-    bool render_cpu_bridge(
-        FilmVizOfxProcessor& cpu_processor,
-        void* command_queue,
-        const FilmVizOfxMetalFrame& source,
-        const FilmVizOfxMetalFrame& destination,
-        int render_x1,
-        int render_y1,
-        int render_x2,
-        int render_y2,
-        double time,
-        const FilmVizOfxProcessor::Abort& abort,
-        std::string& error);
+    /**
+     * @brief Transfers the requested frame region through CPU processing using the host GPU queue.
+     *
+     * The supplied abort callback supports cancellation. Failures are reported through error.
+     */
+    bool render_cpu_bridge(FilmVizOfxProcessor& cpu_processor, void* command_queue, const FilmVizOfxMetalFrame& source,
+                           const FilmVizOfxMetalFrame& destination, int render_x1, int render_y1, int render_x2,
+                           int render_y2, double time, const FilmVizOfxProcessor::Abort& abort, std::string& error);
 
 private:
     struct Impl;

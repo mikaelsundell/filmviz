@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// Copyright (c) 2025 - present Mikael Sundell.
+// Copyright (c) 2025 - present Mikael Sundell
+// https://github.com/mikaelsundell/filmviz
 
 #include "filmviz_metal_preview.h"
 
@@ -58,6 +59,7 @@ load_input(
 
     if (!image.read(0, 0, true, OIIO::TypeDesc::FLOAT)) {
         error = "could not read Metal preview image: " + image.geterror();
+
         return false;
     }
 
@@ -65,6 +67,7 @@ load_input(
 
     if (spec.width <= 0 || spec.height <= 0 || spec.nchannels < 3) {
         error = "Metal preview image must contain RGB channels";
+
         return false;
     }
 
@@ -77,6 +80,7 @@ load_input(
 
     const int width =
         std::max(1, static_cast<int>(std::lround(spec.width * scale)));
+
     const int height =
         std::max(1, static_cast<int>(std::lround(spec.height * scale)));
 
@@ -91,6 +95,7 @@ load_input(
             source_pixels.data())) {
 
         error = "could not read Metal preview pixels: " + image.geterror();
+
         return false;
     }
 
@@ -145,6 +150,7 @@ load_input(
                 newBufferWithLength:bytes
                 options:MTLResourceStorageModeShared];
     }
+
     if (!impl.destination || impl.destination.length < bytes) {
         impl.destination =
             [impl.device
@@ -154,8 +160,10 @@ load_input(
 
     if (!impl.source || !impl.destination) {
         error = "could not allocate Metal preview buffers";
+
         return false;
     }
+
     std::memcpy(impl.source.contents, rgba.data(), bytes);
 
     impl.input_filename = filename;
@@ -163,6 +171,7 @@ load_input(
     impl.max_dimension = max_dimension;
     impl.width = width;
     impl.height = height;
+
     return true;
 }
 
@@ -172,6 +181,7 @@ FilmVizMetalPreview::FilmVizMetalPreview()
     : impl_(std::make_unique<Impl>())
 {
     impl_->device = MTLCreateSystemDefaultDevice();
+
     if (impl_->device) {
         impl_->queue = [impl_->device newCommandQueue];
     }

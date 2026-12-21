@@ -68,22 +68,12 @@ for tool in cmake codesign ditto lipo xcrun xattr shasum unzip; do
     command -v "$tool" >/dev/null || fail "$tool is required"
 done
 
-if [[ ! -f "$build_dir/CMakeCache.txt" ]]; then
-    [[ -n $prefix_path ]] || fail 'new build directory needs --prefix or CMAKE_PREFIX_PATH'
-    cmake -S "$repo_dir" -B "$build_dir" \
-        -DCMAKE_BUILD_TYPE=Release \
-        -DCMAKE_PREFIX_PATH="$prefix_path" \
-        -DFILMVIZ_BUILD_OFX=ON \
-        -DFILMVIZ_BUILD_PYTHON_APP=OFF \
-        -DFILMVIZ_BUILD_EXAMPLES=OFF \
-        -DFILMVIZ_BUILD_RGB2SPEC_OPT=OFF
-else
-    cached_build_type=$(sed -n 's/^CMAKE_BUILD_TYPE:STRING=//p' "$build_dir/CMakeCache.txt")
-    [[ -z $cached_build_type || $cached_build_type == Release ]] || \
-        fail "existing build directory uses $cached_build_type; use a Release build directory"
+# Reuse the same configure/build/package entry point as local OFX development.
+set -- release --build-dir "$build_dir" --jobs "$jobs"
+if [[ -n $prefix_path ]]; then
+    set -- "$@" --thirdparty-dir "$prefix_path"
 fi
-
-cmake --build "$build_dir" --config Release --target filmviz_ofx --parallel "$jobs"
+"$repo_dir/build_ofx.sh" "$@"
 source_bundle="$build_dir/ofx/FilmViz.ofx.bundle"
 [[ -d $source_bundle ]] || fail "OFX bundle missing: $source_bundle"
 

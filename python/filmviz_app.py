@@ -35,10 +35,13 @@ def _add_local_paths():
     if configured_root:
         root = Path(configured_root).resolve()
     else:
-        root = script.parent.parent.parent.resolve()
+        root = next((folder for folder in script.parents
+                     if (folder / 'AGENTS.md').is_file() and (folder / 'python').is_dir()),
+                    script.parent.parent.parent.resolve())
 
     runtime_directory = script.parent
-    build_root = runtime_directory.parent
+    build_root = next((folder for folder in (runtime_directory, *runtime_directory.parents)
+                       if (folder / 'CMakeCache.txt').is_file()), runtime_directory.parent)
 
     # Preserve the runtime directory as the highest-priority import location so
     # a Release launcher always loads the Release binding beside the app.
@@ -79,6 +82,9 @@ def _add_local_paths():
             if directory.exists():
                 sys.path.insert(0, str(directory))
 
+    # Keep this build's binding ahead of anything installed in a dependency prefix.
+    sys.path.remove(str(runtime_directory))
+    sys.path.insert(0, str(runtime_directory))
     return root, prefixes, configured_python
 
 
@@ -1122,6 +1128,8 @@ class CurvePlotWidget(QWidget):
         event.accept()
 
     def mouseMoveEvent(self, event):
+        if getattr(self, "native_read_only", False):
+            return super().mouseMoveEvent(event)
         if not self._dragging:
             super().mouseMoveEvent(event)
             return
@@ -3559,22 +3567,7 @@ class FilmVizWindow(QMainWindow):
         workspace.setSizes([1180, 420])
 
         profiles = filmviz.profiles(str(PROJECT_ROOT / "resources"))
-        self.negative_profiles = [
-            dict(profile)
-            for profile in profiles["negative_details"]
-        ]
-        self.negative_profiles_by_id = {
-            profile["identifier"]: profile
-            for profile in self.negative_profiles
-        }
-        self.print_profiles = [
-            dict(profile)
-            for profile in profiles["print_details"]
-        ]
-        self.print_profiles_by_id = {
-            profile["identifier"]: profile
-            for profile in self.print_profiles
-        }
+        self._update_renderer_profiles(profiles)
         self.film_formats = [
             dict(format_entry)
             for format_entry in profiles["film_formats"]
@@ -3640,7 +3633,7 @@ class FilmVizWindow(QMainWindow):
         self.negative_stock = QComboBox()
         self.negative_development = QComboBox()
         for profile in self.negative_profiles:
-            family = profile["resource_directory"]
+            family = profile["asset"]
             if self.negative_stock.findData(family) < 0:
                 self.negative_stock.addItem(
                     profile["display_name"].split(" (", 1)[0], family)
@@ -3656,7 +3649,7 @@ class FilmVizWindow(QMainWindow):
         self.print_stock = QComboBox()
         self.print_development = QComboBox()
         for profile in self.print_profiles:
-            family = profile["resource_directory"]
+            family = profile["asset"]
             if self.print_stock.findData(family) < 0:
                 self.print_stock.addItem(
                     profile["display_name"].split(" (", 1)[0], family)
@@ -4164,8 +4157,8 @@ class FilmVizWindow(QMainWindow):
         self.profile_save_button = QPushButton("Save profile…")
         self.profile_save_button.setEnabled(False)
         self.profile_save_button.setToolTip(
-            "Export the current runtime-edited profile curves without changing "
-            "the canonical resource CSV files.")
+            "Export the native measured profile package without changing "
+            "the canonical measured profile packages.")
         self.profiles_reset_button = _reset_button()
         profiles_header_layout.addWidget(self.profile_save_button)
         profiles_header_layout.addWidget(self.profiles_reset_button)
@@ -4176,14 +4169,7 @@ class FilmVizWindow(QMainWindow):
         profile_controls_layout.setContentsMargins(0, 0, 0, 0)
 
         self.profile_family = QComboBox()
-        for profile in self.negative_profiles:
-            self.profile_family.addItem(
-                f"Negative — {profile['display_name']}",
-                ("negative", profile["identifier"]))
-        for profile in self.print_profiles:
-            self.profile_family.addItem(
-                f"Print — {profile['display_name']}",
-                ("print", profile["identifier"]))
+        self._refresh_profile_inventory(str(PROJECT_ROOT / "resources"))
         self.profile_curve_type = QComboBox()
         self.profile_edit_spacing = QComboBox()
         self.profile_edit_spacing.addItem("All samples", 0.0)
@@ -4243,9 +4229,8 @@ class FilmVizWindow(QMainWindow):
         point_editor_layout.addWidget(self.profile_reset_profile_button)
 
         profile_hint = QLabel(
-            "Click an editable sample to select it. Drag vertically or enter an exact Y value. "
-            "For wavelength curves, Edit spacing can expose coarser nm anchors and interpolate "
-            "the samples between neighboring anchors. Original CSV data remains untouched.")
+            "Native measured curves are read-only. Click a sample to inspect it. "
+            "Install an updated runtime profile bundle to revise them.")
         profile_hint.setWordWrap(True)
 
         profiles_layout.addWidget(profile_controls)
@@ -4624,6 +4609,67 @@ class FilmVizWindow(QMainWindow):
         self._discard_runtime_resources()
         self._reload_profile_plot()
 
+    def _update_renderer_profiles(self, profiles):
+        for family in ("negative", "print"):
+            entries = [dict(p) for p in profiles[family + "_details"] if p["renderable"]]
+            setattr(self, family + "_profiles", entries)
+            setattr(self, family + "_profiles_by_id", {p["identifier"]: p for p in entries})
+            control = getattr(self, family + "_profile", None)
+            if control is not None:
+                current = control.currentData()
+                blocked = control.blockSignals(True)
+                control.clear()
+                for entry in entries:
+                    control.addItem(entry["display_name"], entry["identifier"])
+                if family == "print":
+                    control.addItem("None — view negative", "none")
+                index = control.findData(current)
+                control.setCurrentIndex(max(0, index))
+                control.blockSignals(blocked)
+
+    def _refresh_profile_inventory(self, resources):
+        inventory = filmviz.profile_inventory(str(resources))
+        self.inventory_profiles_by_id = {}
+        current = self.profile_family.currentData()
+        blocked = self.profile_family.blockSignals(True)
+        self.profile_family.clear()
+        for stock in inventory:
+            for variant in stock["variants"]:
+                identifier = variant["identifier"]
+                detail = dict(stock, **variant)
+                self.inventory_profiles_by_id[identifier] = detail
+                state = "renderable" if variant["renderable"] else "inspection only"
+                self.profile_family.addItem(
+                    f"{stock['display_name']} / {variant['variant']} — {state}",
+                    ("inventory", identifier))
+                self.profile_family.setItemData(self.profile_family.count() - 1,
+                    f"{stock['function']} / {stock['source_status']}\n{variant['reason']}",
+                    Qt.ItemDataRole.ToolTipRole)
+        selected = self.profile_family.findData(current)
+        if selected >= 0:
+            self.profile_family.setCurrentIndex(selected)
+        self.profile_family.blockSignals(blocked)
+        for printing, control, supported in ((False, self.negative_stock, self.negative_profiles),
+                                              (True, self.print_stock, self.print_profiles)):
+            family = control.currentData()
+            blocked = control.blockSignals(True)
+            control.clear()
+            for profile in supported:
+                if control.findData(profile["asset"]) < 0:
+                    control.addItem(profile["display_name"].split(" (", 1)[0], profile["asset"])
+            for stock in inventory:
+                if (stock["function"] == "print") != printing or control.findData(stock["asset"]) >= 0:
+                    continue
+                control.addItem(stock["display_name"] + " — inspection only", stock["asset"])
+                index = control.count() - 1
+                control.setItemData(index, stock["reason"] + " See Profiles for measured data.", Qt.ItemDataRole.ToolTipRole)
+                control.model().item(index).setEnabled(False)
+            if printing:
+                control.addItem("None — view negative (diagnostic)", "none")
+            index = control.findData(family)
+            control.setCurrentIndex(max(0, index))
+            control.blockSignals(blocked)
+
     def _sync_stock_development(self, printing):
         profile_control = self.print_profile if printing else self.negative_profile
         stock_control = self.print_stock if printing else self.negative_stock
@@ -4632,20 +4678,20 @@ class FilmVizWindow(QMainWindow):
         identifier = profile_control.currentData()
         profile = next((entry for entry in profiles
                         if entry["identifier"] == identifier), None)
-        family = profile["resource_directory"] if profile else "none"
+        family = profile["asset"] if profile else "none"
         blocked = stock_control.blockSignals(True)
         stock_control.setCurrentIndex(stock_control.findData(family))
         stock_control.blockSignals(blocked)
         blocked = development_control.blockSignals(True)
         development_control.clear()
         variants = [entry for entry in profiles
-                    if entry["resource_directory"] == family]
+                    if entry["asset"] == family]
         def development_time(entry):
             match = re.search(r"([\d.]+) min\)", entry["display_name"])
             return float(match.group(1)) if match else 0.0
         for entry in sorted(variants, key=development_time):
             name = entry["display_name"]
-            label = name.rsplit(" (", 1)[-1].removesuffix(")") if len(variants) > 1 else "Standard"
+            label = entry.get("development_label", "Standard")
             development_control.addItem(label, entry["identifier"])
         development_control.setCurrentIndex(development_control.findData(identifier))
         development_control.setEnabled(len(variants) > 1)
@@ -4661,10 +4707,10 @@ class FilmVizWindow(QMainWindow):
         else:
             current = next((entry for entry in profiles
                             if entry["identifier"] == profile_control.currentData()), None)
-            if current and current["resource_directory"] == family:
+            if current and current["asset"] == family:
                 return
             identifier = next(entry["identifier"] for entry in profiles
-                              if entry["resource_directory"] == family)
+                              if entry["asset"] == family)
         profile_control.setCurrentIndex(profile_control.findData(identifier))
 
     def _development_selected(self, printing):
@@ -4685,6 +4731,11 @@ class FilmVizWindow(QMainWindow):
                     self.negative_profile.setCurrentIndex(
                         self.negative_profile.findData(entry["identifier"]))
                     break
+        requires_print = negative_entry.get("requires_print", False)
+        self.print_stock.setToolTip("Approximate stocks require a colour print; unprinted view is diagnostic and unavailable for this model." if requires_print else "")
+        none_index = self.print_stock.findData("none")
+        if none_index >= 0:
+            self.print_stock.model().item(none_index).setEnabled(not requires_print)
         negative_only = self.print_profile.currentData() == "none"
         for widget in (
             self.print_flash_control,
@@ -4704,9 +4755,33 @@ class FilmVizWindow(QMainWindow):
         self._sync_stock_development(False)
         profile = self.negative_profiles_by_id.get(
             self.negative_profile.currentData(), {})
+        mtf_available = profile.get("mtf_available", False)
+        self.negative_mtf_control.setEnabled(mtf_available)
+        self.negative_mtf_control.setToolTip("Measured MTF" if mtf_available else "MTF unavailable; CTF is not substituted")
+        if not mtf_available:self.negative_mtf.setValue(0)
+        reference = profile.get("exposure_reference", "unknown")
+        reference_help = {
+            "source_midscale_reference": "Exposure is normalized to the measured midscale spectrum. Manufacturer normal exposure and absolute speed are unverified.",
+            "relative_camera_stops": "Exposure follows the native camera-stop origin; no absolute lux-second calibration is assumed.",
+            "source_log_exposure_anchor": "Exposure uses the stock's documented renderer reference. See the rendering audit for evidence.",
+        }
+        self.negative_stock.setToolTip(reference_help.get(reference, "Exposure reference unavailable")
+            + ("\n" + profile.get("reason", "") if profile.get("approximate", False) else ""))
+        grain_available = profile.get("grain_available", False)
+        self.negative_grain_control.setEnabled(grain_available)
+        self.negative_grain_control.setToolTip("Measured grain" if grain_available else ("Grain unavailable for this approximate spectral model" if profile.get("approximate", False) else "Grain unavailable: native sigma curves have no assigned records"))
+        if not grain_available:
+            self.negative_grain.setValue(0)
         monochrome = bool(profile.get("monochrome", False))
+        reversal = bool(profile.get("reversal", False))
+        if reversal:
+            self.print_profile.setCurrentIndex(self.print_profile.findData("none"))
+            self.push_pull.setValue(0)
+            self.negative_bleach_bypass.setValue(0)
+        self.print_stock.setEnabled(not reversal)
+        self.push_pull_control.setEnabled(not reversal)
         current = self.print_profiles_by_id.get(self.print_profile.currentData(), {})
-        if bool(current.get("monochrome", False)) != monochrome:
+        if not reversal and bool(current.get("monochrome", False)) != monochrome:
             for entry in self.print_profiles:
                 if bool(entry.get("monochrome", False)) == monochrome:
                     self.print_profile.setCurrentIndex(
@@ -4715,12 +4790,12 @@ class FilmVizWindow(QMainWindow):
         for index in range(self.print_profile.count()):
             identifier = self.print_profile.itemData(index)
             entry = self.print_profiles_by_id.get(identifier, {})
-            allowed = identifier == "none" or bool(entry.get("monochrome", False)) == monochrome
+            allowed = (identifier == "none" and not profile.get("requires_print", False)) or (identifier != "none" and not reversal and bool(entry.get("monochrome", False)) == monochrome)
             self.print_profile.model().item(index).setEnabled(allowed)
         self.print_profile.setEnabled(True)
-        self.color_response_page.setEnabled(not monochrome)
-        self.color_density_control.setEnabled(not monochrome)
-        self.negative_bleach_bypass_control.setEnabled(not monochrome)
+        self.color_response_page.setEnabled(not monochrome and not reversal)
+        self.color_density_control.setEnabled(not monochrome and not reversal)
+        self.negative_bleach_bypass_control.setEnabled(not monochrome and not reversal)
         self._print_profile_changed()
 
     @Slot()
@@ -5418,11 +5493,15 @@ class FilmVizWindow(QMainWindow):
     def _resources_changed(self):
         try:
             profiles = filmviz.profiles(str(Path(self.resources.value()).expanduser()))
+            self._update_renderer_profiles(profiles)
+            self._refresh_profile_inventory(Path(self.resources.value()).expanduser())
         except Exception as error:
-            QMessageBox.warning(self, "OCIO configuration", str(error))
+            QMessageBox.warning(self, "Resource configuration", str(error))
             return
         self.input_profile.setProfiles(profiles["input_details"])
         self.output_profile.setProfiles(profiles["output_details"])
+        self._negative_profile_changed()
+        self._print_profile_changed()
         source = str(Path(self.resources.value()).expanduser().resolve())
         if (
             self._runtime_resources is not None
@@ -5459,7 +5538,9 @@ class FilmVizWindow(QMainWindow):
         if not data:
             return None
         family, identifier = data
-        if family == "negative":
+        if family == "inventory":
+            profile = self.inventory_profiles_by_id.get(identifier)
+        elif family == "negative":
             profile = self.negative_profiles_by_id.get(identifier)
         else:
             profile = self.print_profiles_by_id.get(identifier)
@@ -5467,262 +5548,35 @@ class FilmVizWindow(QMainWindow):
             return None
         return family, identifier, profile
 
-    def _current_profile_paths(self):
-        info = self._current_profile_info()
-        filename = self.profile_curve_type.currentData()
-        if info is None or not filename:
-            return None, None, None
-
-        family, identifier, profile = info
-        relative = Path(profile["resource_directory"]) / filename
-        source = Path(self.resources.value()).expanduser() / relative
-        effective = self._effective_resources_path() / relative
-        return source, effective, relative
-
-    @staticmethod
-    def _read_csv_table(path: Path):
-        with path.open("r", encoding="utf-8-sig", errors="replace", newline="") as handle:
-            reader = csv.reader(handle)
-            rows = list(reader)
-        if not rows:
-            raise RuntimeError(f"CSV is empty: {path}")
-        return rows[0], rows[1:]
-
-    @staticmethod
-    def _write_csv_table(path: Path, header, rows):
-        path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = path.with_suffix(path.suffix + ".tmp")
-        with temporary.open("w", encoding="utf-8", newline="") as handle:
-            writer = csv.writer(handle, lineterminator="\n")
-            writer.writerow(header)
-            writer.writerows(rows)
-        temporary.replace(path)
-
-    def _write_profile_point(self, curve_name: str, point_index: int, value: float):
-        source_path, effective_path, relative = self._current_profile_paths()
-        if source_path is None or self._profile_edit_x_column is None:
-            return
-
-        runtime_root = self._ensure_runtime_resources()
-        path = runtime_root / relative
-        header, rows = self._read_csv_table(path)
-        if curve_name not in header or self._profile_edit_x_column not in header:
-            raise RuntimeError(
-                f"Curve columns are unavailable in {path.name}: "
-                f"{self._profile_edit_x_column}, {curve_name}")
-
-        x_index = header.index(self._profile_edit_x_column)
-        y_index = header.index(curve_name)
-        valid_row_indices = []
-        for row_index, row in enumerate(rows):
-            if x_index >= len(row) or y_index >= len(row):
-                continue
-            try:
-                float(row[x_index])
-                float(row[y_index])
-            except (TypeError, ValueError):
-                continue
-            valid_row_indices.append(row_index)
-
-        if point_index < 0 or point_index >= len(valid_row_indices):
-            raise RuntimeError(
-                f"Point {point_index} is outside curve {curve_name} in {path.name}")
-
-        row_index = valid_row_indices[point_index]
-        while len(rows[row_index]) < len(header):
-            rows[row_index].append("")
-        rows[row_index][y_index] = format(float(value), ".12g")
-        self._write_csv_table(path, header, rows)
-        self._profile_edit_path = path
-        self.profile_reset_curve_button.setEnabled(True)
-        self.profile_reset_profile_button.setEnabled(True)
-        self.profile_save_button.setEnabled(True)
-
     @Slot()
     def _profile_edit_spacing_changed(self):
-        spacing = float(self.profile_edit_spacing.currentData() or 0.0)
-        self.profile_plot.set_edit_spacing_nm(spacing)
-        self.profile_selected_curve.setText("No point selected")
-        self.profile_point_x.setEnabled(False)
-        self.profile_point_y.setEnabled(False)
+        pass
 
     @Slot(int, int, str, float, float)
     def _profile_point_selected(self, curve_index, point_index, name, x, y):
-        self.profile_selected_curve.setText(name)
-        self.profile_point_x.blockSignals(True)
-        self.profile_point_y.blockSignals(True)
-        self.profile_point_x.setValue(float(x))
-        self.profile_point_y.setValue(float(y))
-        self.profile_point_x.setEnabled(True)
-        self.profile_point_y.setEnabled(True)
-        self.profile_point_x.blockSignals(False)
-        self.profile_point_y.blockSignals(False)
-        self.profile_reset_curve_button.setEnabled(
-            self._runtime_resources is not None)
-        self.profile_reset_profile_button.setEnabled(
-            self._runtime_resources is not None)
+        self.profile_selected_curve.setText(f"{name}: {x:g}, {y:g} (native measurement)")
 
-    def _write_profile_curve(self, curve_name: str, points):
-        source_path, effective_path, relative = self._current_profile_paths()
-        if source_path is None or self._profile_edit_x_column is None:
-            return
+    def _profile_point_changed(self, *args):
+        self._reload_profile_plot()
 
-        runtime_root = self._ensure_runtime_resources()
-        path = runtime_root / relative
-        header, rows = self._read_csv_table(path)
-        if curve_name not in header or self._profile_edit_x_column not in header:
-            raise RuntimeError(
-                f"Curve columns are unavailable in {path.name}: "
-                f"{self._profile_edit_x_column}, {curve_name}")
+    def _profile_numeric_y_changed(self, *args):
+        self._reload_profile_plot()
 
-        x_index = header.index(self._profile_edit_x_column)
-        y_index = header.index(curve_name)
-        point_by_x = {round(float(x), 9): float(y) for x, y in points}
-        for row in rows:
-            if x_index >= len(row):
-                continue
-            try:
-                x = float(row[x_index])
-            except (TypeError, ValueError):
-                continue
-            key = round(x, 9)
-            if key not in point_by_x:
-                continue
-            while len(row) < len(header):
-                row.append("")
-            row[y_index] = format(point_by_x[key], ".12g")
-
-        self._write_csv_table(path, header, rows)
-        self._profile_edit_path = path
-        self.profile_reset_curve_button.setEnabled(True)
-        self.profile_reset_profile_button.setEnabled(True)
-        self.profile_save_button.setEnabled(True)
-
-    @Slot(int, int, str, float, float)
-    def _profile_point_changed(self, curve_index, point_index, name, x, y):
-        try:
-            self._write_profile_curve(
-                name, self.profile_plot.curve_points(curve_index))
-        except Exception as error:
-            QMessageBox.warning(self, "Could not edit profile curve", str(error))
-            self._reload_profile_plot()
-            return
-
-        self.profile_point_y.blockSignals(True)
-        self.profile_point_y.setValue(float(y))
-        self.profile_point_y.blockSignals(False)
-        self._schedule_profile_metal_preview()
-
-    @Slot(float)
-    def _profile_numeric_y_changed(self, value: float):
-        if not self.profile_point_y.isEnabled():
-            return
-        self.profile_plot.set_selected_y(float(value))
-
-    @Slot()
     def _reset_current_profile_curve(self):
-        selected = self.profile_plot.selected_point()
-        paths = self._current_profile_paths()
-        if selected is None or self._runtime_resources is None:
-            return
-
-        source_path, effective_path, relative = paths
-        curve_name = selected[2]
-        source_header, source_rows = self._read_csv_table(source_path)
-        runtime_header, runtime_rows = self._read_csv_table(effective_path)
-        if curve_name not in source_header or curve_name not in runtime_header:
-            return
-
-        source_index = source_header.index(curve_name)
-        runtime_index = runtime_header.index(curve_name)
-        for row_index in range(min(len(source_rows), len(runtime_rows))):
-            if source_index >= len(source_rows[row_index]):
-                continue
-            while len(runtime_rows[row_index]) < len(runtime_header):
-                runtime_rows[row_index].append("")
-            runtime_rows[row_index][runtime_index] = source_rows[row_index][source_index]
-
-        self._write_csv_table(effective_path, runtime_header, runtime_rows)
         self._reload_profile_plot()
-        self._schedule_profile_metal_preview()
 
-    @Slot()
     def _reset_current_profile(self):
-        if self._runtime_resources is None:
-            return
-        info = self._current_profile_info()
-        if info is None:
-            return
-        family, identifier, profile = info
-        relative_directory = Path(profile["resource_directory"])
-        source_directory = Path(self.resources.value()).expanduser() / relative_directory
-        runtime_directory = Path(self._runtime_resources.name) / relative_directory
-        if runtime_directory.exists():
-            shutil.rmtree(runtime_directory)
-        shutil.copytree(source_directory, runtime_directory)
         self._reload_profile_plot()
-        self._schedule_profile_metal_preview()
 
-    @Slot()
     def _save_current_profile(self):
-        if self._runtime_resources is None:
-            QMessageBox.information(
-                self,
-                "No runtime profile edits",
-                "Change at least one curve point before saving an edited profile.")
-            return
-
         info = self._current_profile_info()
         if info is None:
             return
-
         family, identifier, profile = info
-        relative_directory = Path(profile["resource_directory"])
-        runtime_directory = Path(self._runtime_resources.name) / relative_directory
-        if not runtime_directory.is_dir():
-            QMessageBox.warning(
-                self,
-                "Could not save profile",
-                f"Runtime profile directory is unavailable:\n{runtime_directory}")
-            return
-
-        suggested_root = Path(self.resources.value()).expanduser().parent
-        destination_root = QFileDialog.getExistingDirectory(
-            self,
-            "Choose folder for edited FilmViz profile",
-            str(suggested_root))
-        if not destination_root:
-            return
-
-        safe_identifier = str(identifier).replace("/", "_").replace("\\", "_")
-        destination = Path(destination_root) / f"{safe_identifier}_edited"
-
-        if destination.exists():
-            answer = QMessageBox.question(
-                self,
-                "Replace edited profile?",
-                f"The destination already exists:\n{destination}\n\nReplace it?",
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.No)
-            if answer != QMessageBox.StandardButton.Yes:
-                return
-            shutil.rmtree(destination)
-
-        try:
-            shutil.copytree(runtime_directory, destination)
-        except Exception as error:
-            QMessageBox.critical(
-                self,
-                "Could not save profile",
-                str(error))
-            return
-
-        QMessageBox.information(
-            self,
-            "Edited profile saved",
-            "Saved the complete edited profile directory.\n\n"
-            f"{destination}\n\n"
-            "The canonical resource CSV files were not changed.")
+        filename, _ = QFileDialog.getSaveFileName(self, "Export native measured profile", profile["asset"], "FilmViz profile (*.fvprofile)")
+        if filename:
+            source = self._effective_resources_path() / "profiles" / "native" / profile["asset"]
+            shutil.copy2(source, filename)
 
     @Slot()
     def _profile_family_changed(self):
@@ -5732,37 +5586,10 @@ class FilmVizWindow(QMainWindow):
 
         family, identifier = self.profile_family.currentData()
 
-        if family == "negative":
-            profile = self.negative_profiles_by_id[identifier]
-            prefix = profile["resource_prefix"]
-            entries = [
-                ("Spectral sensitivity", f"{prefix}_spectral_sensitivity_curves.csv"),
-                ("Sensitometric curves", profile["characteristic_filename"]),
-                ("Diffuse RMS granularity", f"{prefix}_diffuse_rms_granularity_curves.csv"),
-            ]
-            if not profile.get("monochrome", False):
-                entries.insert(2, ("Spectral dye density", f"{prefix}_spectral_dye_density_curves.csv"))
-
-            mtf_filename = f"{prefix}_modulation_transfer_function_curves.csv"
-            mtf_path = (
-                Path(self.resources.value())
-                / profile["resource_directory"]
-                / mtf_filename
-            )
-            if mtf_path.exists():
-                entries.insert(3, ("MTF", mtf_filename))
-        else:
-            profile = self.print_profiles_by_id[identifier]
-            if profile.get("monochrome", False):
-                entries = (("Characteristic curve", profile["characteristic_filename"]),)
-            else:
-                entries = (
-                    ("Spectral sensitivity", profile["sensitivity_filename"]),
-                    ("Sensitometric curves", profile["characteristic_filename"]),
-                    ("Spectral dye density", profile["dye_density_filename"]),
-                    ("MTF", profile["mtf_filename"]),
-                    ("Diffuse RMS granularity", profile["granularity_filename"]),
-                )
+        entries = [("Spectral sensitivity", "spectral_sensitivity"),
+                   ("Characteristic curves", "characteristic"),
+                   ("Spectral density", "spectral_density"),
+                   ("MTF", "mtf"), ("CTF (not MTF)", "ctf"), ("Diffuse RMS granularity", "granularity")]
 
         for label, filename in entries:
             self.profile_curve_type.addItem(label, filename)
@@ -5779,180 +5606,32 @@ class FilmVizWindow(QMainWindow):
 
     @Slot()
     def _reload_profile_plot(self):
-        filename = self.profile_curve_type.currentData()
-        self.profile_selected_curve.setText("No point selected")
+        kind = self.profile_curve_type.currentData()
+        family, identifier = self.profile_family.currentData()
+        self._profile_edit_path = None
+        self._profile_edit_x_column = None
+        self.profile_plot.native_read_only = True
         self.profile_point_x.setEnabled(False)
         self.profile_point_y.setEnabled(False)
-        self._profile_edit_x_column = None
-
-        if not filename:
-            self.profile_plot.set_error("No profile curve selected.")
-            return
-
-        family, identifier = self.profile_family.currentData()
-        if family == "negative":
-            profile_directory = self.negative_profiles_by_id[
-                identifier]["resource_directory"]
-        else:
-            profile_directory = self.print_profiles_by_id[
-                identifier]["resource_directory"]
-
-        source_path = (
-            Path(self.resources.value()).expanduser()
-            / profile_directory
-            / filename
-        )
-        path = (
-            self._effective_resources_path()
-            / profile_directory
-            / filename
-        )
-
-        x_column = None
-        y_columns = None
-        stop_axis = None
-
-        if filename.endswith("_spectral_dye_density_curves.csv"):
-            x_column = "wavelength_nm"
-
-            if family == "negative":
-                y_columns = (
-                    "minimum_density",
-                    "midscale_neutral_density",
-                    "cyan_peak_normalized",
-                    "magenta_peak_normalized",
-                    "yellow_peak_normalized",
-                )
-            else:
-                y_columns = (
-                    "visual_neutral_density",
-                    "cyan_density",
-                    "magenta_density",
-                    "yellow_density",
-                )
-
-        elif filename.endswith("_sensitometric_curves.csv"):
-            if family == "negative":
-                x_column = "log_exposure_lux_seconds"
-                y_columns = (
-                    "curve_high_density",
-                    "curve_mid_density",
-                    "curve_low_density",
-                )
-                zero_stop = self.negative_profiles_by_id[identifier][
-                    "zero_stop_log_exposure"]
-                stop_axis = (-8.0, 8.0, zero_stop)
-
-        x_label, curves = _read_curve_csv(
-            path,
-            x_column=x_column,
-            y_columns=y_columns)
-        original_x_label, original_curves = _read_curve_csv(
-            source_path,
-            x_column=x_column,
-            y_columns=y_columns)
-
-        if not curves:
-            self.profile_plot.set_error(
-                f"Could not load curve data:\n{path}")
-            return
-
-        self._profile_edit_path = path
-        self._profile_edit_x_column = x_label
-
-        title = (
-            f"{self.profile_family.currentText()} — "
-            f"{self.profile_curve_type.currentText()}"
-        )
-        if self._runtime_resources is not None and path != source_path:
-            title += "  [runtime edited]"
-
-        self.profile_plot.set_curves(
-            title,
-            x_label,
-            curves,
-            stop_axis=stop_axis,
-            original_curves=original_curves or curves)
-
-        # Edit spacing follows the actual X axis. Every curve remains editable;
-        # only the coarser anchor choices change with the axis units.
-        previous_spacing = float(self.profile_edit_spacing.currentData() or 0.0)
-        self.profile_edit_spacing.blockSignals(True)
-        self.profile_edit_spacing.clear()
-        self.profile_edit_spacing.addItem("All samples", 0.0)
-
-        if x_label == "wavelength_nm":
-            for label, spacing in ((
-                ("5 nm", 5.0),
-                ("10 nm", 10.0),
-                ("20 nm", 20.0),
-                ("25 nm", 25.0),
-                ("50 nm", 50.0),
-            )):
-                self.profile_edit_spacing.addItem(label, spacing)
-            self.profile_edit_spacing.setToolTip(
-                "Choose editable wavelength anchors. Samples between anchors "
-                "are linearly interpolated in wavelength.")
-
-        elif x_label == "log_exposure_lux_seconds":
-            # One photographic stop is log10(2) in LogE. Present the editor
-            # in camera-stop units while keeping the native LogE X values.
-            log10_two = 0.3010299956639812
-            for label, stops in ((
-                ("1/4 stop", 0.25),
-                ("1/2 stop", 0.5),
-                ("1 stop", 1.0),
-                ("2 stops", 2.0),
-            )):
-                self.profile_edit_spacing.addItem(label, stops * log10_two)
-            self.profile_edit_spacing.setToolTip(
-                "Choose editable exposure anchors. Samples between anchors "
-                "are linearly interpolated in LogE.")
-
-        else:
-            # For other numeric X axes, expose useful multiples of the native
-            # sample spacing rather than assuming wavelength units.
-            all_x = sorted({
-                float(x)
-                for _, points in curves
-                for x, _ in points
-            })
-            deltas = [
-                all_x[index] - all_x[index - 1]
-                for index in range(1, len(all_x))
-                if all_x[index] > all_x[index - 1]
-            ]
-            if deltas:
-                deltas.sort()
-                native = deltas[len(deltas) // 2]
-                for multiplier in (2, 4, 8):
-                    spacing = native * multiplier
-                    self.profile_edit_spacing.addItem(
-                        f"{multiplier}x sample spacing", spacing)
-            self.profile_edit_spacing.setToolTip(
-                "Choose editable anchors along the current X axis. Samples "
-                "between anchors are linearly interpolated.")
-
-        # Preserve an equivalent spacing when possible, otherwise default to
-        # All samples. This keeps profile/curve switching predictable.
-        best_index = 0
-        if previous_spacing > 0.0:
-            best_error = None
-            for index in range(1, self.profile_edit_spacing.count()):
-                spacing = float(self.profile_edit_spacing.itemData(index) or 0.0)
-                error = abs(spacing - previous_spacing)
-                if best_error is None or error < best_error:
-                    best_error = error
-                    best_index = index
-        self.profile_edit_spacing.setCurrentIndex(best_index)
-        self.profile_edit_spacing.setEnabled(True)
-        self.profile_edit_spacing.blockSignals(False)
-        self.profile_plot.set_edit_spacing_nm(
-            float(self.profile_edit_spacing.currentData() or 0.0))
-
+        self.profile_edit_spacing.setEnabled(False)
         self.profile_reset_curve_button.setEnabled(False)
-        self.profile_reset_profile_button.setEnabled(
-            self._runtime_resources is not None)
+        self.profile_reset_profile_button.setEnabled(False)
+        detail = self.inventory_profiles_by_id.get(identifier, {})
+        readiness = "Renderer available" if detail.get("renderable") else detail.get("reason", "Inspection only")
+        self.profile_selected_curve.setWordWrap(True)
+        self.profile_selected_curve.setText(f"Source: {detail.get('source_status', 'unknown')} · {readiness} · Read-only measured data")
+        if not kind:
+            return
+        try:
+            x_label, curves = filmviz.profile_curves(str(self._effective_resources_path()), family, identifier, kind)
+            self.profile_save_button.setEnabled(True)
+            if not curves:
+                self.profile_plot.set_error("No assigned curve for this measurement/variant; scalar observations remain in the native profile inventory.")
+                return
+            self.profile_plot.set_curves(f"{self.profile_family.currentText()} — {self.profile_curve_type.currentText()}",
+                                         x_label, curves, original_curves=curves)
+        except Exception as error:
+            self.profile_plot.set_error(str(error))
 
 
     @Slot(bool)

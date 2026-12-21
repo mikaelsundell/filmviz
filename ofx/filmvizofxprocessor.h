@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// Copyright (c) 2025 - present Mikael Sundell.
+// Copyright (c) 2025 - present Mikael Sundell
+// https://github.com/mikaelsundell/filmviz
 
 #pragma once
+
+/**
+ * @file filmvizofxprocessor.h
+ * @brief Adapts film settings and image frames to the OFX processing pipeline.
+ */
 
 #include "filmcolorresponse.h"
 #include "filmdata.h"
@@ -10,9 +16,9 @@
 #include "negativeprofile.h"
 #include "printprofile.h"
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
-#include <array>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -23,8 +29,10 @@ class FilmPipeline;
 class InputTransform;
 class Lut3D;
 
-struct FilmVizOfxFrame
-{
+/**
+ * @brief Host-owned CPU image data, pixel bounds and row stride in bytes.
+ */
+struct FilmVizOfxFrame {
     int x1 = 0;
     int y1 = 0;
     int x2 = 0;
@@ -33,12 +41,12 @@ struct FilmVizOfxFrame
     float* data = nullptr;
 };
 
-struct FilmVizOfxRenderSettings
-{
-    std::string negative_profile =
-        NegativeProfileCatalog::default_profile().identifier;
-    std::string print_profile =
-        PrintProfileCatalog::default_profile().identifier;
+/**
+ * @brief Live host controls and stock selections used to configure OFX rendering.
+ */
+struct FilmVizOfxRenderSettings {
+    std::string negative_profile;  // Resolved from the selected resource inventory.
+    std::string print_profile;
 
     int input_profile = 0;
     int output_profile = 1;
@@ -63,17 +71,15 @@ struct FilmVizOfxRenderSettings
     float printer_light_blue = 25.0f;
     float printer_light_master = 0.0f;
 
-    std::string film_format =
-        FilmFormatCatalog::default_format().identifier;
-    float image_width_mm =
-        FilmFormatCatalog::default_format().image_width_mm;
+    std::string film_format = FilmFormatCatalog::default_format().identifier;
+    float image_width_mm = FilmFormatCatalog::default_format().image_width_mm;
     float negative_mtf_amount = 0.0f;
     float print_mtf_amount = 0.0f;
 
     bool grain_enabled = false;
     float negative_grain = 0.0f;
     float print_grain = 0.0f;
-    float grain_size = 1.0f; // Size multiplier: 1px at 2048px-wide Super 35.
+    float grain_size = 1.0f;  // Size multiplier: 1px at 2048px-wide Super 35.
     float grain_chroma = 1.0f;
     bool grain_tonal_enabled = true;
     float grain_shadows = 1.0f;
@@ -89,16 +95,22 @@ struct FilmVizOfxRenderSettings
 
     LensModel::Settings lens;
 
+    /**
+     * @brief Compares all state contributing to the render/cache identity.
+     */
     bool operator==(const FilmVizOfxRenderSettings& other) const;
-    bool operator!=(const FilmVizOfxRenderSettings& other) const
-    {
-        return !(*this == other);
-    }
+
+    /**
+     * @brief Reports whether render settings differ.
+     */
+    bool operator!=(const FilmVizOfxRenderSettings& other) const { return !(*this == other); }
 };
 
 
-struct FilmVizOfxGpuSnapshot
-{
+/**
+ * @brief Prepared transform and film data exposed to GPU adapters.
+ */
+struct FilmVizOfxGpuSnapshot {
     std::uint64_t revision = 0;
     std::uint64_t transform_hash = 0;
     int lut_size = 0;
@@ -114,57 +126,83 @@ struct FilmVizOfxGpuSnapshot
     std::vector<float> halation_grain_negative_rgba;
     std::vector<float> halation_grain_print_rgba;
 
-    std::array<float, 3> halation_log_min = {{0.0f, 0.0f, 0.0f}};
-    std::array<float, 3> halation_log_max = {{1.0f, 1.0f, 1.0f}};
+    std::array<float, 3> halation_log_min = { { 0.0f, 0.0f, 0.0f } };
+    std::array<float, 3> halation_log_max = { { 1.0f, 1.0f, 1.0f } };
     bool halation_available = false;
 };
 
-class FilmVizOfxProcessor
-{
+/**
+ * @class FilmVizOfxProcessor
+ * @brief Adapts film settings and image frames to the OFX processing pipeline.
+ */
+class FilmVizOfxProcessor {
 public:
+    /**
+     * @brief Host abort callback; returning true requests render cancellation.
+     */
     using Abort = std::function<bool()>;
 
+    /**
+     * @brief Creates a FilmVizOfxProcessor instance.
+     */
     FilmVizOfxProcessor();
+
+    /**
+     * @brief Releases resources owned by the FilmVizOfxProcessor instance.
+     */
     ~FilmVizOfxProcessor();
 
+    /**
+     * @brief Disables copying because this object owns noncopyable processing state.
+     */
     FilmVizOfxProcessor(const FilmVizOfxProcessor&) = delete;
+
+    /**
+     * @brief Disables assignment because this object owns noncopyable processing state.
+     */
     FilmVizOfxProcessor& operator=(const FilmVizOfxProcessor&) = delete;
 
-    bool configure(
-        const FilmVizOfxRenderSettings& settings,
-        const std::string& resources_directory,
-        std::string& error);
+    /**
+     * @brief Resolves resources and prepares cached processing state for the requested host settings.
+     *
+     * @return False with an explanatory error when configuration fails.
+     */
+    bool configure(const FilmVizOfxRenderSettings& settings, const std::string& resources_directory,
+                   std::string& error);
 
-    // True when this instance can use the requested immutable transform
-    // without a cache lookup or rebuild. Runtime-only controls are ignored.
-    bool has_transform(
-        const FilmVizOfxRenderSettings& settings,
-        const std::string& resources_directory) const;
+    /**
+     * @brief True when this instance can use the requested immutable transform
+     * without a cache lookup or rebuild. Runtime-only controls are ignored.
+     */
+    bool has_transform(const FilmVizOfxRenderSettings& settings, const std::string& resources_directory) const;
 
-    bool render(
-        const FilmVizOfxFrame& source,
-        const FilmVizOfxFrame& destination,
-        int render_x1,
-        int render_y1,
-        int render_x2,
-        int render_y2,
-        double time,
-        const Abort& abort,
-        std::string& error);
+    /**
+     * @brief Processes the requested CPU image rectangle, checking the supplied abort callback.
+     *
+     * @return False with an explanatory error when rendering cannot complete.
+     */
+    bool render(const FilmVizOfxFrame& source, const FilmVizOfxFrame& destination, int render_x1, int render_y1,
+                int render_x2, int render_y2, double time, const Abort& abort, std::string& error);
 
+    /**
+     * @brief Returns the revision identifying the processor's current cached state.
+     */
     std::uint64_t cache_revision() const;
 
-    bool gpu_snapshot(
-        FilmVizOfxGpuSnapshot& snapshot,
-        std::string& error);
+    /**
+     * @brief Copies prepared processing state for GPU configuration, reporting errors on failure.
+     */
+    bool gpu_snapshot(FilmVizOfxGpuSnapshot& snapshot, std::string& error);
 
-    // Write the currently configured transform to a persistent OFX cache.
-    // Used by the build-time pregenerator and available for diagnostics.
-    bool write_prebaked_cache(
-        const std::string& directory,
-        bool include_negative_exposure,
-        std::string& error);
+    /**
+     * @brief Write the currently configured transform to a persistent OFX cache.
+     * Used by the build-time pregenerator and available for diagnostics.
+     */
+    bool write_prebaked_cache(const std::string& directory, bool include_negative_exposure, std::string& error);
 
+    /**
+     * @brief Returns the persistent cache name for the configured pointwise transform.
+     */
     std::string transform_cache_name() const;
 
 private:
@@ -176,6 +214,9 @@ private:
     std::uint64_t revision_ = 0;
 };
 
-// Export the deterministic color transform only (no spatial/image effects).
-bool filmviz_export_cube(const FilmVizOfxRenderSettings& settings,
-    const std::string& resources, const std::string& filename, int size, std::string& error);
+/**
+ * @brief Export the deterministic color transform only (no spatial/image effects).
+ */
+bool
+filmviz_export_cube(const FilmVizOfxRenderSettings& settings, const std::string& resources, const std::string& filename,
+                    int size, std::string& error);

@@ -1,0 +1,976 @@
+{
+  "adobe_host_validation": "pending",
+  "archives": {
+    "filmviz-basic-v1-adobe-srgb.zip": {
+      "bytes": 1582115,
+      "sha256": "f2dee59d8039167c3c14ca64c60c3fd0beb59bf4fee255662107f81d624c9f8d"
+    },
+    "filmviz-basic-v1-resolve-logc3-ap0.zip": {
+      "bytes": 2255790,
+      "sha256": "b281051d25e5eb4b60971bde597ab87905b514cf5b5f50fe142ea4f0a4384ad7"
+    },
+    "filmviz-basic-v1-resolve-logc3-rec709.zip": {
+      "bytes": 2823646,
+      "sha256": "0ca4d1aa51a994695b44e7e1fb6fc4305201400c395c892b4ed4be8a513f4688"
+    },
+    "filmviz-basic-v1-resolve-srgb.zip": {
+      "bytes": 2562212,
+      "sha256": "985b6f97bcbe210ee1a99952c93bd5cdd8548294a7f0968b272262acd0d46da8"
+    }
+  },
+  "catalogue": {
+    "description": "Standard pointwise film settings, SDR Adobe creative looks and Resolve LUTs",
+    "id": "basic-v1",
+    "looks": [
+      {
+        "id": "verita-200d",
+        "name": "Kodak Verita 200D",
+        "negative": "verita-200d",
+        "print": "kodak-2383"
+      },
+      {
+        "id": "vision3-50d",
+        "name": "Kodak Vision3 50D",
+        "negative": "kodak-50d",
+        "print": "kodak-2383"
+      },
+      {
+        "id": "exr-50d",
+        "name": "Eastman EXR 50D",
+        "negative": "exr-50d-5245",
+        "print": "kodak-2383"
+      },
+      {
+        "id": "double-x-d96-4m",
+        "name": "Double-X D96 4 min",
+        "negative": "double-x-5222-d96-4m",
+        "print": "kodak-2302"
+      },
+      {
+        "id": "double-x-d96-5m",
+        "name": "Double-X D96 5 min",
+        "negative": "double-x-5222-d96-5m",
+        "print": "kodak-2302"
+      },
+      {
+        "id": "double-x-d96-6p5m",
+        "name": "Double-X D96 6.5 min",
+        "negative": "double-x-5222",
+        "print": "kodak-2302"
+      },
+      {
+        "id": "double-x-d96-9m",
+        "name": "Double-X D96 9 min",
+        "negative": "double-x-5222-d96-9m",
+        "print": "kodak-2302"
+      },
+      {
+        "id": "double-x-d96-12m",
+        "name": "Double-X D96 12 min",
+        "negative": "double-x-5222-d96-12m",
+        "print": "kodak-2302"
+      }
+    ],
+    "schema": 1,
+    "settings": {
+      "color-density": 0,
+      "color-depth": 1,
+      "exposure": 0,
+      "middlegray": 0.18,
+      "negative-bleach-bypass": 0,
+      "negative-flash": 0,
+      "print-bleach-bypass": 0,
+      "print-flash": 0,
+      "printer-light-b": 25,
+      "printer-light-g": 25,
+      "printer-light-master": 0,
+      "printer-light-r": 25,
+      "printer-temperature": 3200,
+      "push-pull": 0
+    }
+  },
+  "notes": "Pointwise SDR looks. Rec.709/Gamma 2.4 is a preview conversion without ACES RRT/ODT.",
+  "omitted_effects": [
+    "grain",
+    "halation",
+    "MTF",
+    "lens/spatial effects"
+  ],
+  "packs": {
+    "adobe-srgb": {
+      "extension": "xmp",
+      "files": [
+        {
+          "export": {
+            "clipped_channels": 3985,
+            "clipped_samples": 3985,
+            "input": "sRGB Encoded Rec.709 (sRGB)",
+            "maximum_quantization_error": 7.62950541693952e-06,
+            "output": "sRGB Encoded Rec.709 (sRGB)",
+            "resampled": false,
+            "rgbtable": "F667E1D1B5666805E01F4CCFFE137059",
+            "size": 32,
+            "source_size": 32,
+            "unclipped_maximum": [
+              0.76459831,
+              0.7215405703,
+              0.7390975952
+            ],
+            "unclipped_minimum": [
+              -0.2818837464,
+              0.02115692012,
+              0.01492476929
+            ],
+            "xmp_sha256": "ba00552825d9d300a115502b827d13c2b1b7efb5ca543885f9e30328e8a04c14"
+          },
+          "file": "verita-200d.xmp",
+          "look": {
+            "id": "verita-200d",
+            "name": "Kodak Verita 200D",
+            "negative": "verita-200d",
+            "print": "kodak-2383"
+          },
+          "sha256": "ba00552825d9d300a115502b827d13c2b1b7efb5ca543885f9e30328e8a04c14"
+        },
+        {
+          "export": {
+            "clipped_channels": 8226,
+            "clipped_samples": 8226,
+            "input": "sRGB Encoded Rec.709 (sRGB)",
+            "maximum_quantization_error": 7.629483154136807e-06,
+            "output": "sRGB Encoded Rec.709 (sRGB)",
+            "resampled": false,
+            "rgbtable": "76AE464FEF68DD6E670C5C3DC752F572",
+            "size": 32,
+            "source_size": 32,
+            "unclipped_maximum": [
+              0.783023715,
+              0.769674778,
+              0.7292435765
+            ],
+            "unclipped_minimum": [
+              -0.3489068747,
+              0.004149910528,
+              -0.096133627
+            ],
+            "xmp_sha256": "737b20435d984cbf94f12ca90e08ed22f9701de399660befd5caa66daa8b13e7"
+          },
+          "file": "vision3-50d.xmp",
+          "look": {
+            "id": "vision3-50d",
+            "name": "Kodak Vision3 50D",
+            "negative": "kodak-50d",
+            "print": "kodak-2383"
+          },
+          "sha256": "737b20435d984cbf94f12ca90e08ed22f9701de399660befd5caa66daa8b13e7"
+        },
+        {
+          "export": {
+            "clipped_channels": 6945,
+            "clipped_samples": 6920,
+            "input": "sRGB Encoded Rec.709 (sRGB)",
+            "maximum_quantization_error": 7.62949990845696e-06,
+            "output": "sRGB Encoded Rec.709 (sRGB)",
+            "resampled": false,
+            "rgbtable": "65CE7C686BD241B999A9E04270EDBB04",
+            "size": 32,
+            "source_size": 32,
+            "unclipped_maximum": [
+              0.7935703397,
+              0.7828872204,
+              0.7453420758
+            ],
+            "unclipped_minimum": [
+              -0.3025940657,
+              0.006093500648,
+              -0.102620855
+            ],
+            "xmp_sha256": "2624f3ff1d1cc1383d5877c8f510b013996458d9e1f4fb520ace0006e2321b78"
+          },
+          "file": "exr-50d.xmp",
+          "look": {
+            "id": "exr-50d",
+            "name": "Eastman EXR 50D",
+            "negative": "exr-50d-5245",
+            "print": "kodak-2383"
+          },
+          "sha256": "2624f3ff1d1cc1383d5877c8f510b013996458d9e1f4fb520ace0006e2321b78"
+        },
+        {
+          "export": {
+            "clipped_channels": 0,
+            "clipped_samples": 0,
+            "input": "sRGB Encoded Rec.709 (sRGB)",
+            "maximum_quantization_error": 7.629499839789666e-06,
+            "output": "sRGB Encoded Rec.709 (sRGB)",
+            "resampled": false,
+            "rgbtable": "F6B9552223E3D462299FB897DA186A71",
+            "size": 32,
+            "source_size": 32,
+            "unclipped_maximum": [
+              0.7842553258,
+              0.7842553258,
+              0.7842553258
+            ],
+            "unclipped_minimum": [
+              0.1582381427,
+              0.1582381427,
+              0.1582381427
+            ],
+            "xmp_sha256": "babfd0177d46ed3f5dfad3545c6fcb79eff5e2d9331b782c0fef5b0b97ac006d"
+          },
+          "file": "double-x-d96-4m.xmp",
+          "look": {
+            "id": "double-x-d96-4m",
+            "name": "Double-X D96 4 min",
+            "negative": "double-x-5222-d96-4m",
+            "print": "kodak-2302"
+          },
+          "sha256": "babfd0177d46ed3f5dfad3545c6fcb79eff5e2d9331b782c0fef5b0b97ac006d"
+        },
+        {
+          "export": {
+            "clipped_channels": 0,
+            "clipped_samples": 0,
+            "input": "sRGB Encoded Rec.709 (sRGB)",
+            "maximum_quantization_error": 7.629178011780979e-06,
+            "output": "sRGB Encoded Rec.709 (sRGB)",
+            "resampled": false,
+            "rgbtable": "2566AFA4B67784B4BF7625338C2A1755",
+            "size": 32,
+            "source_size": 32,
+            "unclipped_maximum": [
+              0.8121215701,
+              0.8121215701,
+              0.8121215701
+            ],
+            "unclipped_minimum": [
+              0.1231129393,
+              0.1231128946,
+              0.1231129393
+            ],
+            "xmp_sha256": "2074734922a088ed932e3d23de3f1c3e30d48d9af16b4f1d9eaf3d6fa45ef09e"
+          },
+          "file": "double-x-d96-5m.xmp",
+          "look": {
+            "id": "double-x-d96-5m",
+            "name": "Double-X D96 5 min",
+            "negative": "double-x-5222-d96-5m",
+            "print": "kodak-2302"
+          },
+          "sha256": "2074734922a088ed932e3d23de3f1c3e30d48d9af16b4f1d9eaf3d6fa45ef09e"
+        },
+        {
+          "export": {
+            "clipped_channels": 0,
+            "clipped_samples": 0,
+            "input": "sRGB Encoded Rec.709 (sRGB)",
+            "maximum_quantization_error": 7.629488708360554e-06,
+            "output": "sRGB Encoded Rec.709 (sRGB)",
+            "resampled": false,
+            "rgbtable": "44684E3E0B62BA16A828FE95EBDD5310",
+            "size": 32,
+            "source_size": 32,
+            "unclipped_maximum": [
+              0.8501089811,
+              0.8501089811,
+              0.8501089811
+            ],
+            "unclipped_minimum": [
+              0.0747544989,
+              0.0747544989,
+              0.0747544989
+            ],
+            "xmp_sha256": "b3a8b28223157003f670da8c683c0684acdc667e816591911564677ef04d6316"
+          },
+          "file": "double-x-d96-6p5m.xmp",
+          "look": {
+            "id": "double-x-d96-6p5m",
+            "name": "Double-X D96 6.5 min",
+            "negative": "double-x-5222",
+            "print": "kodak-2302"
+          },
+          "sha256": "b3a8b28223157003f670da8c683c0684acdc667e816591911564677ef04d6316"
+        },
+        {
+          "export": {
+            "clipped_channels": 0,
+            "clipped_samples": 0,
+            "input": "sRGB Encoded Rec.709 (sRGB)",
+            "maximum_quantization_error": 7.629333417247253e-06,
+            "output": "sRGB Encoded Rec.709 (sRGB)",
+            "resampled": false,
+            "rgbtable": "5C219EC1C48B4115116B340EEC27FDDF",
+            "size": 32,
+            "source_size": 32,
+            "unclipped_maximum": [
+              0.876830101,
+              0.876830101,
+              0.876830101
+            ],
+            "unclipped_minimum": [
+              0.02488176711,
+              0.02488177083,
+              0.02488177083
+            ],
+            "xmp_sha256": "5031086e2392dcd1143594f8da87d67d880b4b4110dfd70bc2e78df758ee0216"
+          },
+          "file": "double-x-d96-9m.xmp",
+          "look": {
+            "id": "double-x-d96-9m",
+            "name": "Double-X D96 9 min",
+            "negative": "double-x-5222-d96-9m",
+            "print": "kodak-2302"
+          },
+          "sha256": "5031086e2392dcd1143594f8da87d67d880b4b4110dfd70bc2e78df758ee0216"
+        },
+        {
+          "export": {
+            "clipped_channels": 0,
+            "clipped_samples": 0,
+            "input": "sRGB Encoded Rec.709 (sRGB)",
+            "maximum_quantization_error": 7.629366765848911e-06,
+            "output": "sRGB Encoded Rec.709 (sRGB)",
+            "resampled": false,
+            "rgbtable": "3E09F568540159576A0D51EA3C03DDA5",
+            "size": 32,
+            "source_size": 32,
+            "unclipped_maximum": [
+              0.9475601315,
+              0.9475602508,
+              0.94756037
+            ],
+            "unclipped_minimum": [
+              0.008687608875,
+              0.008687609807,
+              0.008687610738
+            ],
+            "xmp_sha256": "6d46abc6fbce211df3a996050536e74448c9dcdff209942d6799bfcb210da7d7"
+          },
+          "file": "double-x-d96-12m.xmp",
+          "look": {
+            "id": "double-x-d96-12m",
+            "name": "Double-X D96 12 min",
+            "negative": "double-x-5222-d96-12m",
+            "print": "kodak-2302"
+          },
+          "sha256": "6d46abc6fbce211df3a996050536e74448c9dcdff209942d6799bfcb210da7d7"
+        }
+      ],
+      "input": "sRGB Encoded Rec.709 (sRGB)",
+      "output": "sRGB Encoded Rec.709 (sRGB)",
+      "size": 32
+    },
+    "resolve-logc3-ap0": {
+      "extension": "cube",
+      "files": [
+        {
+          "file": "verita-200d.cube",
+          "look": {
+            "id": "verita-200d",
+            "name": "Kodak Verita 200D",
+            "negative": "verita-200d",
+            "print": "kodak-2383"
+          },
+          "output_maximum": [
+            0.8255063295,
+            0.8236384392,
+            0.7823307514
+          ],
+          "output_minimum": [
+            0.00121258432,
+            0.001539942925,
+            0.0014705871
+          ],
+          "sha256": "ca304e6d89f44d8fddfcc1cca6a3dbd83a56642715821cbc867be708ef1b836c"
+        },
+        {
+          "file": "vision3-50d.cube",
+          "look": {
+            "id": "vision3-50d",
+            "name": "Kodak Vision3 50D",
+            "negative": "kodak-50d",
+            "print": "kodak-2383"
+          },
+          "output_maximum": [
+            0.8336135745,
+            0.8395842314,
+            0.7838643193
+          ],
+          "output_minimum": [
+            0.0003276903008,
+            0.0003484634508,
+            0.0003077004221
+          ],
+          "sha256": "f80351f55e92bb62ec0a2471c4cb4c5aa814c969cb4bfb2d2aaab2c0bc3f5f9d"
+        },
+        {
+          "file": "exr-50d.cube",
+          "look": {
+            "id": "exr-50d",
+            "name": "Eastman EXR 50D",
+            "negative": "exr-50d-5245",
+            "print": "kodak-2383"
+          },
+          "output_maximum": [
+            0.6708216071,
+            0.6751728058,
+            0.6220961213
+          ],
+          "output_minimum": [
+            0.0003846322943,
+            0.0004441928177,
+            0.0003313912312
+          ],
+          "sha256": "cf5f96bd95339b76c03e65f1d3e02990bffc7dcbc77464f577a09ae298b5f6e5"
+        },
+        {
+          "file": "double-x-d96-4m.cube",
+          "look": {
+            "id": "double-x-d96-4m",
+            "name": "Double-X D96 4 min",
+            "negative": "double-x-5222-d96-4m",
+            "print": "kodak-2302"
+          },
+          "output_maximum": [
+            0.8096628785,
+            0.8096628785,
+            0.8096628785
+          ],
+          "output_minimum": [
+            0.0215512868,
+            0.0215512868,
+            0.0215512868
+          ],
+          "sha256": "8b8ab581554e87af6e665b32e314e0d4ea1256d12bfe53e219fb7be8ad97568b"
+        },
+        {
+          "file": "double-x-d96-5m.cube",
+          "look": {
+            "id": "double-x-d96-5m",
+            "name": "Double-X D96 5 min",
+            "negative": "double-x-5222-d96-5m",
+            "print": "kodak-2302"
+          },
+          "output_maximum": [
+            0.8578115702,
+            0.8578115702,
+            0.8578115702
+          ],
+          "output_minimum": [
+            0.01399134193,
+            0.01399134193,
+            0.01399134193
+          ],
+          "sha256": "5a703e8de19f6a4171802b697412d9835b09795ecfed090395c3d919a86c0a2d"
+        },
+        {
+          "file": "double-x-d96-6p5m.cube",
+          "look": {
+            "id": "double-x-d96-6p5m",
+            "name": "Double-X D96 6.5 min",
+            "negative": "double-x-5222",
+            "print": "kodak-2302"
+          },
+          "output_maximum": [
+            0.9303222895,
+            0.9303222895,
+            0.9303222895
+          ],
+          "output_minimum": [
+            0.006541622803,
+            0.006541622803,
+            0.006541622803
+          ],
+          "sha256": "47b4fd3f49d492c3f72c71b1939a0b22a4537653718b9e4967c0f41bd03e5fce"
+        },
+        {
+          "file": "double-x-d96-9m.cube",
+          "look": {
+            "id": "double-x-d96-9m",
+            "name": "Double-X D96 9 min",
+            "negative": "double-x-5222-d96-9m",
+            "print": "kodak-2302"
+          },
+          "output_maximum": [
+            0.955296874,
+            0.955296874,
+            0.955296874
+          ],
+          "output_minimum": [
+            0.001925355173,
+            0.001925355173,
+            0.001925355173
+          ],
+          "sha256": "5b3533c2666606bb45cd013969daaa3ac04955e5588f6f03e767b50c4567e293"
+        },
+        {
+          "file": "double-x-d96-12m.cube",
+          "look": {
+            "id": "double-x-d96-12m",
+            "name": "Double-X D96 12 min",
+            "negative": "double-x-5222-d96-12m",
+            "print": "kodak-2302"
+          },
+          "output_maximum": [
+            0.9916392565,
+            0.9916392565,
+            0.9916392565
+          ],
+          "output_minimum": [
+            0.0006722485996,
+            0.0006722485996,
+            0.0006722485996
+          ],
+          "sha256": "b3da475c56df6eb982abf3f290b288cf80ca1458705357f6a54ae19d193ef516"
+        }
+      ],
+      "input": "ARRI LogC3 (EI800)",
+      "output": "ap0-linear",
+      "size": 33
+    },
+    "resolve-logc3-rec709": {
+      "extension": "cube",
+      "files": [
+        {
+          "file": "verita-200d.cube",
+          "look": {
+            "id": "verita-200d",
+            "name": "Kodak Verita 200D",
+            "negative": "verita-200d",
+            "print": "kodak-2383"
+          },
+          "output_maximum": [
+            0.9461721182,
+            0.9239715934,
+            0.899354279
+          ],
+          "output_minimum": [
+            0.003882717807,
+            0.06905632466,
+            0.06267101318
+          ],
+          "sha256": "2d56fbde50a5b77aeed9ba656008d1a31ab1ae8a3dedd4e0aeea88e868e48aa1"
+        },
+        {
+          "file": "vision3-50d.cube",
+          "look": {
+            "id": "vision3-50d",
+            "name": "Kodak Vision3 50D",
+            "negative": "kodak-50d",
+            "print": "kodak-2383"
+          },
+          "output_maximum": [
+            0.9533745646,
+            0.9329705834,
+            0.8989339471
+          ],
+          "output_minimum": [
+            0.001509473543,
+            0.00516927382,
+            0.02870503254
+          ],
+          "sha256": "6353a512619270a491f7fc341585d92d819f2131f81cee0c6f1e52815dd6a019"
+        },
+        {
+          "file": "exr-50d.cube",
+          "look": {
+            "id": "exr-50d",
+            "name": "Eastman EXR 50D",
+            "negative": "exr-50d-5245",
+            "print": "kodak-2383"
+          },
+          "output_maximum": [
+            0.8576616645,
+            0.8523324728,
+            0.8155678511
+          ],
+          "output_minimum": [
+            0.001632178435,
+            0.03719053045,
+            0.02918680944
+          ],
+          "sha256": "c4bb3d318ba0d98b7e156665a7357c4edd5399d0008df876ad774726982d874f"
+        },
+        {
+          "file": "double-x-d96-4m.cube",
+          "look": {
+            "id": "double-x-d96-4m",
+            "name": "Double-X D96 4 min",
+            "negative": "double-x-5222-d96-4m",
+            "print": "kodak-2302"
+          },
+          "output_maximum": [
+            0.915800631,
+            0.915790379,
+            0.9156829119
+          ],
+          "output_minimum": [
+            0.2021256089,
+            0.2021233588,
+            0.2020996362
+          ],
+          "sha256": "3c15eab8a51170e7923f375f3b3a88e6552d7cde54f4f245cad39d5e69fcf07f"
+        },
+        {
+          "file": "double-x-d96-5m.cube",
+          "look": {
+            "id": "double-x-d96-5m",
+            "name": "Double-X D96 5 min",
+            "negative": "double-x-5222-d96-5m",
+            "print": "kodak-2302"
+          },
+          "output_maximum": [
+            0.9381107688,
+            0.938100338,
+            0.9379901886
+          ],
+          "output_minimum": [
+            0.1688297242,
+            0.1688278466,
+            0.1688080281
+          ],
+          "sha256": "8bd4ae243a76ea9749b0efe253bf055a57ae0dcfcf6edba6b5c37297207a0ced"
+        },
+        {
+          "file": "double-x-d96-6p5m.cube",
+          "look": {
+            "id": "double-x-d96-6p5m",
+            "name": "Double-X D96 6.5 min",
+            "negative": "double-x-5222",
+            "print": "kodak-2302"
+          },
+          "output_maximum": [
+            0.970371604,
+            0.9703608155,
+            0.970246911
+          ],
+          "output_minimum": [
+            0.1229918897,
+            0.1229905188,
+            0.1229760796
+          ],
+          "sha256": "8f2b6d651b5974556c683514601e421e539cf07bd25378b58573aabffacb0d2f"
+        },
+        {
+          "file": "double-x-d96-9m.cube",
+          "look": {
+            "id": "double-x-d96-9m",
+            "name": "Double-X D96 9 min",
+            "negative": "double-x-5222-d96-9m",
+            "print": "kodak-2302"
+          },
+          "output_maximum": [
+            0.9811418653,
+            0.9811309576,
+            0.9810158014
+          ],
+          "output_minimum": [
+            0.07388456166,
+            0.07388374209,
+            0.07387506962
+          ],
+          "sha256": "0bb129772a289fbc9e4df88e1d1e91203e892ea7a729269ea5ac400582a49160"
+        },
+        {
+          "file": "double-x-d96-12m.cube",
+          "look": {
+            "id": "double-x-d96-12m",
+            "name": "Double-X D96 12 min",
+            "negative": "double-x-5222-d96-12m",
+            "print": "kodak-2302"
+          },
+          "output_maximum": [
+            0.9965250492,
+            0.9965139031,
+            0.9963969588
+          ],
+          "output_minimum": [
+            0.04765900597,
+            0.04765847325,
+            0.04765288159
+          ],
+          "sha256": "a2ddaae513df787483e7462111243d35b4ab9b2a0f8a16569d92f93931e96562"
+        }
+      ],
+      "input": "ARRI LogC3 (EI800)",
+      "output": "rec709-gamma24",
+      "size": 33
+    },
+    "resolve-srgb": {
+      "extension": "cube",
+      "files": [
+        {
+          "export": {
+            "clipped_channels": 3985,
+            "clipped_samples": 3985,
+            "input": "sRGB Encoded Rec.709 (sRGB)",
+            "maximum_quantization_error": 7.62950541693952e-06,
+            "output": "sRGB Encoded Rec.709 (sRGB)",
+            "resampled": false,
+            "rgbtable": "F667E1D1B5666805E01F4CCFFE137059",
+            "size": 32,
+            "source_size": 32,
+            "unclipped_maximum": [
+              0.76459831,
+              0.7215405703,
+              0.7390975952
+            ],
+            "unclipped_minimum": [
+              -0.2818837464,
+              0.02115692012,
+              0.01492476929
+            ],
+            "xmp_sha256": "ba00552825d9d300a115502b827d13c2b1b7efb5ca543885f9e30328e8a04c14"
+          },
+          "file": "verita-200d.cube",
+          "look": {
+            "id": "verita-200d",
+            "name": "Kodak Verita 200D",
+            "negative": "verita-200d",
+            "print": "kodak-2383"
+          },
+          "sha256": "cc3f4d3534aa7aa799a646e105bb520bd810e75b3995a2c7ef239e79089dcb3d"
+        },
+        {
+          "export": {
+            "clipped_channels": 8226,
+            "clipped_samples": 8226,
+            "input": "sRGB Encoded Rec.709 (sRGB)",
+            "maximum_quantization_error": 7.629483154136807e-06,
+            "output": "sRGB Encoded Rec.709 (sRGB)",
+            "resampled": false,
+            "rgbtable": "76AE464FEF68DD6E670C5C3DC752F572",
+            "size": 32,
+            "source_size": 32,
+            "unclipped_maximum": [
+              0.783023715,
+              0.769674778,
+              0.7292435765
+            ],
+            "unclipped_minimum": [
+              -0.3489068747,
+              0.004149910528,
+              -0.096133627
+            ],
+            "xmp_sha256": "737b20435d984cbf94f12ca90e08ed22f9701de399660befd5caa66daa8b13e7"
+          },
+          "file": "vision3-50d.cube",
+          "look": {
+            "id": "vision3-50d",
+            "name": "Kodak Vision3 50D",
+            "negative": "kodak-50d",
+            "print": "kodak-2383"
+          },
+          "sha256": "8e41d74443d4ccc585ded2b77153381a3440431bca0d194a6b4071dabdcac602"
+        },
+        {
+          "export": {
+            "clipped_channels": 6945,
+            "clipped_samples": 6920,
+            "input": "sRGB Encoded Rec.709 (sRGB)",
+            "maximum_quantization_error": 7.62949990845696e-06,
+            "output": "sRGB Encoded Rec.709 (sRGB)",
+            "resampled": false,
+            "rgbtable": "65CE7C686BD241B999A9E04270EDBB04",
+            "size": 32,
+            "source_size": 32,
+            "unclipped_maximum": [
+              0.7935703397,
+              0.7828872204,
+              0.7453420758
+            ],
+            "unclipped_minimum": [
+              -0.3025940657,
+              0.006093500648,
+              -0.102620855
+            ],
+            "xmp_sha256": "2624f3ff1d1cc1383d5877c8f510b013996458d9e1f4fb520ace0006e2321b78"
+          },
+          "file": "exr-50d.cube",
+          "look": {
+            "id": "exr-50d",
+            "name": "Eastman EXR 50D",
+            "negative": "exr-50d-5245",
+            "print": "kodak-2383"
+          },
+          "sha256": "d7740a7fd6304eead535d321ba5447c9934bce7a620be08a44a60aff1d2fa7ef"
+        },
+        {
+          "export": {
+            "clipped_channels": 0,
+            "clipped_samples": 0,
+            "input": "sRGB Encoded Rec.709 (sRGB)",
+            "maximum_quantization_error": 7.629499839789666e-06,
+            "output": "sRGB Encoded Rec.709 (sRGB)",
+            "resampled": false,
+            "rgbtable": "F6B9552223E3D462299FB897DA186A71",
+            "size": 32,
+            "source_size": 32,
+            "unclipped_maximum": [
+              0.7842553258,
+              0.7842553258,
+              0.7842553258
+            ],
+            "unclipped_minimum": [
+              0.1582381427,
+              0.1582381427,
+              0.1582381427
+            ],
+            "xmp_sha256": "babfd0177d46ed3f5dfad3545c6fcb79eff5e2d9331b782c0fef5b0b97ac006d"
+          },
+          "file": "double-x-d96-4m.cube",
+          "look": {
+            "id": "double-x-d96-4m",
+            "name": "Double-X D96 4 min",
+            "negative": "double-x-5222-d96-4m",
+            "print": "kodak-2302"
+          },
+          "sha256": "469b837e02e12691b3cd9049ea6db03e9bcbba1646821a4c636b7de74cf52d81"
+        },
+        {
+          "export": {
+            "clipped_channels": 0,
+            "clipped_samples": 0,
+            "input": "sRGB Encoded Rec.709 (sRGB)",
+            "maximum_quantization_error": 7.629178011780979e-06,
+            "output": "sRGB Encoded Rec.709 (sRGB)",
+            "resampled": false,
+            "rgbtable": "2566AFA4B67784B4BF7625338C2A1755",
+            "size": 32,
+            "source_size": 32,
+            "unclipped_maximum": [
+              0.8121215701,
+              0.8121215701,
+              0.8121215701
+            ],
+            "unclipped_minimum": [
+              0.1231129393,
+              0.1231128946,
+              0.1231129393
+            ],
+            "xmp_sha256": "2074734922a088ed932e3d23de3f1c3e30d48d9af16b4f1d9eaf3d6fa45ef09e"
+          },
+          "file": "double-x-d96-5m.cube",
+          "look": {
+            "id": "double-x-d96-5m",
+            "name": "Double-X D96 5 min",
+            "negative": "double-x-5222-d96-5m",
+            "print": "kodak-2302"
+          },
+          "sha256": "67b3998106d9ecb77b00b16a49f99fe04abbba24e582eedaa9e5389a68be62cf"
+        },
+        {
+          "export": {
+            "clipped_channels": 0,
+            "clipped_samples": 0,
+            "input": "sRGB Encoded Rec.709 (sRGB)",
+            "maximum_quantization_error": 7.629488708360554e-06,
+            "output": "sRGB Encoded Rec.709 (sRGB)",
+            "resampled": false,
+            "rgbtable": "44684E3E0B62BA16A828FE95EBDD5310",
+            "size": 32,
+            "source_size": 32,
+            "unclipped_maximum": [
+              0.8501089811,
+              0.8501089811,
+              0.8501089811
+            ],
+            "unclipped_minimum": [
+              0.0747544989,
+              0.0747544989,
+              0.0747544989
+            ],
+            "xmp_sha256": "b3a8b28223157003f670da8c683c0684acdc667e816591911564677ef04d6316"
+          },
+          "file": "double-x-d96-6p5m.cube",
+          "look": {
+            "id": "double-x-d96-6p5m",
+            "name": "Double-X D96 6.5 min",
+            "negative": "double-x-5222",
+            "print": "kodak-2302"
+          },
+          "sha256": "416952387f1d22bb0552ead2bdad6f66d6785c190e90f1c36a93fc8235548b5d"
+        },
+        {
+          "export": {
+            "clipped_channels": 0,
+            "clipped_samples": 0,
+            "input": "sRGB Encoded Rec.709 (sRGB)",
+            "maximum_quantization_error": 7.629333417247253e-06,
+            "output": "sRGB Encoded Rec.709 (sRGB)",
+            "resampled": false,
+            "rgbtable": "5C219EC1C48B4115116B340EEC27FDDF",
+            "size": 32,
+            "source_size": 32,
+            "unclipped_maximum": [
+              0.876830101,
+              0.876830101,
+              0.876830101
+            ],
+            "unclipped_minimum": [
+              0.02488176711,
+              0.02488177083,
+              0.02488177083
+            ],
+            "xmp_sha256": "5031086e2392dcd1143594f8da87d67d880b4b4110dfd70bc2e78df758ee0216"
+          },
+          "file": "double-x-d96-9m.cube",
+          "look": {
+            "id": "double-x-d96-9m",
+            "name": "Double-X D96 9 min",
+            "negative": "double-x-5222-d96-9m",
+            "print": "kodak-2302"
+          },
+          "sha256": "61e10c2752ec3014f867252dadb28ca47a2efe09da9b9842cbfe84cacde0b13b"
+        },
+        {
+          "export": {
+            "clipped_channels": 0,
+            "clipped_samples": 0,
+            "input": "sRGB Encoded Rec.709 (sRGB)",
+            "maximum_quantization_error": 7.629366765848911e-06,
+            "output": "sRGB Encoded Rec.709 (sRGB)",
+            "resampled": false,
+            "rgbtable": "3E09F568540159576A0D51EA3C03DDA5",
+            "size": 32,
+            "source_size": 32,
+            "unclipped_maximum": [
+              0.9475601315,
+              0.9475602508,
+              0.94756037
+            ],
+            "unclipped_minimum": [
+              0.008687608875,
+              0.008687609807,
+              0.008687610738
+            ],
+            "xmp_sha256": "6d46abc6fbce211df3a996050536e74448c9dcdff209942d6799bfcb210da7d7"
+          },
+          "file": "double-x-d96-12m.cube",
+          "look": {
+            "id": "double-x-d96-12m",
+            "name": "Double-X D96 12 min",
+            "negative": "double-x-5222-d96-12m",
+            "print": "kodak-2302"
+          },
+          "sha256": "5ed0a64be6922d153112db4a970dac38c0f755bc41d9a018ea066ec073a1c538"
+        }
+      ],
+      "input": "sRGB Encoded Rec.709 (sRGB)",
+      "output": "sRGB Encoded Rec.709 (sRGB)",
+      "size": 32
+    }
+  },
+  "provenance": {
+    "catalogue_sha256": "4049a5a1584e21357c129ef43ed7e3d70618989e4060e5f97906b5ee51403b7d",
+    "exporter_sha256": "bb9972f5d37bb3031e8a843430100e792164439b609ab1640430dc957c7ff340",
+    "generator_sha256": "209a02eff16aaa86b1b14692b2a35af0a4d7b9f1a543017e331df4749dbf63ed",
+    "native_catalogue_sha256": "b2001d3c513ac3869e278483b5eab925cf7ddc2f0d5c069748201188280777d6",
+    "resource_tree_sha256": "9f52395a5ed920b917909978c120abef8e6f1db17cf622e2ac360e8432776a98",
+    "sampler_binary_sha256": "e3987ef8204a96d20e2d0d2ec673e1c673ed0c48a63d6010d13af7a14ab77bce",
+    "sampler_sources_sha256": "6ecb1b4e17f4eee8061f80264d2b882796588c022c28998a0ca5f748268f8578"
+  },
+  "resolve_host_validation": "pending",
+  "schema": 1
+}

@@ -2,6 +2,10 @@
 # Package and ad-hoc sign a relocatable macOS OFX bundle.
 set -eu
 
+# otool emits one path per line; build/dependency prefixes may contain spaces.
+IFS='
+'
+
 BUNDLE_DIR="$1"
 PLUGIN_NAME="$2"
 
@@ -36,7 +40,7 @@ while [ "$changed" -eq 1 ]; do
     changed=0
     for target in "$OFX_BINARY" "$BUNDLE_LIBRARIES"/*.dylib; do
         [ -f "$target" ] || continue
-        dependencies=$(otool -L "$target" | awk 'NR > 1 { print $1 }')
+        dependencies=$(otool -L "$target" | awk 'NR > 1 { sub(/^[[:space:]]+/, ""); sub(/[[:space:]]+\(compatibility version.*$/, ""); print }')
         for dependency in $dependencies; do
             case "$dependency" in
                 /usr/lib/*|/System/*)
@@ -58,7 +62,7 @@ while [ "$changed" -eq 1 ]; do
                         found=""
                         rpaths=$(otool -l "$target" | awk '
                             $1 == "cmd" && $2 == "LC_RPATH" { in_rpath=1; next }
-                            in_rpath && $1 == "path" { print $2; in_rpath=0 }
+                            in_rpath && $1 == "path" { sub(/^[[:space:]]*path[[:space:]]+/, ""); sub(/[[:space:]]+\(offset [0-9]+\)[[:space:]]*$/, ""); print; in_rpath=0 }
                         ')
                         for rpath in $rpaths; do
                             case "$rpath" in
@@ -133,7 +137,7 @@ done
 for target in "$OFX_BINARY" "$BUNDLE_LIBRARIES"/*.dylib; do
     [ -f "$target" ] || continue
 
-    dependencies=$(otool -L "$target" | awk 'NR > 1 { print $1 }')
+    dependencies=$(otool -L "$target" | awk 'NR > 1 { sub(/^[[:space:]]+/, ""); sub(/[[:space:]]+\(compatibility version.*$/, ""); print }')
     for dependency in $dependencies; do
         filename=$(basename "$dependency")
         [ -f "$BUNDLE_LIBRARIES/$filename" ] || continue
@@ -162,7 +166,7 @@ for target in "$OFX_BINARY" "$BUNDLE_LIBRARIES"/*.dylib; do
 
     otool -l "$target" | awk '
         $1 == "cmd" && $2 == "LC_RPATH" { in_rpath=1; next }
-        in_rpath && $1 == "path" { print $2; in_rpath=0 }
+        in_rpath && $1 == "path" { sub(/^[[:space:]]*path[[:space:]]+/, ""); sub(/[[:space:]]+\(offset [0-9]+\)[[:space:]]*$/, ""); print; in_rpath=0 }
     ' | sort -u | while IFS= read -r rpath; do
         case "$rpath" in
             /*)

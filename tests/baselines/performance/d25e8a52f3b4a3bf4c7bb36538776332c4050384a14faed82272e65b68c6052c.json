@@ -1,0 +1,160 @@
+{
+  "checksum": 27042481.837694585,
+  "measurements": {
+    "direct_render": {
+      "maximum": 74.316292,
+      "median": 73.935833,
+      "minimum": 73.09725,
+      "p95": 74.316292,
+      "runs": [
+        74.316292,
+        74.049542,
+        73.261958,
+        73.811833,
+        73.935833,
+        74.003666,
+        73.09725
+      ],
+      "scope": "one serial direct spectral evaluation per RGB grid probe",
+      "unit": "ms"
+    },
+    "grain_response": {
+      "maximum": 8.96275,
+      "median": 8.927917,
+      "minimum": 8.82925,
+      "p95": 8.96275,
+      "runs": [
+        8.940625,
+        8.908,
+        8.937042,
+        8.869041,
+        8.927917,
+        8.82925,
+        8.96275
+      ],
+      "scope": "evaluate 64 downstream grain-response Jacobians, including baseline direct evaluations",
+      "unit": "ms"
+    },
+    "lut_generate": {
+      "maximum": 535.44475,
+      "median": 533.268209,
+      "minimum": 530.790375,
+      "p95": 535.44475,
+      "runs": [
+        533.227042,
+        535.44475,
+        533.794,
+        533.268209,
+        530.790375,
+        532.195958,
+        533.505708
+      ],
+      "scope": "allocate and generate spectral RGB LUT using configured workers; no file output",
+      "unit": "ms"
+    },
+    "mtf_filter": {
+      "maximum": 19.292583,
+      "median": 17.288416,
+      "minimum": 17.100292,
+      "p95": 19.292583,
+      "runs": [
+        17.100292,
+        17.237834,
+        17.288416,
+        17.34675,
+        19.0335,
+        19.292583,
+        17.251125
+      ],
+      "scope": "copy a 256x256 RGB fixture and apply paired native MTF",
+      "unit": "ms"
+    },
+    "pipeline_lifecycle": {
+      "maximum": 3.342958,
+      "median": 3.009625,
+      "minimum": 2.663792,
+      "p95": 3.342958,
+      "runs": [
+        2.983791,
+        2.663792,
+        2.912,
+        3.009625,
+        3.172834,
+        3.342958,
+        3.088083
+      ],
+      "scope": "construct, initialize native negative/print pairing and destroy pipeline",
+      "unit": "ms"
+    },
+    "profile_decode_all": {
+      "maximum": 3.398708,
+      "median": 3.026042,
+      "minimum": 2.695917,
+      "p95": 3.398708,
+      "runs": [
+        3.172166,
+        3.256333,
+        2.798083,
+        2.717334,
+        2.695917,
+        3.398708,
+        3.026042
+      ],
+      "scope": "read and decode all native packages, including allocation/destruction; OS caches warm",
+      "unit": "ms"
+    }
+  },
+  "profile": {
+    "backend": "CPU",
+    "compiler": {
+      "CMAKE_CXX_COMPILER_ID": "AppleClang",
+      "CMAKE_CXX_COMPILER_VERSION": "17.0.0.17000319"
+    },
+    "compiler_flags": {
+      "CMAKE_CXX_FLAGS": "",
+      "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG"
+    },
+    "configuration": "Release",
+    "dependencies": {
+      "Imath": "3.2.2",
+      "OpenColorIO": "2.5.0",
+      "OpenImageIO": "3.1.8.0",
+      "nlohmann_json": "3.11.3"
+    },
+    "hardware": {
+      "cpu": "Apple M1 Pro",
+      "logical_cpus": 10,
+      "machine": "arm64",
+      "memory_bytes": 34359738368,
+      "model": "MacBookPro18,1",
+      "os_version": "Darwin Kernel Version 25.0.0: Wed Sep 17 21:41:45 PDT 2025; root:xnu-12377.1.9~141/RELEASE_ARM64_T6000",
+      "physical_cores": 10,
+      "release": "25.0.0",
+      "system": "Darwin"
+    },
+    "native_catalog_sha256": "b2001d3c513ac3869e278483b5eab925cf7ddc2f0d5c069748201188280777d6",
+    "protocol": 1,
+    "runs": 7,
+    "workload": {
+      "grain_probes": 64,
+      "grid": 17,
+      "lut_size": 33,
+      "lut_workers": 1,
+      "mtf_size": 256,
+      "negative": "verita-200d",
+      "print": "kodak-2383",
+      "profile_count": 44,
+      "threads": 1
+    }
+  },
+  "recorded_on": "2026-12-20T13:47:03.798796+00:00",
+  "scope": "warm in-process CPU measurements; one unmeasured warm-up per workload; no image I/O, GUI or GPU timings",
+  "source": {
+    "binary_sha256": "8f4561da528a97d27d65684ef52cb78da5c2666a900f3edc158c35adbd31fe94",
+    "core_binaries_sha256": {
+      "libfilmviz_core.dylib": "50a842af398ab2e8eabe30a7662f15843f37665d532ea2fa75fc7a4ffc80c584"
+    },
+    "head": "4a9bc10a562158e815bdae2b9e5ea5c546c0fa15",
+    "working_tree_dirty": true
+  }
+}

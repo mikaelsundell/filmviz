@@ -1,0 +1,40 @@
+---
+name: develop-filmviz
+description: Maintain FilmViz's C++ spectral pipeline, adapters, build and regression tests while preserving calibration and class ownership. Use for code changes or model investigations in this repository.
+---
+
+# Develop FilmViz
+
+Read [project invariants and ownership](references/project-context.md) before
+editing production code. Paths in the references are repository-relative unless
+linked; run build and diagnostic commands from the repository root.
+
+- For spectral, densitometry, calibration or pipeline changes, read
+  [architecture](references/architecture.md) and
+  [calibration history](references/calibration.md). Preserve measured density
+  systems and the Status-M-to-spectral-coordinate conversion.
+- For build, source layout and verification, read the
+  [development guide](references/development.md). Source files and adjacent
+  headers live in the six `sources/` subfolders; adapters remain in `ofx/` and
+  `python/`. Keep source paths and IDE groups in CMake synchronized.
+- For stock import and runtime preparation, use the
+  [import skill](../import-film-profiles/SKILL.md). Extraction belongs to
+  `the profile producer`. Native packages are the sole stock-data path across the production interfaces.
+- For empirical optical controls, use the
+  [effects skill](../edit-filmviz-effects/SKILL.md).
+
+Investigate a new physical hypothesis with a focused diagnostic before changing
+rendering. Record accepted evidence in the calibration history and add an
+appropriate deterministic CTest regression. Historical numerical comparisons
+are evidence for their stated model revision, not targets to force new source
+data to match. Do not refresh regression references without explaining changes.
+
+Use the [build/test/benchmark entry points](references/workflows.md) for developer
+workflows and machine-matched performance baselines. Normal runs never update
+baselines; saving requires the explicit benchmark flag.
+
+For downloadable LUTs, Adobe creative profiles and repository download tables, read
+[the generated-file catalogue guide](../../catalogue/README.md). Sample the film
+model with the native executable; keep format packing in the adapter and never
+relabel a camera-log table as sRGB. Host compatibility requires actual host
+validation, separate from binary/round-trip tests.

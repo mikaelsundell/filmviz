@@ -144,6 +144,7 @@ if(APPLE)
     target_link_libraries(filmviz_ofx
         PRIVATE
             "-framework AppKit"
+            "-framework UniformTypeIdentifiers"
             "-framework Foundation"
             "-framework Metal"
     )
@@ -265,12 +266,28 @@ set(FILMVIZ_OFX_ICON_SVG
 set_property(TARGET filmviz_ofx APPEND PROPERTY
     LINK_DEPENDS "${FILMVIZ_OFX_ICON};${FILMVIZ_OFX_ICON_SVG}")
 
+# Importing a corrected stock or changing its renderer policy must refresh the
+# bundle even when no C++ source changed. Packaging is a POST_BUILD command.
+file(GLOB_RECURSE FILMVIZ_OFX_PROFILE_INPUTS CONFIGURE_DEPENDS
+    "${CMAKE_SOURCE_DIR}/resources/profiles/*")
+set_property(TARGET filmviz_ofx APPEND PROPERTY
+    LINK_DEPENDS "${FILMVIZ_OFX_PROFILE_INPUTS}")
+
 if(APPLE)
     set(FILMVIZ_OFX_PACKAGE_COMMAND
         sh
         "${CMAKE_CURRENT_SOURCE_DIR}/scripts/package_bundle.sh"
         "${FILMVIZ_OFX_BUNDLE_DIR}"
         "FilmViz")
+elseif(WIN32)
+    if(CMAKE_VERSION VERSION_LESS 3.21)
+        message(FATAL_ERROR "Standalone Windows OFX bundles require CMake 3.21 or newer")
+    endif()
+    set(FILMVIZ_OFX_PACKAGE_COMMAND
+        "${CMAKE_COMMAND}"
+        "-DFILMVIZ_RUNTIME_DLLS=$<JOIN:$<TARGET_RUNTIME_DLLS:filmviz_ofx>,|>"
+        "-DFILMVIZ_OFX_BINARY_DIR=${FILMVIZ_OFX_BINARY_DIR}"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/scripts/package_bundle_windows.cmake")
 else()
     # Dependency rewriting and code signing are macOS packaging operations.
     # Other platforms retain the standard OFX bundle assembled below.
@@ -421,3 +438,5 @@ install(
     COMPONENT ofx
     USE_SOURCE_PERMISSIONS
 )
+
+filmviz_configure_ide_targets()

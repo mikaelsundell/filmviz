@@ -8,6 +8,24 @@ inspectable: spectral exposure, densitometric development, dye-density
 synthesis, print exposure and viewing, along with measured image-space grain,
 halation and MTF rendering.
 
+## Contents
+
+- [Project status](#project-status)
+- [Main functionality](#main-functionality)
+- [Download catalogue](#download-catalogue)
+- [Developer entry points](#developer-entry-points)
+- [Build](#build)
+- [Examples](#examples)
+- [Resources](#resources)
+- [Visual stock review](#visual-stock-review)
+- [Basic use](#basic-use)
+- [Production pipeline](#production-pipeline)
+- [Technical walkthrough](#technical-walkthrough)
+- [OpenFX plug-in](#openfx-plug-in)
+- [Python API and application](#python-api-and-application)
+- [Copyright, third-party software and trademarks](#copyright-third-party-software-and-trademarks)
+- [Source layout](#source-layout)
+
 ## Project status
 
 FilmViz is a research, learning and educational project. It is not a
@@ -38,9 +56,11 @@ than AI-generated colour recipes.
   image processing, pixel probes, preview loading, thread control and direct
   Metal preview rendering on macOS.
 - **Python desktop application** — a PySide6 interface for processing images
-  and LUTs, inspecting profiles, editing runtime curve data, comparing images,
+  and LUTs, inspecting native profile data, comparing images,
   probing pixels and viewing diagnostic scopes. Its optional realtime Metal
   mode regenerates the preview as controls or profile curves change.
+- **Downloadable looks** — reproducible Adobe XMP and Resolve LUT catalogues
+  with explicit input/output colour spaces, settings and file checksums.
 - **Validation tools and regression tests** — CPU/Metal/OpenCL comparison
   utilities, profile diagrams and deterministic tests for the measured model.
 
@@ -52,10 +72,10 @@ The default production profile is:
 
 - input: any colour space from the bundled OCIO Studio config (ARRI LogC3 EI800 by default)
 - negative: Kodak Verita 200D 5206/7206
-- alternate supported color negatives: Kodak Vision3 50D 5203/7203 and Eastman EXR 50D 5245/7245
-- monochrome negative: Eastman Double-X 5222/7222 with selectable measured D-96 6.5-minute and 9-minute characteristic curves. It uses a single Status M (blue) density record and a direct positive view; color dye synthesis and print are bypassed. Printer controls have no effect on this stock.
+- `filmviz --profiles` lists the complete imported inventory with renderer readiness and blockers; the app and OFX use the same inventory
+- monochrome negative: Eastman Double-X 5222/7222 with measured D-96 4-, 5-, 6.5-, 9- and 12-minute variants. It uses a single Status M (blue) density record, with a direct positive view or compatible Kodak 2302 D-97 monochrome printing; color dye synthesis is bypassed. Blue/master printer timing and print flash affect the monochrome print branch.
 - negative densitometry: ISO Status-M
-- print: corrected Kodak Vision 2383/3383
+- print: Kodak Vision 2383/3383
 - printer illuminant approximation: 3200 K
 - neutral printer-light controls: R/G/B 25/25/25
 - print viewing: D55, adapted to ACES D60
@@ -66,10 +86,98 @@ The active regression suite lives under `tests/`. Concise examples under
 `examples/` demonstrate the production API and Status-M calibration without
 depending on obsolete profile JSON files.
 
+## Download catalogue
+
+Pre-made pointwise looks are generated as Adobe creative profiles and Resolve
+LUTs, hosted directly in [this repository](downloads/basic-v1/). Each
+**basic-v1** pack contains eight fixed negative /
+development looks, compatible print selections, exact settings and checksums.
+Stock data is delivered as prebuilt `.fvprofile` packages;
+imported coverage is broader than current renderer support.
+
+The application’s Profiles tab can inspect every imported stock/variant.
+Processing menus mark entries that still need a renderer policy or a supported
+process model. Importing measurements does not supply missing calibration.
+
+| Download | Input → output | Size |
+| --- | --- | --- |
+| [Adobe XMP profiles](downloads/basic-v1/filmviz-basic-v1-adobe-srgb.zip?raw=true) | encoded sRGB → encoded sRGB | 32³ |
+| [Resolve sRGB LUTs](downloads/basic-v1/filmviz-basic-v1-resolve-srgb.zip?raw=true) | encoded sRGB → encoded sRGB; same nodes as XMP | 32³ |
+| [Resolve LogC3 → Rec.709 LUTs](downloads/basic-v1/filmviz-basic-v1-resolve-logc3-rec709.zip?raw=true) | ARRI Wide Gamut 3 / LogC3 EI800 → Rec.709 / Gamma 2.4 preview | 33³ |
+| [Resolve LogC3 → ACES LUTs](downloads/basic-v1/filmviz-basic-v1-resolve-logc3-ap0.zip?raw=true) | ARRI Wide Gamut 3 / LogC3 EI800 → linear ACES2065-1 / AP0 | 33³ |
+
+[Individual stock downloads](downloads/basic-v1/DOWNLOADS.md) · [Manifest](downloads/basic-v1/manifest.json) · [SHA-256 checksums](downloads/basic-v1/SHA256SUMS) ·
+[Catalogue, installation and generation guide](catalogue/README.md)
+
+Basic settings use zero exposure/flash/push-pull/bleach trims, colour-density
+trim 0, colour-depth 1, printer lights 25/25/25, 3200 K and middle gray 0.18.
+Grain, halation, MTF and spatial effects cannot be baked into these files.
+Rec.709 preview has no ACES RRT/ODT; AP0 output requires a display transform.
+sRGB delivery clips to [0,1]; the manifest reports clipping for every look.
+
+**Experimental:** Adobe/Resolve host import and rendered-output verification
+are pending. XMPs are creative looks, not camera input profiles. Use the exact
+input encoding in the table; a colour-managed Resolve timeline needs matching
+node transforms. See the catalogue guide for host checks and limitations.
+
+Regenerate the catalogue using the native C++ sampler:
+
+```bash
+./scripts/filmviz_catalogue.sh --filmviz ./build.release/bin/filmviz
+```
+
+The [catalogue recipe](catalogue/basic-v1.json) keeps settings separate from file
+formats. The guide also covers individual XMP export. Generation writes the
+packs, individual files and matching download table into `downloads/basic-v1/`.
+
+## Developer entry points
+
+Set `THIRDPARTY_DIR` to the installed dependency prefix for the selected build:
+
+```bash
+export THIRDPARTY_DIR=/path/to/3rdparty/build/macosx/arm64.release
+./build_app.sh release
+./test_app.sh release --no-build
+./test_benchmark.sh release --no-build
+./filmviz_app.sh release
+```
+
+Windows uses `build_app.bat`, `test_app.bat` and `test_benchmark.bat` with the same
+arguments. Debug/Release and custom build directories/generators are supported.
+Build/test logs and JUnit results go into ignored `build.test-results/`.
+
+Launch the desktop application with `./filmviz_app.sh debug` (Windows:
+`filmviz_app.bat Debug`). The launcher uses that build's configured Python,
+PySide6 dependency prefix and matching native module. `--check` verifies the
+imports and Qt offscreen; `--build-dir` selects another build tree.
+
+Set a generator variable to create an IDE project in a separate build tree:
+
+```bash
+export FILMVIZ_CMAKE_GENERATOR=Xcode
+./build_app.sh debug --build-dir build.xcode.debug
+./filmviz_app.sh debug --build-dir build.xcode.debug
+```
+
+Windows can use `set "FILMVIZ_CMAKE_GENERATOR=Visual Studio 17 2022"`.
+`--generator` overrides the variable. Use the matching Debug dependency prefix;
+existing build directories retain their original generator.
+
+Performance comparisons use a matching computer, compiler/configuration,
+dependency versions, native data and workload. `--save-baseline` explicitly stores
+a reviewed baseline; ordinary runs only compare. `--max-regression 10` optionally
+fails when a median regresses more than 10%. See the
+[workflow guide](skills/develop-filmviz/references/workflows.md) and
+[baseline notes](tests/baselines/performance/README.md). These initial benchmarks
+measure CPU processing, not GPU viewport performance or photographic accuracy.
+
 ## Build
 
 FilmViz requires CMake 3.23+, a C++17 compiler, Imath, OpenImageIO and OpenColorIO 2.5+. The
 optional Python application additionally uses pybind11 and PySide6.
+
+The native profile reader requires the header-only `nlohmann/json` dependency,
+alongside the existing C++/image/color dependencies.
 
 ```bash
 cmake -S . -B build \
@@ -123,7 +231,7 @@ Inspect a nonlinear Status-M closure solve:
 ./build/bin/example_density_calibration resources
 ```
 
-Write diagrams for the current Kodak Verita 200D 5206/7206 and corrected Kodak
+Write diagrams for the current Kodak Verita 200D 5206/7206 and Kodak
 Vision 2383/3383 profiles:
 
 ```bash
@@ -216,29 +324,54 @@ another aperture or crop. MTF is image-only and cannot be stored in a `.cube`.
 `--threads 0` uses the machine's hardware concurrency. A positive value sets a
 process-wide worker limit shared by LUT sampling and image-row conversion.
 
-The examples use only the current C++ API and measured CSV resources. They do
-not load profile JSON files. See [examples/](examples/).
+The examples use the current C++ API and imported native profile packages. They
+do not need the profile source repository or JSON files at runtime. See [examples/](examples/).
 
 ## Resources
 
-Place the FilmViz `resources` directory next to the built executable,
-or pass an explicit path:
+FilmViz consumes versioned `.fvprofile` packages from `resources/profiles/native/`.
+The shipped catalogue provides 44 stocks and 57 declared variants; 44 stocks and
+54 variants currently render. Three auxiliary variants lack characteristic
+curves. Grain, MTF and exposure-reference qualifications remain stock-specific.
+A selectable profile is not a claim of photographic calibration.
 
-```bash
-./filmviz --resources /path/to/resources
+Source measurement documents, extraction datasets and research reviews are not
+part of this repository and are not needed to build, test or run FilmViz. The
+package is the data boundary. Runtime preparation, density-coordinate
+calibration, effects and backend processing remain FilmViz responsibilities.
+
+To accept a new prebuilt bundle, build the reader first, then run:
+
+```sh
+python3 -B tools/profile_import/install_profiles.py \
+  --source profile-bundle --output resources/profiles/native \
+  --inspector build.release/bin/filmviz_profile_inspect
 ```
 
-Runtime resources are grouped by purpose beneath `resources/profiles/`,
-`resources/colorimetry/` and `resources/spectral/`. Reference images, charts
-and source publications live under `resources/references/`. Editable working
-material is kept outside the runtime tree under `working/`.
+The installer checks catalogue hashes and validates every package with the C++
+reader before replacing the native package directory. It copies only the
+catalogue and runtime packages. It does not import source JSON, source PDFs,
+traces, analysis reports or external repository paths.
 
-The EXR 50D PDF-vector digitization and its source-overlay workflow are
-documented in [working/profile_sources/exr_50d_5245/README.md](working/profile_sources/exr_50d_5245/README.md).
-The source PDF is supplied separately; the generated CSVs are the runtime data.
-For new stocks, [DIGITIZATION.md](DIGITIZATION.md) gives the PDF trace package,
-graph filenames, visual overlays, numeric acceptance checks, and a ChatGPT
-handoff prompt.
+Colourimetry, illuminants, reconstruction tables and reusable image/chart inputs
+remain separate runtime resources. Their attribution and licence information
+must be preserved. Package production and distribution rights are separate from
+consumer-format validation.
+
+## Visual stock review
+
+Generate a local gallery of all stocks, grouped by family, with ARRI Helen / John,
+a colour chart and a neutral step chart:
+
+```sh
+python3 -B tools/profile_import/review_stock_families.py --output working/stock-families
+```
+
+Open the [stock family gallery](gallery/stock-families/index.html) for family filters and A/B comparisons.
+The first pass uses one default variant per stock at 0 EV, with shared settings
+and spatial effects disabled. Each card shows its negative/print pairing and
+qualifications. [Review conditions and exposure brackets](skills/import-film-profiles/references/stock-family-gallery.md)
+explain the AWG3/LogC3 inputs, 1440-pixel review resolution and display encoding.
 
 ## Basic use
 
@@ -334,7 +467,36 @@ keeps the measured spectral D-min as the lower physical boundary.
 
 There is no empirical `1.5x` contrast multiplier in the production path.
 
+## Technical walkthrough
+
+[Download the technical walkthrough](docs/presentations/filmviz-technical-walkthrough.pptx?raw=true)
+for 19 editable slides explaining the spectral mathematics and processing stages.
+The [presentation guide](docs/presentations/README.md) provides context and related
+implementation reading.
+
 ## OpenFX plug-in
+
+Build a self-contained OFX bundle using the same dependency-prefix and generator
+options as the application workflows:
+
+```sh
+./build_ofx.sh release
+# Explicit installation, when wanted:
+./build_ofx.sh release --deploy
+```
+
+```bat
+build_ofx.bat Release
+build_ofx.bat Release --deploy
+```
+
+The bundle is produced at `build.release/ofx/FilmViz.ofx.bundle`. macOS packaging
+recursively embeds non-system dylibs, rewrites relative load paths and ad-hoc
+signs/verifies the result. Windows packaging places CMake-discovered runtime
+DLLs beside the plug-in binary and requires CMake 3.21+. `--ofx-install-dir`
+overrides the installation destination. Building never deploys implicitly.
+Developer-ID signing/notarization remains an explicit separate release workflow.
+
 
 The OpenFX plug-in exposes the direct spectral FilmViz pipeline in DaVinci
 Resolve. Creative controls remain interactive because measured profile data is
@@ -348,7 +510,7 @@ the selected GPU API is unavailable.
 
 See [ofx/README.md](ofx/README.md) for backend details, controls, build,
 installation and standalone comparison tools.
-See [OPTICAL_EFFECTS.md](OPTICAL_EFFECTS.md) for the Optical Effects controls' units, defaults, ranges,
+See [the Optical Effects reference](skills/edit-filmviz-effects/references/optical-effects.md) for the Optical Effects controls' units, defaults, ranges,
 dependencies and OFX/Python parameter identifiers.
 
 ## Python API and application
@@ -416,35 +578,26 @@ Software Foundation or the authors of `rgb2spec`.
 
 ## Source layout
 
-- `main.cpp` — supported `filmviz` command-line entry point
-- `filmpipeline.*` — production end-to-end spectral pipeline
-- `filmdensitycalibration.*` — nonlinear Status-M -> spectral coordinate solve
-- `filmcolorresponse.*` — optional neutral-axis negative-density colour shaping
-- `statusmdensitometer.*` — ISO Status-M measurement implementation
-- `inputtransform.*` — camera/input encoding to AP0
-- `negativeprofile.*` — canonical negative-profile names and resource metadata
-- `printprofile.*` — canonical print-profile names and resource metadata
-- `lut3d.*` — LUT generation, interpolation, validation and `.cube` output
-- `granularitymodel.*` — measured negative/print diffuse-RMS lookup and seeded noise
-- `filmformat.*` — shared physical active-image format metadata
-- `spatialresponsemodel.*` — measured cycles/mm MTF to image-space response
-- `imageprocessor.*` — image I/O, LUT application, grain and spatial response
-- `threading.*` — process-wide worker configuration
-- `python/` — pybind11 module and PySide6 image/LUT application
-- `ofx/` — OpenFX front end, shared transform cache and Metal/OpenCL renderers
-- `filmprocessor.*` — negative spectral exposure + characteristic development
-- `filmdyemodel.*` — negative spectral-density synthesis
-- `printfilmprocessor.*` — print exposure/development
-- `printviewer.*` — spectral print viewing -> XYZ -> D60/AP0
-- `tests/` — deterministic CTest regression suite
-- `regression_set/` — committed numerical and visual production stamp
-- `examples/` — current production API and calibration examples
-- `resources/` — organized runtime data and references
-- `working/` — non-runtime source artwork and digitization material
+- `sources/app/` — CLI entry point
+- `sources/core/` — pipeline, shared data and threading
+- `sources/color/` — color transforms, OCIO and spectral reconstruction
+- `sources/film/` — negative/print models, calibration and stock catalogs
+- `sources/effects/` — grain, halation, MTF, lens effects and color response
+- `sources/image/` — image processing, LUTs and profile diagrams
+- `ofx/`, `python/` — host and application adapters
+- `tests/`, `examples/` — deterministic regressions and API examples
+- `regression_set/` — committed regression references
+- `resources/` — runtime data and references
+- `gallery/` — published photographic stock-family reviews
+- `working/` — ignored, disposable local renders, traces, copied resources and experiments
+- `catalogue/`, `downloads/` — generation recipes, guides and pre-made packs
+- `tools/`, `scripts/` — import, export, catalogue and developer entry points
+- `skills/` — categorized workflows and their supporting references
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the model boundaries,
-[CALIBRATION.md](CALIBRATION.md) for the measurements behind the current model,
-and [DEVELOPMENT.md](DEVELOPMENT.md) for the test workflow.
+See [AGENTS.md](AGENTS.md) for the skill index. The development skill includes
+[architecture](skills/develop-filmviz/references/architecture.md),
+[calibration history](skills/develop-filmviz/references/calibration.md) and
+[build/test guidance](skills/develop-filmviz/references/development.md).
 
 ### OCIO input colour spaces
 

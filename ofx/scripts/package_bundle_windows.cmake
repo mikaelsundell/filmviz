@@ -1,0 +1,10 @@
+# Runtime dependencies supplied by CMake's target dependency graph.
+if(NOT DEFINED FILMVIZ_OFX_BINARY_DIR)
+    message(FATAL_ERROR "OFX binary directory is required")
+endif()
+string(REPLACE "|" ";" runtime_dlls "${FILMVIZ_RUNTIME_DLLS}")
+foreach(dll IN LISTS runtime_dlls)
+    if(EXISTS "${dll}")
+        file(COPY "${dll}" DESTINATION "${FILMVIZ_OFX_BINARY_DIR}")
+    endif()
+endforeach()

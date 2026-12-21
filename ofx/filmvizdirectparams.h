@@ -1,14 +1,22 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// Copyright (c) 2025 - present Mikael Sundell.
+// Copyright (c) 2025 - present Mikael Sundell
+// https://github.com/mikaelsundell/filmviz
 
 #pragma once
 
-#include <cstdint>
+/**
+ * @file filmvizdirectparams.h
+ * @brief Defines aligned parameter layouts shared with direct GPU kernels.
+ */
+
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 
-struct alignas(16) FilmVizDirectParams
-{
+/**
+ * @brief 16-byte-aligned parameter block whose layout must match the direct GPU kernels.
+ */
+struct alignas(16) FilmVizDirectParams {
     std::uint32_t spectral_count = 0;
     std::uint32_t rgb2spec_resolution = 0;
     std::uint32_t rgb2spec_forward_count = 0;
@@ -30,7 +38,7 @@ struct alignas(16) FilmVizDirectParams
     std::int32_t render_y2 = 0;
     std::uint32_t source_row_bytes = 0;
     std::uint32_t destination_row_bytes = 0;
-    std::uint32_t reserved0 = 0;
+    std::uint32_t print_coordinate_count = 0;
     std::uint32_t reserved1 = 0;
 
     float exposure_stops = 0.0f;
@@ -78,45 +86,64 @@ struct alignas(16) FilmVizDirectParams
     float reserved_response[3] = {};
 
     float reference_negative_exposure[4] = {};
+
     float reference_negative_density[4] = {};
+
     float minimum_negative_coordinate[4] = {};
+
     float neutral_negative_increment[4] = {};
+
     float calibration_zero_target[4] = {};
+
     float calibration_zero_measured[4] = {};
+
     float calibration_minimum_status_m[4] = {};
+
     float print_target_log_exposure[4] = {};
+
     float calibration_jacobian_0[4] = {};
+
     float calibration_jacobian_1[4] = {};
+
     float calibration_jacobian_2[4] = {};
 
     std::uint32_t curve_negative_01[4] = {};
+
     std::uint32_t curve_negative_2_print_0[4] = {};
+
     std::uint32_t curve_print_12[4] = {};
 };
 
-static_assert(sizeof(FilmVizDirectParams) == 496,
-    "FilmVizDirectParams must match the GPU constant-buffer layout");
+static_assert(sizeof(FilmVizDirectParams) == 496, "FilmVizDirectParams must match the GPU constant-buffer layout");
 
-struct alignas(16) FilmVizDirectSpatialParams
-{
+/**
+ * @brief 16-byte-aligned spatial-effect parameters shared with GPU kernels.
+ */
+struct alignas(16) FilmVizDirectSpatialParams {
     std::uint32_t width = 0;
     std::uint32_t height = 0;
     std::uint32_t radius = 0;
     std::uint32_t horizontal = 0;
     std::uint32_t gamma24 = 0;
-    std::uint32_t reserved[3] = {}; // [0]: preserve signed/unclipped linear residuals.
+    std::uint32_t reserved[3] = {};  // [0]: preserve signed/unclipped linear residuals.
+
     float strength = 0.0f;
     float threshold = 0.0f;
     float reserved_float[2] = {};
-    float scatter[4] = {0.22f, 0.06f, 0.015f, 0.0f};
+
+    float scatter[4] = { 0.22f, 0.06f, 0.015f, 0.0f };
 };
 
 static_assert(sizeof(FilmVizDirectSpatialParams) == 64,
-    "FilmVizDirectSpatialParams must match the GPU constant-buffer layout");
+              "FilmVizDirectSpatialParams must match the GPU constant-buffer layout");
 
-inline int filmviz_halation_box_radius(float radius)
+/**
+ * @brief Converts halation radius to the box-filter radius used by the scattering approximation.
+ */
+inline int
+filmviz_halation_box_radius(float radius)
 {
     const float sigma = std::max(0.5f, radius / 3.0f);
-    return std::max(1, static_cast<int>(std::round(
-        0.5f * (-1.0f + std::sqrt(1.0f + 4.0f * sigma * sigma)))));
+
+    return std::max(1, static_cast<int>(std::round(0.5f * (-1.0f + std::sqrt(1.0f + 4.0f * sigma * sigma)))));
 }

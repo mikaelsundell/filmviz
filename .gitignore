@@ -2,3 +2,13 @@
 .vscode
 build*/
 dist/
+
+# Local scratch output; source analysis is not part of this repository.
+/working/
+/archive/
+__pycache__/
+*.pyc
+/reviews/
+/analysis/
+/gallery/**/logs/
+/gallery/**/full/

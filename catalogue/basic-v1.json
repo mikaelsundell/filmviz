@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "basic-v1",
+  "description": "Standard pointwise film settings, SDR Adobe creative looks and Resolve LUTs",
+  "settings": {
+    "exposure": 0,
+    "negative-flash": 0,
+    "print-flash": 0,
+    "push-pull": 0,
+    "color-density": 0,
+    "color-depth": 1,
+    "negative-bleach-bypass": 0,
+    "print-bleach-bypass": 0,
+    "printer-light-r": 25,
+    "printer-light-g": 25,
+    "printer-light-b": 25,
+    "printer-light-master": 0,
+    "printer-temperature": 3200,
+    "middlegray": 0.18
+  },
+  "looks": [
+    {
+      "id": "verita-200d",
+      "name": "Kodak Verita 200D",
+      "negative": "verita-200d",
+      "print": "kodak-2383"
+    },
+    {
+      "id": "vision3-50d",
+      "name": "Kodak Vision3 50D",
+      "negative": "kodak-50d",
+      "print": "kodak-2383"
+    },
+    {
+      "id": "exr-50d",
+      "name": "Eastman EXR 50D",
+      "negative": "exr-50d-5245",
+      "print": "kodak-2383"
+    },
+    {
+      "id": "double-x-d96-4m",
+      "name": "Double-X D96 4 min",
+      "negative": "double-x-5222-d96-4m",
+      "print": "kodak-2302"
+    },
+    {
+      "id": "double-x-d96-5m",
+      "name": "Double-X D96 5 min",
+      "negative": "double-x-5222-d96-5m",
+      "print": "kodak-2302"
+    },
+    {
+      "id": "double-x-d96-6p5m",
+      "name": "Double-X D96 6.5 min",
+      "negative": "double-x-5222",
+      "print": "kodak-2302"
+    },
+    {
+      "id": "double-x-d96-9m",
+      "name": "Double-X D96 9 min",
+      "negative": "double-x-5222-d96-9m",
+      "print": "kodak-2302"
+    },
+    {
+      "id": "double-x-d96-12m",
+      "name": "Double-X D96 12 min",
+      "negative": "double-x-5222-d96-12m",
+      "print": "kodak-2302"
+    }
+  ]
+}

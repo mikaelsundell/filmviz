@@ -5,9 +5,16 @@
 #include <string.h>
 #include <assert.h>
 #include <math.h>
+#include <float.h>
 
 #define rgb2spec_min(a, b) (((a) < (b)) ? (a) : (b))
 #define rgb2spec_max(a, b) (((a) > (b)) ? (a) : (b))
+
+// The sigmoid is passive. FP32 reciprocal-sqrt/FMA roundoff may overshoot by
+// an ulp; enforce the exact mathematical range without masking NaNs.
+static inline float rgb2spec_passive(float value) {
+    return value < 0.f ? 0.f : value > 1.f ? 1.f : value;
+}
 
 /// Load a RGB2Spec model from disk
 RGB2Spec *rgb2spec_load(const char *filename) {
@@ -275,10 +282,10 @@ static float rgb2spec_opt_cost(int n, const float *lam, const float *W,
     RGB2SPEC_FP_REASSOC
     float o[3] = { 0, 0, 0 };
     for (int i = 0; i < n; ++i) {
-        float l = lam[i], P = (c[0]*l + c[1])*l + c[2];
-        float q = 1.f / sqrtf(1.f + P*P), s = .5f*P*q + .5f;
+        float packet[3] = {c[0], c[1], c[2]};
+        float value = rgb2spec_eval_precise(packet, 360.f + 470.f * lam[i]);
         for (int j = 0; j < 3; ++j)
-            o[j] += W[j*n + i] * s;
+            o[j] += W[j*n + i] * value;
     }
     float olab[3];
     rgb2spec_lab(r2x, wp, o, olab);
@@ -299,6 +306,7 @@ void rgb2spec_fetch_opt(RGB2Spec *model, float rgb[3], float out[RGB2SPEC_N_COEF
         return;
 
     rgb2spec_fetch(model, rgb, out);
+    if (!model->fwd || !model->nfine) return;
 
     const float c0 = 360.f, c1 = 1.f / (830.f - 360.f);
 
@@ -319,7 +327,7 @@ void rgb2spec_fetch_opt(RGB2Spec *model, float rgb[3], float out[RGB2SPEC_N_COEF
     float dout[3][3] = { { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 } };
     for (int i = 0; i < n; ++i) {
         float l = lam[i], P = (c[0]*l + c[1])*l + c[2];
-        float q = 1.f / sqrtf(1.f + P*P), s = .5f*P*q + .5f, sp = .5f*q*q*q;
+        float q = 1.f / sqrtf(1.f + P*P), s = rgb2spec_passive(.5f*P*q + .5f), sp = .5f*q*q*q;
         float dP0 = l*l, dP1 = l;
         for (int j = 0; j < 3; ++j) {
             float w = W[j*n + i];
@@ -335,7 +343,6 @@ void rgb2spec_fetch_opt(RGB2Spec *model, float rgb[3], float out[RGB2SPEC_N_COEF
     rgb2spec_lab(r2x, wp, tgt, tgt_lab);
     rgb2spec_lab_jac(r2x, wp, orgb, olab, lab_jac);   // Lab + Jacobian, one pass
     for (int j = 0; j < 3; ++j) res[j] = tgt_lab[j] - olab[j];
-    float r0 = res[0]*res[0] + res[1]*res[1] + res[2]*res[2];
 
     // J = d(residual)/d(coeffs); then the normal-equation terms J^T J and J^T res.
     for (int a = 0; a < 3; ++a)
@@ -357,32 +364,49 @@ void rgb2spec_fetch_opt(RGB2Spec *model, float rgb[3], float out[RGB2SPEC_N_COEF
             g[a] += J[k][a] * res[k];
     }
 
-    // One Levenberg-Marquardt step: solve (J^T J + lambda*I) step = g, coeffs -=
-    // step. lambda = 0 is the undamped Gauss-Newton step, near-exact in the gamut
-    // interior. Near the boundary the spectrum saturates and that step overshoots,
-    // so raise 'lambda' (shortening the step toward gradient descent) until one
-    // reduces the residual below the un-refined r0.
-    float lambda = 0.f;
+    // Scale columns before damping: the normalized normal matrix has bounded
+    // condition number in FP32, even when saturated targets lose rank. The
+    // initial relative damping is sqrt(FLT_EPSILON), not a colour/profile knob.
+    float largest = rgb2spec_max(JtJ[0][0], rgb2spec_max(JtJ[1][1], JtJ[2][2]));
+    if (!(largest > 0.f) || !isfinite(largest)) return;
+    float diagonal[3], right[3];
+    for (int a = 0; a < 3; ++a) {
+        diagonal[a] = sqrtf(rgb2spec_max(JtJ[a][a], largest * FLT_EPSILON));
+        right[a] = g[a] / diagonal[a];
+    }
+    float base = rgb2spec_opt_cost(n, lam, W, r2x, wp, tgt_lab, out);
+    float lambda = sqrtf(FLT_EPSILON);
     for (int t = 0; t < 20; ++t) {
         float M[3][3];
         for (int a = 0; a < 3; ++a)
             for (int b = 0; b < 3; ++b)
-                M[a][b] = JtJ[a][b] + (a == b ? lambda : 0.f);
+                M[a][b] = JtJ[a][b] / (diagonal[a] * diagonal[b]) + (a == b ? lambda : 0.f);
         float step[3];
-        if (rgb2spec_solve3(M, g, step)) {
-            float trial[3] = { c[0]-step[0], c[1]-step[1], c[2]-step[2] };
-            if (rgb2spec_opt_cost(n, lam, W, r2x, wp, tgt_lab, trial) < r0) {
-                c[0] = trial[0]; c[1] = trial[1]; c[2] = trial[2];
-                break;
+        if (rgb2spec_solve3(M, right, step)) {
+            for (int a = 0; a < 3; ++a) step[a] /= diagonal[a];
+            // Unit trust region in the sigmoid's latent polynomial, over the
+            // complete normalized wavelength interval [0,1] (including vertex).
+            float bound = rgb2spec_max(fabsf(step[2]), fabsf(step[0]+step[1]+step[2]));
+            if (step[0] != 0.f) {
+                float vertex = -.5f * step[1] / step[0];
+                if (vertex > 0.f && vertex < 1.f)
+                    bound = rgb2spec_max(bound, fabsf((step[0]*vertex+step[1])*vertex+step[2]));
+            }
+            float factor = 1.f / rgb2spec_max(1.f, bound);
+            float trial[3] = {c[0]-factor*step[0], c[1]-factor*step[1], c[2]-factor*step[2]};
+            float packet[3] = {trial[0]*(c1*c1), trial[1]*c1-2.f*trial[0]*c0*(c1*c1),
+                              trial[2]-trial[1]*c0*c1+trial[0]*(c0*c1)*(c0*c1)};
+            // Recheck the actual wavelength-domain packet, including its FP32
+            // round trip. Keep the original lookup bit-for-bit if no reliable
+            // improvement exists. This is not a relaxed accuracy criterion.
+            float cost = rgb2spec_opt_cost(n, lam, W, r2x, wp, tgt_lab, packet);
+            if (isfinite(cost) && cost < base - 8.f*FLT_EPSILON*(1.f+base)) {
+                memcpy(out, packet, sizeof(packet));
+                return;
             }
         }
-        lambda = lambda ? lambda * 10.f : 1e-3f;
+        lambda *= 10.f;
     }
-
-    // Back to the wavelength domain (the format rgb2spec_eval expects).
-    out[0] = c[0] * (c1*c1);
-    out[1] = c[1]*c1 - 2.f*c[0]*c0*(c1*c1);
-    out[2] = c[2] - c[1]*c0*c1 + c[0]*(c0*c1)*(c0*c1);
 }
 RGB2SPEC_FP_POP
 
@@ -398,7 +422,7 @@ static inline float rgb2spec_fma(float a, float b, float c) {
 float rgb2spec_eval_precise(float coeff[RGB2SPEC_N_COEFFS], float lambda) {
     float x = rgb2spec_fma(rgb2spec_fma(coeff[0], lambda, coeff[1]), lambda, coeff[2]),
           y = 1.f / sqrtf(rgb2spec_fma(x, x, 1.f));
-    return rgb2spec_fma(.5f * x, y, .5f);
+    return rgb2spec_passive(rgb2spec_fma(.5f * x, y, .5f));
 }
 
 float rgb2spec_eval_fast(float coeff[RGB2SPEC_N_COEFFS], float lambda) {
@@ -408,7 +432,7 @@ float rgb2spec_eval_fast(float coeff[RGB2SPEC_N_COEFFS], float lambda) {
 #else
           y = 1.f / sqrtf(rgb2spec_fma(x, x, 1.f));
 #endif
-    return rgb2spec_fma(.5f * x, y, .5f);
+    return rgb2spec_passive(rgb2spec_fma(.5f * x, y, .5f));
 }
 
 #if RGB2SPEC_HAS_X86_INTRINSICS && defined(__SSE4_2__)

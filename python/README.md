@@ -27,21 +27,49 @@ third-party dependencies. Use exactly one dependency prefix per build
 directory. Reconfigure or use a separate build directory when switching
 between debug and release dependencies.
 
-Build the application target and run its generated launcher:
+Use the root launcher to select the build environment automatically:
 
 ```bash
-cmake --build build --config Debug --target python_filmviz_app
-./build/Debug/python_filmviz_app.sh
+./filmviz_app.sh debug
+./filmviz_app.sh release
+./filmviz_app.sh debug --build-dir build.xcode.debug
+./filmviz_app.sh debug --check
 ```
 
-For Release, use `--config Release` and run
-`./build/Release/python_filmviz_app.sh`. The launcher embeds the Python
-interpreter, dependency prefix, extension-module directory and project root
-selected by CMake. It also applies the matching macOS Qt framework suffix, so
-no shell environment setup is required.
+Windows uses `filmviz_app.bat Debug` / `filmviz_app.bat Release` with the same
+options. Release is the default when no configuration is given. The launcher
+reads the chosen build's CMake cache, uses its Python interpreter, and sets the
+module/dependency paths, Qt plugins and matching macOS framework suffix.
+Windows also gets DLL search directories before importing the native modules.
+`--check` verifies imports and initializes offscreen Qt without opening the GUI.
+`--dry-run` prints the selected environment. PySide6 must already be installed
+in that interpreter or dependency prefix; the launcher does not install it.
 
-Running `python3 python/filmviz_app.py` directly remains supported when that
-Python environment can already import both PySide6 and `filmviz_python`.
+Normal builds refresh the Python scripts. To build just the app:
+
+```bash
+cmake --build build.debug --config Debug --target python_filmviz_app
+./build.debug/filmviz_app.sh
+```
+
+CMake generates `filmviz_app.sh` on Unix or `filmviz_app.bat` on Windows beside
+the module. For an Xcode/Visual Studio build they live in the selected
+configuration directory, e.g. `build.xcode.debug/Debug/filmviz_app.sh`. The
+older `python_filmviz_app` launcher names remain aliases. Generated launchers
+select their build and configuration automatically and rely on this source
+checkout. Root launchers also support custom build directories containing spaces.
+
+For Xcode, set `FILMVIZ_CMAKE_GENERATOR=Xcode` before running `build_app.sh`;
+for Visual Studio set `FILMVIZ_CMAKE_GENERATOR=Visual Studio 17 2022` before
+`build_app.bat`. A `--generator` argument overrides the variable. Always use a
+new build directory when changing the generator. See the
+[developer workflow guide](../skills/develop-filmviz/references/workflows.md).
+
+Running the copied `filmviz_app.py` directly can discover its own build cache,
+but the launcher is preferred because it selects the correct interpreter and
+sets the Qt loader environment before imports. Running `python3
+python/filmviz_app.py` from source requires an already configured Python
+environment able to import both PySide6 and `filmviz_python`.
 
 To trace memory while dragging sliders, launch the app with
 `FILMVIZ_PYTHON_MEMORY_LOG=1`. It prints the JSONL log path and samples current
@@ -120,7 +148,7 @@ grain components as one finished image. No additional strength boost is applied.
 ## Optical Effects preview
 
 The Optical Effects tab adds an opt-in scene-linear stage to realtime Metal preview.
-See [the Optical Effects controls reference](../OPTICAL_EFFECTS.md) for units, ranges, defaults,
+See [the Optical Effects controls reference](../skills/edit-filmviz-effects/references/optical-effects.md) for units, ranges, defaults,
 parameter identifiers and control interactions.
 Focus Falloff, Focus Swirl, Oval Focus Shape, Color Fringing and Vignette vary from
 the Optical Center to the corners. Focus Falloff gives a nearly sharp center
@@ -175,3 +203,15 @@ Both image conversion and live Metal preview receive the controls. Python
 `process_image` accepts `grain_tonal_enabled`, `grain_shadows`,
 `grain_midtones`, and `grain_highlights` as optional trailing keywords.
 Image metadata and application logs retain the settings. LUTs are unaffected.
+
+## Measured profile inventory
+
+The stock/development menus and Profiles inspector use the shared native
+inventory. All 44 stocks / 57 variants are inspectable, including reversal and
+control-condition measurements. Entries without an accepted renderer policy
+are marked **inspection only** and disabled for processing; the Profiles tab
+shows the reason and original measured curves. Resource-directory changes reload
+the inventory. Source approval (`draft` / `source_reviewed`) is separate from
+renderer readiness. No existing stock's calibration is assigned to a new one.
+
+Render readiness and exposure conventions are listed in the [native rendering audit](../skills/import-film-profiles/references/rendering-port.md). Missing measured grain/MTF is disabled per stock; Fuji CTF is inspectable and is not substituted for MTF.
