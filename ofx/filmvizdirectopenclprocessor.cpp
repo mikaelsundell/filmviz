@@ -98,6 +98,7 @@ opencl_source()
     replace_all(source, ",\n    uint2 gid [[thread_position_in_grid]]", "");
     replace_all(source, "kernel void filmviz_direct(", "__kernel void filmviz_direct(");
     replace_all(source, "kernel void filmviz_prepare_halation(", "__kernel void filmviz_prepare_halation(");
+    replace_all(source, "kernel void filmviz_prepare_exposure(", "__kernel void filmviz_prepare_exposure(");
     replace_all(source, "kernel void filmviz_box_blur(", "__kernel void filmviz_box_blur(");
     replace_all(source, "kernel void filmviz_combine_halation(", "__kernel void filmviz_combine_halation(");
     replace_all(source, "kernel void filmviz_mtf(", "__kernel void filmviz_mtf(");

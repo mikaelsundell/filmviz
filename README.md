@@ -198,9 +198,12 @@ OFX and Python populate their input dropdowns from the same catalog.
 Inputs convert to linear ACES2065-1 before film processing. The optional
 Rec.709 / Gamma 2.4 preview remains a direct conversion without an ACES RRT/ODT.
 
-Metal and OpenCL currently stage input through the OCIO CPU processor before
-running the spectral GPU kernels. This adds a buffer transfer and synchronization
-cost, but supports the full config without approximating its input transforms.
+The OFX Metal backend evaluates verified analytical OCIO inputs directly on the
+GPU: LogC3 EI800, ACES2065-1, S-Log3 S-Gamut3.Cine and ACEScg. Other inputs,
+texture-dependent transforms and lens processing retain CPU input staging.
+OpenCL retains CPU OCIO input staging. All paths use the selected config;
+there is no sampled substitute for its input transform. See the
+[OFX performance notes](ofx/PERFORMANCE.md) for measurements and precision checks.
 The config follows the selected resource directory (`--resources` in the CLI).
 C++ callers may supply a resource directory to `InputTransform`; the default
 also searches beside the core library, the OFX bundle, and the source checkout.

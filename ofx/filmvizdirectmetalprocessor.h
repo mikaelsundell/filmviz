@@ -62,7 +62,8 @@ public:
 
     /**
      * @brief Diagnostic only: 0=normal, 1=exposure, 2=Status-M, 3=coordinates,
-     * 4=rgb2spec lookup coefficients, 5=refined coefficients. AP0 output only.
+     * 4=rgb2spec lookup coefficients, 5=refined coefficients, 6=OCIO input AP0.
+     * AP0 output only.
      */
     void set_diagnostic_stage(unsigned stage);
 
@@ -70,6 +71,9 @@ public:
      * @brief Includes allocations from all users of the host-provided Metal device.
      */
     static std::size_t device_allocated_bytes(void* command_queue);
+
+    /** @brief Reports whether the last render evaluated its OCIO input transform on Metal. */
+    bool uses_gpu_input() const;
 
     /**
      * @brief Prepares profile data and Metal resources for the host command queue.

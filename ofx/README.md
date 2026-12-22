@@ -35,6 +35,15 @@ The Metal path reuses each node's image-sized working buffers up to their
 largest observed frame size, waiting for the previous GPU submission before
 writing into them again.
 
+Metal specializes kernels for the active stock routes and grain stages, and
+prepares spectral exposure in a separate pass to reduce kernel pressure. The
+spectral sample counts, FP32 arithmetic and solver limits are unchanged.
+Verified analytical OCIO inputs run on Metal; other inputs and enabled lens
+processing retain CPU staging. OpenCL retains CPU input staging.
+
+See [performance measurements and the completed-frame benchmark](PERFORMANCE.md)
+for the tested workload, numerical differences and Resolve verification steps.
+
 ## Standalone CPU reference caches
 
 The standalone CPU reference utilities check transform caches in this order:
@@ -104,8 +113,9 @@ require no LUT build or GPU re-upload.
 
 Both direct backends accelerate the complete spectral colour path,
 negative/print grain, negative-stage halation and measured negative/print MTF.
-Only the small measured MTF coefficient calculation remains on the CPU; all
-image-sized spatial work stays on the GPU command queue.
+Measured MTF coefficient preparation remains on the CPU. Input/output transforms
+that require CPU staging and lens processing also retain their existing CPU
+paths; grain, halation and MTF image filtering use the GPU command queue.
 
 ## Standalone CPU/Metal comparison
 
@@ -222,7 +232,8 @@ Color Response:
 
 Grain:
 
-- Enable grain
+- Enable grain (manual preview/playback and render)
+- Enable on non-interactive renders (optional, defaults off)
 - Negative grain
 - Print grain
 - Grain scale
@@ -461,8 +472,15 @@ shaping and shadow, midtone and highlight gains. These use the same settings
 as the Python application and preserve the measured stock profiles.
 
 **Enable Grain** and **Enable Halation** provide manual A/B control without
-changing the stored strengths. Under Format MTF, **Enable both in
-full-quality renders** optionally overrides both switches for non-draft renders.
+changing the stored strengths. **Enable on non-interactive renders** can also
+enable grain at its stored strengths when the host explicitly reports a
+non-interactive sequence and does not report draft or interactive rendering.
+The manual switch always enables preview/playback grain. Unknown host hints do
+not activate the automatic option; cache renders may qualify, so this is not a
+Deliver-only detector. The performance log records the observed hints.
+
+Under Format MTF, the older **Enable both in full-quality renders** optionally
+overrides both switches for non-draft renders.
 It defaults off. Set nonzero effect strengths before using the override.
 
 OFX's draft-quality flag is not a final-export detector: full-quality viewer

@@ -149,6 +149,17 @@ if(APPLE)
             "-framework Metal"
     )
 
+    add_executable(filmviz_metal_benchmark
+        filmviz_metal_benchmark.mm
+        filmvizdirectmetalprocessor.mm
+    )
+    target_include_directories(filmviz_metal_benchmark PRIVATE
+        ${CMAKE_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR} ${FILMVIZ_JSON_INCLUDE_DIR})
+    target_link_libraries(filmviz_metal_benchmark PRIVATE
+        filmviz_core filmviz_ofx_processing "-framework Foundation" "-framework Metal")
+    target_compile_options(filmviz_metal_benchmark PRIVATE
+        "$<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>")
+
     add_executable(filmviz_metal_compare
         filmviz_metal_compare.mm
         filmvizdirectmetalprocessor.mm

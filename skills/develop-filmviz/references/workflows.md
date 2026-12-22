@@ -69,6 +69,23 @@ hardware is not silently compared; hardware discovery needs local system access.
 Changing run count affects confidence but does not create an unrelated baseline.
 No deployment, Adobe hosting or image-reference update is part of these scripts.
 
+## OFX completed-frame benchmark
+
+On macOS, build the Release `filmviz_metal_benchmark` target, then run:
+
+```bash
+python3 tools/development/benchmark_ofx.py --build-dir build.release
+python3 tools/development/benchmark_ofx.py --build-dir build.release --save-baseline
+python3 tools/development/benchmark_ofx.py --build-dir build.release --max-regression 10
+```
+
+This separate workload times completed production Metal frames, including input
+conversion and GPU synchronization. It records the computer, GPU, dependency
+versions, native-package/config hashes and workload before comparing compatible
+baselines. Results default to ignored `working/ofx-performance/`; saving a
+baseline is explicit. It does not measure Resolve playback or a competitor.
+See [OFX performance](../../../ofx/PERFORMANCE.md) for the protocol and host checks.
+
 ## Launch the Python application
 
 ```bash

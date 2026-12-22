@@ -16,11 +16,13 @@
 #include "filmvizofxlog.h"
 #include "filmvizofxprocessor.h"
 #include "filmvizopenurl.h"
+#include "filmvizrendercontext.h"
 #include "filmvizsavedialog.h"
 #include "negativeprofile.h"
 #include "ofxCore.h"
 #include "printprofile.h"
 #include "profileinventory.h"
+#include <atomic>
 
 #if FILMVIZ_HAS_METAL
 #    include "filmvizdirectmetalprocessor.h"
@@ -92,6 +94,7 @@ constexpr const char* kParamImageWidthMm = "imageWidthMm";
 constexpr const char* kParamNegativeMtf = "negativeMtf";
 constexpr const char* kParamPrintMtf = "printMtf";
 constexpr const char* kParamEnableGrain = "enableGrain";
+constexpr const char* kParamGrainOnRender = "grainOnRender";
 constexpr const char* kParamNegativeGrain = "negativeGrain";
 constexpr const char* kParamPrintGrain = "printGrain";
 constexpr const char* kParamGrainSize = "grainSize";
@@ -157,6 +160,8 @@ clear_gpu_error(OfxImageEffectHandle effect)
 }
 
 struct InstanceData {
+    std::atomic<int> sequence_interactive { -1 };
+    std::atomic<unsigned> sequence_depth { 0 };
     OfxImageClipHandle source_clip = nullptr;
     OfxImageClipHandle output_clip = nullptr;
 
@@ -211,6 +216,7 @@ struct InstanceData {
     OfxParamHandle responseEnabled = nullptr;
     OfxParamHandle fullQualityEffects = nullptr;
     OfxParamHandle grain_enabled = nullptr;
+    OfxParamHandle grain_on_render = nullptr;
     OfxParamHandle negative_grain = nullptr;
     OfxParamHandle print_grain = nullptr;
     OfxParamHandle grain_size = nullptr;
@@ -994,6 +1000,7 @@ create_instance(OfxImageEffectHandle effect)
                     && fetch_param(parameter_set, "responseEnabled", instance->responseEnabled)
                     && fetch_param(parameter_set, "fullQualityEffects", instance->fullQualityEffects)
                     && fetch_param(parameter_set, kParamEnableGrain, instance->grain_enabled)
+                    && fetch_param(parameter_set, kParamGrainOnRender, instance->grain_on_render)
                     && fetch_param(parameter_set, kParamNegativeGrain, instance->negative_grain)
                     && fetch_param(parameter_set, kParamPrintGrain, instance->print_grain)
                     && fetch_param(parameter_set, kParamGrainSize, instance->grain_size)
@@ -1223,6 +1230,13 @@ define_boolean_parameter(OfxParamSetHandle parameter_set, const char* name, cons
     gPropertySuite->propSetString(properties, kOfxPropLabel, 0, label);
 
     gPropertySuite->propSetInt(properties, kOfxParamPropDefault, 0, default_value);
+
+    if (std::strcmp(name, kParamGrainOnRender) == 0)
+        gPropertySuite->propSetString(
+            properties, kOfxParamPropHint, 0,
+            "Also enable grain at its stored strengths for host-reported non-interactive sequences. "
+            "Cache renders may qualify. Enable Grain still works for playback and previews. "
+            "Missing host hints do not enable grain automatically.");
 
     if (std::strcmp(name, "fullQualityEffects") == 0)
         gPropertySuite->propSetString(properties, kOfxParamPropHint, 0,
@@ -1650,6 +1664,8 @@ describe_in_context(OfxImageEffectHandle effect)
         || !define_boolean_parameter(parameter_set, "fullQualityEffects", "Enable both in full-quality renders", 0,
                                      kGroupSpatial)
         || !define_boolean_parameter(parameter_set, kParamEnableGrain, "Enable Grain", 0, kGroupGrain)
+        || !define_boolean_parameter(parameter_set, kParamGrainOnRender, "Enable on non-interactive renders", 0,
+                                     kGroupGrain)
         || !define_double_parameter(parameter_set, kParamNegativeGrain, "Negative", 0.0, 0.0, 2.0, kGroupGrain)
         || !define_double_parameter(parameter_set, kParamPrintGrain, "Print", 0.0, 0.0, 2.0, kGroupGrain)
         || !define_double_parameter(parameter_set, kParamGrainSize, "Scale multiplier", 1.0, 0.25, 10.0, kGroupGrain)
@@ -1818,10 +1834,27 @@ render(OfxImageEffectHandle effect, OfxPropertySetHandle in_args)
 
     int full_quality_effects = 0;
     int draft = 0;
+    FilmVizRenderContext context;
+    context.sequence_interactive = instance->sequence_interactive.load();
+    const auto host_hint = [&](const char* name) {
+        int value = -1;
+        return gPropertySuite->propGetInt(in_args, name, 0, &value) == kOfxStatOK && (value == 0 || value == 1) ? value
+                                                                                                                : -1;
+    };
+    context.draft = host_hint(kOfxImageEffectPropRenderQualityDraft);
+    context.interactive = host_hint(kOfxImageEffectPropInteractiveRenderStatus);
+    context.sequential = host_hint(kOfxImageEffectPropSequentialRenderStatus);
 
     gParameterSuite->paramGetValueAtTime(instance->fullQualityEffects, time, &full_quality_effects);
     // OFX defines missing draft quality as full quality. This is not a Deliver detector.
     gPropertySuite->propGetInt(in_args, kOfxImageEffectPropRenderQualityDraft, 0, &draft);
+
+    int grain_on_render = 0;
+    if (gParameterSuite->paramGetValueAtTime(instance->grain_on_render, time, &grain_on_render) != kOfxStatOK) {
+        release_images();
+        return kOfxStatFailed;
+    }
+    settings.grain_enabled = context.grain_enabled(settings.grain_enabled, grain_on_render != 0);
 
     if (full_quality_effects && !draft) {
         settings.grain_enabled = true;
@@ -1834,6 +1867,10 @@ render(OfxImageEffectHandle effect, OfxPropertySetHandle in_args)
                    << " print=" << settings.print_profile << " exposure=" << settings.exposure_stops
                    << " format=" << settings.film_format << " width_mm=" << settings.image_width_mm
                    << " negative_mtf=" << settings.negative_mtf_amount << " print_mtf=" << settings.print_mtf_amount
+                   << " context=" << context.label() << " draft_hint=" << context.draft
+                   << " interactive_hint=" << context.interactive
+                   << " sequence_interactive_hint=" << context.sequence_interactive
+                   << " sequential_hint=" << context.sequential << " grain_on_render=" << grain_on_render
                    << " grain=" << (settings.grain_enabled ? 1 : 0)
                    << " halation=" << (settings.halation_enabled ? 1 : 0);
 
@@ -2047,6 +2084,28 @@ try {
         return color_controls_changed(effect, in_args);
     }
 
+    if (std::strcmp(action, kOfxImageEffectActionBeginSequenceRender) == 0) {
+        auto* instance = instance_data(effect);
+        if (!instance)
+            return kOfxStatFailed;
+        int interactive = -1;
+        if (gPropertySuite->propGetInt(in_args, kOfxPropIsInteractive, 0, &interactive) != kOfxStatOK
+            || (interactive != 0 && interactive != 1))
+            interactive = -1;
+        const unsigned previous = instance->sequence_depth.fetch_add(1);
+        instance->sequence_interactive.store(previous == 0 ? interactive : -1);
+        return kOfxStatOK;
+    }
+    if (std::strcmp(action, kOfxImageEffectActionEndSequenceRender) == 0) {
+        auto* instance = instance_data(effect);
+        if (!instance)
+            return kOfxStatFailed;
+        unsigned depth = instance->sequence_depth.load();
+        while (depth && !instance->sequence_depth.compare_exchange_weak(depth, depth - 1)) {}
+        if (depth <= 1)
+            instance->sequence_interactive.store(-1);
+        return kOfxStatOK;
+    }
     if (std::strcmp(action, kOfxImageEffectActionRender) == 0) {
         return render(effect, in_args);
     }

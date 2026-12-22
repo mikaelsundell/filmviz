@@ -28,8 +28,11 @@ measurement-validation diagnostics demonstrated that domains 2 and 3 are not num
 
 Uses OpenColorIO 2.5 and the bundled ACES Studio config to convert input colour
 spaces into linear ACES2065-1/AP0. CLI, Python and OFX share its colour-space
-catalog; ARRI LogC3 EI800 remains the default. Metal and OpenCL stage the input
-through the same OCIO CPU processor before their spectral kernels.
+catalog; ARRI LogC3 EI800 remains the default. OFX Metal uses OCIO-generated
+analytical MSL for individually verified, texture-free inputs, with CPU OCIO
+fallback for other inputs or enabled lens processing. OpenCL stages input
+through CPU OCIO. The selected config remains authoritative; no transform LUT
+replaces it. See [OFX performance](../../../ofx/PERFORMANCE.md).
 
 ### `SpectralReconstructor`
 

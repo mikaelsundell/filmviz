@@ -2,8 +2,10 @@
 // Copyright (c) 2025 - present Mikael Sundell
 // https://github.com/mikaelsundell/filmviz
 
-#include "outputtransform.h"
 #include "inputtransform.h"
+#include "ocioconfig.h"
+#include "outputtransform.h"
+#include <cstdlib>
 #include <exception>
 
 #include "filmvizdirectmetalprocessor.h"
@@ -43,6 +45,29 @@ namespace
 static const char* kDirectMetalSource = R"METAL(
 #include <metal_stdlib>
 using namespace metal;
+
+#ifndef FILMVIZ_OCIO_INPUT
+inline float4 filmviz_ocio_input(float4 value) { return value; }
+#endif
+#ifdef __METAL_VERSION__
+constant uint filmviz_grain_mask [[function_constant(0)]];
+constant uint filmviz_negative_route [[function_constant(1)]];
+constant uint filmviz_print_route [[function_constant(2)]];
+constant bool filmviz_prepared_exposure [[function_constant(3)]];
+#define FILMVIZ_PREPARED(p) filmviz_prepared_exposure
+#define FILMVIZ_GRAIN(p) (filmviz_grain_mask!=0u)
+#define FILMVIZ_NEGATIVE_GRAIN(p) ((filmviz_grain_mask&1u)!=0u)
+#define FILMVIZ_PRINT_GRAIN(p) ((filmviz_grain_mask&2u)!=0u)
+#define FILMVIZ_NEGATIVE_ROUTE(p) filmviz_negative_route
+#define FILMVIZ_PRINT_ROUTE(p) filmviz_print_route
+#else
+#define FILMVIZ_GRAIN(p) (p.grain_enabled!=0u&&(p.negative_grain>0.0f||p.print_grain>0.0f))
+#define FILMVIZ_NEGATIVE_GRAIN(p) (p.grain_enabled!=0u&&p.negative_grain>0.0f)
+#define FILMVIZ_PRINT_GRAIN(p) (p.grain_enabled!=0u&&p.print_grain>0.0f)
+#define FILMVIZ_PREPARED(p) (p.reserved_header0!=0u)
+#define FILMVIZ_NEGATIVE_ROUTE(p) p.reserved_header1
+#define FILMVIZ_PRINT_ROUTE(p) p.reserved_header2
+#endif
 
 struct DirectParams
 {
@@ -185,6 +210,17 @@ inline bool solve3(thread float A[3][3], float3 b, thread float3& x)
     return true;
 }
 
+// Metal uploads wavelength/R/G/B together; OpenCL keeps the canonical SoA.
+// This is a bit-preserving transpose, not a resampling or quantization.
+inline float4 rgb2spec_forward_sample(device const float* fwd,uint n,uint i)
+{
+#ifdef __METAL_VERSION__
+    return ((device const float4*)fwd)[i];
+#else
+    return float4(fwd[i],fwd[n+i],fwd[2*n+i],fwd[3*n+i]);
+#endif
+}
+
 inline float3 rgb_to_lab(float3 rgb, device const float* fwd, uint n)
 {
     device const float* matrix=fwd+4*n;
@@ -203,16 +239,19 @@ inline float rgb2spec_cost(float3 c,float3 target_lab,device const float* fwd,ui
 {
     device const float* weights=fwd+n;
     float3 rgb=float3(0.0f);
+#ifdef __METAL_VERSION__
+    #pragma clang loop unroll_count(8)
+#endif
     for(uint i=0;i<n;++i) {
-        float s=spectrum(c,360.0f+470.0f*fwd[i]);
-        rgb+=float3(weights[i],weights[n+i],weights[2*n+i])*s;
+        float4 sample=rgb2spec_forward_sample(fwd,n,i);
+        float s=spectrum(c,360.0f+470.0f*sample.x);
+        rgb+=sample.yzw*s;
     }
     float3 residual=target_lab-rgb_to_lab(rgb,fwd,n);
     return dot(residual,residual);
 }
 
-inline float3 rgb2spec_optimize(float3 wavelength_coeff,float3 target,
-    device const float* fwd,uint n)
+inline float3 rgb2spec_optimize(float3 wavelength_coeff,float3 target,device const float* fwd,uint n)
 {
     if(n==0) return wavelength_coeff;
     const float origin=360.0f, scale=1.0f/470.0f;
@@ -222,13 +261,32 @@ inline float3 rgb2spec_optimize(float3 wavelength_coeff,float3 target,
     device const float* matrix=fwd+4*n;
     device const float* white=matrix+9;
     float3 reproduced=float3(0.0f);
+#ifdef __METAL_VERSION__
+    float3 base_rgb=float3(0.0f), d0=float3(0),d1=float3(0),d2=float3(0);
+#else
     float dout[3][3]={{0,0,0},{0,0,0},{0,0,0}};
+#endif
+#ifdef __METAL_VERSION__
+    #pragma clang loop unroll_count(8)
+#endif
     for(uint i=0;i<n;++i) {
-        float l=fwd[i], P=(c.x*l+c.y)*l+c.z, q=rsqrt(1.0f+P*P);
+        float4 sample=rgb2spec_forward_sample(fwd,n,i);
+        float l=sample.x, P=(c.x*l+c.y)*l+c.z, q=rsqrt(1.0f+P*P);
         float s=clamp(0.5f*P*q+0.5f,0.0f,1.0f), derivative=0.5f*q*q*q;
-        float3 w=float3(weights[i],weights[n+i],weights[2*n+i]); reproduced+=w*s;
+        float3 w=sample.yzw; reproduced+=w*s;
+#ifdef __METAL_VERSION__
+        // Accumulate the original wavelength-packet cost in the same pass,
+        // retaining a separate polynomial and the original sample/add order.
+        base_rgb+=w*spectrum(wavelength_coeff,360.0f+470.0f*l);
+        float3 wd=w*derivative;
+        d0+=wd*l*l;d1+=wd*l;d2+=wd;
+#else
         for(int o=0;o<3;++o) { dout[o][0]+=w[o]*derivative*l*l; dout[o][1]+=w[o]*derivative*l; dout[o][2]+=w[o]*derivative; }
+#endif
     }
+#ifdef __METAL_VERSION__
+    float dout[3][3]={{d0.x,d1.x,d2.x},{d0.y,d1.y,d2.y},{d0.z,d1.z,d2.z}};
+#endif
     float3 relative=float3(
         dot(reproduced,float3(matrix[0],matrix[1],matrix[2]))/white[0],
         dot(reproduced,float3(matrix[3],matrix[4],matrix[5]))/white[1],
@@ -248,7 +306,12 @@ inline float3 rgb2spec_optimize(float3 wavelength_coeff,float3 target,
     if(!(largest>0.0f)||!isfinite(largest))return wavelength_coeff;
     float3 diagonal=float3(sqrt(max(normal[0][0],largest*epsilon)),sqrt(max(normal[1][1],largest*epsilon)),sqrt(max(normal[2][2],largest*epsilon)));
     float3 right=rhs/diagonal;
+#ifdef __METAL_VERSION__
+    float3 base_residual=target_lab-rgb_to_lab(base_rgb,fwd,n);
+    float base=dot(base_residual,base_residual);
+#else
     float base=rgb2spec_cost(wavelength_coeff,target_lab,fwd,n);
+#endif
     float lambda=sqrt(epsilon);
     for(int trial=0;trial<20;++trial) {
         float M[3][3]; for(int a=0;a<3;++a) for(int b=0;b<3;++b) M[a][b]=normal[a][b]/(diagonal[a]*diagonal[b])+(a==b?lambda:0.0f);
@@ -604,11 +667,14 @@ kernel void filmviz_direct(
     if(x>=p.render_x2||y>=p.render_y2) return;
     float4 src=read_pixel(source,p.source_row_bytes,x,y,p.source_x1,p.source_y1);
     float3 negative_exposure=float3(0.0f);
-    if(p.reserved_header0!=0u) {
+    if(FILMVIZ_PREPARED(p)) {
         uint width=uint(p.source_x2-p.source_x1);
         negative_exposure=prepared_exposure[uint(y-p.source_y1)*width+uint(x-p.source_x1)].xyz;
     } else {
-        float3 ap0=src.xyz;
+        float3 ap0=p.input_profile==1u?src.xyz:filmviz_ocio_input(src).xyz;
+        if(p.reserved_response[1]==6.0f) {
+            write_pixel(destination,p.destination_row_bytes,x,y,p.destination_x1,p.destination_y1,float4(ap0,src.w));return;
+        }
         float luminance=dot(float3(0.34396645f,0.72816610f,-0.07213255f),ap0);
         float scene_scale=isfinite(luminance)&&luminance>0.18f?luminance/0.18f:1.0f;
         float3 reconstruction=ap0/scene_scale;
@@ -636,34 +702,34 @@ kernel void filmviz_direct(
     if(p.reserved_response[1]==1.0f) {
         write_pixel(destination,p.destination_row_bytes,x,y,p.destination_x1,p.destination_y1,float4(negative_exposure,src.w));return;
     }
-    float3 log_exposure=p.negative_zero_stop_log_exposure+(p.reserved_header0!=0u?0.0f:0.301029995664f*p.exposure_stops)+log10(max(negative_exposure,float3(1e-20f))/max(reference,float3(1e-20f)));
+    float3 log_exposure=p.negative_zero_stop_log_exposure+(p.reserved_header0==1u?0.0f:0.301029995664f*p.exposure_stops)+log10(max(negative_exposure,float3(1e-20f))/max(reference,float3(1e-20f)));
     float3 negative_status=float3(
         curve_sample(curves,p.curve_negative_01.x,p.curve_negative_01.y,log_exposure.x),
         curve_sample(curves,p.curve_negative_01.z,p.curve_negative_01.w,log_exposure.y),
         curve_sample(curves,p.curve_negative_2_print_0.x,p.curve_negative_2_print_0.y,log_exposure.z));
     float3 reversal_amount=float3(0.0f);
-    if(p.reserved_header2==3u) {
+    if(FILMVIZ_PRINT_ROUTE(p)==3u) {
         reversal_amount=float3(curve_sample(curves,p.curve_negative_2_print_0.z,p.curve_negative_2_print_0.w,log_exposure.x),
             curve_sample(curves,p.curve_print_12.x,p.curve_print_12.y,log_exposure.y),
             curve_sample(curves,p.curve_print_12.z,p.curve_print_12.w,log_exposure.z));
-        if(p.grain_enabled!=0u && p.negative_grain>0.0f) {
+        if(FILMVIZ_NEGATIVE_GRAIN(p)) {
             float unused[3][3];negative_status=measure_print(reversal_amount,p,print_density_data,unused);
         }
     }
     float contrast=exp2(0.2f*p.push_pull_stops);
     negative_status=p.reference_negative_density.xyz+contrast*(negative_status-p.reference_negative_density.xyz);
-    bool use_grain=p.grain_enabled!=0u&&(p.negative_grain>0.0f||p.print_grain>0.0f);
+    bool use_grain=FILMVIZ_GRAIN(p);
     float3 ns=granularity_sigma(negative_granularity,p.granularity_count,negative_status,p.granularity_density_min,p.granularity_density_max);
     float3 negative_noise=float3(0.0f),print_noise=float3(0.0f);
     if(p.reserved_response[1]>=2.0f) {
         float3 diagnostic=p.reserved_response[1]==2.0f?negative_status:calibrate_density(negative_status,p,negative_density_data,status_m_data);
         write_pixel(destination,p.destination_row_bytes,x,y,p.destination_x1,p.destination_y1,float4(diagnostic,src.w));return;
     }
-    if(use_grain&&p.negative_grain>0.0f) for(int c=0;c<3;++c)
+    if(FILMVIZ_NEGATIVE_GRAIN(p)) for(int c=0;c<3;++c)
         negative_noise[c]=p.negative_grain*ns[c]*spatial_normal(p.frame_seed,x,y,0,c,p);
-    if(p.reserved_header1!=0u) {
+    if(FILMVIZ_NEGATIVE_ROUTE(p)!=0u) {
         float base_signal, noisy_signal;
-        if(p.reserved_header2!=0u) {
+        if(FILMVIZ_PRINT_ROUTE(p)!=0u) {
             float light=(p.printer_light_blue+p.printer_light_master-25.0f)*0.025f;
             float base_log=p.print_target_log_exposure.x
                 +log10(pow(10.0f,p.reference_negative_density.x-negative_status.x)
@@ -677,7 +743,7 @@ kernel void filmviz_direct(
                 p.curve_negative_2_print_0.w,noisy_log);
             base_signal=pow(10.0f,-(base_density-p.calibration_minimum_status_m.x));
             noisy_signal=pow(10.0f,-(noisy_density-p.calibration_minimum_status_m.x));
-        } else if(p.reserved_header1==2u) {
+        } else if(FILMVIZ_NEGATIVE_ROUTE(p)==2u) {
             base_signal=pow(10.0f,-max(0.0f,negative_status.x));
             noisy_signal=pow(10.0f,-max(0.0f,negative_status.x+negative_noise.x));
         } else {
@@ -703,10 +769,10 @@ kernel void filmviz_direct(
     float3 outputs[3];
     float3 baseline_print_record=float3(0.0f);
     for(int pass=0;pass<(use_grain?3:1);++pass) {
-        if((pass==1&&p.negative_grain<=0.0f)||(pass==2&&p.print_grain<=0.0f)) {
+        if((pass==1&&!FILMVIZ_NEGATIVE_GRAIN(p))||(pass==2&&!FILMVIZ_PRINT_GRAIN(p))) {
             outputs[pass]=outputs[0]; continue;
         }
-        if(p.reserved_header2==3u) {
+        if(FILMVIZ_PRINT_ROUTE(p)==3u) {
             if(pass==2){outputs[pass]=outputs[0];continue;}
             float3 amount=pass==1?calibrate_print(negative_status+negative_noise,p,print_density_data):reversal_amount;
             float3 viewed=float3(0.0f);
@@ -717,7 +783,7 @@ kernel void filmviz_direct(
             outputs[pass]=p.output_profile==1?pow(max(gamut_compress(ap0_to_rec709(viewed)),0.0f),float3(1.0f/2.4f)):viewed;
             continue;
         }
-        if(p.reserved_header2==2u) {
+        if(FILMVIZ_PRINT_ROUTE(p)==2u) {
             float3 coordinate=color_response(calibrate_density(negative_status+(pass==1?negative_noise:float3(0.0f)),p,negative_density_data,status_m_data),p);
             float3 reference_coordinate=p.minimum_negative_coordinate.xyz+p.neutral_negative_increment.xyz;
             outputs[pass]=p.middle_gray*pow(float3(10.0f),coordinate-reference_coordinate);
@@ -759,7 +825,7 @@ kernel void filmviz_direct(
                 curve_sample(curves,p.curve_print_12.x,p.curve_print_12.y,print_log.y),
                 curve_sample(curves,p.curve_print_12.z,p.curve_print_12.w,print_log.z));
             if(pass==0) baseline_print_record=print_record;
-            if(pass==0&&use_grain&&p.print_grain>0.0f) {
+            if(pass==0&&FILMVIZ_PRINT_GRAIN(p)) {
                 float3 ps=granularity_sigma(print_granularity,p.granularity_count,print_record,p.granularity_density_min,p.granularity_density_max);
                 for(int c=0;c<3;++c) print_noise[c]=p.print_grain*ps[c]*spatial_normal(p.frame_seed,x,y,1,c,p);
             }
@@ -801,6 +867,44 @@ kernel void filmviz_direct(
     write_pixel(destination,p.destination_row_bytes,x,y,p.destination_x1,p.destination_y1,float4(outputs[0],src.w));
 }
 
+kernel void filmviz_prepare_exposure(
+    device const uchar* source [[buffer(0)]],
+    device float4* exposure_output [[buffer(1)]],
+
+    device const float4* negative_exposure_data [[buffer(3)]],
+    device const float* rgb_scale [[buffer(4)]],
+    device const float* rgb_data [[buffer(5)]],
+    device const float* rgb_forward [[buffer(6)]],
+    constant DirectParams& p [[buffer(7)]],
+    constant SpatialParams& spatial [[buffer(8)]],
+    uint2 gid [[thread_position_in_grid]])
+{
+    if(gid.x>=spatial.width||gid.y>=spatial.height) return;
+    int x=p.source_x1+int(gid.x), y=p.source_y1+int(gid.y);
+    float4 src=read_pixel(source,p.source_row_bytes,x,y,p.source_x1,p.source_y1);
+    float3 ap0=p.input_profile==1u?src.xyz:filmviz_ocio_input(src).xyz;
+    float exposure_scale=exp2(p.exposure_stops);
+    // Match the normal path: reconstruct unexposed AP0, then scale exposure once.
+    float luminance=dot(float3(0.34396645f,0.72816610f,-0.07213255f),ap0);
+    float scene_scale=isfinite(luminance)&&luminance>0.18f?luminance/0.18f:1.0f;
+    float3 reconstruction=ap0/scene_scale;
+    float spectrum_scale=max(1.0f,max(max(reconstruction.x,reconstruction.y),reconstruction.z));
+    float3 coeff=rgb2spec_fetch(rgb_scale,rgb_data,p.rgb2spec_resolution,reconstruction/spectrum_scale);
+    float3 rgb_target=clamp(reconstruction/spectrum_scale,0.0f,1.0f);
+    if(!(rgb_target.x==rgb_target.y&&rgb_target.y==rgb_target.z))
+        coeff=rgb2spec_optimize(coeff,rgb_target,rgb_forward,p.rgb2spec_forward_count);
+    spectrum_scale*=scene_scale;
+    float3 exposure=float3(0.0f);
+    for(uint i=0;i<p.spectral_count;++i) {
+        float4 s=negative_exposure_data[i];
+        exposure+=s.yzw*(spectrum_scale*spectrum(coeff,s.x)
+            * exp2(p.reserved_response[0]*(s.x-560.0f)/320.0f));
+    }
+    float3 reference=p.reference_negative_exposure.xyz*(p.middle_gray/0.18f);
+    exposure+=reference*(p.negative_flash_percent*0.01f);
+    exposure_output[gid.y*spatial.width+gid.x]=float4(exposure,src.w);
+}
+
 kernel void filmviz_prepare_halation(
     device const uchar* source [[buffer(0)]],
     device float4* exposure_output [[buffer(1)]],
@@ -816,7 +920,7 @@ kernel void filmviz_prepare_halation(
     if(gid.x>=spatial.width||gid.y>=spatial.height) return;
     int x=p.source_x1+int(gid.x), y=p.source_y1+int(gid.y);
     float4 src=read_pixel(source,p.source_row_bytes,x,y,p.source_x1,p.source_y1);
-    float3 ap0=src.xyz;
+    float3 ap0=p.input_profile==1u?src.xyz:filmviz_ocio_input(src).xyz;
     float exposure_scale=exp2(p.exposure_stops);
     // Match the normal path: reconstruct unexposed AP0, then scale exposure once.
     float luminance=dot(float3(0.34396645f,0.72816610f,-0.07213255f),ap0);
@@ -905,7 +1009,7 @@ kernel void filmviz_copy_dense(
     int x=p.render_x1+int(gid.x),y=p.render_y1+int(gid.y);
     uint index=gid.y*width+gid.x;
     float4 pixel=source[index];
-    if(p.grain_enabled!=0u&&(p.negative_grain>0.0f||p.print_grain>0.0f)) {
+    if(FILMVIZ_GRAIN(p)) {
         float3 base=p.output_profile==1?pow(max(pixel.xyz,0.0f),float3(2.4f)):pixel.xyz;
         float3 relative=(negative_residual[index].xyz+print_residual[index].xyz)/max(base,1e-6f);
         float neutral=dot(float3(0.2126f,0.7152f,0.0722f),relative);
@@ -935,8 +1039,9 @@ id<MTLBuffer> make_buffer(id<MTLDevice> device, const std::vector<float>& values
 
 MTLSize threadgroup_size(id<MTLComputePipelineState> pipeline)
 {
-    const NSUInteger width=std::max<NSUInteger>(1,std::min<NSUInteger>(pipeline.threadExecutionWidth,16));
-    const NSUInteger height=std::max<NSUInteger>(1,std::min<NSUInteger>(pipeline.maxTotalThreadsPerThreadgroup/width,16));
+    const NSUInteger width = std::max<NSUInteger>(1, pipeline.threadExecutionWidth);
+    const NSUInteger height
+        = std::max<NSUInteger>(1, std::min<NSUInteger>(pipeline.maxTotalThreadsPerThreadgroup / width, 4));
 
     return MTLSizeMake(width,height,1);
 }
@@ -1006,11 +1111,19 @@ struct FilmVizDirectMetalProcessor::Impl
     const PrintProfileCatalog::Profile* print_profile = nullptr;
     std::unique_ptr<InputTransform> input_transform;
     std::string input_key;
+    std::string ocio_shader;
+    std::string compiled_input_key;
+    bool gpu_input = false;
+    bool last_input_gpu = false;
+    std::string variant_key;
+    std::unordered_map<std::string, id<MTLComputePipelineState>> variants;
     std::unique_ptr<OutputTransform> output_transform;
     std::string output_key;
     id<MTLDevice> device=nil;
     id<MTLLibrary> library=nil;
     id<MTLComputePipelineState> pipeline=nil;
+    id<MTLComputePipelineState> diagnostic_pipeline = nil;
+    id<MTLComputePipelineState> prepare_exposure = nil;
     id<MTLComputePipelineState> prepare_halation=nil;
     id<MTLComputePipelineState> box_blur=nil;
     id<MTLComputePipelineState> combine_halation=nil;
@@ -1049,7 +1162,17 @@ struct FilmVizDirectMetalProcessor::Impl
 FilmVizDirectMetalProcessor::FilmVizDirectMetalProcessor():impl_(std::make_unique<Impl>()) {}
 
 FilmVizDirectMetalProcessor::~FilmVizDirectMetalProcessor()=default;
-void FilmVizDirectMetalProcessor::set_diagnostic_stage(unsigned stage) { impl_->diagnostic_stage=stage<=5?stage:0; }
+bool
+FilmVizDirectMetalProcessor::uses_gpu_input() const
+{
+    return impl_->last_input_gpu;
+}
+
+void
+FilmVizDirectMetalProcessor::set_diagnostic_stage(unsigned stage)
+{
+    impl_->diagnostic_stage = stage <= 6 ? stage : 0;
+}
 
 std::size_t FilmVizDirectMetalProcessor::device_allocated_bytes(void* command_queue)
 {
@@ -1112,9 +1235,30 @@ bool FilmVizDirectMetalProcessor::configure(const FilmVizOfxRenderSettings& sett
         }
         const std::string input_key = resources_directory + ':' + std::to_string(settings.input_profile);
         if (!impl_->input_transform || impl_->input_key != input_key) {
-            impl_->input_transform = std::make_unique<InputTransform>(
-                static_cast<InputTransform::Encoding>(settings.input_profile), resources_directory);
+            impl_->input_transform
+                = std::make_unique<InputTransform>(static_cast<InputTransform::Encoding>(settings.input_profile),
+                                                   resources_directory);
             impl_->input_key = input_key;
+            impl_->ocio_shader.clear();
+            // Compile OCIO's analytical transform, never a sampled substitute.
+            namespace OCIO = OCIO_NAMESPACE;
+            const auto& catalog = FilmVizOCIO::catalog(resources_directory);
+            auto shader = OCIO::GpuShaderDesc::CreateShaderDesc();
+            shader->setLanguage(OCIO::GPU_LANGUAGE_MSL_2_0);
+            shader->setFunctionName("filmviz_ocio_input");
+            try {
+                auto gpu = catalog.config->getProcessor(catalog.names.at(settings.input_profile).c_str(), "ACES2065-1")
+                               ->getDefaultGPUProcessor();
+                gpu->extractGpuShaderInfo(shader);
+                const auto& name = catalog.names.at(settings.input_profile);
+                // Promote input encodings independently at the strict OCIO
+                // agreement gate. Unverified encodings retain full CPU OCIO.
+                const bool verified = name == "ARRI LogC3 (EI800)" || name == "ACES2065-1"
+                                      || name == "S-Log3 S-Gamut3.Cine" || name == "ACEScg";
+                if (verified && shader->getNumTextures() == 0 && shader->getNum3DTextures() == 0
+                    && shader->getNumUniforms() == 0)
+                    impl_->ocio_shader = shader->getShaderText();
+            } catch (const std::exception&) {}
         }
     } catch (const std::exception& exception) {
         error = std::string("OCIO colour transform: ") + exception.what();
@@ -1125,7 +1269,7 @@ bool FilmVizDirectMetalProcessor::configure(const FilmVizOfxRenderSettings& sett
     id<MTLCommandQueue> queue=(__bridge id<MTLCommandQueue>)command_queue;
     id<MTLDevice> device=queue.device;
     if(!device) { error="Resolve Metal command queue has no device"; return false; }
-    if(impl_->device!=device||!impl_->pipeline) {
+    if (impl_->device != device || !impl_->library || impl_->compiled_input_key != impl_->input_key) {
         impl_->device=device; impl_->profile_key.clear();
         impl_->converted=nil; impl_->last_render_completion.reset();
         impl_->halation_prepared=nil; impl_->halation_highlight=nil;
@@ -1137,8 +1281,25 @@ bool FilmVizDirectMetalProcessor::configure(const FilmVizOfxRenderSettings& sett
         impl_->output_staging=nil;
         NSError* library_error=nil;
         MTLCompileOptions* options=[[MTLCompileOptions alloc] init];
-        impl_->library=[device newLibraryWithSource:[NSString stringWithUTF8String:kDirectMetalSource]
-            options:options error:&library_error];
+        std::string shader_source = kDirectMetalSource;
+        impl_->gpu_input = !impl_->ocio_shader.empty();
+        if (impl_->gpu_input) {
+            const std::string marker = "using namespace metal;";
+            shader_source.insert(shader_source.find(marker) + marker.size(),
+                                 "\n#define FILMVIZ_OCIO_INPUT 1\n" + impl_->ocio_shader);
+        }
+        impl_->library = [device newLibraryWithSource:[NSString stringWithUTF8String:shader_source.c_str()]
+                                              options:options
+                                                error:&library_error];
+        if (!impl_->library && impl_->gpu_input) {
+            impl_->gpu_input = false;
+            impl_->library = [device newLibraryWithSource:[NSString stringWithUTF8String:kDirectMetalSource]
+                                                  options:options
+                                                    error:&library_error];
+        }
+        impl_->compiled_input_key = impl_->input_key;
+        impl_->variants.clear();
+        impl_->variant_key.clear();
         if(!impl_->library) { error=library_error?[[library_error localizedDescription] UTF8String]:"could not compile direct FilmViz Metal library"; return false; }
         NSError* pipeline_error=nil;
         auto make_pipeline=[&](NSString* name)->id<MTLComputePipelineState> {
@@ -1146,15 +1307,57 @@ bool FilmVizDirectMetalProcessor::configure(const FilmVizOfxRenderSettings& sett
 
             return function?[device newComputePipelineStateWithFunction:function error:&pipeline_error]:nil;
         };
-        impl_->pipeline=make_pipeline(@"filmviz_direct");
+
         impl_->prepare_halation=make_pipeline(@"filmviz_prepare_halation");
+        impl_->prepare_exposure = make_pipeline(@"filmviz_prepare_exposure");
         impl_->box_blur=make_pipeline(@"filmviz_box_blur");
         impl_->combine_halation=make_pipeline(@"filmviz_combine_halation");
         impl_->mtf=make_pipeline(@"filmviz_mtf");
-        impl_->copy_dense=make_pipeline(@"filmviz_copy_dense");
-        if(!impl_->pipeline||!impl_->prepare_halation||!impl_->box_blur||!impl_->combine_halation||!impl_->mtf||!impl_->copy_dense) {
+
+        if (!impl_->prepare_exposure || !impl_->prepare_halation || !impl_->box_blur || !impl_->combine_halation
+            || !impl_->mtf) {
             error=pipeline_error?[[pipeline_error localizedDescription] UTF8String]:"could not create FilmViz Metal pipelines"; return false;
         }
+    }
+    const unsigned grain_mask = settings.grain_enabled ? (settings.negative_grain > 0.0f ? 1u : 0u)
+                                                             | (settings.print_grain > 0.0f ? 2u : 0u)
+                                                       : 0u;
+    const unsigned negative_route = impl_->negative_profile->monochrome ? (impl_->negative_profile->reversal ? 2u : 1u)
+                                                                        : 0u;
+    const unsigned print_route = settings.print_profile != "none"
+                                     ? (impl_->print_profile->monochrome ? 1u : 0u)
+                                     : (negative_route == 0 ? (impl_->negative_profile->reversal ? 3u : 2u) : 0u);
+    const std::string variant = std::to_string(grain_mask) + ':' + std::to_string(negative_route) + ':'
+                                + std::to_string(print_route);
+    if (variant != impl_->variant_key) {
+        MTLFunctionConstantValues* values = [[MTLFunctionConstantValues alloc] init];
+        [values setConstantValue:&grain_mask type:MTLDataTypeUInt atIndex:0];
+        [values setConstantValue:&negative_route type:MTLDataTypeUInt atIndex:1];
+        [values setConstantValue:&print_route type:MTLDataTypeUInt atIndex:2];
+        auto specialize = [&](NSString* name, bool prepared) -> id<MTLComputePipelineState> {
+            [values setConstantValue:&prepared type:MTLDataTypeBool atIndex:3];
+            const std::string key = variant + name.UTF8String + (prepared ? ":prepared" : ":direct");
+            const auto found = impl_->variants.find(key);
+            if (found != impl_->variants.end())
+                return found->second;
+            NSError* failure = nil;
+            id<MTLFunction> function = [impl_->library newFunctionWithName:name constantValues:values error:&failure];
+            id<MTLComputePipelineState> pipeline = function ? [device newComputePipelineStateWithFunction:function
+                                                                                                    error:&failure]
+                                                            : nil;
+            if (!pipeline) {
+                error = failure ? failure.localizedDescription.UTF8String : "could not specialize FilmViz kernel";
+                return nil;
+            }
+            impl_->variants.emplace(key, pipeline);
+            return pipeline;
+        };
+        impl_->pipeline = specialize(@"filmviz_direct", true);
+        impl_->diagnostic_pipeline = specialize(@"filmviz_direct", false);
+        impl_->copy_dense = specialize(@"filmviz_copy_dense", true);
+        if (!impl_->pipeline || !impl_->diagnostic_pipeline || !impl_->copy_dense)
+            return false;
+        impl_->variant_key = variant;
     }
     const auto fingerprint=RuntimeProfiles::fingerprint(resources_directory,settings.negative_profile,settings.print_profile);
     if(fingerprint.empty()) {error="native profile catalog/package missing or invalid";return false;}
@@ -1208,7 +1411,14 @@ bool FilmVizDirectMetalProcessor::configure(const FilmVizOfxRenderSettings& sett
     impl_->curves=make_buffer(device,impl_->data.characteristic_points);
     impl_->rgb_scale=make_buffer(device,impl_->data.rgb2spec_scale);
     impl_->rgb_data=make_buffer(device,impl_->data.rgb2spec_data);
-    impl_->rgb_forward=make_buffer(device,impl_->data.rgb2spec_forward);
+    // Upload the identical FP32 forward samples as aligned wavelength/R/G/B
+    // records. The trailing matrix and whitepoint keep their original offsets.
+    std::vector<float> forward = impl_->data.rgb2spec_forward;
+    const auto count = impl_->data.rgb2spec_forward_count;
+    for (std::uint32_t i = 0; i < count; ++i)
+        for (std::uint32_t channel = 0; channel < 4; ++channel)
+            forward[4 * i + channel] = impl_->data.rgb2spec_forward[channel * count + i];
+    impl_->rgb_forward = make_buffer(device, forward);
     impl_->negative_granularity=make_buffer(device,impl_->data.negative_granularity_samples);
     impl_->print_granularity=make_buffer(device,impl_->data.print_granularity_samples);
     if(!impl_->negative_exposure||!impl_->negative_density||!impl_->status_m||!impl_->print_exposure
@@ -1348,24 +1558,44 @@ bool FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& setting
             error="previous FilmViz Metal render failed"; return false;
         }
     }
-    if(!impl_->converted||impl_->converted.length<input_buffer.length) {
-        impl_->converted=[device newBufferWithLength:input_buffer.length
-            options:MTLResourceStorageModeShared];
+    id<MTLBuffer> converted = input_buffer;
+    p.input_profile = 0u;
+    impl_->last_input_gpu = impl_->gpu_input && !settings.lens.enabled && !std::getenv("FILMVIZ_OFX_CPU_INPUT");
+    if (!impl_->last_input_gpu) {
+        p.input_profile = 1u;
+        if (!impl_->converted || impl_->converted.length < input_buffer.length) {
+            impl_->converted = [device newBufferWithLength:input_buffer.length options:MTLResourceStorageModeShared];
+        }
+        converted = impl_->converted;
+        if (!converted) {
+            error = "could not allocate OCIO input buffer";
+            return false;
+        }
+        id<MTLCommandBuffer> download = [queue commandBuffer];
+        id<MTLBlitCommandEncoder> blit = [download blitCommandEncoder];
+        [blit copyFromBuffer:input_buffer
+                 sourceOffset:0
+                     toBuffer:converted
+            destinationOffset:0
+                         size:input_buffer.length];
+        [blit endEncoding];
+        [download commit];
+        [download waitUntilCompleted];
+        if (download.status == MTLCommandBufferStatusError) {
+            error = "could not download OCIO input buffer";
+            return false;
+        }
+        try {
+            impl_->input_transform->apply_rgba(static_cast<float*>(converted.contents), static_cast<int>(source_width),
+                                               static_cast<int>(source_height), source.row_bytes);
+            LensModel::apply_rgba(static_cast<float*>(converted.contents), static_cast<int>(source_width),
+                                  static_cast<int>(source_height), source.row_bytes, settings.lens,
+                                  impl_->lens_workspace);
+        } catch (const std::exception& exception) {
+            error = exception.what();
+            return false;
+        }
     }
-    id<MTLBuffer> converted=impl_->converted;
-    if(!converted) { error="could not allocate OCIO input buffer"; return false; }
-    id<MTLCommandBuffer> download=[queue commandBuffer];
-    id<MTLBlitCommandEncoder> blit=[download blitCommandEncoder];
-    [blit copyFromBuffer:input_buffer sourceOffset:0 toBuffer:converted destinationOffset:0 size:input_buffer.length];
-    [blit endEncoding]; [download commit]; [download waitUntilCompleted];
-    if(download.status==MTLCommandBufferStatusError) { error="could not download OCIO input buffer"; return false; }
-    try {
-        impl_->input_transform->apply_rgba(static_cast<float*>(converted.contents),
-            static_cast<int>(source_width), static_cast<int>(source_height), source.row_bytes);
-        LensModel::apply_rgba(static_cast<float*>(converted.contents),
-            static_cast<int>(source_width), static_cast<int>(source_height),
-            source.row_bytes, settings.lens, impl_->lens_workspace);
-    } catch(const std::exception& exception) { error=exception.what(); return false; }
     id<MTLCommandBuffer> command=[queue commandBuffer];
     const MTLResourceOptions temporary_options=MTLResourceStorageModePrivate;
     const auto scratch=[&](id<MTLBuffer> __strong& buffer,NSUInteger bytes,MTLResourceOptions options) -> id<MTLBuffer> {
@@ -1376,6 +1606,31 @@ bool FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& setting
     id<MTLBuffer> prepared=converted;
     id<MTLBuffer> highlight=nil,near_a=nil,near_b=nil,far_a=nil,far_b=nil;
     FilmVizDirectSpatialParams spatial;
+    if (!use_halation && impl_->diagnostic_stage == 0) {
+        const NSUInteger bytes = static_cast<NSUInteger>(source_width) * source_height * sizeof(float) * 4u;
+        prepared = scratch(impl_->halation_prepared, bytes, temporary_options);
+        if (!prepared) {
+            error = "could not allocate exposure buffer";
+            return false;
+        }
+        spatial.width = source_width;
+        spatial.height = source_height;
+        if (!encode_2d(command, impl_->prepare_exposure, source_width, source_height,
+                       [&](id<MTLComputeCommandEncoder> e) {
+                           [e setBuffer:converted offset:0 atIndex:0];
+                           [e setBuffer:prepared offset:0 atIndex:1];
+                           [e setBuffer:impl_->negative_exposure offset:0 atIndex:3];
+                           [e setBuffer:impl_->rgb_scale offset:0 atIndex:4];
+                           [e setBuffer:impl_->rgb_data offset:0 atIndex:5];
+                           [e setBuffer:impl_->rgb_forward offset:0 atIndex:6];
+                           [e setBytes:&p length:sizeof(p) atIndex:7];
+                           [e setBytes:&spatial length:sizeof(spatial) atIndex:8];
+                       })) {
+            error = "could not prepare exposure";
+            return false;
+        }
+        p.reserved_header[0] = 2u;
+    }
     if(use_halation) {
         const NSUInteger bytes=static_cast<NSUInteger>(source_width)*source_height*sizeof(float)*4u;
         prepared=scratch(impl_->halation_prepared,bytes,temporary_options);
@@ -1432,14 +1687,30 @@ bool FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& setting
         direct_p.destination_x2=render_x2; direct_p.destination_y2=render_y2;
         direct_p.destination_row_bytes=static_cast<std::uint32_t>(dense_row_bytes);
     }
-    if(!encode_2d(command,impl_->pipeline,render_width,render_height,[&](id<MTLComputeCommandEncoder> e){
-        [e setBuffer:converted offset:0 atIndex:0]; [e setBuffer:direct_destination offset:0 atIndex:1];
-        [e setBuffer:impl_->negative_exposure offset:0 atIndex:2]; [e setBuffer:impl_->negative_density offset:0 atIndex:3]; [e setBuffer:impl_->status_m offset:0 atIndex:4]; [e setBuffer:impl_->print_exposure offset:0 atIndex:5];
-        [e setBuffer:impl_->print_density offset:0 atIndex:6]; [e setBuffer:impl_->viewer offset:0 atIndex:7]; [e setBuffer:impl_->curves offset:0 atIndex:8]; [e setBuffer:impl_->rgb_scale offset:0 atIndex:9];
-        [e setBuffer:impl_->rgb_data offset:0 atIndex:10]; [e setBuffer:impl_->rgb_forward offset:0 atIndex:11]; [e setBuffer:impl_->negative_granularity offset:0 atIndex:12]; [e setBuffer:impl_->print_granularity offset:0 atIndex:13];
-        [e setBytes:&direct_p length:sizeof(direct_p) atIndex:14]; [e setBuffer:prepared offset:0 atIndex:15];
-        [e setBuffer:negative_residual offset:0 atIndex:16]; [e setBuffer:print_residual offset:0 atIndex:17];
-    })) { error="could not encode FilmViz direct Metal render"; return false; }
+    if (!encode_2d(command, impl_->diagnostic_stage == 0 ? impl_->pipeline : impl_->diagnostic_pipeline, render_width,
+                   render_height, [&](id<MTLComputeCommandEncoder> e) {
+                       [e setBuffer:converted offset:0 atIndex:0];
+                       [e setBuffer:direct_destination offset:0 atIndex:1];
+                       [e setBuffer:impl_->negative_exposure offset:0 atIndex:2];
+                       [e setBuffer:impl_->negative_density offset:0 atIndex:3];
+                       [e setBuffer:impl_->status_m offset:0 atIndex:4];
+                       [e setBuffer:impl_->print_exposure offset:0 atIndex:5];
+                       [e setBuffer:impl_->print_density offset:0 atIndex:6];
+                       [e setBuffer:impl_->viewer offset:0 atIndex:7];
+                       [e setBuffer:impl_->curves offset:0 atIndex:8];
+                       [e setBuffer:impl_->rgb_scale offset:0 atIndex:9];
+                       [e setBuffer:impl_->rgb_data offset:0 atIndex:10];
+                       [e setBuffer:impl_->rgb_forward offset:0 atIndex:11];
+                       [e setBuffer:impl_->negative_granularity offset:0 atIndex:12];
+                       [e setBuffer:impl_->print_granularity offset:0 atIndex:13];
+                       [e setBytes:&direct_p length:sizeof(direct_p) atIndex:14];
+                       [e setBuffer:prepared offset:0 atIndex:15];
+                       [e setBuffer:negative_residual offset:0 atIndex:16];
+                       [e setBuffer:print_residual offset:0 atIndex:17];
+                   })) {
+        error = "could not encode FilmViz direct Metal render";
+        return false;
+    }
     const auto filter=[&](id<MTLBuffer> input,float negative_amount,float print_amount,bool gamma24,bool signed_residual,id<MTLBuffer> __strong& weight_slot) {
         SpatialResponseModel::Settings settings_mtf;
 
