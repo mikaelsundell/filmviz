@@ -41,14 +41,13 @@ See [build and launch](#developer-entry-points) to get started, or
 - [Using FilmViz](#using-filmviz)
   - [Resources](#resources)
   - [Basic use](#basic-use)
-    - [OCIO input colour spaces](#ocio-input-colour-spaces)
+    - [OCIO input and output transforms](#ocio-input-and-output-transforms)
   - [OpenFX plug-in](#openfx-plug-in)
   - [Python API and application](#python-api-and-application)
   - [Download catalogue](#download-catalogue)
   - [Visual stock review](#visual-stock-review)
 - [Pipeline and mathematics](#pipeline-and-mathematics)
   - [Production pipeline](#production-pipeline)
-  - [Technical walkthrough](#technical-walkthrough)
 - [Development](#development)
   - [Developer entry points](#developer-entry-points)
   - [Build](#build)
@@ -103,11 +102,6 @@ Settings: 0 EV, flash/push-pull/bleach 0, Color Separation 0, Color Depth 1,
 printer lights 25/25/25, 3200 K and middle gray 0.18. Grain, halation and MTF are
 excluded. Finite grids and bounded ICC/XMP formats introduce interpolation and
 gamut limits. Stock calibration is unchanged.
-
-Experimental downloads: full RAW, Resolve and Capture One host verification is
-not claimed. Links become available after manual publication.
-[Settings and manifest](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.0/manifest.json) · [Checksums](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.0/SHA256SUMS) ·
-[Installation and generation](catalogue/README.md).
 
 ### Supported stocks
 
@@ -207,19 +201,30 @@ The current pipeline is derived from documented Status-M validation work and
 is shared by reusable C++ classes, the command-line application, Python tools
 and the OpenFX plug-in.
 
-The default colour-negative-to-print path uses:
+The current **CLI/API colour-negative baseline**, using the shipped runtime
+inventory, is shown below. Stocks and developments are selectable; this is not
+a fixed Verita-only pipeline or the pairing used by every download.
 
-| Stage | Default |
+| Stage | Current baseline |
 | --- | --- |
-| Input | ARRI LogC3 EI800; other inputs come from the bundled OCIO Studio config |
-| Negative | Kodak Verita 200D 5206/7206 |
-| Negative densitometry | ISO Status-M |
-| Print | Kodak Vision 2383/3383 |
+| Input encoding | ARRI Wide Gamut 3 / LogC3 EI800; selectable through OCIO |
+| Working coordinates | Scene-linear ACES2065-1 / AP0, D60 |
+| Camera negative | Inventory default: Kodak Verita 200D 5206/7206 (`verita-200d`) |
+| Negative densitometry | ISO Status-M, calibrated into spectral dye coordinates |
+| Print | Inventory default: Kodak Vision 2383/3383 (`kodak-2383`) |
+| Scene exposure | 0 EV; reference middle gray 0.18 in linear AP0 |
 | Printer illuminant | 3200 K blackbody approximation |
-| Printer lights | R/G/B 25/25/25 |
-| Print viewing | D55, adapted to ACES D60 |
-| Linear output | ACES2065-1 / AP0 |
-| Optional preview | Rec.709 / Gamma 2.4, without an ACES RRT/ODT |
+| Printer lights | R/G/B 25/25/25; master offset 0 |
+| Print viewing | D55, chromatically adapted to ACES D60 |
+| Native linear result | ACES2065-1 / AP0 |
+| FilmViz preview | Rec.709 / Gamma 2.4 with preview gamut handling; no ACES RRT/ODT |
+
+CLI output defaults to `ap0-linear`; Python's desktop app and OFX default to
+`rec709-gamma24`. Saved host settings and presets can override interface defaults.
+Stock defaults come from persistent runtime policies, not alphabetical menu order.
+The reference middle gray is an input exposure convention, not a guarantee that
+every stock renders it to the same output value. Download packs use the per-stock
+pairings listed [above](#supported-stocks).
 
 Use `filmviz --profiles` to list stock identifiers, variants, renderer readiness
 and limitations. Python and OFX use the same inventory. Reversal and monochrome
@@ -305,11 +310,11 @@ A direct Rec.709/Gamma 2.4 preview LUT can be generated with:
 ./build.release/bin/filmviz --output rec709-gamma24 --outputcube verita2383_rec709.cube
 ```
 
-That preview is a colour-space/transfer-function conversion only. FilmViz does
-not apply the ACES RRT or an ACES Output Transform. The authoritative spectral
+That preview converts to Rec.709/Gamma 2.4 with FilmViz preview gamut handling.
+It does not apply the ACES RRT or an ACES Output Transform. The authoritative spectral
 result is `ap0-linear`.
 
-#### OCIO input colour spaces
+#### OCIO input and output transforms
 
 All interfaces share the bundled Studio v4.0.0 / ACES 2.0 / OCIO 2.5 config
 under `resources/configs`. `filmviz --profiles` lists its colour spaces; pass
@@ -318,6 +323,55 @@ The legacy `awg3-logc3-ei800` and `ap0-linear` aliases remain accepted.
 OFX and Python populate their input dropdowns from the same catalog.
 Inputs convert to linear ACES2065-1 before film processing. The optional
 Rec.709 / Gamma 2.4 preview remains a direct conversion without an ACES RRT/ODT.
+
+**Input transform examples**
+
+Choose the gamut **and** transfer function that describe the pixels FilmViz
+actually receives. Each selected OCIO processor converts them to scene-linear
+AP0/D60 before exposure and spectral film processing. These are representative
+configured inputs; `filmviz --profiles` lists the complete installed catalogue.
+The names below are exact CLI `--input` values; Python and OFX expose matching
+colour-space/transfer-function selections.
+
+| Input family | Primaries / gamut | Transfer function | CLI `--input` name |
+| --- | --- | --- | --- |
+| ACES interchange | AP0 / D60 | Linear | `ACES2065-1` |
+| ACES working space | AP1 / D60 | Linear | `ACEScg` |
+| ACES grading | AP1 / D60 | ACEScc or ACEScct | `ACEScc` or `ACEScct` |
+| Adobe RGB | Adobe RGB / D65 | Gamma 2.2 | `Gamma 2.2 Encoded AdobeRGB` |
+| Apple | Rec.2020 | Apple Log | `Apple Log` |
+| ARRI — default | ARRI Wide Gamut 3 | LogC3 EI800 | `ARRI LogC3 (EI800)` |
+| ARRI | ARRI Wide Gamut 4 | LogC4 | `ARRI LogC4` |
+| Blackmagic Design | BMD WideGamut Gen5 | BMDFilm Gen5 Log | `BMDFilm WideGamut Gen5` |
+| Canon | CinemaGamut / D55 | Canon Log2 or Log3 | `CanonLog2 CinemaGamut D55` or `CanonLog3 CinemaGamut D55` |
+| DaVinci | DaVinci WideGamut | DaVinci Intermediate | `DaVinci Intermediate WideGamut` |
+| DJI | D-Gamut | D-Log | `D-Log D-Gamut` |
+| Panasonic | V-Gamut | V-Log | `V-Log V-Gamut` |
+| RED | REDWideGamutRGB | Log3G10 | `Log3G10 REDWideGamutRGB` |
+| SDR RGB | Rec.709 / sRGB primaries | sRGB | `sRGB Encoded Rec.709 (sRGB)` |
+| SDR RGB | Rec.709 | Gamma 2.4 | `Gamma 2.4 Encoded Rec.709` |
+| Sony | S-Gamut3 | S-Log3 | `S-Log3 S-Gamut3` |
+| Sony | S-Gamut3.Cine | S-Log3 | `S-Log3 S-Gamut3.Cine` |
+
+An input transform interprets the existing pixels; it does not identify a camera
+from its filename, decode a RAW sensor file, or undo a baked photographic grade.
+In a colour-managed host, select the encoding delivered to the FilmViz node,
+which may differ from the original camera recording. Avoid a second log decode.
+
+**Output transform choices**
+
+| Result / selection | Coordinates | Intended use |
+| --- | --- | --- |
+| Native API result; CLI default `ap0-linear` | Linear AP0 / D60 | Further scene-linear processing or a separately chosen viewing transform |
+| `rec709-gamma24` — FilmViz preview; desktop app / OFX default | Rec.709 / Gamma 2.4 with FilmViz preview gamut handling | Direct SDR preview without an ACES RRT/ODT |
+| Other configured OCIO output, e.g. `ACEScct` or `sRGB Encoded Rec.709 (sRGB)` | Selected OCIO colour space | Explicit output conversion; not automatically the same result as the FilmViz preview |
+
+The bundled config contains display-related spaces as well as scene-linear and
+log encodings. A configured colour-space selection is not the same operation as
+choosing an OCIO display/view. FilmViz does not implicitly select an ACES viewing
+transform for its preview. Fixed download formats have their own input/output
+contracts in the [package table](#download-packages); an XMP RGBTable's encoding
+is a separate host-adapter boundary.
 
 The OFX Metal backend evaluates verified analytical OCIO inputs directly on the
 GPU: LogC3 EI800, ACES2065-1, S-Log3 S-Gamut3.Cine and ACEScg. Other inputs,
@@ -491,23 +545,6 @@ The calibration solves that measurement-coordinate conversion nonlinearly and
 keeps the measured spectral D-min as the lower physical boundary.
 
 There is no empirical `1.5x` contrast multiplier in the production path.
-
-### Technical walkthrough
-
-The walkthrough explains RGB-to-spectrum reconstruction, film exposure,
-characteristic curves, density-coordinate calibration, spectral dyes, printing,
-viewing and runtime profile preparation. It includes the distinctions between
-measured data, rendering conventions and implementation validation.
-
-| Format | Use |
-| --- | --- |
-| [PDF presentation](docs/presentations/filmviz-technical-walkthrough.pdf) | Read the 19 slides in a browser or PDF viewer |
-| [Editable PowerPoint](docs/presentations/filmviz-technical-walkthrough.pptx?raw=true) | Download the presentation for presenting, editing or adding speaker notes |
-
-The deck uses FilmViz's logo and dark navy colour scheme, with GitHub links on
-the cover and content-slide footers. The [presentation guide](docs/presentations/README.md)
-links to related implementation reading. Consult the current code and model
-references for details that may have changed since the presentation snapshot.
 
 ## Development
 
