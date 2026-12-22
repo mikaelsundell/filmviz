@@ -161,6 +161,43 @@ def run_logged(command, output, environment, dry_run=False, echo=True):
     return step
 
 
+def ensure_openfx(args, directory, output, environment):
+    """Initialize the bundled SDK only when enabled and no SDK was supplied."""
+    settings = {}
+    for key in ('FILMVIZ_BUILD_OFX', 'FILMVIZ_OFX_ROOT', 'FILMVIZ_OFX_INCLUDE_DIR'):
+        settings[key] = cache_value(directory, key)
+    if args.mode == 'ofx':
+        settings['FILMVIZ_BUILD_OFX'] = 'ON'
+    for argument in args.cmake_arg:
+        if argument.startswith('-D') and '=' in argument:
+            key, value = argument[2:].split('=', 1)
+            settings[key.split(':', 1)[0]] = value
+    if str(settings.get('FILMVIZ_BUILD_OFX', '')).upper() in ('OFF', 'FALSE', 'NO', '0'):
+        return []
+    bundled = ROOT / 'external/openfx'
+    sdk = Path(settings.get('FILMVIZ_OFX_ROOT') or bundled)
+    if not sdk.is_absolute():
+        sdk = directory / sdk
+    # Explicit SDK paths belong to the caller; leave their validation to CMake.
+    if settings.get('FILMVIZ_OFX_INCLUDE_DIR') or sdk.resolve() != bundled.resolve():
+        return []
+    if environment.get('OFX_HEADER_DIR') and (Path(environment['OFX_HEADER_DIR']) / 'ofxImageEffect.h').is_file():
+        return []
+    if any((sdk / suffix).is_file() for suffix in ('include/ofxImageEffect.h', 'include/openfx/ofxImageEffect.h')):
+        return []
+    if not (ROOT / '.git').exists():
+        raise ValueError('OpenFX SDK is missing. Use a Git checkout with submodules, supply '
+                         'FILMVIZ_OFX_INCLUDE_DIR, or configure with FILMVIZ_BUILD_OFX=OFF.')
+    print('OpenFX SDK is missing; initializing Git submodules.', flush=True)
+    step = run_logged(['git', 'submodule', 'update', '--init', '--recursive'],
+                      output / 'submodules.log', environment, args.dry_run)
+    if not args.dry_run and not any((sdk / suffix).is_file() for suffix in
+                                   ('include/ofxImageEffect.h', 'include/openfx/ofxImageEffect.h')):
+        raise RuntimeError('Git submodule initialization completed but OpenFX headers are still missing; '
+                           'check submodules.log or supply FILMVIZ_OFX_INCLUDE_DIR.')
+    return [step]
+
+
 def build(args, configuration, directory, prefix, cmake, output, target=None):
     environment = runtime_environment(prefix, directory, configuration)
     cached_type = cache_value(directory, 'CMAKE_BUILD_TYPE')
@@ -171,6 +208,7 @@ def build(args, configuration, directory, prefix, cmake, output, target=None):
         raise ValueError('Build directory uses ' + cached_generator + '; choose a new --build-dir for generator ' + args.generator + '.')
     steps = []
     if args.mode in ('build', 'ofx') or not (directory / 'CMakeCache.txt').is_file():
+        steps.extend(ensure_openfx(args, directory, output, environment))
         command = [cmake, '-S', ROOT, '-B', directory, '-DCMAKE_BUILD_TYPE=' + configuration,
                    '-DCMAKE_PREFIX_PATH=' + str(prefix), '-DBUILD_TESTING=ON',
                    '-DFILMVIZ_OFX_PREBAKE_CACHE=OFF']

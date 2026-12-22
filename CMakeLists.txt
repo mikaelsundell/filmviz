@@ -428,76 +428,7 @@ if(BUILD_TESTING)
     target_include_directories(test_ektachrome_64t PRIVATE ${FILMVIZ_JSON_INCLUDE_DIR})
     target_include_directories(test_kodachrome_25d PRIVATE ${FILMVIZ_JSON_INCLUDE_DIR})
 
-    if(APPLE AND FILMVIZ_BUILD_OFX)
-        enable_language(OBJCXX)
-        add_executable(test_metal_direct
-            tests/test_metal_direct.mm
-            ofx/filmvizdirectmetalprocessor.mm
-        )
-        target_include_directories(test_metal_direct PRIVATE
-            ${CMAKE_CURRENT_SOURCE_DIR}
-            ${CMAKE_CURRENT_SOURCE_DIR}/ofx
-        )
-        target_include_directories(test_metal_direct PRIVATE ${FILMVIZ_JSON_INCLUDE_DIR})
-        target_link_libraries(test_metal_direct PRIVATE
-            filmviz_core
-            filmviz_ofx_processing
-            "-framework Foundation"
-            "-framework Metal"
-        )
-        target_compile_options(test_metal_direct PRIVATE
-            "$<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>"
-        )
-        set_target_properties(test_metal_direct PROPERTIES
-            XCODE_ATTRIBUTE_CLANG_LINK_OBJC_RUNTIME "NO"
-        )
-        target_compile_definitions(test_metal_direct PRIVATE
-            FILMVIZ_TEST_RESOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/resources"
-        )
-        add_executable(test_metal_ocio tests/test_metal_ocio.mm ofx/filmvizdirectmetalprocessor.mm)
-        target_include_directories(test_metal_ocio PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/ofx)
-        target_link_libraries(test_metal_ocio PRIVATE filmviz_core filmviz_ofx_processing "-framework Foundation" "-framework Metal")
-        target_compile_options(test_metal_ocio PRIVATE "$<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>")
-        target_compile_definitions(test_metal_ocio PRIVATE FILMVIZ_TEST_RESOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/resources")
-        add_executable(test_metal_rgb2spec tests/test_metal_rgb2spec.mm ofx/filmvizdirectmetalprocessor.mm)
-        target_include_directories(test_metal_rgb2spec PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/ofx)
-        target_link_libraries(test_metal_rgb2spec PRIVATE filmviz_core filmviz_ofx_processing "-framework Foundation" "-framework Metal")
-        target_compile_options(test_metal_rgb2spec PRIVATE "$<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>")
-        target_compile_definitions(test_metal_rgb2spec PRIVATE FILMVIZ_TEST_RESOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/resources")
-        add_test(NAME test_metal_rgb2spec COMMAND test_metal_rgb2spec)
-        set_tests_properties(test_metal_rgb2spec PROPERTIES SKIP_RETURN_CODE 77 LABELS "integration;gpu;spectral")
-        add_test(NAME test_metal_ocio COMMAND test_metal_ocio)
-        set_tests_properties(test_metal_ocio PROPERTIES SKIP_RETURN_CODE 77 LABELS "integration;gpu")
-        add_test(NAME test_metal_direct COMMAND test_metal_direct)
-        set_tests_properties(test_metal_direct PROPERTIES SKIP_RETURN_CODE 77)
-        add_test(NAME test_negative_dye_basis_metal COMMAND test_metal_direct --diagnostic-negative-basis)
-        set_tests_properties(test_negative_dye_basis_metal PROPERTIES SKIP_RETURN_CODE 77 LABELS "integration;gpu;diagnostic")
-    endif()
 
-    if(OpenCL_FOUND AND FILMVIZ_BUILD_OFX)
-        add_executable(test_opencl_direct
-            tests/test_opencl_direct.cpp
-            ofx/filmvizdirectopenclprocessor.cpp
-        )
-        target_include_directories(test_opencl_direct PRIVATE
-            ${CMAKE_CURRENT_SOURCE_DIR}
-            ${CMAKE_CURRENT_SOURCE_DIR}/ofx
-            ${CMAKE_CURRENT_BINARY_DIR}/ofx
-        )
-        target_include_directories(test_opencl_direct PRIVATE ${FILMVIZ_JSON_INCLUDE_DIR})
-        target_link_libraries(test_opencl_direct PRIVATE
-            filmviz_core
-            filmviz_ofx_processing
-            OpenCL::OpenCL
-        )
-        target_compile_definitions(test_opencl_direct PRIVATE
-            FILMVIZ_TEST_RESOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/resources"
-        )
-        add_test(NAME test_opencl_direct COMMAND test_opencl_direct)
-        set_tests_properties(test_opencl_direct PROPERTIES SKIP_RETURN_CODE 77)
-        add_test(NAME test_negative_dye_basis_opencl COMMAND test_opencl_direct --diagnostic-negative-basis)
-        set_tests_properties(test_negative_dye_basis_opencl PROPERTIES SKIP_RETURN_CODE 77 LABELS "integration;gpu;diagnostic")
-    endif()
 endif()
 
 # ---------------------------------------------------------------------------
@@ -673,6 +604,81 @@ if(FILMVIZ_BUILD_OFX)
             "  initialize with: git submodule update --init --recursive")
         message(STATUS
             "  or override FILMVIZ_OFX_INCLUDE_DIR explicitly")
+    endif()
+endif()
+
+# GPU diagnostics share the OFX processing target and its generated kernel header.
+# Register them only after SDK discovery has actually enabled that target.
+if(BUILD_TESTING AND TARGET filmviz_ofx_processing)
+    if(APPLE)
+        enable_language(OBJCXX)
+        add_executable(test_metal_direct
+            tests/test_metal_direct.mm
+            ofx/filmvizdirectmetalprocessor.mm
+        )
+        target_include_directories(test_metal_direct PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}
+            ${CMAKE_CURRENT_SOURCE_DIR}/ofx
+        )
+        target_include_directories(test_metal_direct PRIVATE ${FILMVIZ_JSON_INCLUDE_DIR})
+        target_link_libraries(test_metal_direct PRIVATE
+            filmviz_core
+            filmviz_ofx_processing
+            "-framework Foundation"
+            "-framework Metal"
+        )
+        target_compile_options(test_metal_direct PRIVATE
+            "$<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>"
+        )
+        set_target_properties(test_metal_direct PROPERTIES
+            XCODE_ATTRIBUTE_CLANG_LINK_OBJC_RUNTIME "NO"
+        )
+        target_compile_definitions(test_metal_direct PRIVATE
+            FILMVIZ_TEST_RESOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/resources"
+        )
+        add_executable(test_metal_ocio tests/test_metal_ocio.mm ofx/filmvizdirectmetalprocessor.mm)
+        target_include_directories(test_metal_ocio PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/ofx)
+        target_link_libraries(test_metal_ocio PRIVATE filmviz_core filmviz_ofx_processing "-framework Foundation" "-framework Metal")
+        target_compile_options(test_metal_ocio PRIVATE "$<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>")
+        target_compile_definitions(test_metal_ocio PRIVATE FILMVIZ_TEST_RESOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/resources")
+        add_executable(test_metal_rgb2spec tests/test_metal_rgb2spec.mm ofx/filmvizdirectmetalprocessor.mm)
+        target_include_directories(test_metal_rgb2spec PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/ofx)
+        target_link_libraries(test_metal_rgb2spec PRIVATE filmviz_core filmviz_ofx_processing "-framework Foundation" "-framework Metal")
+        target_compile_options(test_metal_rgb2spec PRIVATE "$<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>")
+        target_compile_definitions(test_metal_rgb2spec PRIVATE FILMVIZ_TEST_RESOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/resources")
+        add_test(NAME test_metal_rgb2spec COMMAND test_metal_rgb2spec)
+        set_tests_properties(test_metal_rgb2spec PROPERTIES SKIP_RETURN_CODE 77 LABELS "integration;gpu;spectral")
+        add_test(NAME test_metal_ocio COMMAND test_metal_ocio)
+        set_tests_properties(test_metal_ocio PROPERTIES SKIP_RETURN_CODE 77 LABELS "integration;gpu")
+        add_test(NAME test_metal_direct COMMAND test_metal_direct)
+        set_tests_properties(test_metal_direct PROPERTIES SKIP_RETURN_CODE 77)
+        add_test(NAME test_negative_dye_basis_metal COMMAND test_metal_direct --diagnostic-negative-basis)
+        set_tests_properties(test_negative_dye_basis_metal PROPERTIES SKIP_RETURN_CODE 77 LABELS "integration;gpu;diagnostic")
+    endif()
+
+    if(OpenCL_FOUND)
+        add_executable(test_opencl_direct
+            tests/test_opencl_direct.cpp
+            ofx/filmvizdirectopenclprocessor.cpp
+        )
+        target_include_directories(test_opencl_direct PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}
+            ${CMAKE_CURRENT_SOURCE_DIR}/ofx
+            ${CMAKE_CURRENT_BINARY_DIR}/ofx
+        )
+        target_include_directories(test_opencl_direct PRIVATE ${FILMVIZ_JSON_INCLUDE_DIR})
+        target_link_libraries(test_opencl_direct PRIVATE
+            filmviz_core
+            filmviz_ofx_processing
+            OpenCL::OpenCL
+        )
+        target_compile_definitions(test_opencl_direct PRIVATE
+            FILMVIZ_TEST_RESOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/resources"
+        )
+        add_test(NAME test_opencl_direct COMMAND test_opencl_direct)
+        set_tests_properties(test_opencl_direct PROPERTIES SKIP_RETURN_CODE 77)
+        add_test(NAME test_negative_dye_basis_opencl COMMAND test_opencl_direct --diagnostic-negative-basis)
+        set_tests_properties(test_negative_dye_basis_opencl PROPERTIES SKIP_RETURN_CODE 77 LABELS "integration;gpu;diagnostic")
     endif()
 endif()
 

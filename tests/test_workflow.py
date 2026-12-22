@@ -29,6 +29,75 @@ class WorkflowTests(unittest.TestCase):
             self.assertEqual(commands[1][-2:], ['--target', 'filmviz_ofx_bundle'])
             self.assertFalse(any('--install' in command for command in commands))
 
+    def test_missing_openfx_initializes_before_configuration(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / '.git').write_text('gitdir: worktree')
+            args = argparse.Namespace(mode='ofx', cmake_arg=[], generator=None,
+                ofx_install_dir=None, configure_only=True, dry_run=False)
+            commands = []
+            def run(command, *unused):
+                commands.append(list(map(str, command)))
+                if command[0] == 'git':
+                    header = root / 'external/openfx/include/ofxImageEffect.h'
+                    header.parent.mkdir(parents=True)
+                    header.touch()
+                return {}
+            with patch.object(w, 'ROOT', root), patch.object(w, 'run_logged', side_effect=run):
+                w.build(args, 'Release', root / 'build', root, 'cmake', root / 'logs')
+                self.assertEqual(commands[0], ['git', 'submodule', 'update', '--init', '--recursive'])
+                self.assertEqual(commands[1][0], 'cmake')
+                commands.clear()
+                w.build(args, 'Release', root / 'build', root, 'cmake', root / 'logs')
+                self.assertEqual(commands[0][0], 'cmake')
+
+    def test_openfx_dry_run_does_not_initialize(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / '.git').mkdir()
+            args = argparse.Namespace(mode='build', cmake_arg=[], dry_run=True)
+            with patch.object(w, 'ROOT', root), patch.object(w.subprocess, 'Popen') as process:
+                steps = w.ensure_openfx(args, root / 'build', root / 'logs', {})
+            process.assert_not_called()
+            self.assertTrue(steps[0]['dry_run'])
+            self.assertFalse((root / 'logs').exists())
+
+    def test_openfx_explicit_sdk_and_disabled_build_skip_git(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            overrides = [['-DFILMVIZ_BUILD_OFX:BOOL=OFF'],
+                         ['-DFILMVIZ_OFX_INCLUDE_DIR=/custom/sdk'],
+                         ['-DFILMVIZ_OFX_ROOT=/custom/openfx']]
+            with patch.object(w, 'ROOT', root), patch.object(w, 'run_logged') as run:
+                for arguments in overrides:
+                    args = argparse.Namespace(mode='build', cmake_arg=arguments, dry_run=False)
+                    self.assertEqual(w.ensure_openfx(args, root / 'build', root / 'logs', {}), [])
+                header = root / 'sdk/ofxImageEffect.h'
+                header.parent.mkdir(); header.touch()
+                args.cmake_arg = []
+                self.assertEqual(w.ensure_openfx(args, root / 'build', root / 'logs',
+                                                {'OFX_HEADER_DIR': str(header.parent)}), [])
+            run.assert_not_called()
+
+    def test_openfx_missing_from_archive_reports_setup_options(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            args = argparse.Namespace(mode='build', cmake_arg=[], dry_run=False)
+            with patch.object(w, 'ROOT', root), self.assertRaisesRegex(ValueError, 'Git checkout'):
+                w.ensure_openfx(args, root / 'build', root / 'logs', {})
+
+    def test_openfx_failure_stops_before_configure(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / '.git').mkdir()
+            args = argparse.Namespace(mode='build', cmake_arg=[], generator=None,
+                configure_only=True, dry_run=False)
+            with patch.object(w, 'ROOT', root), patch.object(w, 'run_logged',
+                    side_effect=RuntimeError('Git failed')) as run:
+                with self.assertRaisesRegex(RuntimeError, 'Git failed'):
+                    w.build(args, 'Release', root / 'build', root, 'cmake', root / 'logs')
+            self.assertEqual(run.call_count, 1)
+
     def test_ofx_override_cannot_be_silently_ignored(self):
         with self.assertRaises(SystemExit) as failure:
             w.main(['ofx', 'release', '--no-build', '--ofx-install-dir', 'unused'])

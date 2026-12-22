@@ -606,7 +606,9 @@ optional Python application additionally uses pybind11 and PySide6.
 The native profile reader requires the header-only `nlohmann/json` dependency,
 alongside the existing C++/image/color dependencies.
 
-Initialize the pinned OpenFX submodule before the first build (or clone with
+The `.sh` and `.bat` build scripts initialize the pinned OpenFX submodule
+automatically when its headers are missing. This requires Git and network access
+on the first run. For direct CMake builds, initialize it yourself (or clone with
 `--recurse-submodules`):
 
 ```bash

@@ -25,6 +25,15 @@ Core C++ sources and headers live together under `sources/`:
 - `effects/` — grain, halation, MTF, lens effects, bleach bypass and color response.
 - `image/` — image processing, LUTs and profile diagram generation.
 
+The OpenFX SDK is the `external/openfx` submodule. The `.sh` and `.bat` build
+entry points automatically run `git submodule update --init --recursive` before
+configuration when the bundled SDK is missing. Existing SDKs, explicit SDK
+overrides and builds with `FILMVIZ_BUILD_OFX=OFF` do not trigger this step.
+Direct CMake users must initialize submodules themselves.
+If the SDK headers are absent, CMake disables the plug-in and its shared GPU
+diagnostics together. The OpenCL kernel header is generated during configuration
+in the build tree's `ofx/` directory; it must not be copied into the source tree.
+
 The OpenFX and Python adapters stay under `ofx/` and `python/`; regression
 programs and API examples stay under `tests/` and `examples/`. Third-party
 code remains under `mitsuba/` and `external/`.
