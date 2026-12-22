@@ -38,7 +38,7 @@ def look_document(document, amount=1.0, *, allow_extended=False):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--release',type=Path,default=ROOT/'working'/('filmviz-'+filmviz_version())/'upload')
+    p.add_argument('--release',type=Path,default=ROOT/'working'/('filmviz-'+filmviz_version())/'catalogue')
     p.add_argument('--candidate',type=Path)
     p.add_argument('--candidate-only',action='store_true')
     p.add_argument('--experimental-63',action='store_true')

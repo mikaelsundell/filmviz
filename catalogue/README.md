@@ -45,9 +45,45 @@ scripts\filmviz_packs.bat --filmviz build.release\bin\filmviz.exe
 
 Use a new `--output` directory or explicit `--overwrite`. Generation is opt-in,
 not part of building the app or OFX. This workflow **does not generate a gallery**.
-It writes `working/filmviz-<version>/upload/`, three packages, individual LUT/XMP
-files, manifests/checksums, an outer upload ZIP and `UPLOAD.md`. Upload manually
-to the versioned HTTPS/S3 prefix in the recipe. No upload is performed by scripts.
+It writes `working/filmviz-<version>/upload/` containing **exactly five files**:
+
+- `filmviz-<version>-luts.zip`
+- `filmviz-<version>-xmp.zip`
+- `filmviz-<version>-captureone.costylepack`
+- `manifest.json`
+- `SHA256SUMS`
+
+Upload those five files inside the version directory, currently
+`s3://mikaelsundell/github/filmviz/0.2.0/`. Do not upload the containing `upload/`
+folder itself. README links include `/0.2.0/`; uploading to `github/filmviz/`
+alone will not satisfy those links. Public download access must also be enabled
+for these objects through your existing hosting setup.
+
+`SHA256SUMS` contains exactly four entries: the three packages and `manifest.json`.
+It excludes itself. The manifest's file lists describe contents inside packages;
+those assets are not individual hosted downloads. Verify uploaded files against
+this checksum list. Check the five public URLs after upload:
+
+```sh
+./scripts/filmviz_packs.sh --check-links
+```
+
+HTTP 403 can mean a missing object or denied public access; check the versioned
+prefix and your existing object-access setup.
+
+Individual LUT/XMP assets, the full diagnostic manifest and `DOWNLOADS.md` stay
+under local `catalogue/`, outside `upload/`. An outer upload ZIP containing the
+same five files and `UPLOAD.md` are beside `upload/`. No upload is performed.
+
+To rebuild only the upload folder and its checksums from existing packages,
+without sampling any profiles:
+
+```sh
+./scripts/filmviz_packs.sh --refresh-upload --overwrite
+```
+
+The first refresh automatically retains an older complete upload tree as the
+local catalogue before preparing the smaller upload folder.
 
 For LUT/XMP files without Capture One:
 

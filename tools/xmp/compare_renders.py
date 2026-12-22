@@ -38,7 +38,7 @@ def main():
     if not 64<=args.width<=1200:p.error('Review width must be 64..1200')
     from PIL import ImageCms
     version=filmviz_version()
-    release=(args.release or ROOT/'working'/('filmviz-'+version)/'upload').resolve()
+    release=(args.release or ROOT/'working'/('filmviz-'+version)/'catalogue').resolve()
     out=(args.output or ROOT/'working'/('render-compare-'+version)).resolve()
     if (out/'report.json').exists():raise ValueError('Use a new comparison output directory')
     for folder in ['inputs','paired','logs','renders']: (out/folder).mkdir(parents=True,exist_ok=True)

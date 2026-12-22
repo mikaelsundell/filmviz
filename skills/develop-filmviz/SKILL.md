@@ -47,3 +47,8 @@ For ProPhoto RGBTable experiments, grid-size compatibility and the measured
 precision/gamut trade-off, read [ProPhoto domain validation](references/prophoto-domain-validation.md).
 Keep extended tables opt-in until host/import compatibility and peak errors are
 accepted; leave ordinary 32-cubed writer/reader defaults conservative.
+
+For Capture One native-control presets versus ICC-backed styles, read
+[the style comparison](references/captureone-style-validation.md). A working
+preset is not evidence of native-pipeline equivalence; leave film calibration
+unchanged and verify the host's processing order.

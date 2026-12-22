@@ -45,6 +45,79 @@ class CatalogueTests(unittest.TestCase):
                 # not a changed spectral/backend comparison tolerance.
                 self.assertLess(report['maximum_absolute'],0.003)
 
+    def test_packages_only_upload_and_checksums(self):
+        import generate_packs
+        with tempfile.TemporaryDirectory() as temporary:
+            out=Path(temporary)
+            catalogue=out/'catalogue';catalogue.mkdir()
+            names=['filmviz-0.2.0-luts.zip','filmviz-0.2.0-xmp.zip',
+                   'filmviz-0.2.0-captureone.costylepack']
+            manifest=dict(filmviz_version='0.2.0',archives={},packs={},
+                          download_base='https://example.test/filmviz/0.2.0')
+            for name in names:
+                payload=('fixture '+name).encode()
+                (catalogue/name).write_bytes(payload)
+                manifest['archives'][name]=dict(bytes=len(payload),sha256=generator.sha(payload))
+            (catalogue/'DOWNLOADS.md').write_text('Local browsing only')
+            (catalogue/'files').mkdir()
+            (catalogue/'files/look.xmp').write_text('Local asset')
+            upload=out/'upload';upload.mkdir()
+            (upload/'stale.txt').write_text('Previous generated output')
+            with self.assertRaises(FileExistsError):
+                generate_packs.publish_upload(out,catalogue,manifest)
+            generate_packs.publish_upload(out,catalogue,manifest,overwrite=True)
+            expected=set(names+['manifest.json','SHA256SUMS'])
+            self.assertEqual({p.name for p in upload.iterdir()},expected)
+            sums=(upload/'SHA256SUMS').read_text().splitlines()
+            self.assertEqual(len(sums),4)
+            self.assertEqual({line.split('  ',1)[1] for line in sums},expected-{'SHA256SUMS'})
+            for line in sums:
+                digest,name=line.split('  ',1)
+                self.assertEqual(digest,generator.sha((upload/name).read_bytes()))
+            self.assertTrue((catalogue/'files/look.xmp').exists())
+            self.assertEqual(json.loads((upload/'manifest.json').read_text())['upload_layout'],'packages-only')
+            with zipfile.ZipFile(out/'filmviz-0.2.0-upload.zip') as archive:
+                self.assertEqual(set(archive.namelist()),expected)
+                for name in expected:self.assertEqual(archive.read(name),(upload/name).read_bytes())
+            previous=(upload/'SHA256SUMS').read_bytes()
+            (catalogue/names[0]).write_bytes(b'corrupted')
+            with self.assertRaises(ValueError):
+                generate_packs.publish_upload(out,catalogue,manifest,overwrite=True)
+            self.assertEqual((upload/'SHA256SUMS').read_bytes(),previous)
+
+    def test_legacy_upload_migrates_to_local_catalogue(self):
+        import generate_packs
+        with tempfile.TemporaryDirectory() as temporary:
+            out=Path(temporary);upload=out/'upload'
+            (upload/'files').mkdir(parents=True)
+            (upload/'manifest.json').write_text('{}')
+            (upload/'files/look.cube').write_bytes(b'fixture')
+            catalogue=generate_packs.local_catalogue(out)
+            self.assertEqual((catalogue/'files/look.cube').read_bytes(),b'fixture')
+            self.assertTrue((upload/'files/look.cube').exists())
+
+    def test_public_link_check_uses_upload_prefix(self):
+        import generate_packs
+        import urllib.request
+        with tempfile.TemporaryDirectory() as temporary:
+            root=Path(temporary)
+            names=['filmviz-0.2.0-luts.zip','filmviz-0.2.0-xmp.zip',
+                   'filmviz-0.2.0-captureone.costylepack']
+            (root/'manifest.json').write_text(json.dumps(dict(
+                archives={name:{} for name in names},download_base='https://example.test/filmviz/0.2.0/')))
+            class Response:
+                status=200
+                def __enter__(self):return self
+                def __exit__(self,*args):pass
+            def head(request,timeout):
+                self.assertEqual(request.get_method(),'HEAD')
+                self.assertTrue(request.full_url.startswith('https://example.test/filmviz/0.2.0/'))
+                return Response()
+            with patch.object(urllib.request,'urlopen',side_effect=head):
+                result=generate_packs.check_download_links(root)
+            self.assertEqual(len(result),5)
+            self.assertTrue(all(row['status']==200 for row in result))
+
     def test_artifacts_and_table_pairing(self):
         recipe = copy.deepcopy(json.loads((ROOT / 'catalogue/basic-v1.json').read_text()))
         self.assertEqual(len(recipe['looks']), 8)

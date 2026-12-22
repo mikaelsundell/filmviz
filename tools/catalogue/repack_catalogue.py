@@ -19,7 +19,8 @@ def main():
     args=parser.parse_args()
     version=filmviz_version()
     out=args.output.resolve() if args.output else ROOT/'working'/('filmviz-'+version)
-    root=out/'upload'
+    from generate_packs import local_catalogue, publish_upload
+    root=local_catalogue(out)
     prior_bytes=(root/'manifest.json').read_bytes()
     prior=json.loads(prior_bytes)
     if prior['filmviz_version']!=version:
@@ -95,7 +96,7 @@ def main():
         sums=''.join(sha(p.read_bytes())+'  '+p.relative_to(root).as_posix()+'\n'
                      for p in showcase_files(root,manifest) if p.name!='SHA256SUMS')
         atomic_write(root/'SHA256SUMS',sums.encode(),True)
-        atomic_write(out/archive_name(config,'upload',version),zip_bytes(root,showcase_files(root,manifest)),True)
+        publish_upload(out,root,manifest,overwrite=True)
     print('Refreshed profile metadata and release ZIPs; UUIDs and RGBTable bytes unchanged: '+str(root))
 
 
