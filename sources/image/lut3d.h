@@ -16,7 +16,7 @@
 
 /**
  * @class Lut3D
- * @brief Simple RGB 3D LUT container used by FilmViz. The storage/order matches the
+ * @brief Simple RGB 3D LUT container used by Filmviz. The storage/order matches the
  * .cube convention: red changes fastest, then green, then blue.
  */
 class Lut3D {
@@ -52,7 +52,7 @@ public:
     bool generate(int size, const Evaluator& evaluator, const Progress& progress = Progress());
 
     /**
-     * @brief Assign already-evaluated LUT values in FilmViz/.cube storage order
+     * @brief Assign already-evaluated LUT values in Filmviz/.cube storage order
      * (red fastest, then green, then blue). Used by persistent/prebaked caches
      * to avoid re-running the generation/threading path while loading.
      */

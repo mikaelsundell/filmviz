@@ -59,7 +59,7 @@ main(int argc, char** argv)
             || threads > 1024)
             throw std::runtime_error("invalid benchmark size, run count or thread count");
 
-        FilmVizThreading::set_thread_count(threads);
+        FilmvizThreading::set_thread_count(threads);
 
         FilmPipeline::Settings settings;
 
@@ -103,7 +103,7 @@ main(int argc, char** argv)
               { { "grid", grid },
                 { "lut_size", lut_size },
                 { "threads", threads },
-                { "lut_workers", FilmVizThreading::effective_thread_count(lut_size) },
+                { "lut_workers", FilmvizThreading::effective_thread_count(lut_size) },
                 { "runs", runs },
                 { "mtf_size", 256 },
                 { "grain_probes", 64 },

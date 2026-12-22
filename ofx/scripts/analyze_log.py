@@ -13,7 +13,7 @@ def default_log() -> Path:
     override = os.environ.get("FILMVIZ_OFX_LOG_PATH")
     if override:
         return Path(override).expanduser()
-    return Path.home() / "Library" / "Logs" / "FilmViz" / "filmviz_ofx.log"
+    return Path.home() / "Library" / "Logs" / "Filmviz" / "filmviz_ofx.log"
 
 
 def parse_line(line: str):
@@ -31,7 +31,7 @@ def parse_line(line: str):
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Summarize the FilmViz OFX timing/cache log.")
+        description="Summarize the Filmviz OFX timing/cache log.")
     parser.add_argument("--log", type=Path, default=default_log())
     parser.add_argument("--last", type=int, default=120,
                         help="number of recent timeline records to print")
@@ -40,7 +40,7 @@ def main() -> int:
 
     log = args.log.expanduser()
     if not log.is_file():
-        print(f"FilmViz OFX log not found: {log}")
+        print(f"Filmviz OFX log not found: {log}")
         return 1
 
     parsed = []
@@ -50,7 +50,7 @@ def main() -> int:
             parsed.append(item)
 
     recent = parsed[-max(0, args.last):] if args.last else parsed
-    print(f"FilmViz OFX log: {log}")
+    print(f"Filmviz OFX log: {log}")
     print(f"records: {len(parsed)}")
     print("\nRecent timeline:")
     for timestamp, data, raw in recent:

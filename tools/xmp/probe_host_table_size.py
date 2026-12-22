@@ -56,7 +56,7 @@ def main():
                 tag(RDF, 'about'): '', tag(CRS, 'Table_'+digest): encode85(struct.pack('<I', len(raw))+zlib.compress(raw))})
             look = ET.SubElement(parent, tag(CRS, 'Look'))
             description = ET.SubElement(look, tag(RDF, 'Description'), {
-                tag(CRS, 'Name'): 'FilmViz size probe '+name, tag(CRS, 'Amount'): '1',
+                tag(CRS, 'Name'): 'Filmviz size probe '+name, tag(CRS, 'Amount'): '1',
                 tag(CRS, 'UUID'): uuid.uuid4().hex.upper(), tag(CRS, 'SupportsAmount'): 'True',
                 tag(CRS, 'SupportsMonochrome'): 'True', tag(CRS, 'SupportsOutputReferred'): 'True'})
             parameters = ET.SubElement(description, tag(CRS, 'Parameters'))

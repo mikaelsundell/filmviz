@@ -1,9 +1,9 @@
 ---
 name: develop-filmviz
-description: Maintain FilmViz's C++ spectral pipeline, adapters, build and regression tests while preserving calibration and class ownership. Use for code changes or model investigations in this repository.
+description: Maintain Filmviz's C++ spectral pipeline, adapters, build and regression tests while preserving calibration and class ownership. Use for code changes or model investigations in this repository.
 ---
 
-# Develop FilmViz
+# Develop Filmviz
 
 Read [project invariants and ownership](references/project-context.md) before
 editing production code. Paths in the references are repository-relative unless
@@ -18,8 +18,10 @@ linked; run build and diagnostic commands from the repository root.
   headers live in the six `sources/` subfolders; adapters remain in `ofx/` and
   `python/`. Keep source paths and IDE groups in CMake synchronized.
 - For stock import and runtime preparation, use the
-  [import skill](../import-film-profiles/SKILL.md). Extraction belongs to
-  `the profile producer`. Native packages are the sole stock-data path across the production interfaces.
+  [import skill](../import-film-profiles/SKILL.md). Filmviz consumes the
+  standard `.fvprofile` package format; source extraction and package creation
+  belong to the separate profile-producer repository. Native packages are the
+  sole stock-data path across the production interfaces.
 - For empirical optical controls, use the
   [effects skill](../edit-filmviz-effects/SKILL.md).
 

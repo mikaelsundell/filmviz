@@ -1,6 +1,6 @@
-# FilmViz agent entry point
+# Filmviz agent entry point
 
-FilmViz is the consumer of prebuilt `.fvprofile` runtime packages. Source-data
+Filmviz is the consumer of prebuilt `.fvprofile` runtime packages. Source-data
 production and forensic research are outside this repository. Do not add a
 source-checkout dependency, source PDFs, extracted datasets, research reports,
 or machine-specific filesystem paths to public resources or documentation.
@@ -28,7 +28,7 @@ Keep those outputs under ignored `working/`, `downloads/` or another ignored
 output directory. Generation is opt-in.
 
 First-party C++/Objective-C++ files use the StageViz-style three-line banner:
-SPDX identifier, original copyright year range/author, then the FilmViz GitHub
+SPDX identifier, original copyright year range/author, then the Filmviz GitHub
 URL. Headers also use Doxygen `/** ... */` comments with `@file`/`@brief`
 file descriptions and `@class`/`@brief` class descriptions. Document public API
 contracts where units, colour coordinates, ownership or failure behavior matter;

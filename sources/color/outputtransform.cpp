@@ -17,9 +17,9 @@ struct OutputTransform::Impl {
 const std::vector<std::string>&
 OutputTransform::profiles(const std::string& resources)
 {
-    const auto& config = FilmVizOCIO::catalog(resources);
+    const auto& config = FilmvizOCIO::catalog(resources);
     static std::mutex mutex;
-    static std::map<const FilmVizOCIO::Catalog*, std::vector<std::string>> lists;
+    static std::map<const FilmvizOCIO::Catalog*, std::vector<std::string>> lists;
     const std::lock_guard<std::mutex> lock(mutex);
     auto found = lists.find(&config);
 
@@ -40,7 +40,7 @@ OutputTransform::parse_encoding(const std::string& name, Encoding& encoding, con
     auto found = std::find(names.begin(), names.end(), name);
 
     if (found == names.end()) {
-        const auto space = FilmVizOCIO::catalog(resources).config->getColorSpace(name.c_str());
+        const auto space = FilmvizOCIO::catalog(resources).config->getColorSpace(name.c_str());
 
         if (!space)
             return false;
@@ -65,7 +65,7 @@ OutputTransform::OutputTransform(Encoding encoding, const std::string& resources
         const auto& name = profiles(resources).at(static_cast<std::size_t>(encoding));
 
         impl->processor
-            = FilmVizOCIO::catalog(resources).config->getProcessor("ACES2065-1", name.c_str())->getDefaultCPUProcessor();
+            = FilmvizOCIO::catalog(resources).config->getProcessor("ACES2065-1", name.c_str())->getDefaultCPUProcessor();
     }
 
     impl_ = std::move(impl);

@@ -1,8 +1,8 @@
-# FilmViz architecture
+# Filmviz architecture
 
 ## Design goal
 
-FilmViz models the photographic chain with measured spectral data. Each class
+Filmviz models the photographic chain with measured spectral data. Each class
 owns one physical or mathematical responsibility. Production code should not
 re-introduce calibration logic into `main.cpp` or merge measurement spaces that
 have deliberately been separated.
@@ -46,14 +46,15 @@ and allows scene spectral power to exceed the bounded-reflectance range without
 forcing rgb2spec to select a different metamer. This is a reconstruction
 convention, not an additional stock calibration.
 
-### `NegativeProfileCatalog`
+### `ProfileInventory` and `NegativeProfileCatalog`
 
-Owns the canonical identifiers, display names, zero-stop log exposure anchors,
-monochrome flags, and resource locations for every
-camera-negative profile supported by `FilmPipeline`. CLI, Python and OpenFX
-adapters read this catalog rather than maintaining interface-specific stock
-names. It contains profile metadata only; loading and spectral processing stay
-within their existing model classes.
+`ProfileInventory` discovers stocks from `resources/profiles/native/catalog.json`,
+checks each package's identity and joins it with `renderer-policies.json` to
+decide readiness, approximation flags, exposure anchors and selector order.
+`NegativeProfileCatalog` is a compatibility view of that inventory for
+camera-stock callers; no stock identities are compiled in. CLI, Python and
+OpenFX read the same inventory rather than maintaining interface-specific stock
+names. Loading and spectral processing stay within their model classes.
 
 Double-X is a single-record monochrome exception to the color path below.
 It uses spectral scene exposure and measured Status M (blue) characteristic
@@ -83,7 +84,7 @@ production.
 ### `StatusMDensitometer`
 
 Remeasures a synthesized negative spectrum with ISO Status-M spectral products.
-This lets FilmViz compare the synthetic spectrum in the same measurement
+This lets Filmviz compare the synthetic spectrum in the same measurement
 coordinates as Kodak's characteristic curves.
 
 ### Supplementary APD resource
@@ -150,9 +151,9 @@ Planckian approximation.
 
 ### `PrintProfileCatalog`
 
-Owns the stable identifiers, display names and resource filenames for supported
-print stocks. The pipeline, CLI, Python interface, OFX interface and examples
-all consume this metadata rather than maintaining independent labels or paths.
+Compatibility view of the shared inventory for print stocks. The pipeline, CLI,
+Python interface, OFX interface and examples all consume this metadata rather
+than maintaining independent labels or paths.
 
 ### `MonochromePrintModel`
 
@@ -173,7 +174,7 @@ scene-referred signal awaiting an ACES RRT.
 ### `ColorTransform`
 
 Performs colour-space matrices and transfer functions only. It does not contain
-an ACES RRT or ODT. In FilmViz it is used to make the optional Rec.709/Gamma 2.4
+an ACES RRT or ODT. In Filmviz it is used to make the optional Rec.709/Gamma 2.4
 preview.
 
 ### `DisplayGamutCompressor`
@@ -188,7 +189,7 @@ diagnostics.
 
 Samples the full spectral pipeline into an RGB 3D LUT, writes `.cube`, applies
 trilinear interpolation and validates the LUT against direct spectral samples.
-Blue-axis slices are evaluated concurrently through the global FilmViz worker
+Blue-axis slices are evaluated concurrently through the global Filmviz worker
 setting while retaining deterministic LUT ordering.
 
 ### `GranularityModel`
@@ -269,7 +270,7 @@ Image conversion distributes independent output rows over the same global
 worker setting. Image I/O remains serialized, and seeded grain remains
 deterministic regardless of worker count.
 
-### `FilmVizThreading`
+### `FilmvizThreading`
 
 Owns the process-wide worker count used by both the C++ CLI and Python binding.
 Zero selects hardware concurrency; positive values impose an explicit limit.
@@ -345,7 +346,7 @@ The production LUT output should normally be `ap0-linear`.
 viewed AP0 -> AP0/Rec709 matrix -> boundary gamut compression -> Gamma 2.4
 ```
 
-No ACES RRT/ODT is applied. If FilmViz is integrated into an ACES colour
+No ACES RRT/ODT is applied. If Filmviz is integrated into an ACES colour
 management pipeline, use the AP0 output and apply the intended ACES Output
 Transform separately.
 
@@ -370,16 +371,22 @@ negative colour response and an extra print stage are absent. Optional grain
 noise remains in Status-A measurement coordinates. See the
 100D evidence and limitations.
 
-### Qualified own-C/M/Y negative approximation
+### Own-C/M/Y negative approximation policy
 
-5274/5289 use the explicit renderer policy
-`negative_density_model: own_cmy_total_density`. `FilmDyeModel` consumes each
-stock's own signed C/M/Y curves as an effective total-density basis;
+The renderer policy `negative_density_model: own_cmy_total_density` lets
+`FilmDyeModel` consume a stock's own signed C/M/Y curves as an effective
+total-density basis when no gross D-min or neutral spectrum exists;
 `FilmDensityCalibration` solves absolute Status-M targets, preserving the
 measurement/coordinate boundary. A computational zero is not measured D-min.
 Native/prepared and CPU/Metal/OpenCL share this model and total-density guard.
-The shared inventory labels these stocks Approximate and marks print required;
-`FilmPipeline` rejects unprinted shipping selections rather than substituting a
-print. Negative grain is unavailable; source MTF and available print effects are
-separate. No sibling-stock spectra are used. See the
-accepted scope and evidence.
+The shared inventory labels such stocks Approximate and marks print required;
+`FilmPipeline` rejects unprinted selections rather than substituting a print.
+Negative grain is unavailable; source MTF and available print effects are
+separate. No sibling-stock spectra are used.
+
+No shipping stock currently selects this policy. 5274 and 5289 used it until
+complete original-VISION source revisions supplied their own minimum and
+neutral spectra; they now use the standard gross-reference estimator and
+Status-M conversion, are not Approximate and do not require a print. The path
+remains for explicit diagnostics (`--diagnostic-negative-basis`) and their
+regression tests. See the calibration record.

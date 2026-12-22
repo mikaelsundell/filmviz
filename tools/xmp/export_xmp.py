@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export FilmViz's pointwise transform as an Adobe creative profile.
+"""Export Filmviz's pointwise transform as an Adobe creative profile.
 
 The native executable samples the film model; this adapter only packs the LUT.
 """
@@ -43,7 +43,7 @@ def settings_from_file(path):
 def sample_native(binary, resources, negative, print_stock, settings, input_space, output_space, size, threads=1, preview_output=False, adobe_rgbtable=False):
     executable = shutil.which(str(binary))
     if executable is None:
-        raise ValueError('FilmViz executable not found: ' + str(binary))
+        raise ValueError('Filmviz executable not found: ' + str(binary))
     with tempfile.TemporaryDirectory(prefix='filmviz-export-') as temporary:
         output = Path(temporary) / 'sample.cube'
         command = [executable, '--resources', str(resources), '--negative', negative, '--print', print_stock,
@@ -57,11 +57,11 @@ def sample_native(binary, resources, negative, print_stock, settings, input_spac
             command.extend(['--' + name, str(value)])
         result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         if result.returncode:
-            raise RuntimeError('FilmViz sampling failed:\n' + result.stdout)
+            raise RuntimeError('Filmviz sampling failed:\n' + result.stdout)
         return read_cube(output)
 
 
-def export(cube, output, name, group='FilmViz / Basic v1', description='', matching_cube=None,
+def export(cube, output, name, group='Filmviz / Basic v1', description='', matching_cube=None,
            overwrite=False, profile_uuid=None, encoding='srgb', copyright_notice='', contact_info='', experimental_size=None):
     if encoding not in DOMAINS:
         raise ValueError('Unsupported RGBTable colour encoding')
@@ -120,7 +120,7 @@ def main():
         subparser.add_argument('--output', type=Path, required=True)
         subparser.add_argument('--matching-cube', type=Path)
         subparser.add_argument('--name', required=True)
-        subparser.add_argument('--group', default='FilmViz / Basic v1')
+        subparser.add_argument('--group', default='Filmviz / Basic v1')
         subparser.add_argument('--description', default='Experimental SDR creative look; pointwise film transform only.')
         subparser.add_argument('--overwrite', action='store_true')
     inspect = commands.add_parser('inspect')

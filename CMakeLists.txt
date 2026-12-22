@@ -10,9 +10,9 @@ project(
 )
 
 option(FILMVIZ_BUILD_RGB2SPEC_OPT "Build the rgb2spec table optimizer" ON)
-option(FILMVIZ_BUILD_EXAMPLES "Build current FilmViz API examples" ON)
+option(FILMVIZ_BUILD_EXAMPLES "Build current Filmviz API examples" ON)
 option(FILMVIZ_BUILD_PYTHON_APP "Build the pybind11 module for the PySide6 app" ON)
-option(FILMVIZ_BUILD_OFX "Build the FilmViz OpenFX plug-in" ON)
+option(FILMVIZ_BUILD_OFX "Build the Filmviz OpenFX plug-in" ON)
 
 
 set(FILMVIZ_OFX_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/external/openfx" CACHE PATH
@@ -23,7 +23,7 @@ set(FILMVIZ_OFX_INSTALL_DIR "" CACHE PATH
     "OpenFX plug-in install directory")
 
 include(CTest)
-include(cmake/FilmVizIDE.cmake)
+include(cmake/FilmvizIDE.cmake)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -213,7 +213,7 @@ target_link_libraries(filmviz_benchmark PRIVATE filmviz_core)
 # Resource layout
 # ---------------------------------------------------------------------------
 #
-# FilmViz expects a directory named resources next to the executable at
+# Filmviz expects a directory named resources next to the executable at
 # runtime. Source archives may intentionally omit the measured resource files.
 # If resources exists in the checkout, copy it next to built executables.
 # Missing resources do not make compilation fail.
@@ -528,12 +528,12 @@ exec \"${CMAKE_CURRENT_SOURCE_DIR}/filmviz_app.sh\" $<CONFIG> --build-dir \"${CM
                 "${CMAKE_CURRENT_SOURCE_DIR}/python/filmviz_memory.py"
                 "$<TARGET_FILE_DIR:filmviz_python>/filmviz_memory.py"
             COMMENT
-                "Build the FilmViz Python module and generated application launcher"
+                "Build the Filmviz Python module and generated application launcher"
             VERBATIM
         )
     else()
         message(STATUS
-            "FilmViz Python binding disabled: Python3 development files or pybind11 were not found")
+            "Filmviz Python binding disabled: Python3 development files or pybind11 were not found")
     endif()
 endif()
 
@@ -567,7 +567,7 @@ if(FILMVIZ_BUILD_OFX)
 
     if(EXISTS "${FILMVIZ_OFX_INCLUDE_DIR}/ofxImageEffect.h")
         message(STATUS
-            "FilmViz OFX headers: ${FILMVIZ_OFX_INCLUDE_DIR}")
+            "Filmviz OFX headers: ${FILMVIZ_OFX_INCLUDE_DIR}")
         add_subdirectory(ofx)
 
         if(APPLE AND TARGET filmviz_python)
@@ -597,7 +597,7 @@ if(FILMVIZ_BUILD_OFX)
         endif()
     else()
         message(STATUS
-            "FilmViz OFX disabled: OpenFX headers were not found")
+            "Filmviz OFX disabled: OpenFX headers were not found")
         message(STATUS
             "  expected submodule: ${FILMVIZ_OFX_ROOT}")
         message(STATUS

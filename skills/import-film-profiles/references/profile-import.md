@@ -1,6 +1,6 @@
 # Runtime profile boundary
 
-FilmViz accepts a bundle containing `catalog.json` and versioned `.fvprofile`
+Filmviz accepts a bundle containing `catalog.json` and versioned `.fvprofile`
 assets. No source measurement checkout is needed to configure, build, test or
 run the application. Package generation is an external producer responsibility.
 

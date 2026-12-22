@@ -46,7 +46,7 @@ def build_pack(binary, resources, manifest, output, threads=4, lcms=None):
             look = item['look']
             base = item['file'].removesuffix('-adobergb.xmp')
             family = look.get('family', 'Film')
-            folder = work/'FilmViz'/family
+            folder = work/'Filmviz'/family
             folder.mkdir(parents=True, exist_ok=True)
             profile_name = base+'.icc'
             style = folder/(base+'.costyle')
@@ -64,7 +64,7 @@ def build_pack(binary, resources, manifest, output, threads=4, lcms=None):
             from filmviz_xmp import Cube
             pcs_table=Cube(65,tuple(table.sample((r/64,g/64,b/64))
                 for b in range(65) for g in range(65) for r in range(65)))
-            write_icc(pcs_table,profile,'FilmViz / '+look['name'],lcms)
+            write_icc(pcs_table,profile,'Filmviz / '+look['name'],lcms)
             parsed = ImageCms.getOpenProfile(str(profile))
             if parsed.profile.xcolor_space.strip() != 'RGB':
                 raise ValueError('Baker did not create an RGB ICC profile')
@@ -78,7 +78,7 @@ def build_pack(binary, resources, manifest, output, threads=4, lcms=None):
                 style_sha256=sha(style.read_bytes()), grid=65, native_rgb_grid=33, native_cube_sha256=sha(cube.read_bytes())))
         cube.unlink()
         (work/'manifest.json').write_text(json.dumps(metadata, indent=2)+'\n')
-        (work/'README.txt').write_text('FilmViz experimental Capture One styles\n\n'
+        (work/'README.txt').write_text('Filmviz experimental Capture One styles\n\n'
             'ICC input: encoded Adobe RGB (1998), D65. These are not RAW camera calibrations.\n'
             'Import the .costylepack through Styles and Presets. Paired ICC sidecars are included.\n'
             'Capture One may require separate ICC installation; verify every style resolves its profile.\n'

@@ -143,4 +143,4 @@ if __name__ == '__main__':
     except KeyboardInterrupt:
         sys.exit(130)
     except (OSError, ValueError, ImportError, subprocess.CalledProcessError) as error:
-        sys.exit('FilmViz app launch failed: ' + str(error))
+        sys.exit('Filmviz app launch failed: ' + str(error))

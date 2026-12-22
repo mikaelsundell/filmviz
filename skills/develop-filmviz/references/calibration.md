@@ -1,4 +1,4 @@
-# FilmViz calibration record
+# Filmviz calibration record
 
 This file records the measurements that justified the current production
 architecture. Entries include historical experiments and their numerical
@@ -59,7 +59,7 @@ recommended control-gamma range of 0.65–0.70. The spectral curve is the
 upper D = 0.3 above gross fog criterion. The published EI 200 tungsten / 250
 daylight is a camera rating and is not used as a density calibration.
 The 4-, 5-, 9-, and 12-minute D-96 curves (labeled gamma 0.50, 0.56, 0.84,
-and 1.05) are separate traced development variants, not results of FilmViz's
+and 1.05) are separate traced development variants, not results of Filmviz's
 generic push/pull slope multiplier. The plotted lines end near log exposure
 -0.4. Above the plotted range,
 the profile CSVs extend the labeled straight-line gamma rather than inventing
@@ -114,7 +114,7 @@ the original Verita and Vision3 anchors remain −0.515. The negative records
 map high/mid/low density to B/G/R. The PDF paths only cover approximately
 −6.4..+3.1 camera stops. Runtime curves hold endpoint densities outside the
 drawn domain, which is explicitly an approximation rather than a measured toe
-or shoulder. Source ticks are rounded; FilmViz uses exact `log10(2)` spacing.
+or shoulder. Source ticks are rounded; Filmviz uses exact `log10(2)` spacing.
 
 The PDF also supplies sensitivity, D-min and midscale neutral spectral dye
 density, negative MTF, and diffuse RMS granularity. The dye plots provide the
@@ -246,7 +246,7 @@ a calmer outer response. The available measurements do not identify this as a
 specific interimage-effect mechanism and do not provide coefficients for such
 chemistry.
 
-FilmViz therefore exposes the experiment as `FilmColorResponse`, an optional
+Filmviz therefore exposes the experiment as `FilmColorResponse`, an optional
 creative layer after Status-M calibration and before negative spectral-density
 synthesis. It preserves exact stock neutrals and progressively compresses
 dye-coordinate differences as chroma grows. A chroma-weighted reduction of the
@@ -322,7 +322,7 @@ Kodak data and ISO Status-M closure described above.
 ## Grain and push/pull scope
 
 The Verita and Kodak Vision 2383/3383 diffuse-RMS curves provide density-domain
-deviations for the negative and print stages. FilmViz samples the two stages
+deviations for the negative and print stages. Filmviz samples the two stages
 independently and propagates them as a first-order image-domain approximation.
 This preserves their distinct density dependence and opposite effects on final
 transmittance without claiming a per-pixel microscopic spectral simulation.
@@ -422,7 +422,7 @@ variance and subpixel attenuation. This revision has not been built or tested.
 
 The 1920px Super 35/Super 8 llama exports and eight supplied film-frame JPEGs
 were reviewed at native sampling. Four sky patches per image gave mean local
-high-pass RMS values of 1.62/1.52 equivalent 8-bit code values for FilmViz
+high-pass RMS values of 1.62/1.52 equivalent 8-bit code values for Filmviz
 Super 35/Super 8, compared with 2.30 for the river reference and 1.63 for the
 bright-sky reference. Adjacent-pixel correlations were approximately 0.01/0.31
 versus 0.34/0.43. These are delivered-image texture observations, contaminated
@@ -958,6 +958,10 @@ inspection-only; neither acquires an invented minimum. 5205/5229 grain gaps and
 
 ## Accepted limited approximation: VISION 5274 and 5289
 
+*Superseded by the complete original-VISION source revisions below: both stocks
+now use the standard gross-reference estimator, are not Approximate and do not
+require a print. This section records the earlier accepted state.*
+
 Both are now selectable as **Approximate**, with a required colour print. Their
 own signed C/M/Y spectra form an effective total-density basis, inverted through
 absolute Status M with the existing bounded solver. Each uses its own published
@@ -992,7 +996,8 @@ history. Both stocks use the existing gross-reference estimator and bounded
 Status-M conversion, without donor spectra, altered source curves, new dye
 amplitudes, fitted D-min or loosened backend tolerances. The finite-toe/spectral
 minimum discrepancies and model projections remain explicit. 5274 retains its
-newly supported 48um grain evidence; 5289 grain remains unregistered. Source
+newly supported 48um grain evidence; 5289 renders its own six measured grain
+traces, with sigma-D retained in density units. Source
 status remains draft and physical photographic fidelity is not certified. See
 5274 and
 5289.

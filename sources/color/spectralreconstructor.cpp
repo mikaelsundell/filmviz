@@ -91,7 +91,7 @@ SpectralReconstructor::reconstruct(const std::array<float, 3>& linear_rgb, Metho
         return result;
     }
 
-    // FilmViz scene-linear scaling semantics:
+    // Filmviz scene-linear scaling semantics:
     //   1. clamp negative RGB to zero;
     //   2. scale values above one into rgb2spec's [0,1] lookup domain;
     //   3. reconstruct the normalized spectrum;

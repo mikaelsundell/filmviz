@@ -65,10 +65,15 @@ hardware. Ordinary 12-patch success is no longer the sole recorded regression.
 
 ## Stock boundary
 
-5274's own-dye path remains diagnostic. Numerical/backend agreement does not
-recover its unpublished gross spectra, validate physical concentrations, or
-resolve the basis dependence of the existing unprinted RGB preview. The remaining
+The own-dye total-density path remains diagnostic. Numerical/backend agreement
+does not recover missing gross spectra, validate physical concentrations, or
+resolve the basis dependence of the unprinted RGB preview. The remaining
 own-source stock reviews may proceed now that the reconstruction gate passes.
+
+5274 and 5289 no longer use this path: later complete source revisions supply
+their own minimum and neutral spectra, so they render through the standard
+gross-reference estimator. They remain in the diagnostic stock set as
+reconstruction-gate cases; see the calibration record.
 
 ## Reproduce
 
@@ -81,7 +86,6 @@ build.release/bin/test_metal_direct --diagnostic-negative-basis
 build.release/bin/test_opencl_direct --diagnostic-negative-basis
 ```
 
-Pre-change render and failure evidence is preserved under
-private analysis records. New diagnostic renders must
-be generated separately with `verify_negative_dye_rendering.py`; this is an
+Pre-change render and failure evidence is not distributed with this
+repository. New evidence comes from the diagnostic commands above; this is an
 explained reconstruction revision, not a refreshed photographic ground truth.

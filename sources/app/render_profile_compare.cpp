@@ -86,7 +86,7 @@ main(int argc, char** argv)
                 throw std::runtime_error(pipeline.error());
             const ProPhotoRGBTable prophoto;
             const auto space = config.value("input", std::string("sRGB Encoded Rec.709 (sRGB)"));
-            const auto processor = FilmVizOCIO::catalog(settings.resources_directory)
+            const auto processor = FilmvizOCIO::catalog(settings.resources_directory)
                                        .config
                                        ->getProcessor(space == "prophoto" ? "ACES2065-1" : space.c_str(), "ACES2065-1")
                                        ->getDefaultCPUProcessor();
@@ -162,10 +162,10 @@ main(int argc, char** argv)
             if (!pipeline.initialize(settings))
                 throw std::runtime_error(pipeline.error());
             const ProPhotoRGBTable prophoto;
-            const auto decoder = FilmVizOCIO::catalog(settings.resources_directory)
+            const auto decoder = FilmvizOCIO::catalog(settings.resources_directory)
                                      .config->getProcessor("Gamma 2.4 Encoded Rec.709", "ACES2065-1")
                                      ->getDefaultCPUProcessor();
-            FilmVizThreading::set_thread_count(config.value("threads", 4));
+            FilmvizThreading::set_thread_count(config.value("threads", 4));
             const int divisions = config.value("divisions", 32);
             if (divisions < 2 || divisions > 65)
                 throw std::runtime_error("Diagnostic cube divisions must be 2..65");
@@ -199,7 +199,7 @@ main(int argc, char** argv)
             throw std::runtime_error("Cannot read input pixels");
         input->close();
         const auto resources = config.at("resources").get<std::string>();
-        const auto ocio = FilmVizOCIO::catalog(resources).config;
+        const auto ocio = FilmvizOCIO::catalog(resources).config;
         InputTransform::Encoding encoding;
         if (!InputTransform::parse_encoding(config.at("input").get<std::string>(), encoding, resources))
             throw std::runtime_error("Unknown input encoding");

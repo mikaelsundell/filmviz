@@ -68,7 +68,7 @@ main(int argc, char** argv)
         for (int c = 0; c < 3; ++c)
             source[i * 4u + c] = source_raw[i * channels + c];
 
-    FilmVizOfxRenderSettings settings;
+    FilmvizOfxRenderSettings settings;
 
     settings.input_profile = 1;
     settings.output_profile = 0;
@@ -96,7 +96,7 @@ main(int argc, char** argv)
     id<MTLBuffer> output_buffer = [device newBufferWithLength:source.size() * sizeof(float)
                                                       options:MTLResourceStorageModeShared];
 
-    FilmVizOfxMetalFrame source_frame, output_frame;
+    FilmvizOfxMetalFrame source_frame, output_frame;
 
     source_frame.x2 = output_frame.x2 = width;
     source_frame.y2 = output_frame.y2 = height;
@@ -104,7 +104,7 @@ main(int argc, char** argv)
     source_frame.buffer = (__bridge void*)source_buffer;
     output_frame.buffer = (__bridge void*)output_buffer;
 
-    FilmVizDirectMetalProcessor renderer;
+    FilmvizDirectMetalProcessor renderer;
     std::string error;
 
     if (!renderer.configure(settings, resources, (__bridge void*)queue, error)
@@ -125,9 +125,9 @@ main(int argc, char** argv)
             metal[i * 3u + c] = gpu[i * 4u + c];
 
     if (spatial) {
-        FilmVizOfxProcessor reference;
+        FilmvizOfxProcessor reference;
         std::vector<float> cpu_rgba(count * 4u, 0.0f);
-        FilmVizOfxFrame cpu_source, cpu_output;
+        FilmvizOfxFrame cpu_source, cpu_output;
         cpu_source.x2 = cpu_output.x2 = width;
         cpu_source.y2 = cpu_output.y2 = height;
 

@@ -46,7 +46,7 @@ main(int argc, const char* argv[])
     FilmPipeline pipeline;
 
     if (!pipeline.initialize(settings)) {
-        std::cerr << "Could not initialize FilmViz: " << pipeline.error() << "\n";
+        std::cerr << "Could not initialize Filmviz: " << pipeline.error() << "\n";
 
         return EXIT_FAILURE;
     }

@@ -82,7 +82,7 @@ public:
     /**
      * @brief Validate that SampledCurve::sample() reproduces every native knot.
      *
-     * Because FilmViz currently uses piecewise-linear interpolation, every
+     * Because Filmviz currently uses piecewise-linear interpolation, every
      * source knot should be reproduced exactly apart from floating-point noise.
      */
     std::vector<CurveValidationResult> validate_interpolation(float tolerance = 1e-6f) const;

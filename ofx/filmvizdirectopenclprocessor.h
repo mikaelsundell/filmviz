@@ -18,7 +18,7 @@
 /**
  * @brief Host-owned OpenCL image buffer, pixel bounds and row stride in bytes.
  */
-struct FilmVizOfxOpenCLFrame {
+struct FilmvizOfxOpenCLFrame {
     int x1 = 0;
     int y1 = 0;
     int x2 = 0;
@@ -28,30 +28,30 @@ struct FilmVizOfxOpenCLFrame {
 };
 
 /**
- * @class FilmVizDirectOpenCLProcessor
+ * @class FilmvizDirectOpenCLProcessor
  * @brief Adapts direct film processing to host-provided OpenCL frames and queues.
  */
-class FilmVizDirectOpenCLProcessor {
+class FilmvizDirectOpenCLProcessor {
 public:
     /**
-     * @brief Creates a FilmVizDirectOpenCLProcessor instance.
+     * @brief Creates a FilmvizDirectOpenCLProcessor instance.
      */
-    FilmVizDirectOpenCLProcessor();
+    FilmvizDirectOpenCLProcessor();
 
     /**
-     * @brief Releases resources owned by the FilmVizDirectOpenCLProcessor instance.
+     * @brief Releases resources owned by the FilmvizDirectOpenCLProcessor instance.
      */
-    ~FilmVizDirectOpenCLProcessor();
+    ~FilmvizDirectOpenCLProcessor();
 
     /**
      * @brief Disables copying because this object owns noncopyable processing state.
      */
-    FilmVizDirectOpenCLProcessor(const FilmVizDirectOpenCLProcessor&) = delete;
+    FilmvizDirectOpenCLProcessor(const FilmvizDirectOpenCLProcessor&) = delete;
 
     /**
      * @brief Disables assignment because this object owns noncopyable processing state.
      */
-    FilmVizDirectOpenCLProcessor& operator=(const FilmVizDirectOpenCLProcessor&) = delete;
+    FilmvizDirectOpenCLProcessor& operator=(const FilmvizDirectOpenCLProcessor&) = delete;
 
     /**
      * @brief Same stage boundary probes as the Metal backend; never exposed in OFX UI.
@@ -63,7 +63,7 @@ public:
      *
      * @return False with an explanatory error if backend configuration fails.
      */
-    bool configure(const FilmVizOfxRenderSettings& settings, const std::string& resources_directory,
+    bool configure(const FilmvizOfxRenderSettings& settings, const std::string& resources_directory,
                    void* command_queue, std::string& error);
 
     /**
@@ -71,8 +71,8 @@ public:
      *
      * @return False with an explanatory error if GPU rendering fails.
      */
-    bool render(const FilmVizOfxRenderSettings& settings, void* command_queue, const FilmVizOfxOpenCLFrame& source,
-                const FilmVizOfxOpenCLFrame& destination, int render_x1, int render_y1, int render_x2, int render_y2,
+    bool render(const FilmvizOfxRenderSettings& settings, void* command_queue, const FilmvizOfxOpenCLFrame& source,
+                const FilmvizOfxOpenCLFrame& destination, int render_x1, int render_y1, int render_x2, int render_y2,
                 double time, std::string& error);
 
     /**
@@ -80,9 +80,9 @@ public:
      *
      * The supplied abort callback supports cancellation. Failures are reported through error.
      */
-    bool render_cpu_bridge(FilmVizOfxProcessor& cpu_processor, void* command_queue, const FilmVizOfxOpenCLFrame& source,
-                           const FilmVizOfxOpenCLFrame& destination, int render_x1, int render_y1, int render_x2,
-                           int render_y2, double time, const FilmVizOfxProcessor::Abort& abort, std::string& error);
+    bool render_cpu_bridge(FilmvizOfxProcessor& cpu_processor, void* command_queue, const FilmvizOfxOpenCLFrame& source,
+                           const FilmvizOfxOpenCLFrame& destination, int render_x1, int render_y1, int render_x2,
+                           int render_y2, double time, const FilmvizOfxProcessor::Abort& abort, std::string& error);
 
 private:
     struct Impl;

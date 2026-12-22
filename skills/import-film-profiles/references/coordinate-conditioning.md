@@ -28,6 +28,6 @@ legacy print context. Do not conflate those experiments.
 
 `test_bounded_density_calibration` independently checks derivatives, known
 achievable spectra, anchors, active bounds, feasible neighborhoods, target
-perturbations and invalid inputs. Historical diagnostics and detailed evidence
-are in private analysis records and the calibration history; they are not
-current CSV runtime paths. Visual/physical validation remains separate.
+perturbations and invalid inputs. Historical evidence is summarized in the
+calibration history; detailed diagnostics are not distributed with this
+repository and are not runtime paths. Visual/physical validation remains separate.

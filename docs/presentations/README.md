@@ -1,6 +1,6 @@
 # Technical presentations
 
-Read the 19-slide FilmViz technical walkthrough or download its editable source:
+Read the 19-slide Filmviz technical walkthrough or download its editable source:
 
 | Format | Use |
 | --- | --- |
@@ -13,8 +13,8 @@ synthesis, printing and viewing. Use it for presentations or a guided study of
 the implementation.
 
 The profile-preparation slide describes the current `.fvprofile` package boundary:
-an external producer supplies packages, and FilmViz installs and prepares them
-for rendering. The deck uses FilmViz's logo, dark navy backgrounds and teal/amber
+an external producer supplies packages, and Filmviz installs and prepares them
+for rendering. The deck uses Filmviz's logo, dark navy backgrounds and teal/amber
 accents, with clickable GitHub links on the cover and shared content-slide footer.
 Technical content, editable diagrams and speaker notes are retained. Inventory
 counts describe this snapshot and can change.

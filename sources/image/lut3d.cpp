@@ -27,7 +27,7 @@ Lut3D::generate(int size, const Evaluator& evaluator, const Progress& progress)
     std::atomic<int> completed(0);
     std::atomic<bool> failed(false);
     std::mutex progress_mutex;
-    const int worker_count = FilmVizThreading::effective_thread_count(size);
+    const int worker_count = FilmvizThreading::effective_thread_count(size);
     std::vector<std::thread> workers;
 
     workers.reserve(static_cast<std::size_t>(worker_count));

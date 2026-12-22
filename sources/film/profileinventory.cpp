@@ -84,7 +84,7 @@ ProfileInventory::resource_directory(const std::string& resources)
         if (fs::exists(root / "profiles/native/catalog.json"))
             return fs::absolute(root).lexically_normal().string();
 
-    throw std::runtime_error("FilmViz native inventory not found; select a resource directory.");
+    throw std::runtime_error("Filmviz native inventory not found; select a resource directory.");
 }
 
 std::string

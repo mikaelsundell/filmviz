@@ -15,19 +15,19 @@ std::atomic<int> configured_thread_count(0);
 }  // namespace
 
 void
-FilmVizThreading::set_thread_count(int count)
+FilmvizThreading::set_thread_count(int count)
 {
     configured_thread_count.store(std::max(0, count), std::memory_order_relaxed);
 }
 
 int
-FilmVizThreading::thread_count()
+FilmvizThreading::thread_count()
 {
     return configured_thread_count.load(std::memory_order_relaxed);
 }
 
 int
-FilmVizThreading::effective_thread_count(int work_items)
+FilmvizThreading::effective_thread_count(int work_items)
 {
     if (work_items <= 0) {
         return 0;

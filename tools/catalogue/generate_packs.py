@@ -63,7 +63,7 @@ def publish_upload(out, catalogue, manifest, overwrite=False):
         staged.rename(upload)
         (out/f'filmviz-{version}-upload.zip').write_bytes(outer)
     base=manifest['download_base'].rstrip('/')+'/'
-    instructions=['# FilmViz '+version+' manual upload','',
+    instructions=['# Filmviz '+version+' manual upload','',
         'Upload exactly these five files from `upload/`:', '',
         *['- `'+name+'`' for name in sorted([*expected,'manifest.json','SHA256SUMS'])], '',
         'Destination HTTPS prefix: '+base, '',

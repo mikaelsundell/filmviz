@@ -53,7 +53,7 @@ clamp01(float value)
 }
 
 const float*
-source_pixel(const FilmVizOfxFrame& frame, int x, int y)
+source_pixel(const FilmvizOfxFrame& frame, int x, int y)
 {
     if (!frame.data || x < frame.x1 || x >= frame.x2 || y < frame.y1 || y >= frame.y2) {
         return nullptr;
@@ -66,7 +66,7 @@ source_pixel(const FilmVizOfxFrame& frame, int x, int y)
 }
 
 float*
-destination_pixel(const FilmVizOfxFrame& frame, int x, int y)
+destination_pixel(const FilmvizOfxFrame& frame, int x, int y)
 {
     if (!frame.data || x < frame.x1 || x >= frame.x2 || y < frame.y1 || y >= frame.y2) {
         return nullptr;
@@ -141,10 +141,10 @@ input_encoding(int input_profile)
     return static_cast<InputTransform::Encoding>(input_profile);
 }
 
-FilmVizOfxTransformKey
-transform_key(const FilmVizOfxRenderSettings& settings, const std::string& resources)
+FilmvizOfxTransformKey
+transform_key(const FilmvizOfxRenderSettings& settings, const std::string& resources)
 {
-    FilmVizOfxTransformKey key;
+    FilmvizOfxTransformKey key;
 
     key.profile_fingerprint = RuntimeProfiles::fingerprint(resources, settings.negative_profile,
                                                            settings.print_profile);
@@ -172,7 +172,7 @@ transform_key(const FilmVizOfxRenderSettings& settings, const std::string& resou
 }
 
 std::string
-settings_summary(const FilmVizOfxRenderSettings& settings)
+settings_summary(const FilmvizOfxRenderSettings& settings)
 {
     std::ostringstream stream;
 
@@ -200,11 +200,11 @@ runtime_cache_directory()
 
 #if defined(__APPLE__)
     if (const char* home = std::getenv("HOME")) {
-        return (std::filesystem::path(home) / "Library" / "Caches" / "FilmViz" / "ofx").string();
+        return (std::filesystem::path(home) / "Library" / "Caches" / "Filmviz" / "ofx").string();
     }
 #elif defined(_WIN32)
     if (const char* local = std::getenv("LOCALAPPDATA")) {
-        return (std::filesystem::path(local) / "FilmViz" / "Cache" / "ofx").string();
+        return (std::filesystem::path(local) / "Filmviz" / "Cache" / "ofx").string();
     }
 #else
     if (const char* home = std::getenv("HOME")) {
@@ -216,7 +216,7 @@ runtime_cache_directory()
 }
 
 bool
-load_lut_values(const std::vector<FilmVizOfxCachedRGB>& values, int size, std::unique_ptr<Lut3D>& lut)
+load_lut_values(const std::vector<FilmvizOfxCachedRGB>& values, int size, std::unique_ptr<Lut3D>& lut)
 {
     const std::size_t expected = static_cast<std::size_t>(size) * static_cast<std::size_t>(size)
                                  * static_cast<std::size_t>(size);
@@ -232,9 +232,9 @@ load_lut_values(const std::vector<FilmVizOfxCachedRGB>& values, int size, std::u
 
 }  // namespace
 
-struct FilmVizOfxProcessor::Cache {
-    FilmVizOfxTransformKey key;
-    FilmVizOfxRenderSettings transform_settings;
+struct FilmvizOfxProcessor::Cache {
+    FilmvizOfxTransformKey key;
+    FilmvizOfxRenderSettings transform_settings;
     std::string resources_directory;
     std::shared_ptr<FilmPipeline> pipeline;
     std::unique_ptr<InputTransform> input_transform;
@@ -252,7 +252,7 @@ struct FilmVizOfxProcessor::Cache {
 };
 
 bool
-FilmVizOfxRenderSettings::operator==(const FilmVizOfxRenderSettings& other) const
+FilmvizOfxRenderSettings::operator==(const FilmvizOfxRenderSettings& other) const
 {
     return negative_profile == other.negative_profile && print_profile == other.print_profile
            && input_profile == other.input_profile && output_profile == other.output_profile
@@ -283,14 +283,14 @@ FilmVizOfxRenderSettings::operator==(const FilmVizOfxRenderSettings& other) cons
            && lens.ghost_strength == other.lens.ghost_strength;
 }
 
-FilmVizOfxProcessor::FilmVizOfxProcessor() = default;
-FilmVizOfxProcessor::~FilmVizOfxProcessor() = default;
+FilmvizOfxProcessor::FilmvizOfxProcessor() = default;
+FilmvizOfxProcessor::~FilmvizOfxProcessor() = default;
 
 bool
-FilmVizOfxProcessor::has_transform(const FilmVizOfxRenderSettings& settings,
+FilmvizOfxProcessor::has_transform(const FilmvizOfxRenderSettings& settings,
                                    const std::string& resources_directory) const
 {
-    const FilmVizOfxTransformKey key = transform_key(settings, resources_directory);
+    const FilmvizOfxTransformKey key = transform_key(settings, resources_directory);
 
     std::lock_guard<std::mutex> lock(mutex_);
 
@@ -299,7 +299,7 @@ FilmVizOfxProcessor::has_transform(const FilmVizOfxRenderSettings& settings,
 }
 
 bool
-FilmVizOfxProcessor::configure(const FilmVizOfxRenderSettings& settings, const std::string& resources_directory,
+FilmvizOfxProcessor::configure(const FilmvizOfxRenderSettings& settings, const std::string& resources_directory,
                                std::string& error)
 {
     error.clear();
@@ -331,14 +331,14 @@ FilmVizOfxProcessor::configure(const FilmVizOfxRenderSettings& settings, const s
         || !finite_setting(settings.grain_chroma) || settings.grain_size <= 0.0f || settings.grain_chroma < 0.0f
         || settings.halation_strength < 0.0f || settings.halation_strength > 1.0f || settings.halation_radius < 0.0f
         || settings.halation_threshold < 0.0f) {
-        error = "invalid FilmViz OFX settings";
+        error = "invalid Filmviz OFX settings";
 
         return false;
     }
 
-    FilmVizThreading::set_thread_count(settings.threads);
+    FilmvizThreading::set_thread_count(settings.threads);
 
-    const FilmVizOfxTransformKey key = transform_key(settings, resources_directory);
+    const FilmvizOfxTransformKey key = transform_key(settings, resources_directory);
 
     if (key.profile_fingerprint.empty()) {
         error = "native profile catalog/package missing or invalid";
@@ -347,7 +347,7 @@ FilmVizOfxProcessor::configure(const FilmVizOfxRenderSettings& settings, const s
 
     const std::uint64_t key_hash = filmviz_ofx_transform_hash(key);
 
-    FilmVizOfxLog::Scope configure_scope("configure",
+    FilmvizOfxLog::Scope configure_scope("configure",
                                          settings_summary(settings) + " cache=" + filmviz_ofx_transform_name(key));
 
     std::lock_guard<std::mutex> instance_lock(mutex_);
@@ -362,7 +362,7 @@ FilmVizOfxProcessor::configure(const FilmVizOfxRenderSettings& settings, const s
         return true;
     }
 
-    // Shared for every FilmViz node in the Resolve process. weak_ptr lets the
+    // Shared for every Filmviz node in the Resolve process. weak_ptr lets the
     // cache disappear automatically when the last node using it is destroyed.
     static std::mutex registry_mutex;
     static std::mutex registry_build_mutex;
@@ -409,7 +409,7 @@ FilmVizOfxProcessor::configure(const FilmVizOfxRenderSettings& settings, const s
         cache_ = shared;
         ++revision_;
 
-        FilmVizOfxLog::write("cache", "result=global_hit name=" + filmviz_ofx_transform_name(key));
+        FilmvizOfxLog::write("cache", "result=global_hit name=" + filmviz_ofx_transform_name(key));
     }
     else {
         auto next = std::make_shared<Cache>();
@@ -462,7 +462,7 @@ FilmVizOfxProcessor::configure(const FilmVizOfxRenderSettings& settings, const s
                 continue;
             }
 
-            FilmVizOfxPrebakedData prebaked;
+            FilmvizOfxPrebakedData prebaked;
             std::string prebaked_error;
 
             if (!filmviz_ofx_load_prebaked(prebaked_file, key, prebaked, prebaked_error)
@@ -480,7 +480,7 @@ FilmVizOfxProcessor::configure(const FilmVizOfxRenderSettings& settings, const s
 
                 next->development_log_max = prebaked.development_log_max;
 
-                FilmVizOfxLog::write("cache", std::string("result=")
+                FilmvizOfxLog::write("cache", std::string("result=")
                                                   + (candidate_index == 0 ? "bundled_hit" : "disk_hit")
                                                   + " file=" + prebaked_file);
                 break;
@@ -530,7 +530,7 @@ FilmVizOfxProcessor::configure(const FilmVizOfxRenderSettings& settings, const s
             const double pipeline_ms
                 = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - pipeline_start).count();
 
-            FilmVizOfxLog::Scope lut_scope("transform_generate", "cache=" + filmviz_ofx_transform_name(key));
+            FilmvizOfxLog::Scope lut_scope("transform_generate", "cache=" + filmviz_ofx_transform_name(key));
 
             next->negative_exposure_lut = std::make_unique<Lut3D>();
 
@@ -547,7 +547,7 @@ FilmVizOfxProcessor::configure(const FilmVizOfxRenderSettings& settings, const s
                   });
 
             if (!exposure_generated) {
-                error = "could not generate FilmViz OFX negative-exposure LUT";
+                error = "could not generate Filmviz OFX negative-exposure LUT";
                 lut_scope.finish("result=exposure_lut_failed");
 
                 return false;
@@ -588,7 +588,7 @@ FilmVizOfxProcessor::configure(const FilmVizOfxRenderSettings& settings, const s
                 log_max[channel] += exposure_stops * log10_two + padding;
 
                 if (!(log_max[channel] > log_min[channel])) {
-                    error = "invalid FilmViz OFX development exposure domain";
+                    error = "invalid Filmviz OFX development exposure domain";
                     lut_scope.finish("result=domain_failed");
 
                     return false;
@@ -634,7 +634,7 @@ FilmVizOfxProcessor::configure(const FilmVizOfxRenderSettings& settings, const s
             });
 
             if (!development_generated) {
-                error = "could not generate FilmViz OFX development LUT";
+                error = "could not generate Filmviz OFX development LUT";
                 lut_scope.finish("result=development_lut_failed");
 
                 return false;
@@ -648,10 +648,10 @@ FilmVizOfxProcessor::configure(const FilmVizOfxRenderSettings& settings, const s
                     << " name=" << filmviz_ofx_transform_name(key) << " pipeline_ms=" << std::fixed
                     << std::setprecision(3) << pipeline_ms << " model=two_stage";
 
-            FilmVizOfxLog::write("cache", details.str());
+            FilmvizOfxLog::write("cache", details.str());
 
             if (!runtime_directory.empty()) {
-                FilmVizOfxPrebakedData generated_data;
+                FilmvizOfxPrebakedData generated_data;
 
                 generated_data.lut_size = size;
                 generated_data.development_log_min = next->development_log_min;
@@ -675,10 +675,10 @@ FilmVizOfxProcessor::configure(const FilmVizOfxRenderSettings& settings, const s
                 const std::string runtime_file = filmviz_ofx_prebaked_filename(runtime_directory, key);
 
                 if (filmviz_ofx_save_prebaked(runtime_file, key, generated_data, save_error)) {
-                    FilmVizOfxLog::write("cache", "result=disk_saved file=" + runtime_file);
+                    FilmvizOfxLog::write("cache", "result=disk_saved file=" + runtime_file);
                 }
                 else {
-                    FilmVizOfxLog::write("cache", "result=disk_save_failed error=" + save_error);
+                    FilmvizOfxLog::write("cache", "result=disk_save_failed error=" + save_error);
                 }
             }
 
@@ -702,7 +702,7 @@ FilmVizOfxProcessor::configure(const FilmVizOfxRenderSettings& settings, const s
 }
 
 std::uint64_t
-FilmVizOfxProcessor::cache_revision() const
+FilmvizOfxProcessor::cache_revision() const
 {
     std::lock_guard<std::mutex> lock(mutex_);
 
@@ -710,7 +710,7 @@ FilmVizOfxProcessor::cache_revision() const
 }
 
 std::string
-FilmVizOfxProcessor::transform_cache_name() const
+FilmvizOfxProcessor::transform_cache_name() const
 {
     std::lock_guard<std::mutex> lock(mutex_);
 
@@ -722,7 +722,7 @@ FilmVizOfxProcessor::transform_cache_name() const
 }
 
 bool
-FilmVizOfxProcessor::write_prebaked_cache(const std::string& directory, bool include_negative_exposure,
+FilmvizOfxProcessor::write_prebaked_cache(const std::string& directory, bool include_negative_exposure,
                                           std::string& error)
 {
     error.clear();
@@ -730,12 +730,12 @@ FilmVizOfxProcessor::write_prebaked_cache(const std::string& directory, bool inc
     std::lock_guard<std::mutex> lock(mutex_);
 
     if (!cache_ || !cache_->color_lut || !cache_->negative_exposure_lut) {
-        error = "FilmViz OFX processor is not configured";
+        error = "Filmviz OFX processor is not configured";
 
         return false;
     }
 
-    FilmVizOfxPrebakedData data;
+    FilmvizOfxPrebakedData data;
 
     data.lut_size = cache_->key.lut_size;
     data.development_log_min = cache_->development_log_min;
@@ -775,13 +775,13 @@ FilmVizOfxProcessor::write_prebaked_cache(const std::string& directory, bool inc
         return false;
     }
 
-    FilmVizOfxLog::write("prebake", "file=" + filename + " cache=" + filmviz_ofx_transform_name(cache_->key));
+    FilmvizOfxLog::write("prebake", "file=" + filename + " cache=" + filmviz_ofx_transform_name(cache_->key));
 
     return true;
 }
 
 bool
-FilmVizOfxProcessor::gpu_snapshot(FilmVizOfxGpuSnapshot& snapshot, std::string& error)
+FilmvizOfxProcessor::gpu_snapshot(FilmvizOfxGpuSnapshot& snapshot, std::string& error)
 {
     error.clear();
 
@@ -789,14 +789,14 @@ FilmVizOfxProcessor::gpu_snapshot(FilmVizOfxGpuSnapshot& snapshot, std::string& 
 
     if (!cache_ || !cache_->color_lut || !cache_->color_lut->valid() || !cache_->negative_exposure_lut
         || !cache_->negative_exposure_lut->valid()) {
-        error = "FilmViz OFX processor is not configured";
+        error = "Filmviz OFX processor is not configured";
 
         return false;
     }
 
     const int size = cache_->key.lut_size;
 
-    snapshot = FilmVizOfxGpuSnapshot();
+    snapshot = FilmvizOfxGpuSnapshot();
     snapshot.revision = revision_;
     snapshot.transform_hash = filmviz_ofx_transform_hash(cache_->key);
     snapshot.lut_size = size;
@@ -863,14 +863,14 @@ FilmVizOfxProcessor::gpu_snapshot(FilmVizOfxGpuSnapshot& snapshot, std::string& 
 }
 
 bool
-FilmVizOfxProcessor::render(const FilmVizOfxFrame& source, const FilmVizOfxFrame& destination, int render_x1,
+FilmvizOfxProcessor::render(const FilmvizOfxFrame& source, const FilmvizOfxFrame& destination, int render_x1,
                             int render_y1, int render_x2, int render_y2, double time, const Abort& abort,
                             std::string& error)
 {
     error.clear();
 
     std::shared_ptr<Cache> cache;
-    FilmVizOfxRenderSettings settings;
+    FilmvizOfxRenderSettings settings;
 
     {
         std::lock_guard<std::mutex> lock(mutex_);
@@ -880,7 +880,7 @@ FilmVizOfxProcessor::render(const FilmVizOfxFrame& source, const FilmVizOfxFrame
     }
 
     if (!cache || !cache->color_lut || !cache->negative_exposure_lut) {
-        error = "FilmViz OFX processor is not configured";
+        error = "Filmviz OFX processor is not configured";
 
         return false;
     }
@@ -959,7 +959,7 @@ FilmVizOfxProcessor::render(const FilmVizOfxFrame& source, const FilmVizOfxFrame
         halation_ap0.assign(pixel_count * 3u, 0.0f);
 
         std::atomic<int> next_row(0);
-        const int worker_count = FilmVizThreading::effective_thread_count(source_height);
+        const int worker_count = FilmvizThreading::effective_thread_count(source_height);
 
         std::vector<std::thread> workers;
 
@@ -1030,7 +1030,7 @@ FilmVizOfxProcessor::render(const FilmVizOfxFrame& source, const FilmVizOfxFrame
 
         if (!HalationModel::apply(halation_exposure, halation_ap0, source_width, source_height, halation_settings,
                                   aborted)) {
-            error = aborted() ? "render aborted" : "FilmViz OFX halation failed";
+            error = aborted() ? "render aborted" : "Filmviz OFX halation failed";
 
             return false;
         }
@@ -1040,7 +1040,7 @@ FilmVizOfxProcessor::render(const FilmVizOfxFrame& source, const FilmVizOfxFrame
     std::atomic<bool> failed(false);
 
     const int render_height = render_y2 - render_y1;
-    const int worker_count = FilmVizThreading::effective_thread_count(render_height);
+    const int worker_count = FilmvizThreading::effective_thread_count(render_height);
 
     std::vector<std::thread> workers;
 
@@ -1141,7 +1141,7 @@ FilmVizOfxProcessor::render(const FilmVizOfxFrame& source, const FilmVizOfxFrame
     }
 
     if (failed.load(std::memory_order_relaxed)) {
-        error = "FilmViz OFX image access failed";
+        error = "Filmviz OFX image access failed";
 
         return false;
     }
@@ -1151,7 +1151,7 @@ FilmVizOfxProcessor::render(const FilmVizOfxFrame& source, const FilmVizOfxFrame
 
     if (use_mtf) {
         if (!cache->spatial_response || !cache->spatial_response->valid()) {
-            error = "FilmViz OFX measured MTF response is unavailable";
+            error = "Filmviz OFX measured MTF response is unavailable";
 
             return false;
         }
@@ -1165,7 +1165,7 @@ FilmVizOfxProcessor::render(const FilmVizOfxFrame& source, const FilmVizOfxFrame
                 const float* pixel = source_pixel(destination, x, y);
 
                 if (!pixel) {
-                    error = "FilmViz OFX MTF image access failed";
+                    error = "Filmviz OFX MTF image access failed";
 
                     return false;
                 }
@@ -1190,7 +1190,7 @@ FilmVizOfxProcessor::render(const FilmVizOfxFrame& source, const FilmVizOfxFrame
         spatial_settings.clamp_output = !use_grain;
 
         if (!cache->spatial_response->apply(rgb, width, height, spatial_settings, aborted)) {
-            error = aborted() ? "render aborted" : "FilmViz OFX measured MTF processing failed";
+            error = aborted() ? "render aborted" : "Filmviz OFX measured MTF processing failed";
 
             return false;
         }
@@ -1272,7 +1272,7 @@ FilmVizOfxProcessor::render(const FilmVizOfxFrame& source, const FilmVizOfxFrame
 }
 
 bool
-filmviz_export_cube(const FilmVizOfxRenderSettings& settings, const std::string& resources, const std::string& filename,
+filmviz_export_cube(const FilmvizOfxRenderSettings& settings, const std::string& resources, const std::string& filename,
                     int size, std::string& error)
 {
     try {
@@ -1335,8 +1335,8 @@ filmviz_export_cube(const FilmVizOfxRenderSettings& settings, const std::string&
 
         try {
             if (!lut.write_cube(
-                    temporary.string(), "FilmViz color transform",
-                    { "Input and output use the selected FilmViz/OCIO profiles.",
+                    temporary.string(), "Filmviz color transform",
+                    { "Input and output use the selected Filmviz/OCIO profiles.",
                       "Sampled input domain: 0..1 per channel; values outside this domain are not represented.",
                       "Grain, halation and negative/print MTF are excluded." }))
                 throw std::runtime_error("Could not write LUT.");

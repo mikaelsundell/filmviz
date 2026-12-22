@@ -100,7 +100,7 @@ main(int argc, const char* argv[])
         return EXIT_FAILURE;
     }
 
-    std::cout << "Wrote FilmViz profile diagrams to " << output_directory << "\n";
+    std::cout << "Wrote Filmviz profile diagrams to " << output_directory << "\n";
 
     return EXIT_SUCCESS;
 }

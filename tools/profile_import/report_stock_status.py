@@ -14,6 +14,6 @@ def main():
  table=['| Stock | Type | Enabled / declared variants | Remaining |','| --- | --- | --- | --- |'];body=[]
  for r in rows:
   left='; '.join(v['id']+': '+', '.join(v['blockers']) for v in r['remaining_variants']) or '—';cells=[r['name'],r['function'],str(len(r['ready_variants']))+' / '+str(len(r['ready_variants'])+len(r['remaining_variants'])),left];table.append('| '+' | '.join(cells)+' |');body.append('<tr>'+''.join('<td>'+html.escape(c)+'</td>' for c in cells)+'</tr>')
- (a.output/'stock-status.md').write_text(intro+'\n\n'+'\n'.join(table)+'\n');(a.output/'stock-status.html').write_text('<!doctype html><meta charset="utf-8"><title>FilmViz stock status</title><style>body{font:15px system-ui;margin:30px}table{border-collapse:collapse}td,th{padding:9px;border:1px solid #ccc;text-align:left}</style><h1>FilmViz stock status</h1><p>'+intro+'</p><table><tr><th>Stock</th><th>Type</th><th>Enabled / declared</th><th>Remaining</th></tr>'+''.join(body)+'</table>')
+ (a.output/'stock-status.md').write_text(intro+'\n\n'+'\n'.join(table)+'\n');(a.output/'stock-status.html').write_text('<!doctype html><meta charset="utf-8"><title>Filmviz stock status</title><style>body{font:15px system-ui;margin:30px}table{border-collapse:collapse}td,th{padding:9px;border:1px solid #ccc;text-align:left}</style><h1>Filmviz stock status</h1><p>'+intro+'</p><table><tr><th>Stock</th><th>Type</th><th>Enabled / declared</th><th>Remaining</th></tr>'+''.join(body)+'</table>')
  print(intro)
 if __name__=='__main__':main()

@@ -97,7 +97,7 @@ main(int argc, char** argv)
                 if (!negative.renderable || !print.renderable || negative.monochrome != print.monochrome)
                     continue;
                 for (int output = 0; output < 2; ++output) {
-                    FilmVizOfxRenderSettings settings;
+                    FilmvizOfxRenderSettings settings;
 
                     settings.input_profile = input;
                     settings.negative_profile = negative.identifier;
@@ -119,7 +119,7 @@ main(int argc, char** argv)
                     settings.grain_enabled = false;
                     settings.halation_enabled = false;
 
-                    FilmVizOfxProcessor processor;
+                    FilmvizOfxProcessor processor;
                     std::string error;
 
                     std::cout << "prebake input=" << input << " negative=" << negative.identifier
@@ -151,7 +151,7 @@ main(int argc, char** argv)
         }
     }
 
-    std::cout << "generated " << generated << " FilmViz OFX cache combinations in " << options.output << "\n";
+    std::cout << "generated " << generated << " Filmviz OFX cache combinations in " << options.output << "\n";
 
     return 0;
 }

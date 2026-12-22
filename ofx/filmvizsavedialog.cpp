@@ -16,7 +16,7 @@ filmviz_save_lut_dialog(std::string& error)
 {
     error.clear();
 #ifdef _WIN32
-    wchar_t path[32768] = L"FilmViz.cube";
+    wchar_t path[32768] = L"Filmviz.cube";
 
     OPENFILENAMEW dialog {};
 
@@ -26,7 +26,7 @@ filmviz_save_lut_dialog(std::string& error)
     dialog.lpstrFile = path;
     dialog.nMaxFile = 32768;
     dialog.lpstrDefExt = L"cube";
-    dialog.lpstrTitle = L"Export FilmViz LUT";
+    dialog.lpstrTitle = L"Export Filmviz LUT";
     dialog.Flags = OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_OVERWRITEPROMPT;
 
     if (!GetSaveFileNameW(&dialog)) {

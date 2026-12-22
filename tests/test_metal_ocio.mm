@@ -20,7 +20,7 @@ static std::function<std::array<double, 3>(const std::array<float, 3>&)>
 logc3_reference(const std::string& resources)
 {
     namespace OCIO = OCIO_NAMESPACE;
-    auto space = FilmVizOCIO::catalog(resources).config->getColorSpace("ARRI LogC3 (EI800)");
+    auto space = FilmvizOCIO::catalog(resources).config->getColorSpace("ARRI LogC3 (EI800)");
     auto group = std::dynamic_pointer_cast<const OCIO::GroupTransform>(
         space->getTransform(OCIO::COLORSPACE_DIR_TO_REFERENCE));
     if (!group || group->getNumTransforms() != 2 || group->getDirection() != OCIO::TRANSFORM_DIR_FORWARD)
@@ -86,7 +86,7 @@ main()
         id<MTLBuffer> destination = [device newBufferWithBytes:pixels.data()
                                                         length:pixels.size() * sizeof(float)
                                                        options:MTLResourceStorageModeShared];
-        FilmVizOfxMetalFrame a, b;
+        FilmvizOfxMetalFrame a, b;
         a.x1 = b.x1 = 7;
         a.y1 = b.y1 = 11;
         a.x2 = b.x2 = 7 + int(probes.size());
@@ -94,7 +94,7 @@ main()
         a.row_bytes = b.row_bytes = stride * sizeof(float);
         a.buffer = (__bridge void*)source;
         b.buffer = (__bridge void*)destination;
-        FilmVizDirectMetalProcessor processor;
+        FilmvizDirectMetalProcessor processor;
         processor.set_diagnostic_stage(6);
         const std::string resources = FILMVIZ_TEST_RESOURCE_DIR;
         const auto analytical = logc3_reference(resources);
@@ -103,7 +103,7 @@ main()
             InputTransform::Encoding encoding;
             if (!InputTransform::parse_encoding(name, encoding, resources))
                 return 1;
-            FilmVizOfxRenderSettings settings;
+            FilmvizOfxRenderSettings settings;
             settings.input_profile = int(encoding);
             settings.output_profile = 0;
             InputTransform cpu(encoding, resources);
@@ -152,7 +152,7 @@ main()
         processor.set_diagnostic_stage(0);
         std::vector<std::vector<float>> saved(4);
         for (int mask : { 0, 1, 2, 3, 0, 3, 2, 1 }) {
-            FilmVizOfxRenderSettings settings;
+            FilmvizOfxRenderSettings settings;
             settings.input_profile = 0;
             settings.output_profile = 1;
             settings.negative_profile = "verita-200d";

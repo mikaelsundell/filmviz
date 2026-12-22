@@ -177,7 +177,7 @@ installing profiles. `report_domain_comparison.py` summarizes specified native
 and host reports while retaining peaks and error decomposition.
 
 All generated tables, host scripts, logs, images and reports stay in ignored
-output directories. The scripts need only FilmViz's bundled runtime packages,
+output directories. The scripts need only Filmviz's bundled runtime packages,
 not a companion source checkout.
 
 ## Peak localization without calibration changes

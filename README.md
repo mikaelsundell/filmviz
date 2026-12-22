@@ -1,8 +1,8 @@
-<img src="resources/logo/logo.png" alt="FilmViz spectral film layers" width="128">
+<img src="resources/logo/logo.png" alt="Filmviz spectral film layers" width="128">
 
-# FilmViz
+# Filmviz
 
-FilmViz is an experimental spectral film simulator for colour negative, print,
+Filmviz is an experimental spectral film simulator for colour negative, print,
 reversal and black-and-white stocks. It follows light through film exposure,
 development, dye-density synthesis, printing and viewing, with image-space
 grain, halation and MTF controls.
@@ -18,7 +18,7 @@ installed `.fvprofile` inventory.
 *From left: VISION3 500T → 2383, Ektachrome 64T 7280 reversal, and Double-X → 2302.
 All horse examples use +2 stops; Jonas and all downloads use 0 EV.
 No individual grading or spatial effects. Reference imagery
-© ARRI and/or its respective rights holders; these are FilmViz previews, not
+© ARRI and/or its respective rights holders; these are Filmviz previews, not
 photographs made on the simulated film stocks.*
 
 **[LUT pack](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.0/filmviz-0.2.0-luts.zip)** · **[XMP pack](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.0/filmviz-0.2.0-xmp.zip)** · **[Capture One pack — experimental](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.0/filmviz-0.2.0-captureone.costylepack)**
@@ -38,7 +38,7 @@ See [build and launch](#developer-entry-points) to get started, or
 - [Overview](#overview)
   - [Project status](#project-status)
   - [Main functionality](#main-functionality)
-- [Using FilmViz](#using-filmviz)
+- [Using Filmviz](#using-filmviz)
   - [Resources](#resources)
   - [Basic use](#basic-use)
     - [OCIO input and output transforms](#ocio-input-and-output-transforms)
@@ -57,7 +57,7 @@ See [build and launch](#developer-entry-points) to get started, or
 
 ## Previews and downloads
 
-FilmViz aims to capture authentic film character through measured data and a
+Filmviz aims to capture authentic film character through measured data and a
 spectral model. The project is evolving and being optimized with precision and
 image-quality checks kept in place.
 
@@ -67,7 +67,7 @@ The packs contain **42 default looks covering all 44 stocks**, listed below.
 Colour negatives default to **Kodak 2383**, B&W negatives to **Kodak 2302**;
 reversals use no print. Filenames and manifests identify every pairing.
 
-These packs are a **subset of FilmViz's processing capabilities**: fixed pointwise
+These packs are a **subset of Filmviz's processing capabilities**: fixed pointwise
 colour and tone transforms. The **OFX plug-in provides the full pipeline**, with
 adjustable controls, grain and spatial effects. Precompiled OFX bundles for
 **Windows and macOS are coming soon**.
@@ -85,10 +85,10 @@ input for this release. An ACES workflow must convert explicitly to the stated
 input and interpret the output; linear ACES is not interchangeable with LogC3.
 
 **Adobe:** Import the XMP ZIP using the profile/preset import command. Profiles
-use **FilmViz / Adobe RGB**, with a B&W subgroup. Adobe RGB describes the table,
+use **Filmviz / Adobe RGB**, with a B&W subgroup. Adobe RGB describes the table,
 not a requirement to convert each photo beforehand. These are creative looks,
 not RAW camera calibrations. Exposure applied in scene-linear space before the
-look follows native FilmViz exposure; Adobe's Exposure slider and RAW base
+look follows native Filmviz exposure; Adobe's Exposure slider and RAW base
 processing are separate and must not be assumed equivalent.
 
 **Capture One:** The pack includes ICC/style pairs sampled independently from
@@ -160,7 +160,7 @@ OFX exposes supported developments and controls dynamically.
 
 ### Project status
 
-FilmViz is a research, learning and educational project. It is not a
+Filmviz is a research, learning and educational project. It is not a
 production-certified film-stock emulation or colour-management product, and
 its output should be evaluated accordingly. Interfaces, profiles and results
 may change while the model is refined.
@@ -169,7 +169,7 @@ The project is updated from time to time as new measurements, validation work
 and implementation improvements are completed. There is no fixed release
 schedule.
 
-FilmViz grew from a few late-night experiments into a useful working tool.
+Filmviz grew from a few late-night experiments into a useful working tool.
 Codex has been used as an AI development collaborator for implementation,
 investigation and documentation. The model itself is based on established
 colour-science mathematics, published references and measured film data rather
@@ -217,7 +217,7 @@ a fixed Verita-only pipeline or the pairing used by every download.
 | Printer lights | R/G/B 25/25/25; master offset 0 |
 | Print viewing | D55, chromatically adapted to ACES D60 |
 | Native linear result | ACES2065-1 / AP0 |
-| FilmViz preview | Rec.709 / Gamma 2.4 with preview gamut handling; no ACES RRT/ODT |
+| Filmviz preview | Rec.709 / Gamma 2.4 with preview gamut handling; no ACES RRT/ODT |
 
 CLI output defaults to `ap0-linear`; Python's desktop app and OFX default to
 `rec709-gamma24`. Saved host settings and presets can override interface defaults.
@@ -239,20 +239,20 @@ The active regression suite lives under `tests/`. Concise examples under
 `examples/` demonstrate the production API and Status-M calibration without
 depending on obsolete profile JSON files.
 
-## Using FilmViz
+## Using Filmviz
 
 ### Resources
 
-FilmViz consumes versioned `.fvprofile` packages from `resources/profiles/native/`.
+Filmviz consumes versioned `.fvprofile` packages from `resources/profiles/native/`.
 The shipped catalogue provides 44 stocks and 57 declared variants; 44 stocks and
 54 variants currently render. Three auxiliary variants lack characteristic
 curves. Grain, MTF and exposure-reference qualifications remain stock-specific.
 A selectable profile is not a claim of photographic calibration.
 
 Source measurement documents, extraction datasets and research reviews are not
-part of this repository and are not needed to build, test or run FilmViz. The
+part of this repository and are not needed to build, test or run Filmviz. The
 package is the data boundary. Runtime preparation, density-coordinate
-calibration, effects and backend processing remain FilmViz responsibilities.
+calibration, effects and backend processing remain Filmviz responsibilities.
 
 To accept a new prebuilt bundle, build the reader first, then run:
 
@@ -310,7 +310,7 @@ A direct Rec.709/Gamma 2.4 preview LUT can be generated with:
 ./build.release/bin/filmviz --output rec709-gamma24 --outputcube verita2383_rec709.cube
 ```
 
-That preview converts to Rec.709/Gamma 2.4 with FilmViz preview gamut handling.
+That preview converts to Rec.709/Gamma 2.4 with Filmviz preview gamut handling.
 It does not apply the ACES RRT or an ACES Output Transform. The authoritative spectral
 result is `ap0-linear`.
 
@@ -326,7 +326,7 @@ Rec.709 / Gamma 2.4 preview remains a direct conversion without an ACES RRT/ODT.
 
 **Input transform examples**
 
-Choose the gamut **and** transfer function that describe the pixels FilmViz
+Choose the gamut **and** transfer function that describe the pixels Filmviz
 actually receives. Each selected OCIO processor converts them to scene-linear
 AP0/D60 before exposure and spectral film processing. These are representative
 configured inputs; `filmviz --profiles` lists the complete installed catalogue.
@@ -355,7 +355,7 @@ colour-space/transfer-function selections.
 
 An input transform interprets the existing pixels; it does not identify a camera
 from its filename, decode a RAW sensor file, or undo a baked photographic grade.
-In a colour-managed host, select the encoding delivered to the FilmViz node,
+In a colour-managed host, select the encoding delivered to the Filmviz node,
 which may differ from the original camera recording. Avoid a second log decode.
 
 **Output transform choices**
@@ -363,12 +363,12 @@ which may differ from the original camera recording. Avoid a second log decode.
 | Result / selection | Coordinates | Intended use |
 | --- | --- | --- |
 | Native API result; CLI default `ap0-linear` | Linear AP0 / D60 | Further scene-linear processing or a separately chosen viewing transform |
-| `rec709-gamma24` — FilmViz preview; desktop app / OFX default | Rec.709 / Gamma 2.4 with FilmViz preview gamut handling | Direct SDR preview without an ACES RRT/ODT |
-| Other configured OCIO output, e.g. `ACEScct` or `sRGB Encoded Rec.709 (sRGB)` | Selected OCIO colour space | Explicit output conversion; not automatically the same result as the FilmViz preview |
+| `rec709-gamma24` — Filmviz preview; desktop app / OFX default | Rec.709 / Gamma 2.4 with Filmviz preview gamut handling | Direct SDR preview without an ACES RRT/ODT |
+| Other configured OCIO output, e.g. `ACEScct` or `sRGB Encoded Rec.709 (sRGB)` | Selected OCIO colour space | Explicit output conversion; not automatically the same result as the Filmviz preview |
 
 The bundled config contains display-related spaces as well as scene-linear and
 log encodings. A configured colour-space selection is not the same operation as
-choosing an OCIO display/view. FilmViz does not implicitly select an ACES viewing
+choosing an OCIO display/view. Filmviz does not implicitly select an ACES viewing
 transform for its preview. Fixed download formats have their own input/output
 contracts in the [package table](#download-packages); an XMP RGBTable's encoding
 is a separate host-adapter boundary.
@@ -381,7 +381,8 @@ there is no sampled substitute for its input transform. See the
 [OFX performance notes](ofx/PERFORMANCE.md) for measurements and precision checks.
 The config follows the selected resource directory (`--resources` in the CLI).
 C++ callers may supply a resource directory to `InputTransform`; the default
-also searches beside the core library, the OFX bundle, and the source checkout.
+also searches beside the core library, the OFX bundle, and this repository's
+`resources/` directory.
 
 ### OpenFX plug-in
 
@@ -404,19 +405,19 @@ REM Explicit installation, when wanted:
 build_ofx.bat Release --deploy
 ```
 
-The bundle is produced at `build.release/ofx/FilmViz.ofx.bundle`. macOS packaging
+The bundle is produced at `build.release/ofx/Filmviz.ofx.bundle`. macOS packaging
 recursively embeds non-system dylibs, rewrites relative load paths and ad-hoc
 signs/verifies the result. Windows packaging places CMake-discovered runtime
 DLLs beside the plug-in binary and requires CMake 3.21+. `--ofx-install-dir`
 overrides the installation destination. Building never deploys implicitly.
 Developer-ID signing/notarization remains an explicit separate release workflow.
 
-The OpenFX plug-in exposes the direct spectral FilmViz pipeline in DaVinci
+The OpenFX plug-in exposes the direct spectral Filmviz pipeline in DaVinci
 Resolve. Creative controls remain interactive because measured profile data is
 cached on the GPU while per-frame parameters are evaluated directly; the colour
 transform is not approximated with a preview LUT.
 
-FilmViz follows the GPU API supplied by Resolve. Metal is preferred on macOS,
+Filmviz follows the GPU API supplied by Resolve. Metal is preferred on macOS,
 with OpenCL available where supported. OpenCL is currently the Windows backend;
 CUDA is not yet implemented. The plug-in does not silently fall back to CPU if
 the selected GPU API is unavailable.
@@ -600,7 +601,7 @@ measure CPU processing, not GPU viewport performance or photographic accuracy.
 
 ### Build
 
-FilmViz requires CMake 3.23+, a C++17 compiler, Imath, OpenImageIO and OpenColorIO 2.5+. The
+Filmviz requires CMake 3.23+, a C++17 compiler, Imath, OpenImageIO and OpenColorIO 2.5+. The
 optional Python application additionally uses pybind11 and PySide6.
 
 The native profile reader requires the header-only `nlohmann/json` dependency,
@@ -622,7 +623,7 @@ cmake -S . -B build \
 cmake --build build -j
 ```
 
-Set `CMAKE_PREFIX_PATH` to the directory where you installed FilmViz's
+Set `CMAKE_PREFIX_PATH` to the directory where you installed Filmviz's
 third-party dependencies. On macOS, select exactly one matching dependency tree
 per build directory: `arm64.debug` for Debug or `arm64.release` for Release.
 The Python application uses that configured prefix and sets
@@ -728,7 +729,7 @@ start comparisons at strength/scale 1 before applying extra boosts.
 
 `--exposure` is a camera exposure adjustment in stops. `--push-pull` changes
 negative contrast around calibrated middle gray. Push/pull is explicitly an
-approximation: FilmViz has no alternate-development Verita measurements.
+approximation: Filmviz has no alternate-development Verita measurements.
 
 `--negative-flash` and `--print-flash` add uniform record exposure before the
 respective characteristic curves. They are percentages of each stage's
@@ -789,7 +790,7 @@ See [AGENTS.md](AGENTS.md) for the skill index. The development skill includes
 
 ## Copyright, third-party software and trademarks
 
-FilmViz source code is Copyright © 2025–present Mikael Sundell and is provided
+Filmviz source code is Copyright © 2025–present Mikael Sundell and is provided
 under the [BSD 3-Clause License](LICENSE.txt). Third-party software and reference
 material retain their own copyright and licensing terms:
 
@@ -816,7 +817,7 @@ material retain their own copyright and licensing terms:
 
 Manufacturer publications, diagrams and reference imagery retain any applicable
 copyrights with their respective rights holders, including Eastman Kodak Company,
-the ARRI Group and FUJIFILM. FilmViz's source-code licence does not relicense
+the ARRI Group and FUJIFILM. Filmviz's source-code licence does not relicense
 third-party material or grant permission to redistribute it. Runtime package
 validation and generated-file checks do not establish redistribution rights.
 
@@ -826,10 +827,10 @@ and technologies. FUJIFILM and Fuji stock names identify their respective
 manufacturer's products. Adobe, Lightroom and Camera Raw identify Adobe products;
 DaVinci Resolve identifies a Blackmagic Design product. These and all other
 product names and trademarks remain the property of their respective owners.
-Names are used for descriptive identification; FilmViz results are not official
+Names are used for descriptive identification; Filmviz results are not official
 manufacturer profiles or certified reproductions of a film stock.
 
-FilmViz is an independent research project. It is not affiliated with,
+Filmviz is an independent research project. It is not affiliated with,
 sponsored by, approved by or endorsed by Kodak, ARRI, FUJIFILM, Adobe,
 Blackmagic Design, OpenFX, the Academy Software Foundation or the authors of
 `rgb2spec`. Attribution and this notice do not grant copyright or trademark

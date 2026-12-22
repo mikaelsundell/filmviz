@@ -16,7 +16,7 @@
 /**
  * @class StatusMDensitometer
  * @brief ISO Status-M transmission densitometry used by Kodak colour-negative
- * sensitometric data. FilmViz uses this class only as a measurement system:
+ * sensitometric data. Filmviz uses this class only as a measurement system:
  * it converts a spectral optical-density curve back into the R/G/B density
  * coordinates used by the published characteristic curves.
  */

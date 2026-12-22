@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FilmViz developer builds, CTest runs and machine-matched CPU benchmarks.
+"""Filmviz developer builds, CTest runs and machine-matched CPU benchmarks.
 
 Shell and batch entry points delegate here; all child commands use argument
 vectors. No deployment, installation or baseline update is implicit.
@@ -480,7 +480,7 @@ def main(argv=None):
                 target = 'filmviz_benchmark' if args.mode == 'benchmark' else 'filmviz_ofx_bundle' if args.mode == 'ofx' else None
                 result['steps'] = build(args, configuration, directory, prefix, cmake, folder, target)
             if args.mode == 'ofx' and not args.configure_only:
-                bundle = directory / 'ofx/FilmViz.ofx.bundle'
+                bundle = directory / 'ofx/Filmviz.ofx.bundle'
                 result['bundle'] = str(bundle)
                 if not args.dry_run and not bundle.is_dir():
                     raise ValueError('OFX bundle was not produced: ' + str(bundle))
@@ -508,7 +508,7 @@ def main(argv=None):
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
         if not args.dry_run:
             write_json(output / 'summary.json', {'passed': False, 'mode': args.mode, 'error': str(error), 'configurations': results})
-        print('FilmViz workflow failed:', error, file=sys.stderr)
+        print('Filmviz workflow failed:', error, file=sys.stderr)
         return 1
 
 

@@ -435,7 +435,7 @@ ImageProcessor::process(const std::string& input_filename, const std::string& ou
         std::atomic<int> exposure_next_row(0);
         std::atomic<int> exposure_completed_rows(0);
         std::mutex exposure_progress_mutex;
-        const int exposure_worker_count = FilmVizThreading::effective_thread_count(input_spec.height);
+        const int exposure_worker_count = FilmvizThreading::effective_thread_count(input_spec.height);
         std::vector<std::thread> exposure_workers;
 
         exposure_workers.reserve(static_cast<std::size_t>(exposure_worker_count));
@@ -642,7 +642,7 @@ ImageProcessor::process(const std::string& input_filename, const std::string& ou
     std::atomic<int> completed_rows(0);
     std::atomic<bool> processing_failed(false);
     std::mutex progress_mutex;
-    const int worker_count = FilmVizThreading::effective_thread_count(input_spec.height);
+    const int worker_count = FilmvizThreading::effective_thread_count(input_spec.height);
     std::vector<std::thread> workers;
 
     workers.reserve(static_cast<std::size_t>(worker_count));

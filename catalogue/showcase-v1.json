@@ -93,7 +93,7 @@
   },
   "include_inventory": true,
   "release_layout": true,
-  "profile_group": "FilmViz",
+  "profile_group": "Filmviz",
   "native_preview": true,
   "adobe_rgbtable": true
 }

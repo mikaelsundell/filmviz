@@ -1,8 +1,8 @@
-# FilmViz Python application
+# Filmviz Python application
 
 The Python application uses PySide6 for its interface and the `filmviz_python`
 pybind11 module for direct access to the same C++ spectral pipeline as the
-`filmviz` command-line tool. Both LUT sampling and image rows use FilmViz's
+`filmviz` command-line tool. Both LUT sampling and image rows use Filmviz's
 process-wide worker-thread setting.
 
 Build the project normally with `FILMVIZ_BUILD_PYTHON_APP=ON` (the default).
@@ -22,7 +22,7 @@ cmake -S . -B build \
 cmake --build build --config Release -j
 ```
 
-Set `CMAKE_PREFIX_PATH` to the directory where you installed FilmViz's
+Set `CMAKE_PREFIX_PATH` to the directory where you installed Filmviz's
 third-party dependencies. Use exactly one dependency prefix per build
 directory. Reconfigure or use a separate build directory when switching
 between debug and release dependencies.
@@ -172,7 +172,7 @@ The first version is preview-only: Convert Image and `.cube` export do not
 include Optical Effects.
 
 The **Preset** row saves named looks in local application settings (QSettings,
-organization/application `FilmViz`). Save creates a preset or confirms replacing
+organization/application `Filmviz`). Save creates a preset or confirms replacing
 an existing name; Load restores it; Delete confirms removal. Names are sorted
 alphabetically and presets persist across app restarts.
 

@@ -16,7 +16,7 @@
 /**
  * @brief 16-byte-aligned parameter block whose layout must match the direct GPU kernels.
  */
-struct alignas(16) FilmVizDirectParams {
+struct alignas(16) FilmvizDirectParams {
     std::uint32_t spectral_count = 0;
     std::uint32_t rgb2spec_resolution = 0;
     std::uint32_t rgb2spec_forward_count = 0;
@@ -114,12 +114,12 @@ struct alignas(16) FilmVizDirectParams {
     std::uint32_t curve_print_12[4] = {};
 };
 
-static_assert(sizeof(FilmVizDirectParams) == 496, "FilmVizDirectParams must match the GPU constant-buffer layout");
+static_assert(sizeof(FilmvizDirectParams) == 496, "FilmvizDirectParams must match the GPU constant-buffer layout");
 
 /**
  * @brief 16-byte-aligned spatial-effect parameters shared with GPU kernels.
  */
-struct alignas(16) FilmVizDirectSpatialParams {
+struct alignas(16) FilmvizDirectSpatialParams {
     std::uint32_t width = 0;
     std::uint32_t height = 0;
     std::uint32_t radius = 0;
@@ -134,8 +134,8 @@ struct alignas(16) FilmVizDirectSpatialParams {
     float scatter[4] = { 0.22f, 0.06f, 0.015f, 0.0f };
 };
 
-static_assert(sizeof(FilmVizDirectSpatialParams) == 64,
-              "FilmVizDirectSpatialParams must match the GPU constant-buffer layout");
+static_assert(sizeof(FilmvizDirectSpatialParams) == 64,
+              "FilmvizDirectSpatialParams must match the GPU constant-buffer layout");
 
 /**
  * @brief Converts halation radius to the box-filter radius used by the scattering approximation.

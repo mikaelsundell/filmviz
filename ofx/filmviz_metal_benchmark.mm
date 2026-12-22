@@ -130,13 +130,13 @@ main(int argc, char** argv)
         }
         id<MTLBuffer> src = [device newBufferWithBytes:pixels.data() length:bytes options:MTLResourceStorageModeShared];
         id<MTLBuffer> dst = [device newBufferWithLength:bytes options:MTLResourceStorageModeShared];
-        FilmVizOfxMetalFrame source, destination;
+        FilmvizOfxMetalFrame source, destination;
         source.x2 = destination.x2 = width;
         source.y2 = destination.y2 = height;
         source.row_bytes = destination.row_bytes = width * 4 * sizeof(float);
         source.buffer = (__bridge void*)src;
         destination.buffer = (__bridge void*)dst;
-        FilmVizOfxRenderSettings settings;
+        FilmvizOfxRenderSettings settings;
         settings.negative_profile = negative;
         settings.print_profile = printing;
         settings.exposure_stops = exposure;
@@ -145,7 +145,7 @@ main(int argc, char** argv)
         settings.grain_enabled = grain;
         settings.negative_grain = grain ? 1.0f : 0.0f;
         settings.print_grain = grain ? 1.0f : 0.0f;
-        FilmVizDirectMetalProcessor processor;
+        FilmvizDirectMetalProcessor processor;
         processor.set_diagnostic_stage(stage);
         std::string error;
         using Clock = std::chrono::steady_clock;

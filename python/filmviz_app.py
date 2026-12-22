@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""PySide6 desktop front end for the FilmViz Python bindings."""
+"""PySide6 desktop front end for the Filmviz Python bindings."""
 
 from __future__ import annotations
 
@@ -189,7 +189,7 @@ try:
     )
 except ImportError as error:
     raise SystemExit(
-        f"FilmViz Python application dependencies are unavailable: {error}\n"
+        f"Filmviz Python application dependencies are unavailable: {error}\n"
         "Build with FILMVIZ_BUILD_PYTHON_APP=ON and ensure PySide6 is available."
     ) from error
 
@@ -197,7 +197,7 @@ except ImportError as error:
 
 def _rec709_gamma_color_space(gamma: float):
     # Rec.709 and sRGB use the same RGB primaries / D65 white point.
-    # Use an explicit gamma transfer function here because the FilmViz
+    # Use an explicit gamma transfer function here because the Filmviz
     # display selector intentionally distinguishes Gamma 2.2 and 2.4.
     color_space = QColorSpace(
         QColorSpace.Primaries.SRgb,
@@ -222,9 +222,9 @@ APP_COLOR_SPACE = _display_color_space("rec709-gamma24")
 
 def _read_scope_rgb(filename: str):
     # Scope analysis must use the original output pixels, not the resized
-    # RGB888 preview. Prefer a native FilmViz float reader if the binding
+    # RGB888 preview. Prefer a native Filmviz float reader if the binding
     # exposes one; otherwise use the OpenImageIO Python bindings from the
-    # configured FilmViz dependency prefix.
+    # configured Filmviz dependency prefix.
     native_reader = getattr(filmviz, "read_image_scope", None)
     if native_reader is not None:
         image = native_reader(filename)
@@ -488,7 +488,7 @@ class PathRow(QWidget):
 
 
 class _DragSpinBoxMixin:
-    """Horizontal scrub interaction shared by all FilmViz spin boxes.
+    """Horizontal scrub interaction shared by all Filmviz spin boxes.
 
     Normal interaction is click/drag left-right to change the value.
     Double-click switches the embedded line edit into text-edit mode.
@@ -1382,7 +1382,7 @@ class ImagePreviewWidget(QWidget):
         self.picker_button.setEnabled(False)
         self.picker_button.setToolTip(
             "Pick a color from the converted image and inspect that source "
-            "pixel through the current FilmViz pipeline.")
+            "pixel through the current Filmviz pipeline.")
         self.picker_button.toggled.connect(self._picker_toggled)
         self.picker_button.raise_()
 
@@ -1395,7 +1395,7 @@ class ImagePreviewWidget(QWidget):
         self.copy_button.setFixedSize(36, 36)
         self.copy_button.setEnabled(False)
         self.copy_button.setToolTip(
-            "Copy an agent snapshot: converted image, FilmViz settings, "
+            "Copy an agent snapshot: converted image, Filmviz settings, "
             "probe data, and all scopes.")
         self.copy_button.clicked.connect(self._copy_agent_snapshot)
         self.copy_button.setContextMenuPolicy(
@@ -2765,7 +2765,7 @@ class WaveformWidget(QWidget):
                     1)
 
             # Preserve the sampled source pixels for the visible point-cloud
-            # renderer. NumPy is available in the normal FilmViz runtime, so
+            # renderer. NumPy is available in the normal Filmviz runtime, so
             # without this assignment the waveform grid was populated but the
             # visible cloud had no points and therefore rendered empty.
             x_normalized = (
@@ -3285,7 +3285,7 @@ class ScopePane(QWidget):
             host.set_reference_enabled(False)
 
     def set_probe(self, u: float, v: float, rgb):
-        # The picked value remains a FilmViz/result probe. The reference side
+        # The picked value remains a Filmviz/result probe. The reference side
         # is comparison-only and does not alter pipeline probing.
         self.vector_scope.set_probe(u, v, rgb)
         self.histogram.set_probe(u, v, rgb)
@@ -3325,7 +3325,7 @@ class FloatingScopeWindow(QWidget):
             | Qt.WindowType.WindowMinMaxButtonsHint
         )
         super().__init__(parent, flags)
-        self.setWindowTitle("FilmViz Scopes")
+        self.setWindowTitle("Filmviz Scopes")
         self.resize(920, 600)
         self.setMinimumSize(520, 360)
 
@@ -3386,11 +3386,11 @@ class FloatingScopeWindow(QWidget):
         event.accept()
 
 
-class FilmVizWindow(QMainWindow):
+class FilmvizWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self._memory_log = create_memory_log()
-        self.setWindowTitle("FilmViz — Experimental Spectral Film Processor")
+        self.setWindowTitle("Filmviz — Experimental Spectral Film Processor")
         self.resize(1500, 860)
         self.setMinimumSize(1180, 700)
         self._thread = None
@@ -3477,7 +3477,7 @@ class FilmVizWindow(QMainWindow):
         self.reference_wipe.setFixedWidth(360)
         self.reference_wipe.setEnabled(False)
         self.reference_wipe.setToolTip(
-            "Wipe between the reference image and the FilmViz result. "
+            "Wipe between the reference image and the Filmviz result. "
             "The same divider is used by all scopes.")
 
         self.clear_reference_button = QPushButton()
@@ -3493,7 +3493,7 @@ class FilmVizWindow(QMainWindow):
 
         display_label = QLabel("Display: Rec.709 Gamma 2.4")
         display_label.setToolTip(
-            "FilmViz preview and application surface are configured for "
+            "Filmviz preview and application surface are configured for "
             "Rec.709 Gamma 2.4.")
 
         # Equal outer columns keep the reference controls geometrically
@@ -5182,7 +5182,7 @@ class FilmVizWindow(QMainWindow):
             return str(widget)
 
         lines = [
-            "FilmViz agent snapshot",
+            "Filmviz agent snapshot",
             "",
             "[Files]",
             f"Input image: {self.input_image.value()}",
@@ -5418,7 +5418,7 @@ class FilmVizWindow(QMainWindow):
         painter.drawText(
             QRectF(text_left + 18, margin + 16, settings_width - 36, 30),
             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-            "FilmViz settings")
+            "Filmviz settings")
 
         body_font = QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont)
         body_font.setPixelSize(13)
@@ -5590,7 +5590,7 @@ class FilmVizWindow(QMainWindow):
         if info is None:
             return
         family, identifier, profile = info
-        filename, _ = QFileDialog.getSaveFileName(self, "Export native measured profile", profile["asset"], "FilmViz profile (*.fvprofile)")
+        filename, _ = QFileDialog.getSaveFileName(self, "Export native measured profile", profile["asset"], "Filmviz profile (*.fvprofile)")
         if filename:
             source = self._effective_resources_path() / "profiles" / "native" / profile["asset"]
             shutil.copy2(source, filename)
@@ -5812,7 +5812,7 @@ class FilmVizWindow(QMainWindow):
 
         threading.Thread(
             target=render_preview,
-            name="FilmVizMetalPreview",
+            name="FilmvizMetalPreview",
             daemon=True).start()
 
     @Slot(int, object)
@@ -5920,7 +5920,7 @@ class FilmVizWindow(QMainWindow):
     }
 
     def _read_presets(self):
-        raw = self._preset_settings.value("look_presets_v1", "{}")
+        raw =self._preset_settings.value("look_presets_v1", "{}")
         presets = json.loads(raw)
         if not isinstance(presets, dict):
             raise ValueError("Invalid preset storage")
@@ -6320,7 +6320,7 @@ class FilmVizWindow(QMainWindow):
         if self._pending_output_image is not None:
             self.open_output_button.setVisible(False)
             self.open_output_button.setEnabled(False)
-        QMessageBox.critical(self, "FilmViz failed", message)
+        QMessageBox.critical(self, "Filmviz failed", message)
 
     @Slot(str)
     def _cancelled(self, message):
@@ -6372,8 +6372,8 @@ def main() -> int:
     QSurfaceFormat.setDefaultFormat(surface_format)
 
     application = QApplication(sys.argv)
-    application.setApplicationName("FilmViz")
-    application.setApplicationDisplayName("FilmViz")
+    application.setApplicationName("Filmviz")
+    application.setApplicationDisplayName("Filmviz")
 
     # Keep the entire application visually compact. Apply the reduction once
     # at QApplication level so diagnostics, toolbars, tabs, controls, status
@@ -6383,10 +6383,10 @@ def main() -> int:
         max(7, application_font.pointSize() - 2))
     application.setFont(application_font)
 
-    window = FilmVizWindow()
+    window = FilmvizWindow()
 
     if os.environ.get("FILMVIZ_APP_SMOKE_TEST") == "1":
-        print("FilmViz Python application smoke test passed")
+        print("Filmviz Python application smoke test passed")
         return 0
 
     window.showMaximized()

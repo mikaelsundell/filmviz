@@ -12,7 +12,7 @@
 #include <chrono>
 #include <string>
 
-namespace FilmVizOfxLog {
+namespace FilmvizOfxLog {
 
 /**
  * @brief Reports whether OFX event logging is enabled.
@@ -82,4 +82,4 @@ private:
     bool finished_ = false;
 };
 
-}  // namespace FilmVizOfxLog
+}  // namespace FilmvizOfxLog

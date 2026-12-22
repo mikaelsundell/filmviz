@@ -1,8 +1,8 @@
-# FilmViz development guide
+# Filmviz development guide
 
 ## Build policy
 
-FilmViz uses C++17 because the production tool uses `std::filesystem`. Do not
+Filmviz uses C++17 because the production tool uses `std::filesystem`. Do not
 lower the project standard while `main.cpp`/`FilmPipeline` depend on it.
 
 The main build targets are:
@@ -39,7 +39,7 @@ programs and API examples stay under `tests/` and `examples/`. Third-party
 code remains under `mitsuba/` and `external/`.
 
 CMake generates matching source groups for Xcode and Visual Studio and groups
-targets into FilmViz, OpenFX, Python, Tests, Examples and Tools folders. The
+targets into Filmviz, OpenFX, Python, Tests, Examples and Tools folders. The
 `filmviz_sources` browsing target includes headers, scripts and inactive
 diagnostics without compiling them or registering additional tests.
 
@@ -50,7 +50,7 @@ production datasets are not part of this repository.
 Configure without resource files if necessary; compilation must not depend on
 the resource directory being present. Runtime spectral tests require the shipped
 resource set. Format tests use Python's standard library and synthetic fixtures.
-No external source checkout is required to configure, build or test FilmViz.
+No external source checkout is required to configure, build or test Filmviz.
 Native adapters always build
 and require `nlohmann/json.hpp`. See the
 [native adapter workflow](../../import-film-profiles/references/pipeline-adapters.md).
@@ -119,19 +119,24 @@ through the direct spectral path and compares them to trilinear LUT sampling.
 
 ## Resource data
 
-Do not silently rename or reinterpret CSV columns. The recent forensics
-explicitly established:
+Stock data arrives only through `.fvprofile` packages under
+`resources/profiles/native/`, created by the separate profile-producer
+repository. Do not edit packages, reinterpret their series roles or add stock
+CSV loaders here; a source correction is made by the producer and reinstalled
+with `tools/profile_import/install_profiles.py`.
 
-- Verita sensitivity: yellow-forming -> B, magenta-forming -> G,
-  cyan-forming -> R;
-- Verita characteristic curves: `curve_low` -> R, `curve_mid` -> G,
-  `curve_high` -> B;
-- Verita stop/logE digitization: `logE = -0.515 + 0.3 * stops`;
-- spectral D-min/midscale source is 10 nm data represented on a 5 nm working
-  grid by linear interpolation.
+Consumer-side conventions that must stay stable when packages are refreshed:
 
-If source data changes, extend the relevant focused diagnostic and CTest
-regression rather than assuming compatibility.
+- `CompactProfileAdapter` selects series by their declared kind, record,
+  variant and role; it does not remap records by file order;
+- camera-stop axes convert to log exposure from the package's own exposure
+  mapping when present, otherwise from the renderer-policy stop fields; the
+  negative's zero-stop anchor (Verita: `zero_stop_log_exposure` -0.515) is
+  renderer policy;
+- spectral preparation follows [prepared runtime tables](../../import-film-profiles/references/prepared-runtime.md).
+
+If a reinstalled package changes rendering, extend the relevant focused
+diagnostic and CTest regression rather than assuming compatibility.
 
 ## Source-editing policy
 

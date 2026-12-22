@@ -15,7 +15,7 @@ elif [ -x "$build_dir/ofx/Release/filmviz_ofx_pregenerate" ]; then
 elif [ -x "$build_dir/ofx/Debug/filmviz_ofx_pregenerate" ]; then
     tool="$build_dir/ofx/Debug/filmviz_ofx_pregenerate"
 else
-    echo "FilmViz OFX pregenerator is not built under: $build_dir/ofx"
+    echo "Filmviz OFX pregenerator is not built under: $build_dir/ofx"
     exit 1
 fi
 

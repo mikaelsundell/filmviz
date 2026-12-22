@@ -10,14 +10,14 @@
  */
 
 /**
- * @class FilmVizRenderContext
+ * @class FilmvizRenderContext
  * @brief Host observations for workflow diagnostics; never reduces render quality.
  *
  * A value of -1 means the optional property was not supplied. Sequential frame
  * order, a full-quality request or a reduced render scale alone cannot identify
  * a Resolve Deliver render. Non-interactive sequences may also be cache renders.
  */
-struct FilmVizRenderContext {
+struct FilmvizRenderContext {
     int draft = -1;
     int interactive = -1;
     int sequence_interactive = -1;

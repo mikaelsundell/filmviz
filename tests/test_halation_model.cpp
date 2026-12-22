@@ -130,14 +130,14 @@ main()
     passed &= test::check(processed[bright].red - source_exposure[bright].red < bright_red,
                           "source suppression keeps halation concentrated outside the highlight");
 
-    FilmVizThreading::set_thread_count(1);
+    FilmvizThreading::set_thread_count(1);
 
     std::vector<FilmExposure> single_thread = source_exposure;
 
     passed &= test::check(HalationModel::apply(single_thread, ap0, width, height, settings),
                           "single-thread halation completes");
 
-    FilmVizThreading::set_thread_count(4);
+    FilmvizThreading::set_thread_count(4);
 
     std::vector<FilmExposure> multi_thread = source_exposure;
 
@@ -153,7 +153,7 @@ main()
 
     passed &= test::check(deterministic, "threaded halation matches single-thread output exactly");
 
-    FilmVizThreading::set_thread_count(0);
+    FilmvizThreading::set_thread_count(0);
 
     HalationModel::Settings invalid = settings;
 

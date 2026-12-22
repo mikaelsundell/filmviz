@@ -1,10 +1,10 @@
-# Local FilmViz galleries
+# Local Filmviz galleries
 
 The repository stores the gallery generator and its inputs. HTML galleries,
 rendered images, resized input copies, logs and manifests are local output and
 are not committed.
 
-From the repository root, after building FilmViz:
+From the repository root, after building Filmviz:
 
 ```sh
 ./scripts/filmviz_gallery.sh

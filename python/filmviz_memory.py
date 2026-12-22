@@ -87,5 +87,5 @@ def create_memory_log():
         Path(tempfile.gettempdir()) / f"filmviz-python-memory-{os.getpid()}.jsonl"
         if value == "1" else Path(value))
     log = MemoryLog(path)
-    print(f"FilmViz Python memory log: {log.path}", file=sys.stderr)
+    print(f"Filmviz Python memory log: {log.path}", file=sys.stderr)
     return log

@@ -64,7 +64,7 @@ function(filmviz_configure_ide_targets)
         elseif(ide_target STREQUAL "rgb2spec_opt" OR ide_target STREQUAL "filmviz_benchmark" OR ide_target MATCHES "^filmviz_profile_(inspect|compare)$")
             set(ide_folder "Tools")
         else()
-            set(ide_folder "FilmViz")
+            set(ide_folder "Filmviz")
         endif()
         set_target_properties(${ide_target} PROPERTIES FOLDER "${ide_folder}")
 

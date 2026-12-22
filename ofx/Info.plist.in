@@ -5,13 +5,13 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>English</string>
     <key>CFBundleExecutable</key>
-    <string>FilmViz.ofx</string>
+    <string>Filmviz.ofx</string>
     <key>CFBundleIdentifier</key>
     <string>com.github.mikaelsundell.filmviz</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>FilmViz</string>
+    <string>Filmviz</string>
     <key>CFBundlePackageType</key>
     <string>BNDL</string>
     <key>CFBundleShortVersionString</key>

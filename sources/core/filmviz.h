@@ -6,7 +6,7 @@
 
 /**
  * @file filmviz.h
- * @brief Collects the public FilmViz pipeline and image-processing interfaces.
+ * @brief Collects the public Filmviz pipeline and image-processing interfaces.
  */
 
 // Convenience production API entry point. Individual headers remain available

@@ -23,7 +23,7 @@ FILMVIZ_NOTARY_PROFILE):
   --notary-profile NAME  notarytool keychain profile name
 
 Options:
-  --prefix PATH          FilmViz dependency install prefix (CMAKE_PREFIX_PATH)
+  --prefix PATH          Filmviz dependency install prefix (CMAKE_PREFIX_PATH)
   --build-dir PATH       CMake build directory (default: build.ofx-release)
   --output-dir PATH      Archive directory (default: dist)
   --jobs N               Parallel build jobs (default: 4)
@@ -74,7 +74,7 @@ if [[ -n $prefix_path ]]; then
     set -- "$@" --thirdparty-dir "$prefix_path"
 fi
 "$repo_dir/build_ofx.sh" "$@"
-source_bundle="$build_dir/ofx/FilmViz.ofx.bundle"
+source_bundle="$build_dir/ofx/Filmviz.ofx.bundle"
 [[ -d $source_bundle ]] || fail "OFX bundle missing: $source_bundle"
 
 mkdir -p "$output_dir"
@@ -84,9 +84,9 @@ submission_zip="$stage_dir/submission.zip"
 cleanup() { rm -rf "$stage_dir"; }
 trap cleanup EXIT
 
-ditto "$source_bundle" "$stage_dir/FilmViz.ofx.bundle"
-bundle="$stage_dir/FilmViz.ofx.bundle"
-binary="$bundle/Contents/MacOS/FilmViz.ofx"
+ditto "$source_bundle" "$stage_dir/Filmviz.ofx.bundle"
+bundle="$stage_dir/Filmviz.ofx.bundle"
+binary="$bundle/Contents/MacOS/Filmviz.ofx"
 [[ -f $binary ]] || fail "OFX binary missing: $binary"
 xattr -cr "$bundle"
 
@@ -106,12 +106,12 @@ signed_team=$(codesign -dv --verbose=4 "$bundle" 2>&1 | sed -n 's/^TeamIdentifie
 version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$bundle/Contents/Info.plist")
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "unexpected bundle version: $version"
 arch=$(lipo -archs "$binary" | tr ' ' '-')
-artifact="$output_dir/FilmViz-OFX-${version}-macos-${arch}.zip"
+artifact="$output_dir/Filmviz-OFX-${version}-macos-${arch}.zip"
 [[ ! -e $artifact ]] || fail "release archive already exists: $artifact"
-notary_json="$output_dir/FilmViz-OFX-${version}-macos-${arch}-notary.json"
-notary_log="$output_dir/FilmViz-OFX-${version}-macos-${arch}-notary-log.json"
+notary_json="$output_dir/Filmviz-OFX-${version}-macos-${arch}-notary.json"
+notary_log="$output_dir/Filmviz-OFX-${version}-macos-${arch}-notary-log.json"
 
-(cd "$stage_dir" && ditto -c -k --keepParent FilmViz.ofx.bundle "$submission_zip")
+(cd "$stage_dir" && ditto -c -k --keepParent Filmviz.ofx.bundle "$submission_zip")
 xcrun notarytool submit "$submission_zip" --keychain-profile "$notary_profile" \
     --wait --output-format json > "$notary_json"
 notary_status=$(/usr/bin/python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("status", ""))' "$notary_json")
@@ -127,7 +127,7 @@ fi
 xcrun stapler staple "$bundle"
 xcrun stapler validate "$bundle"
 codesign --verify --deep --strict --verbose=2 "$bundle"
-(cd "$stage_dir" && ditto -c -k --keepParent FilmViz.ofx.bundle "$artifact")
+(cd "$stage_dir" && ditto -c -k --keepParent Filmviz.ofx.bundle "$artifact")
 unzip -tq "$artifact" >/dev/null
 shasum -a 256 "$artifact" > "$artifact.sha256"
 

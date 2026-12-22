@@ -18,7 +18,7 @@
 #    include <unistd.h>
 #endif
 
-namespace FilmVizOfxLog {
+namespace FilmvizOfxLog {
 namespace {
 
     std::mutex gMutex;
@@ -45,11 +45,11 @@ namespace {
 
 #if defined(__APPLE__)
         if (const char* home = std::getenv("HOME")) {
-            return std::filesystem::path(home) / "Library" / "Logs" / "FilmViz" / "filmviz_ofx.log";
+            return std::filesystem::path(home) / "Library" / "Logs" / "Filmviz" / "filmviz_ofx.log";
         }
 #elif defined(_WIN32)
         if (const char* local = std::getenv("LOCALAPPDATA")) {
-            return std::filesystem::path(local) / "FilmViz" / "Logs" / "filmviz_ofx.log";
+            return std::filesystem::path(local) / "Filmviz" / "Logs" / "filmviz_ofx.log";
         }
 #else
         if (const char* home = std::getenv("HOME")) {
@@ -234,4 +234,4 @@ Scope::finish(const std::string& details)
     write(event_.c_str(), stream.str());
 }
 
-}  // namespace FilmVizOfxLog
+}  // namespace FilmvizOfxLog

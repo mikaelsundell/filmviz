@@ -120,7 +120,7 @@ main()
 
     FilmPipeline pipeline;
 
-    passed &= test::check(pipeline.initialize(settings), "FilmViz production pipeline initializes");
+    passed &= test::check(pipeline.initialize(settings), "Filmviz production pipeline initializes");
 
     if (!passed) {
         return test::finish(false, "ACES APD Verita model");

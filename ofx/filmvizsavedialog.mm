@@ -14,8 +14,8 @@ filmviz_save_lut_dialog(std::string& error)
     __block NSString* selected = nil;
     void (^showPanel)(void) = ^{
         NSSavePanel* panel = [NSSavePanel savePanel];
-        panel.title = @"Export FilmViz LUT";
-        panel.nameFieldStringValue = @"FilmViz.cube";
+        panel.title = @"Export Filmviz LUT";
+        panel.nameFieldStringValue = @"Filmviz.cube";
         panel.allowedContentTypes = @[ [UTType typeWithFilenameExtension:@"cube" conformingToType:UTTypeData] ];
         panel.canCreateDirectories = YES;
         if ([panel runModal] == NSModalResponseOK)

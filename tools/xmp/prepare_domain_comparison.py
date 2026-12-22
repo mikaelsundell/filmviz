@@ -75,7 +75,7 @@ def main():
             fingerprint = sha(cube_bytes(table, look['name']))
             floating = path.with_suffix('.float.cube')
             floating.write_bytes(cube_bytes(table, look['name']))
-            report = export(table, path, look['name'], group='FilmViz Validation / ' + encoding,
+            report = export(table, path, look['name'], group='Filmviz Validation / ' + encoding,
                             description='Diagnostic native-preview look. Table domain: ' + space,
                             encoding=encoding, profile_uuid=uuid.uuid5(uuid.NAMESPACE_URL,
                             'https://github.com/mikaelsundell/filmviz/validation/domains/' +
@@ -111,7 +111,7 @@ def main():
             xmp=out/'files'/xmp_key/(look['id']+'-prophoto-63.xmp')
             xmp_float=xmp.with_suffix('.float.cube')
             xmp_float.write_bytes(cube_bytes(table,look['name']))
-            report=export(table,xmp,look['name']+' / 63 diagnostic',group='FilmViz Validation / ProPhoto 63',
+            report=export(table,xmp,look['name']+' / 63 diagnostic',group='Filmviz Validation / ProPhoto 63',
                 description='Experimental extended RGBTable; only current Camera Raw interoperability is verified.',
                 encoding='prophoto',experimental_size=63)
             manifest['packs'][xmp_key]['files'].append(dict(file=xmp.name,look=look,sha256=sha(xmp.read_bytes()),

@@ -22,7 +22,7 @@ ColorProfileCatalog::profiles(bool output, const std::string& resources)
     } labels[] = {
         { "ACES2065-1", "ACES AP0", "Linear" },
         { "ap0-linear", "ACES AP0", "Linear" },
-        { "rec709-gamma24", "Rec.709 (FilmViz preview)", "Gamma 2.4" },
+        { "rec709-gamma24", "Rec.709 (Filmviz preview)", "Gamma 2.4" },
         { "ACEScg", "ACES AP1", "Linear" },
         { "ACEScc", "ACES AP1", "ACEScc" },
         { "ACEScct", "ACES AP1", "ACEScct" },

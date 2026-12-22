@@ -1105,7 +1105,7 @@ void
 log_metal_memory(const char* event, id<MTLDevice> device, std::size_t temporary_bytes = 0,
                  std::size_t reusable_bytes = 0)
 {
-    if (!FilmVizOfxLog::memory_enabled())
+    if (!FilmvizOfxLog::memory_enabled())
         return;
 
     std::ostringstream details;
@@ -1115,12 +1115,12 @@ log_metal_memory(const char* event, id<MTLDevice> device, std::size_t temporary_
     // currentAllocatedSize includes other users of this host-owned device;
     // plugin_temporary_bytes counts working-buffer capacity used by this pass,
     // including allocations retained for reuse by later renders.
-    FilmVizOfxLog::memory(event, details.str());
+    FilmvizOfxLog::memory(event, details.str());
 }
 
 }  // namespace
 
-struct FilmVizDirectMetalProcessor::Impl {
+struct FilmvizDirectMetalProcessor::Impl {
     unsigned diagnostic_stage = 0;
     const NegativeProfileCatalog::Profile* negative_profile = nullptr;
     const PrintProfileCatalog::Profile* print_profile = nullptr;
@@ -1174,25 +1174,25 @@ struct FilmVizDirectMetalProcessor::Impl {
     std::shared_ptr<DirectResources> shared_resources;
 };
 
-FilmVizDirectMetalProcessor::FilmVizDirectMetalProcessor()
+FilmvizDirectMetalProcessor::FilmvizDirectMetalProcessor()
     : impl_(std::make_unique<Impl>())
 {}
 
-FilmVizDirectMetalProcessor::~FilmVizDirectMetalProcessor() = default;
+FilmvizDirectMetalProcessor::~FilmvizDirectMetalProcessor() = default;
 bool
-FilmVizDirectMetalProcessor::uses_gpu_input() const
+FilmvizDirectMetalProcessor::uses_gpu_input() const
 {
     return impl_->last_input_gpu;
 }
 
 void
-FilmVizDirectMetalProcessor::set_diagnostic_stage(unsigned stage)
+FilmvizDirectMetalProcessor::set_diagnostic_stage(unsigned stage)
 {
     impl_->diagnostic_stage = stage <= 6 ? stage : 0;
 }
 
 std::size_t
-FilmVizDirectMetalProcessor::device_allocated_bytes(void* command_queue)
+FilmvizDirectMetalProcessor::device_allocated_bytes(void* command_queue)
 {
     if (!command_queue)
         return 0;
@@ -1203,7 +1203,7 @@ FilmVizDirectMetalProcessor::device_allocated_bytes(void* command_queue)
 }
 
 void
-FilmVizDirectMetalProcessor::invalidate_profiles()
+FilmvizDirectMetalProcessor::invalidate_profiles()
 {
     impl_->negative_exposure = nil;
     impl_->negative_density = nil;
@@ -1224,7 +1224,7 @@ FilmVizDirectMetalProcessor::invalidate_profiles()
 }
 
 bool
-FilmVizDirectMetalProcessor::configure(const FilmVizOfxRenderSettings& settings, const std::string& resources_directory,
+FilmvizDirectMetalProcessor::configure(const FilmvizOfxRenderSettings& settings, const std::string& resources_directory,
                                        void* command_queue, std::string& error)
 {
     // Host worker threads may retain their autorelease pool across many renders.
@@ -1289,7 +1289,7 @@ FilmVizDirectMetalProcessor::configure(const FilmVizOfxRenderSettings& settings,
                 impl_->ocio_shader.clear();
                 // Compile OCIO's analytical transform, never a sampled substitute.
                 namespace OCIO = OCIO_NAMESPACE;
-                const auto& catalog = FilmVizOCIO::catalog(resources_directory);
+                const auto& catalog = FilmvizOCIO::catalog(resources_directory);
                 auto shader = OCIO::GpuShaderDesc::CreateShaderDesc();
                 shader->setLanguage(OCIO::GPU_LANGUAGE_MSL_2_0);
                 shader->setFunctionName("filmviz_ocio_input");
@@ -1364,7 +1364,7 @@ FilmVizDirectMetalProcessor::configure(const FilmVizOfxRenderSettings& settings,
             impl_->variant_key.clear();
             if (!impl_->library) {
                 error = library_error ? [[library_error localizedDescription] UTF8String]
-                                      : "could not compile direct FilmViz Metal library";
+                                      : "could not compile direct Filmviz Metal library";
                 return false;
             }
             NSError* pipeline_error = nil;
@@ -1383,7 +1383,7 @@ FilmVizDirectMetalProcessor::configure(const FilmVizOfxRenderSettings& settings,
             if (!impl_->prepare_exposure || !impl_->prepare_halation || !impl_->box_blur || !impl_->combine_halation
                 || !impl_->mtf) {
                 error = pipeline_error ? [[pipeline_error localizedDescription] UTF8String]
-                                       : "could not create FilmViz Metal pipelines";
+                                       : "could not create Filmviz Metal pipelines";
                 return false;
             }
         }
@@ -1417,7 +1417,7 @@ FilmVizDirectMetalProcessor::configure(const FilmVizOfxRenderSettings& settings,
                                                                                                         error:&failure]
                                                                 : nil;
                 if (!pipeline) {
-                    error = failure ? failure.localizedDescription.UTF8String : "could not specialize FilmViz kernel";
+                    error = failure ? failure.localizedDescription.UTF8String : "could not specialize Filmviz kernel";
                     return nil;
                 }
                 impl_->variants.emplace(key, pipeline);
@@ -1486,7 +1486,7 @@ FilmVizDirectMetalProcessor::configure(const FilmVizOfxRenderSettings& settings,
         baseline.middle_gray = 0.18f;
         baseline.printer_temperature_kelvin = 3200.0f;
         if (!pipeline.initialize(baseline) || !pipeline.direct_data(impl_->data)) {
-            error = pipeline.error().empty() ? "could not export FilmViz direct profile data" : pipeline.error();
+            error = pipeline.error().empty() ? "could not export Filmviz direct profile data" : pipeline.error();
             return false;
         }
         impl_->negative_exposure = make_buffer(device, impl_->data.negative_exposure_samples);
@@ -1511,7 +1511,7 @@ FilmVizDirectMetalProcessor::configure(const FilmVizOfxRenderSettings& settings,
         if (!impl_->negative_exposure || !impl_->negative_density || !impl_->status_m || !impl_->print_exposure
             || !impl_->print_density || !impl_->viewer || !impl_->curves || !impl_->rgb_scale || !impl_->rgb_data
             || !impl_->rgb_forward || !impl_->negative_granularity || !impl_->print_granularity) {
-            error = "could not upload FilmViz direct Metal resources";
+            error = "could not upload Filmviz direct Metal resources";
             return false;
         }
         auto shared = std::make_shared<DirectResources>();
@@ -1540,8 +1540,8 @@ FilmVizDirectMetalProcessor::configure(const FilmVizOfxRenderSettings& settings,
 }
 
 bool
-FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& settings, void* command_queue,
-                                    const FilmVizOfxMetalFrame& source, const FilmVizOfxMetalFrame& destination,
+FilmvizDirectMetalProcessor::render(const FilmvizOfxRenderSettings& settings, void* command_queue,
+                                    const FilmvizOfxMetalFrame& source, const FilmvizOfxMetalFrame& destination,
                                     int render_x1, int render_y1, int render_x2, int render_y2, double time,
                                     std::string& error)
 {
@@ -1549,7 +1549,7 @@ FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& settings, vo
     @autoreleasepool {
         error.clear();
         if (!command_queue || !source.buffer || !destination.buffer || !impl_->pipeline || !impl_->rgb_data) {
-            error = "FilmViz direct Metal processor is not configured";
+            error = "Filmviz direct Metal processor is not configured";
             return false;
         }
         render_x1 = std::max(render_x1, destination.x1);
@@ -1570,7 +1570,7 @@ FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& settings, vo
             || source_width_value > int_max || source_height_value <= 0 || source_height_value > uint32_max
             || render_width_value <= 0 || render_width_value > int_max || render_height_value <= 0
             || render_height_value > uint32_max) {
-            error = "FilmViz Metal frame dimensions exceed the GPU parameter layout";
+            error = "Filmviz Metal frame dimensions exceed the GPU parameter layout";
             return false;
         }
         const std::uint32_t source_width = static_cast<std::uint32_t>(source_width_value);
@@ -1579,10 +1579,10 @@ FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& settings, vo
         const std::uint32_t render_height = static_cast<std::uint32_t>(render_height_value);
         const std::size_t granularity_count = impl_->data.negative_granularity_samples.size() / 4u;
         if (granularity_count > uint32_max) {
-            error = "FilmViz granularity table exceeds the GPU parameter layout";
+            error = "Filmviz granularity table exceeds the GPU parameter layout";
             return false;
         }
-        FilmVizDirectParams p;
+        FilmvizDirectParams p;
         p.reserved_header[1] = impl_->negative_profile->monochrome ? (impl_->negative_profile->reversal ? 2u : 1u) : 0u;
         p.reserved_header[2] = settings.print_profile != "none" && impl_->print_profile->monochrome ? 1u : 0u;
         if (p.reserved_header[1] == 0u && settings.print_profile == "none")
@@ -1691,7 +1691,7 @@ FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& settings, vo
         const bool use_grain = settings.grain_enabled
                                && (settings.negative_grain > 0.0f || settings.print_grain > 0.0f);
         if (use_mtf && !impl_->spatial_response_valid) {
-            error = "FilmViz measured MTF response is unavailable";
+            error = "Filmviz measured MTF response is unavailable";
             return false;
         }
         id<MTLCommandQueue> queue = (__bridge id<MTLCommandQueue>)command_queue;
@@ -1708,7 +1708,7 @@ FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& settings, vo
             lock.unlock();
             impl_->last_render_completion.reset();
             if (failed) {
-                error = "previous FilmViz Metal render failed";
+                error = "previous Filmviz Metal render failed";
                 return false;
             }
         }
@@ -1763,7 +1763,7 @@ FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& settings, vo
         };
         id<MTLBuffer> prepared = converted;
         id<MTLBuffer> highlight = nil, near_a = nil, near_b = nil, far_a = nil, far_b = nil;
-        FilmVizDirectSpatialParams spatial;
+        FilmvizDirectSpatialParams spatial;
         if (!use_halation && impl_->diagnostic_stage == 0) {
             const NSUInteger bytes = static_cast<NSUInteger>(source_width) * source_height * sizeof(float) * 4u;
             prepared = scratch(impl_->halation_prepared, bytes, temporary_options);
@@ -1798,7 +1798,7 @@ FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& settings, vo
             far_a = scratch(impl_->halation_far_a, bytes, temporary_options);
             far_b = scratch(impl_->halation_far_b, bytes, temporary_options);
             if (!prepared || !highlight || !near_a || !near_b || !far_a || !far_b) {
-                error = "could not allocate FilmViz Metal halation buffers";
+                error = "could not allocate Filmviz Metal halation buffers";
                 return false;
             }
             spatial.width = source_width;
@@ -1817,7 +1817,7 @@ FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& settings, vo
                                [e setBytes:&p length:sizeof(p) atIndex:7];
                                [e setBytes:&spatial length:sizeof(spatial) atIndex:8];
                            })) {
-                error = "could not encode FilmViz Metal halation preparation";
+                error = "could not encode Filmviz Metal halation preparation";
                 return false;
             }
             auto blur_three = [&](id<MTLBuffer> initial, id<MTLBuffer> a, id<MTLBuffer> b, int radius) {
@@ -1850,7 +1850,7 @@ FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& settings, vo
             };
             if (!blur_three(highlight, near_a, near_b, filmviz_halation_box_radius(settings.halation_radius))
                 || !blur_three(highlight, far_a, far_b, filmviz_halation_box_radius(settings.halation_radius * 2.2f))) {
-                error = "could not encode FilmViz Metal halation blur";
+                error = "could not encode Filmviz Metal halation blur";
                 return false;
             }
             if (!encode_2d(command, impl_->combine_halation, source_width, source_height,
@@ -1861,7 +1861,7 @@ FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& settings, vo
                                [e setBuffer:far_a offset:0 atIndex:3];
                                [e setBytes:&spatial length:sizeof(spatial) atIndex:4];
                            })) {
-                error = "could not encode FilmViz Metal halation combine";
+                error = "could not encode Filmviz Metal halation combine";
                 return false;
             }
             p.reserved_header[0] = 1u;
@@ -1874,22 +1874,22 @@ FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& settings, vo
         id<MTLBuffer> negative_residual = scratch(impl_->negative_residual, residual_bytes, temporary_options);
         id<MTLBuffer> print_residual = scratch(impl_->print_residual, residual_bytes, temporary_options);
         if (!negative_residual || !print_residual) {
-            error = "could not allocate FilmViz grain residual buffers";
+            error = "could not allocate Filmviz grain residual buffers";
             return false;
         }
-        FilmVizDirectParams direct_p = p;
+        FilmvizDirectParams direct_p = p;
         id<MTLBuffer> direct_destination = (__bridge id<MTLBuffer>)destination.buffer;
         if (use_mtf || use_grain) {
             const NSUInteger bytes = static_cast<NSUInteger>(render_width) * render_height * sizeof(float) * 4u;
             const std::uint64_t dense_row_bytes = static_cast<std::uint64_t>(render_width) * sizeof(float) * 4u;
             if (dense_row_bytes > uint32_max) {
-                error = "FilmViz Metal render row exceeds the GPU parameter layout";
+                error = "Filmviz Metal render row exceeds the GPU parameter layout";
                 return false;
             }
             dense_a = scratch(impl_->dense_a, bytes, temporary_options);
             dense_b = scratch(impl_->dense_b, bytes, temporary_options);
             if (!dense_a || !dense_b) {
-                error = "could not allocate FilmViz Metal MTF buffers";
+                error = "could not allocate Filmviz Metal MTF buffers";
                 return false;
             }
             direct_destination = dense_a;
@@ -1920,7 +1920,7 @@ FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& settings, vo
                            [e setBuffer:negative_residual offset:0 atIndex:16];
                            [e setBuffer:print_residual offset:0 atIndex:17];
                        })) {
-            error = "could not encode FilmViz direct Metal render";
+            error = "could not encode Filmviz direct Metal render";
             return false;
         }
         const auto filter = [&](id<MTLBuffer> input, float negative_amount, float print_amount, bool gamma24,
@@ -1980,12 +1980,12 @@ FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& settings, vo
         if (use_mtf
             && !filter(dense_a, settings.negative_mtf_amount, print_mtf_amount, settings.output_profile == 1, use_grain,
                        impl_->mtf_weights)) {
-            error = "could not encode FilmViz image MTF";
+            error = "could not encode Filmviz image MTF";
             return false;
         }
         if (use_grain && print_mtf_amount > 0.0f
             && !filter(negative_residual, 0.0f, print_mtf_amount, false, true, impl_->grain_weights)) {
-            error = "could not encode FilmViz negative grain MTF";
+            error = "could not encode Filmviz negative grain MTF";
             return false;
         }
         if (use_mtf || use_grain) {
@@ -1996,7 +1996,7 @@ FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& settings, vo
                     [e setBuffer:negative_residual offset:0 atIndex:3];
                     [e setBuffer:print_residual offset:0 atIndex:4];
                 })) {
-                error = "could not encode FilmViz grain composite";
+                error = "could not encode Filmviz grain composite";
                 return false;
             }
         }
@@ -2063,7 +2063,7 @@ FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& settings, vo
         }];
         [final_command commit];
         impl_->last_render_completion = completion;
-        if (FilmVizOfxLog::memory_enabled()) {
+        if (FilmvizOfxLog::memory_enabled()) {
             const std::size_t temporary_bytes = (use_halation ? prepared.length + highlight.length + near_a.length
                                                                     + near_b.length + far_a.length + far_b.length
                                                               : 0)
@@ -2076,17 +2076,17 @@ FilmVizDirectMetalProcessor::render(const FilmVizOfxRenderSettings& settings, vo
 }
 
 bool
-FilmVizDirectMetalProcessor::render_cpu_bridge(FilmVizOfxProcessor& cpu_processor, void* command_queue,
-                                               const FilmVizOfxMetalFrame& source,
-                                               const FilmVizOfxMetalFrame& destination, int render_x1, int render_y1,
+FilmvizDirectMetalProcessor::render_cpu_bridge(FilmvizOfxProcessor& cpu_processor, void* command_queue,
+                                               const FilmvizOfxMetalFrame& source,
+                                               const FilmvizOfxMetalFrame& destination, int render_x1, int render_y1,
                                                int render_x2, int render_y2, double time,
-                                               const FilmVizOfxProcessor::Abort& abort, std::string& error)
+                                               const FilmvizOfxProcessor::Abort& abort, std::string& error)
 {
     // Host worker threads may retain their autorelease pool across many renders.
     @autoreleasepool {
         error.clear();
         if (!command_queue || !source.buffer || !destination.buffer) {
-            error = "invalid FilmViz Metal CPU bridge";
+            error = "invalid Filmviz Metal CPU bridge";
             return false;
         }
         id<MTLCommandQueue> queue = (__bridge id<MTLCommandQueue>)command_queue;
@@ -2098,7 +2098,7 @@ FilmVizDirectMetalProcessor::render_cpu_bridge(FilmVizOfxProcessor& cpu_processo
         id<MTLBuffer> destination_staging = [device newBufferWithLength:destination_buffer.length
                                                                 options:MTLResourceStorageModeShared];
         if (!source_staging || !destination_staging) {
-            error = "could not allocate FilmViz CPU bridge buffers";
+            error = "could not allocate Filmviz CPU bridge buffers";
             return false;
         }
         id<MTLCommandBuffer> download = [queue commandBuffer];
@@ -2116,14 +2116,14 @@ FilmVizDirectMetalProcessor::render_cpu_bridge(FilmVizOfxProcessor& cpu_processo
         [blit endEncoding];
         [download commit];
         [download waitUntilCompleted];
-        FilmVizOfxFrame cpu_source;
+        FilmvizOfxFrame cpu_source;
         cpu_source.x1 = source.x1;
         cpu_source.y1 = source.y1;
         cpu_source.x2 = source.x2;
         cpu_source.y2 = source.y2;
         cpu_source.row_bytes = source.row_bytes;
         cpu_source.data = static_cast<float*>(source_staging.contents);
-        FilmVizOfxFrame cpu_destination;
+        FilmvizOfxFrame cpu_destination;
         cpu_destination.x1 = destination.x1;
         cpu_destination.y1 = destination.y1;
         cpu_destination.x2 = destination.x2;

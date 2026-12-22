@@ -113,7 +113,7 @@ main(int argc, char** argv)
     cl_mem output_buffer = clCreateBuffer(context, CL_MEM_WRITE_ONLY, gpu_rgba.size() * sizeof(float), nullptr,
                                           &status);
 
-    FilmVizOfxRenderSettings settings;
+    FilmvizOfxRenderSettings settings;
     settings.input_profile = 1;
     settings.output_profile = 0;
 
@@ -126,7 +126,7 @@ main(int argc, char** argv)
         settings.print_mtf_amount = 1.0f;
     }
 
-    FilmVizOfxOpenCLFrame source_frame, output_frame;
+    FilmvizOfxOpenCLFrame source_frame, output_frame;
 
     source_frame.x2 = output_frame.x2 = width;
     source_frame.y2 = output_frame.y2 = height;
@@ -134,7 +134,7 @@ main(int argc, char** argv)
     source_frame.buffer = source_buffer;
     output_frame.buffer = output_buffer;
 
-    FilmVizDirectOpenCLProcessor renderer;
+    FilmvizDirectOpenCLProcessor renderer;
     std::string error;
 
     if (!renderer.configure(settings, resources, queue, error)
@@ -156,9 +156,9 @@ main(int argc, char** argv)
             opencl[i * 3u + c] = gpu_rgba[i * 4u + c];
 
     if (spatial) {
-        FilmVizOfxProcessor reference;
+        FilmvizOfxProcessor reference;
         std::vector<float> cpu_rgba(count * 4u, 0.0f);
-        FilmVizOfxFrame cpu_source, cpu_output;
+        FilmvizOfxFrame cpu_source, cpu_output;
         cpu_source.x2 = cpu_output.x2 = width;
         cpu_source.y2 = cpu_output.y2 = height;
 

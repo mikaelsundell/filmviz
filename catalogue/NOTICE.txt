@@ -1,13 +1,13 @@
-FilmViz generated pointwise looks
+Filmviz generated pointwise looks
 Copyright (c) 2025 - present Mikael Sundell.
-FilmViz source license: BSD 3-Clause (included as LICENSE.txt).
+Filmviz source license: BSD 3-Clause (included as LICENSE.txt).
 
-Generated with FilmViz: https://github.com/mikaelsundell/filmviz
+Generated with Filmviz: https://github.com/mikaelsundell/filmviz
 The manifest records the recipe, resource and native catalogue fingerprints.
 No original measurement documents, reference footage or Adobe SDK code are
 included in these packs. Original reference material retains its own rights.
 
-FilmViz uses rgb2spec by Wenzel Jakob and Johannes Hanika, and OpenColorIO
+Filmviz uses rgb2spec by Wenzel Jakob and Johannes Hanika, and OpenColorIO
 and OpenColorIO-Config-ACES by their respective contributors.
 https://github.com/mitsuba-renderer/rgb2spec
 https://github.com/AcademySoftwareFoundation/OpenColorIO
@@ -18,8 +18,8 @@ stock names, Adobe, Lightroom, Camera Raw and DaVinci Resolve are trademarks
 or product names of their respective owners. Names identify the simulated
 stock or intended workflow; these files are not official manufacturer profiles.
 
-These experimental files are independently produced. FilmViz is not affiliated
+These experimental files are independently produced. Filmviz is not affiliated
 with, sponsored by, approved by or endorsed by Kodak, ARRI, FUJIFILM, Adobe,
 Blackmagic Design or the other organisations and authors named above.
-FilmViz's source-code licence does not relicense third-party material.
+Filmviz's source-code licence does not relicense third-party material.
 Attribution does not grant copyright, redistribution or trademark permissions.

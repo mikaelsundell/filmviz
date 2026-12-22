@@ -162,7 +162,7 @@ report_progress(const py::object& callback, bool enabled, const char* stage, int
     try {
         callback(stage, completed, total);
     } catch (py::error_already_set& error) {
-        error.discard_as_unraisable("FilmViz progress callback");
+        error.discard_as_unraisable("Filmviz progress callback");
     }
 }
 
@@ -178,7 +178,7 @@ is_cancelled(const py::object& callback, bool enabled)
     try {
         return py::cast<bool>(callback());
     } catch (py::error_already_set& error) {
-        error.discard_as_unraisable("FilmViz cancellation callback");
+        error.discard_as_unraisable("Filmviz cancellation callback");
 
         return false;
     }
@@ -202,7 +202,7 @@ generate_lut(const std::string& resources, const std::string& output_filename, c
     const InputTransform::Encoding encoding = input_encoding(input, resources);
 
     image_output(output, resources);
-    FilmVizThreading::set_thread_count(threads);
+    FilmvizThreading::set_thread_count(threads);
 
     FilmPipeline pipeline;
 
@@ -211,7 +211,7 @@ generate_lut(const std::string& resources, const std::string& output_filename, c
                                                print_bleach_bypass, printer_light_red, printer_light_green,
                                                printer_light_blue, printer_light_master, middle_gray,
                                                printer_temperature, color_response))) {
-        throw std::runtime_error("could not initialize FilmViz: " + pipeline.error());
+        throw std::runtime_error("could not initialize Filmviz: " + pipeline.error());
     }
 
     const InputTransform transform(encoding, resources);
@@ -262,7 +262,7 @@ generate_lut(const std::string& resources, const std::string& output_filename, c
     }
 
     const std::vector<std::string> comments
-        = { "FilmViz production LUT",
+        = { "Filmviz production LUT",
             "Input: " + input,
             "Negative: " + negative + " / ISO Status-M density calibration",
             "Exposure stops: " + std::to_string(exposure),
@@ -279,9 +279,9 @@ generate_lut(const std::string& resources, const std::string& output_filename, c
             "Printer light master: " + std::to_string(printer_light_master),
             "Print: " + print + " / printer K=" + std::to_string(printer_temperature),
             "Output: " + output,
-            "No ACES RRT/ODT is applied by FilmViz" };
+            "No ACES RRT/ODT is applied by Filmviz" };
 
-    if (!lut.write_cube(output_filename, "FilmViz " + negative + " to " + print, comments)) {
+    if (!lut.write_cube(output_filename, "Filmviz " + negative + " to " + print, comments)) {
         throw std::runtime_error("could not write LUT: " + output_filename);
     }
 }
@@ -304,7 +304,7 @@ process_image(const std::string& resources, const std::string& input_filename, c
     const InputTransform::Encoding encoding = input_encoding(input, resources);
     const ImageProcessor::Output output_encoding = image_output(output, resources);
 
-    FilmVizThreading::set_thread_count(threads);
+    FilmvizThreading::set_thread_count(threads);
 
     FilmPipeline pipeline;
 
@@ -313,7 +313,7 @@ process_image(const std::string& resources, const std::string& input_filename, c
                                                print_bleach_bypass, printer_light_red, printer_light_green,
                                                printer_light_blue, printer_light_master, middle_gray,
                                                printer_temperature, color_response))) {
-        throw std::runtime_error("could not initialize FilmViz: " + pipeline.error());
+        throw std::runtime_error("could not initialize Filmviz: " + pipeline.error());
     }
 
     ImageProcessor::Settings settings;
@@ -476,7 +476,7 @@ probe_image_pixel(const std::string& resources, const std::string& input_filenam
                                                print_bleach_bypass, printer_light_red, printer_light_green,
                                                printer_light_blue, printer_light_master, middle_gray,
                                                printer_temperature, color_response))) {
-        throw std::runtime_error("could not initialize FilmViz probe pipeline: " + pipeline.error());
+        throw std::runtime_error("could not initialize Filmviz probe pipeline: " + pipeline.error());
     }
 
     SampledCurve factor;
@@ -559,10 +559,10 @@ dictionary_value(const py::dict& values, const char* name, const T& fallback)
     return values.contains(key) ? py::cast<T>(values[key]) : fallback;
 }
 
-FilmVizOfxRenderSettings
+FilmvizOfxRenderSettings
 metal_preview_settings(const py::dict& values, const std::string& resources)
 {
-    FilmVizOfxRenderSettings settings;
+    FilmvizOfxRenderSettings settings;
     const std::string input = dictionary_value<std::string>(values, "input", "awg3-logc3-ei800");
 
     const std::string output = dictionary_value<std::string>(values, "output", "rec709-gamma24");
@@ -669,29 +669,29 @@ metal_preview_settings(const py::dict& values, const std::string& resources)
 
 PYBIND11_MODULE(filmviz_python, module)
 {
-    module.doc() = "High-level Python bindings for the FilmViz spectral pipeline";
+    module.doc() = "High-level Python bindings for the Filmviz spectral pipeline";
 
-    module.def("set_threads", &FilmVizThreading::set_thread_count, py::arg("count"),
+    module.def("set_threads", &FilmvizThreading::set_thread_count, py::arg("count"),
                "Set the process-wide worker count; zero selects automatic mode.");
 
-    module.def("threads", &FilmVizThreading::thread_count, "Return the configured worker count; zero means automatic.");
+    module.def("threads", &FilmvizThreading::thread_count, "Return the configured worker count; zero means automatic.");
 
     module.def(
-        "effective_threads", [](int work_items) { return FilmVizThreading::effective_thread_count(work_items); },
+        "effective_threads", [](int work_items) { return FilmvizThreading::effective_thread_count(work_items); },
         py::arg("work_items") = 1024);
 
 #if defined(FILMVIZ_PYTHON_HAS_METAL)
-    py::class_<FilmVizMetalPreview>(module, "MetalPreview")
+    py::class_<FilmvizMetalPreview>(module, "MetalPreview")
         .def(py::init<>())
-        .def_static("available", &FilmVizMetalPreview::available)
-        .def("invalidate_profiles", &FilmVizMetalPreview::invalidate_profiles)
-        .def("metal_allocated_bytes", &FilmVizMetalPreview::metal_allocated_bytes)
+        .def_static("available", &FilmvizMetalPreview::available)
+        .def("invalidate_profiles", &FilmvizMetalPreview::invalidate_profiles)
+        .def("metal_allocated_bytes", &FilmvizMetalPreview::metal_allocated_bytes)
         .def(
             "render",
-            [](FilmVizMetalPreview& preview, const std::string& input_filename, const std::string& resources,
+            [](FilmvizMetalPreview& preview, const std::string& input_filename, const std::string& resources,
                const py::dict& values, int max_dimension, double time) {
-                const FilmVizOfxRenderSettings settings = metal_preview_settings(values, resources);
-                FilmVizMetalPreviewResult result;
+                const FilmvizOfxRenderSettings settings = metal_preview_settings(values, resources);
+                FilmvizMetalPreviewResult result;
                 std::string error;
                 bool rendered = false;
 
@@ -721,7 +721,7 @@ PYBIND11_MODULE(filmviz_python, module)
             py::arg("input_filename"), py::arg("resources"), py::arg("settings"), py::arg("max_dimension") = 1280,
             py::arg("time") = 0.0);
 
-    module.attr("metal_preview_available") = FilmVizMetalPreview::available();
+    module.attr("metal_preview_available") = FilmvizMetalPreview::available();
 #else
     module.attr("metal_preview_available") = false;
 #endif
@@ -986,7 +986,7 @@ PYBIND11_MODULE(filmviz_python, module)
                py::arg("printer_light_blue") = 25.0f, py::arg("printer_light_master") = 0.0f,
                py::arg("middle_gray") = 0.18f, py::arg("printer_temperature") = 3200.0f, py::arg("u") = 0.5,
                py::arg("v") = 0.5, py::arg("color_response") = py::dict(),
-               "Probe one source-image pixel through every major FilmViz pipeline stage.");
+               "Probe one source-image pixel through every major Filmviz pipeline stage.");
 
     module.def("read_image_preview", &read_image_preview, py::arg("filename"), py::arg("max_dimension") = 1600,
                "Read an image through OpenImageIO and return an 8-bit RGB preview.");

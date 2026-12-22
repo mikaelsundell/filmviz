@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-namespace FilmVizOCIO {
+namespace FilmvizOCIO {
 
 /**
  * @brief Shared OCIO configuration and its ordered colour-space names.
@@ -27,4 +27,4 @@ struct Catalog {
  */
 const Catalog&
 catalog(const std::string& resources);
-}  // namespace FilmVizOCIO
+}  // namespace FilmvizOCIO

@@ -1,4 +1,4 @@
-# Computer-matched FilmViz CPU performance baselines
+# Computer-matched Filmviz CPU performance baselines
 
 Run `./test_benchmark.sh release` or `test_benchmark.bat Release` after building.
 The runner compares with a baseline only when hardware, OS, compiler/configuration,

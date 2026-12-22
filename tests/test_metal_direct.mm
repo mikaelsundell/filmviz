@@ -72,7 +72,7 @@ main(int argc, char** argv)
     id<MTLBuffer> destination_buffer = [device newBufferWithLength:destination.size() * sizeof(float)
                                                            options:MTLResourceStorageModeShared];
 
-    FilmVizOfxRenderSettings settings;
+    FilmvizOfxRenderSettings settings;
 
     settings.input_profile = 1;
     settings.output_profile = 0;
@@ -89,7 +89,7 @@ main(int argc, char** argv)
     settings.printer_light_blue = 25.5f;
     settings.printer_temperature = 3350.0f;
 
-    FilmVizDirectMetalProcessor renderer;
+    FilmvizDirectMetalProcessor renderer;
     std::string error;
 
     if (!renderer.configure(settings, options.resources, (__bridge void*)queue, error)) {
@@ -97,7 +97,7 @@ main(int argc, char** argv)
         return 1;
     }
 
-    FilmVizOfxMetalFrame input, output;
+    FilmvizOfxMetalFrame input, output;
 
     input.x2 = output.x2 = static_cast<int>(samples.size());
     input.y2 = output.y2 = 1;
@@ -335,7 +335,7 @@ main(int argc, char** argv)
                 if (stock.reversal && std::string(printing) != "none")
                     continue;
 
-                settings = FilmVizOfxRenderSettings();
+                settings = FilmvizOfxRenderSettings();
                 settings.input_profile = 1;
                 settings.output_profile = 0;
                 settings.negative_profile = stock.identifier;
@@ -388,7 +388,7 @@ main(int argc, char** argv)
     {
         ProfilePortFixture fixture(options.resources);
 
-        settings = FilmVizOfxRenderSettings();
+        settings = FilmvizOfxRenderSettings();
         settings.input_profile = 1;
         settings.output_profile = 0;
         settings.negative_profile = "fixture-reversal";
@@ -433,7 +433,7 @@ main(int argc, char** argv)
             for (const auto* printing : negative_basis_prints(diagnostic_gamuts))
                 for (float trim : negative_basis_trims(diagnostic_gamuts))
                     for (int controls : { 0, 1 }) {
-                        settings = FilmVizOfxRenderSettings();
+                        settings = FilmvizOfxRenderSettings();
                         settings.input_profile = 1;
                         settings.output_profile = 0;
                         settings.negative_profile = stock;

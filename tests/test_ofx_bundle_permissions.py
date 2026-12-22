@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 class BundlePermissions(unittest.TestCase):
     def test_private_resources_become_runtime_readable(self):
         with tempfile.TemporaryDirectory() as temporary:
-            bundle = Path(temporary)/'FilmViz.ofx.bundle'
-            binary = bundle/'Contents/MacOS/FilmViz.ofx'
+            bundle = Path(temporary)/'Filmviz.ofx.bundle'
+            binary = bundle/'Contents/MacOS/Filmviz.ofx'
             resource = bundle/'Contents/Resources/filmviz/profiles/native/catalog.json'
             for path in [binary, resource]:
                 path.parent.mkdir(parents=True, exist_ok=True)

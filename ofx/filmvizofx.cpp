@@ -2,7 +2,7 @@
 // Copyright (c) 2025 - present Mikael Sundell
 // https://github.com/mikaelsundell/filmviz
 
-// FilmViz OpenFX front end with Metal and OpenCL render backends.
+// Filmviz OpenFX front end with Metal and OpenCL render backends.
 
 
 #include "colorprofilecatalog.h"
@@ -59,8 +59,8 @@
 namespace {
 
 constexpr const char* kPluginIdentifier = "com.github.mikaelsundell.filmviz";
-constexpr const char* kPluginLabel = "FilmViz " FILMVIZ_VERSION_STRING;
-constexpr const char* kPluginGrouping = "FilmViz";
+constexpr const char* kPluginLabel = "Filmviz " FILMVIZ_VERSION_STRING;
+constexpr const char* kPluginGrouping = "Filmviz";
 constexpr const char* kProjectUrl = "https://github.com/mikaelsundell/filmviz";
 constexpr const char* kIssuesUrl = "https://github.com/mikaelsundell/filmviz/issues";
 
@@ -246,10 +246,10 @@ struct InstanceData {
 
     std::string resources_directory;
 #if FILMVIZ_HAS_METAL
-    FilmVizDirectMetalProcessor direct_metal_processor;
+    FilmvizDirectMetalProcessor direct_metal_processor;
 #endif
 #if FILMVIZ_HAS_OPENCL
-    FilmVizDirectOpenCLProcessor direct_opencl_processor;
+    FilmvizDirectOpenCLProcessor direct_opencl_processor;
 #endif
 };
 
@@ -511,7 +511,7 @@ stock_controls_changed(OfxImageEffectHandle effect, const char* name)
 
         if (variants.empty()) {
             if (gMessageSuiteV1)
-                gMessageSuiteV1->message(effect, kOfxMessageMessage, "FilmVizInventory", "%s",
+                gMessageSuiteV1->message(effect, kOfxMessageMessage, "FilmvizInventory", "%s",
                                          (stocks[stock].name + ": " + stocks[stock].reason()
                                           + " Measured data is available in the Python Profiles inspector.")
                                              .c_str());
@@ -651,7 +651,7 @@ stock_controls_changed(OfxImageEffectHandle effect, const char* name)
 
 
 bool
-read_settings(InstanceData& instance, double time, FilmVizOfxRenderSettings& settings)
+read_settings(InstanceData& instance, double time, FilmvizOfxRenderSettings& settings)
 {
     int input = 0;
     int negative = 0;
@@ -1055,8 +1055,8 @@ create_instance(OfxImageEffectHandle effect)
 
         stream << "node=" << instance_pointer << " resources=" << instance_pointer->resources_directory;
 
-        FilmVizOfxLog::write("node_create", stream.str());
-        FilmVizOfxLog::memory("memory_node_created", stream.str());
+        FilmvizOfxLog::write("node_create", stream.str());
+        FilmvizOfxLog::memory("memory_node_created", stream.str());
     }
 
     return kOfxStatOK;
@@ -1079,7 +1079,7 @@ destroy_instance(OfxImageEffectHandle effect)
         std::ostringstream stream;
 
         stream << "node=" << pointer;
-        FilmVizOfxLog::write("node_destroy", stream.str());
+        FilmvizOfxLog::write("node_destroy", stream.str());
     }
 
     delete static_cast<InstanceData*>(pointer);
@@ -1087,7 +1087,7 @@ destroy_instance(OfxImageEffectHandle effect)
         std::ostringstream stream;
 
         stream << "node=" << pointer;
-        FilmVizOfxLog::memory("memory_node_destroyed", stream.str());
+        FilmvizOfxLog::memory("memory_node_destroyed", stream.str());
     }
 
     gPropertySuite->propSetPointer(properties, kOfxPropInstanceData, 0, nullptr);
@@ -1466,7 +1466,7 @@ export_lut(OfxImageEffectHandle effect, OfxPropertySetHandle arguments)
 
     gPropertySuite->propGetDouble(arguments, kOfxPropTime, 0, &time);
 
-    FilmVizOfxRenderSettings settings;
+    FilmvizOfxRenderSettings settings;
     OfxParamSetHandle parameters = nullptr;
     OfxParamHandle size_handle = nullptr;
     int size_index = 1;
@@ -1491,7 +1491,7 @@ export_lut(OfxImageEffectHandle effect, OfxPropertySetHandle arguments)
     const std::string message = success ? std::string("LUT exported: ") + path : error;
 
     if (gMessageSuiteV1)
-        gMessageSuiteV1->message(effect, success ? kOfxMessageMessage : kOfxMessageError, "FilmVizLUT", "%s",
+        gMessageSuiteV1->message(effect, success ? kOfxMessageMessage : kOfxMessageError, "FilmvizLUT", "%s",
                                  message.c_str());
 
     return kOfxStatOK;
@@ -1779,8 +1779,8 @@ render(OfxImageEffectHandle effect, OfxPropertySetHandle in_args)
         return kOfxStatErrUnsupported;
     }
 
-    FilmVizOfxFrame source_frame;
-    FilmVizOfxFrame output_frame;
+    FilmvizOfxFrame source_frame;
+    FilmvizOfxFrame output_frame;
 
     int source_bounds[4] = { 0, 0, 0, 0 };
 
@@ -1824,7 +1824,7 @@ render(OfxImageEffectHandle effect, OfxPropertySetHandle in_args)
 
     output_frame.row_bytes = output_row_bytes;
 
-    FilmVizOfxRenderSettings settings;
+    FilmvizOfxRenderSettings settings;
 
     if (!read_settings(*instance, time, settings)) {
         release_images();
@@ -1834,7 +1834,7 @@ render(OfxImageEffectHandle effect, OfxPropertySetHandle in_args)
 
     int full_quality_effects = 0;
     int draft = 0;
-    FilmVizRenderContext context;
+    FilmvizRenderContext context;
     context.sequence_interactive = instance->sequence_interactive.load();
     const auto host_hint = [&](const char* name) {
         int value = -1;
@@ -1874,8 +1874,8 @@ render(OfxImageEffectHandle effect, OfxPropertySetHandle in_args)
                    << " grain=" << (settings.grain_enabled ? 1 : 0)
                    << " halation=" << (settings.halation_enabled ? 1 : 0);
 
-    FilmVizOfxLog::Scope render_scope("render", render_details.str());
-    FilmVizOfxLog::memory("memory_render_begin", render_details.str());
+    FilmvizOfxLog::Scope render_scope("render", render_details.str());
+    FilmvizOfxLog::memory("memory_render_begin", render_details.str());
 
     int metal_enabled = 0;
 
@@ -1909,7 +1909,7 @@ render(OfxImageEffectHandle effect, OfxPropertySetHandle in_args)
 
 #if FILMVIZ_HAS_METAL
     if (metal_enabled && metal_command_queue) {
-        FilmVizOfxMetalFrame metal_source;
+        FilmvizOfxMetalFrame metal_source;
 
         metal_source.x1 = source_frame.x1;
         metal_source.y1 = source_frame.y1;
@@ -1918,7 +1918,7 @@ render(OfxImageEffectHandle effect, OfxPropertySetHandle in_args)
         metal_source.row_bytes = source_row_bytes;
         metal_source.buffer = source_data;
 
-        FilmVizOfxMetalFrame metal_output;
+        FilmvizOfxMetalFrame metal_output;
 
         metal_output.x1 = output_frame.x1;
         metal_output.y1 = output_frame.y1;
@@ -1928,15 +1928,15 @@ render(OfxImageEffectHandle effect, OfxPropertySetHandle in_args)
         metal_output.buffer = output_data;
 
         const auto log_metal_stage = [&](const char* event) {
-            if (!FilmVizOfxLog::memory_enabled()) {
+            if (!FilmvizOfxLog::memory_enabled()) {
                 return;
             }
 
             std::ostringstream details;
 
             details << render_details.str() << " metal_device_bytes="
-                    << FilmVizDirectMetalProcessor::device_allocated_bytes(metal_command_queue);
-            FilmVizOfxLog::memory(event, details.str());
+                    << FilmvizDirectMetalProcessor::device_allocated_bytes(metal_command_queue);
+            FilmvizOfxLog::memory(event, details.str());
         };
 
         log_metal_stage("memory_metal_render_begin");
@@ -1957,7 +1957,7 @@ render(OfxImageEffectHandle effect, OfxPropertySetHandle in_args)
 
         if (!rendered) {
             render_scope.finish("backend=metal_direct result=failed error=" + error);
-            set_gpu_error(effect, "FilmViz Metal rendering failed: " + error);
+            set_gpu_error(effect, "Filmviz Metal rendering failed: " + error);
 
             return kOfxStatGPURenderFailed;
         }
@@ -1971,7 +1971,7 @@ render(OfxImageEffectHandle effect, OfxPropertySetHandle in_args)
 
 #if FILMVIZ_HAS_OPENCL
     if (opencl_enabled && opencl_command_queue) {
-        FilmVizOfxOpenCLFrame opencl_source;
+        FilmvizOfxOpenCLFrame opencl_source;
 
         opencl_source.x1 = source_frame.x1;
         opencl_source.y1 = source_frame.y1;
@@ -1980,7 +1980,7 @@ render(OfxImageEffectHandle effect, OfxPropertySetHandle in_args)
         opencl_source.row_bytes = source_row_bytes;
         opencl_source.buffer = source_data;
 
-        FilmVizOfxOpenCLFrame opencl_output;
+        FilmvizOfxOpenCLFrame opencl_output;
 
         opencl_output.x1 = output_frame.x1;
         opencl_output.y1 = output_frame.y1;
@@ -1992,7 +1992,7 @@ render(OfxImageEffectHandle effect, OfxPropertySetHandle in_args)
         std::string error;
         const bool configured = instance->direct_opencl_processor.configure(settings, instance->resources_directory,
                                                                             opencl_command_queue, error);
-        FilmVizOfxLog::memory("memory_opencl_configured", render_details.str());
+        FilmvizOfxLog::memory("memory_opencl_configured", render_details.str());
 
         const bool rendered = configured
                               && instance->direct_opencl_processor.render(settings, opencl_command_queue, opencl_source,
@@ -2000,13 +2000,13 @@ render(OfxImageEffectHandle effect, OfxPropertySetHandle in_args)
                                                                           render_window[1], render_window[2],
                                                                           render_window[3], time, error);
 
-        FilmVizOfxLog::memory("memory_opencl_rendered", render_details.str());
+        FilmvizOfxLog::memory("memory_opencl_rendered", render_details.str());
         release_images();
-        FilmVizOfxLog::memory("memory_images_released", render_details.str());
+        FilmvizOfxLog::memory("memory_images_released", render_details.str());
 
         if (!rendered) {
             render_scope.finish("backend=opencl_direct result=failed error=" + error);
-            set_gpu_error(effect, "FilmViz OpenCL rendering failed: " + error);
+            set_gpu_error(effect, "Filmviz OpenCL rendering failed: " + error);
 
             return kOfxStatGPURenderFailed;
         }
@@ -2021,15 +2021,15 @@ render(OfxImageEffectHandle effect, OfxPropertySetHandle in_args)
     release_images();
 
 #if defined(_WIN32)
-    const std::string error = "FilmViz requires Resolve to provide an OpenCL GPU render queue on "
+    const std::string error = "Filmviz requires Resolve to provide an OpenCL GPU render queue on "
                               "Windows. CUDA is not currently supported. Select OpenCL under "
                               "Preferences > Memory and GPU.";
 #elif defined(__APPLE__)
-    const std::string error = "FilmViz requires Resolve to provide a Metal or OpenCL GPU render "
+    const std::string error = "Filmviz requires Resolve to provide a Metal or OpenCL GPU render "
                               "queue. Select Metal (recommended) or OpenCL under Preferences > "
                               "Memory and GPU.";
 #else
-    const std::string error = "FilmViz requires Resolve to provide a supported OpenCL GPU render "
+    const std::string error = "Filmviz requires Resolve to provide a supported OpenCL GPU render "
                               "queue.";
 #endif
 
@@ -2046,13 +2046,13 @@ try {
 
     if (std::strcmp(action, kOfxActionLoad) == 0) {
         const bool loaded = fetch_suites();
-        FilmVizOfxLog::write("plugin_load", std::string("result=") + (loaded ? "ok" : "missing_host_feature")
-                                                + " log=" + FilmVizOfxLog::path());
+        FilmvizOfxLog::write("plugin_load", std::string("result=") + (loaded ? "ok" : "missing_host_feature")
+                                                + " log=" + FilmvizOfxLog::path());
         return loaded ? kOfxStatOK : kOfxStatErrMissingHostFeature;
     }
 
     if (std::strcmp(action, kOfxActionUnload) == 0) {
-        FilmVizOfxLog::write("plugin_unload");
+        FilmvizOfxLog::write("plugin_unload");
         return kOfxStatOK;
     }
 
@@ -2067,10 +2067,10 @@ try {
     if (std::strcmp(action, kOfxActionInstanceChanged) == 0) {
         char* parameter = nullptr;
         gPropertySuite->propGetString(in_args, kOfxPropName, 0, &parameter);
-        if (FilmVizOfxLog::memory_enabled()) {
+        if (FilmvizOfxLog::memory_enabled()) {
             std::ostringstream details;
             details << "node=" << effect << " parameter=" << (parameter ? parameter : "unknown");
-            FilmVizOfxLog::memory("memory_parameter_changed", details.str());
+            FilmvizOfxLog::memory("memory_parameter_changed", details.str());
         }
         if (parameter && std::strcmp(parameter, "exportLut") == 0)
             return export_lut(effect, in_args);
@@ -2122,7 +2122,7 @@ try {
 }
 
 catch (const std::exception& exception) {
-    FilmVizOfxLog::write("error", exception.what());
+    FilmvizOfxLog::write("error", exception.what());
 
     return kOfxStatFailed;
 }

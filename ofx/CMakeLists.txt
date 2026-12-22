@@ -9,7 +9,7 @@
 # ---------------------------------------------------------------------------
 
 option(FILMVIZ_OFX_PREBAKE_CACHE
-    "Pre-generate common FilmViz OFX transform caches during the build" ON)
+    "Pre-generate common Filmviz OFX transform caches during the build" ON)
 
 # Keep the direct spectral algorithm in one canonical kernel. The OpenCL
 # backend translates its small amount of Metal syntax at program-build time.
@@ -20,7 +20,7 @@ file(READ "${CMAKE_CURRENT_SOURCE_DIR}/filmvizdirectmetalprocessor.mm"
 string(FIND "${FILMVIZ_DIRECT_METAL_PROCESSOR_SOURCE}" "R\"METAL(" FILMVIZ_DIRECT_KERNEL_BEGIN)
 string(FIND "${FILMVIZ_DIRECT_METAL_PROCESSOR_SOURCE}" ")METAL\";" FILMVIZ_DIRECT_KERNEL_END)
 if(FILMVIZ_DIRECT_KERNEL_BEGIN LESS 0 OR FILMVIZ_DIRECT_KERNEL_END LESS 0)
-    message(FATAL_ERROR "Could not extract the FilmViz direct GPU kernel")
+    message(FATAL_ERROR "Could not extract the Filmviz direct GPU kernel")
 endif()
 math(EXPR FILMVIZ_DIRECT_KERNEL_BEGIN "${FILMVIZ_DIRECT_KERNEL_BEGIN} + 8")
 math(EXPR FILMVIZ_DIRECT_KERNEL_LENGTH
@@ -200,7 +200,7 @@ target_compile_features(filmviz_ofx PRIVATE cxx_std_17)
 
 set_target_properties(filmviz_ofx PROPERTIES
     PREFIX ""
-    OUTPUT_NAME "FilmViz"
+    OUTPUT_NAME "Filmviz"
     SUFFIX ".ofx"
     BUNDLE FALSE
 )
@@ -234,7 +234,7 @@ if(FILMVIZ_OFX_PREBAKE_CACHE AND EXISTS "${CMAKE_SOURCE_DIR}/resources")
         DEPENDS
             filmviz_ofx_pregenerate
             ${FILMVIZ_OFX_PREBAKE_RESOURCE_FILES}
-        COMMENT "Pre-generating common FilmViz OFX transform caches"
+        COMMENT "Pre-generating common Filmviz OFX transform caches"
         VERBATIM
     )
 
@@ -262,8 +262,8 @@ else()
 endif()
 
 set(FILMVIZ_OFX_BUNDLE_DIR
-    "${CMAKE_BINARY_DIR}/ofx/FilmViz.ofx.bundle"
-    CACHE INTERNAL "FilmViz OFX bundle directory")
+    "${CMAKE_BINARY_DIR}/ofx/Filmviz.ofx.bundle"
+    CACHE INTERNAL "Filmviz OFX bundle directory")
 
 set(FILMVIZ_OFX_BINARY_DIR
     "${FILMVIZ_OFX_BUNDLE_DIR}/Contents/${FILMVIZ_OFX_ARCH_DIRECTORY}")
@@ -289,7 +289,7 @@ if(APPLE)
         sh
         "${CMAKE_CURRENT_SOURCE_DIR}/scripts/package_bundle.sh"
         "${FILMVIZ_OFX_BUNDLE_DIR}"
-        "FilmViz")
+        "Filmviz")
 elseif(WIN32)
     if(CMAKE_VERSION VERSION_LESS 3.21)
         message(FATAL_ERROR "Standalone Windows OFX bundles require CMake 3.21 or newer")
@@ -329,7 +329,7 @@ add_custom_command(
         "${FILMVIZ_OFX_BUNDLE_DIR}/Contents/Libraries"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "$<TARGET_FILE:filmviz_ofx>"
-        "${FILMVIZ_OFX_BINARY_DIR}/FilmViz.ofx"
+        "${FILMVIZ_OFX_BINARY_DIR}/Filmviz.ofx"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "${CMAKE_CURRENT_BINARY_DIR}/Info.plist"
         "${FILMVIZ_OFX_BUNDLE_DIR}/Contents/Info.plist"
@@ -369,7 +369,7 @@ add_custom_command(
 
 add_custom_target(filmviz_ofx_bundle
     DEPENDS filmviz_ofx
-    COMMENT "Build FilmViz OFX full-processing bundle"
+    COMMENT "Build Filmviz OFX full-processing bundle"
 )
 
 if(UNIX)
@@ -383,15 +383,15 @@ set -eu
 
 bundle=\"${FILMVIZ_OFX_BUNDLE_DIR}\"
 destination=\"${FILMVIZ_OFX_INSTALL_DIR}\"
-target=\"$destination/FilmViz.ofx.bundle\"
+target=\"$destination/Filmviz.ofx.bundle\"
 
 if [ ! -d \"$bundle\" ]; then
-    echo \"FilmViz OFX bundle has not been built yet:\"
+    echo \"Filmviz OFX bundle has not been built yet:\"
     echo \"  $bundle\"
     exit 1
 fi
 
-echo \"Installing FilmViz OFX plug-in\"
+echo \"Installing Filmviz OFX plug-in\"
 echo \"  from: $bundle\"
 echo \"  to:   $target\"
 
@@ -429,8 +429,8 @@ if [ \"$(uname -s)\" = \"Darwin\" ]; then
 fi
 
 echo
-echo \"Installed FilmViz.\"
-echo \"Restart DaVinci Resolve and search OpenFX for 'FilmViz'.\"
+echo \"Installed Filmviz.\"
+echo \"Restart DaVinci Resolve and search OpenFX for 'Filmviz'.\"
 "
         FILE_PERMISSIONS
             OWNER_READ OWNER_WRITE OWNER_EXECUTE
@@ -442,7 +442,13 @@ endif()
 # A signed bundle must be replaced rather than merged with a previous install;
 # stale sealed resources invalidate its signature.
 install(CODE
-    "file(REMOVE_RECURSE \"\$ENV{DESTDIR}${FILMVIZ_OFX_INSTALL_DIR}/FilmViz.ofx.bundle\")"
+    "file(REMOVE_RECURSE \"\$ENV{DESTDIR}${FILMVIZ_OFX_INSTALL_DIR}/Filmviz.ofx.bundle\")
+    if(APPLE)
+        # Resolve caches failed as well as successful OFX scans. Invalidate its
+        # per-user cache whenever the system bundle is replaced so a previous
+        # load failure cannot hide the freshly installed plug-in.
+        file(REMOVE \"\$ENV{HOME}/Library/Application Support/Blackmagic Design/DaVinci Resolve/OFXPluginCacheV2.xml\")
+    endif()"
     COMPONENT ofx)
 
 install(
@@ -458,10 +464,10 @@ if(UNIX)
     install(CODE "
         execute_process(COMMAND /bin/sh
             \"${CMAKE_CURRENT_SOURCE_DIR}/scripts/normalize_bundle_permissions.sh\"
-            \"\$ENV{DESTDIR}${FILMVIZ_OFX_INSTALL_DIR}/FilmViz.ofx.bundle\"
+            \"\$ENV{DESTDIR}${FILMVIZ_OFX_INSTALL_DIR}/Filmviz.ofx.bundle\"
             RESULT_VARIABLE permission_status)
         if(NOT permission_status EQUAL 0)
-            message(FATAL_ERROR \"Failed to make the FilmViz runtime bundle readable\")
+            message(FATAL_ERROR \"Failed to make the Filmviz runtime bundle readable\")
         endif()
     " COMPONENT ofx)
 endif()

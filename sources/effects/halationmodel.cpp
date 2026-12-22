@@ -50,7 +50,7 @@ parallel_for_items(int item_count, const std::function<void(int)>& operation, co
         return true;
     }
 
-    const int worker_count = FilmVizThreading::effective_thread_count(item_count);
+    const int worker_count = FilmvizThreading::effective_thread_count(item_count);
 
     std::atomic<int> next_item(0);
     std::atomic<bool> cancelled(false);

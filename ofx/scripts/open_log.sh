@@ -1,10 +1,10 @@
 #!/bin/sh
 set -eu
 
-log="${FILMVIZ_OFX_LOG_PATH:-$HOME/Library/Logs/FilmViz/filmviz_ofx.log}"
+log="${FILMVIZ_OFX_LOG_PATH:-$HOME/Library/Logs/Filmviz/filmviz_ofx.log}"
 
 if [ ! -f "$log" ]; then
-    echo "FilmViz OFX log does not exist yet:"
+    echo "Filmviz OFX log does not exist yet:"
     echo "  $log"
     exit 1
 fi

@@ -26,7 +26,7 @@ than resampling this canonical file in advance.
 
 ## Provenance
 
-The resource supplied to FilmViz was exported from `colorSpec::scanner.ACES`.
+The resource supplied to Filmviz was exported from `colorSpec::scanner.ACES`.
 The colorSpec metadata names `SMPTE-ST-2065-2.txt` as its upstream source. Its
 181 data rows exactly match the `BEGIN_SCANNER_ACES` block retained in
 `working/rgb2spec/colorSpec.txt`.
@@ -40,9 +40,9 @@ Imported CSV SHA-256:
 The package provenance statement has not been independently certified against
 the published SMPTE standard.
 
-## Relationship to FilmViz
+## Relationship to Filmviz
 
-FilmViz currently uses ISO Status-M to interpret Kodak Verita characteristic
+Filmviz currently uses ISO Status-M to interpret Kodak Verita characteristic
 curves. APD is a separate measurement system and this resource is not loaded by
 the production `FilmPipeline`. Adding APD support in the future must not replace
 or silently alter `StatusMDensitometer` or `FilmDensityCalibration`.

@@ -80,7 +80,7 @@ read_value(std::ifstream& stream, T& value)
 }  // namespace
 
 bool
-FilmVizOfxTransformKey::operator==(const FilmVizOfxTransformKey& other) const
+FilmvizOfxTransformKey::operator==(const FilmvizOfxTransformKey& other) const
 {
     return negative_profile == other.negative_profile && print_profile == other.print_profile
            && profile_fingerprint == other.profile_fingerprint && input_profile == other.input_profile
@@ -95,7 +95,7 @@ FilmVizOfxTransformKey::operator==(const FilmVizOfxTransformKey& other) const
 }
 
 std::uint64_t
-filmviz_ofx_transform_hash(const FilmVizOfxTransformKey& key)
+filmviz_ofx_transform_hash(const FilmvizOfxTransformKey& key)
 {
     std::uint64_t hash = 1469598103934665603ull;
 
@@ -133,7 +133,7 @@ filmviz_ofx_transform_hash(const FilmVizOfxTransformKey& key)
 }
 
 std::string
-filmviz_ofx_transform_name(const FilmVizOfxTransformKey& key)
+filmviz_ofx_transform_name(const FilmvizOfxTransformKey& key)
 {
     std::ostringstream stream;
 
@@ -145,14 +145,14 @@ filmviz_ofx_transform_name(const FilmVizOfxTransformKey& key)
 }
 
 std::string
-filmviz_ofx_prebaked_filename(const std::string& directory, const FilmVizOfxTransformKey& key)
+filmviz_ofx_prebaked_filename(const std::string& directory, const FilmvizOfxTransformKey& key)
 {
     return (std::filesystem::path(directory) / (filmviz_ofx_transform_name(key) + ".fvcache")).string();
 }
 
 bool
-filmviz_ofx_save_prebaked(const std::string& filename, const FilmVizOfxTransformKey& key,
-                          const FilmVizOfxPrebakedData& data, std::string& error)
+filmviz_ofx_save_prebaked(const std::string& filename, const FilmvizOfxTransformKey& key,
+                          const FilmvizOfxPrebakedData& data, std::string& error)
 {
     error.clear();
 
@@ -161,7 +161,7 @@ filmviz_ofx_save_prebaked(const std::string& filename, const FilmVizOfxTransform
 
     if (data.lut_size < 2 || data.color_lut.size() != expected || data.grain_field.size() != expected
         || (!data.negative_exposure_lut.empty() && data.negative_exposure_lut.size() != expected)) {
-        error = "invalid FilmViz OFX prebaked cache data";
+        error = "invalid Filmviz OFX prebaked cache data";
 
         return false;
     }
@@ -173,7 +173,7 @@ filmviz_ofx_save_prebaked(const std::string& filename, const FilmVizOfxTransform
     std::ofstream stream(filename, std::ios::binary | std::ios::trunc);
 
     if (!stream) {
-        error = "could not open FilmViz OFX prebaked cache for writing";
+        error = "could not open Filmviz OFX prebaked cache for writing";
 
         return false;
     }
@@ -188,7 +188,7 @@ filmviz_ofx_save_prebaked(const std::string& filename, const FilmVizOfxTransform
 
     if (!write_value(stream, kVersion) || !write_value(stream, key_hash) || !write_value(stream, data.lut_size)
         || !write_value(stream, flags) || !write_value(stream, count)) {
-        error = "could not write FilmViz OFX prebaked cache header";
+        error = "could not write Filmviz OFX prebaked cache header";
 
         return false;
     }
@@ -199,18 +199,18 @@ filmviz_ofx_save_prebaked(const std::string& filename, const FilmVizOfxTransform
                  static_cast<std::streamsize>(3 * sizeof(float)));
 
     stream.write(reinterpret_cast<const char*>(data.color_lut.data()),
-                 static_cast<std::streamsize>(data.color_lut.size() * sizeof(FilmVizOfxCachedRGB)));
+                 static_cast<std::streamsize>(data.color_lut.size() * sizeof(FilmvizOfxCachedRGB)));
 
     stream.write(reinterpret_cast<const char*>(data.grain_field.data()),
-                 static_cast<std::streamsize>(data.grain_field.size() * sizeof(FilmVizOfxCachedGrain)));
+                 static_cast<std::streamsize>(data.grain_field.size() * sizeof(FilmvizOfxCachedGrain)));
 
     if (!data.negative_exposure_lut.empty()) {
         stream.write(reinterpret_cast<const char*>(data.negative_exposure_lut.data()),
-                     static_cast<std::streamsize>(data.negative_exposure_lut.size() * sizeof(FilmVizOfxCachedRGB)));
+                     static_cast<std::streamsize>(data.negative_exposure_lut.size() * sizeof(FilmvizOfxCachedRGB)));
     }
 
     if (!stream) {
-        error = "could not write FilmViz OFX prebaked cache payload";
+        error = "could not write Filmviz OFX prebaked cache payload";
 
         return false;
     }
@@ -219,11 +219,11 @@ filmviz_ofx_save_prebaked(const std::string& filename, const FilmVizOfxTransform
 }
 
 bool
-filmviz_ofx_load_prebaked(const std::string& filename, const FilmVizOfxTransformKey& key, FilmVizOfxPrebakedData& data,
+filmviz_ofx_load_prebaked(const std::string& filename, const FilmvizOfxTransformKey& key, FilmvizOfxPrebakedData& data,
                           std::string& error)
 {
     error.clear();
-    data = FilmVizOfxPrebakedData();
+    data = FilmvizOfxPrebakedData();
 
     std::ifstream stream(filename, std::ios::binary);
 
@@ -245,7 +245,7 @@ filmviz_ofx_load_prebaked(const std::string& filename, const FilmVizOfxTransform
         || !read_value(stream, key_hash) || !read_value(stream, lut_size) || !read_value(stream, flags)
         || !read_value(stream, count) || version != kVersion || key_hash != filmviz_ofx_transform_hash(key)
         || lut_size != key.lut_size) {
-        error = "invalid or stale FilmViz OFX prebaked cache header";
+        error = "invalid or stale Filmviz OFX prebaked cache header";
 
         return false;
     }
@@ -254,7 +254,7 @@ filmviz_ofx_load_prebaked(const std::string& filename, const FilmVizOfxTransform
                                  * static_cast<std::size_t>(lut_size);
 
     if (count != static_cast<std::uint64_t>(expected)) {
-        error = "invalid FilmViz OFX prebaked cache size";
+        error = "invalid Filmviz OFX prebaked cache size";
 
         return false;
     }
@@ -267,7 +267,7 @@ filmviz_ofx_load_prebaked(const std::string& filename, const FilmVizOfxTransform
                 static_cast<std::streamsize>(3 * sizeof(float)));
 
     if (!stream) {
-        error = "could not read FilmViz OFX prebaked exposure domain";
+        error = "could not read Filmviz OFX prebaked exposure domain";
 
         return false;
     }
@@ -276,20 +276,20 @@ filmviz_ofx_load_prebaked(const std::string& filename, const FilmVizOfxTransform
     data.grain_field.resize(expected);
 
     stream.read(reinterpret_cast<char*>(data.color_lut.data()),
-                static_cast<std::streamsize>(data.color_lut.size() * sizeof(FilmVizOfxCachedRGB)));
+                static_cast<std::streamsize>(data.color_lut.size() * sizeof(FilmvizOfxCachedRGB)));
 
     stream.read(reinterpret_cast<char*>(data.grain_field.data()),
-                static_cast<std::streamsize>(data.grain_field.size() * sizeof(FilmVizOfxCachedGrain)));
+                static_cast<std::streamsize>(data.grain_field.size() * sizeof(FilmvizOfxCachedGrain)));
 
     if ((flags & kHasNegativeExposure) != 0u) {
         data.negative_exposure_lut.resize(expected);
         stream.read(reinterpret_cast<char*>(data.negative_exposure_lut.data()),
-                    static_cast<std::streamsize>(data.negative_exposure_lut.size() * sizeof(FilmVizOfxCachedRGB)));
+                    static_cast<std::streamsize>(data.negative_exposure_lut.size() * sizeof(FilmvizOfxCachedRGB)));
     }
 
     if (!stream) {
-        error = "could not read FilmViz OFX prebaked cache payload";
-        data = FilmVizOfxPrebakedData();
+        error = "could not read Filmviz OFX prebaked cache payload";
+        data = FilmvizOfxPrebakedData();
 
         return false;
     }

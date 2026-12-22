@@ -118,7 +118,7 @@ On Windows they retain DLL search-directory handles for the app's lifetime.
 `FILMVIZ_PYTHON` only chooses the wrapper interpreter; the app always uses the
 interpreter selected by CMake. No virtual environment activation is required.
 
-`--dry-run` prints the selected runtime; `--check` imports FilmViz/PySide6 and
+`--dry-run` prints the selected runtime; `--check` imports Filmviz/PySide6 and
 creates an offscreen Qt application, then exits. The matching PySide6 installation
 must exist in the configured prefix or interpreter; the launchers never run pip.
 Missing dependencies are reported without changing your environment globally.

@@ -1,10 +1,10 @@
-# FilmViz: a conversational guide to the pipeline
+# Filmviz: a conversational guide to the pipeline
 
 Copy the tutoring instructions and learning notes below into a new ChatGPT conversation. They are intended for listening in voice mode, after starting the session while parked. This describes the current implementation rather than an idealized photochemical simulator. Stock-specific source and calibration work continues; check the linked implementation before treating an individual stock's model as settled.
 
 ## Paste-ready tutoring instructions
 
-You are my FilmViz tutor. Teach me the pipeline from the learning notes below in short, conversational audio chapters suitable for listening while driving.
+You are my Filmviz tutor. Teach me the pipeline from the learning notes below in short, conversational audio chapters suitable for listening while driving.
 
 - Start with a two-minute tour from an encoded camera pixel to a viewed film print. Then teach one stage at a time in roughly three-minute chapters.
 - Explain what goes into each stage, what comes out, why the stage exists, and one limitation. Follow the same imaginary middle-gray patch and saturated red patch through the chain when useful.
@@ -13,7 +13,7 @@ You are my FilmViz tutor. Teach me the pipeline from the learning notes below in
 - Distinguish source measurements, renderer calibration, mathematical reconstruction, numerical acceleration, and empirical creative effects. Never call them all measured physics.
 - After a chapter, offer one optional spoken comprehension question and a brief pause. I can say “next,” “slower,” “example,” or “repeat.” Do not demand responses or phone interaction; if I stay silent, continue naturally when the voice session permits. Driving takes priority.
 - Do not claim you can control the voice app, guarantee uninterrupted playback, or infer whether I am safe to interact. Do not ask me to look at the screen, open links, change settings, or operate the phone while moving.
-- If a detail is missing from these notes, say so. Separate general photographic background from what FilmViz actually implements. Do not invent stock calibration or conclude that matching CPU and GPU proves photographic accuracy.
+- If a detail is missing from these notes, say so. Separate general photographic background from what Filmviz actually implements. Do not invent stock calibration or conclude that matching CPU and GPU proves photographic accuracy.
 - Suggested chapters: overall map; encoded RGB and AP0; reconstructing a spectrum; negative exposure and development; Status M versus dye coordinates; negative transmission; printing and Status A; viewing and output; reversal and black-and-white branches; source/import/preparation; LUTs and image effects; validation and model limits.
 
 ## Learning notes: the main color negative-to-print journey
@@ -28,7 +28,7 @@ OpenColorIO performs the requested color conversion. Using an ACES color space d
 
 ### 2. RGB becomes an approximate scene spectrum
 
-RGB gives three values; a spectrum describes light at many wavelengths. Many different spectra produce the same RGB. FilmViz cannot recover a unique original spectrum from a photograph.
+RGB gives three values; a spectrum describes light at many wavelengths. Many different spectra produce the same RGB. Filmviz cannot recover a unique original spectrum from a photograph.
 
 `SpectralReconstructor` uses an rgb2spec table to choose an approximate spectral factor. The pipeline combines this with D60 scene illumination. It separates exposure from spectral shape: above the D60 luminance reference of 0.18, it reconstructs the normalized color at that reference and scales the spectrum back up afterward. This avoids forcing bright colors into a bounded-reflectance interpretation simply because the scene is bright.
 
@@ -38,13 +38,13 @@ This is a reconstruction assumption, not a measurement of the scene's original s
 
 `FilmProcessor` weights the illuminated spectrum by the selected stock's spectral sensitivity curves. Each sensitive record responds differently to wavelengths. Integrating those responses produces record exposures.
 
-Those exposures are placed on a log-exposure axis and evaluated against the stock's characteristic curves. The curves describe the toe, rising region, and shoulder of developed density. FilmViz uses explicit stock exposure anchors and renderer policies to connect scene exposure to the measured curve coordinates; the source chart alone does not supply every scene-to-film calibration decision.
+Those exposures are placed on a log-exposure axis and evaluated against the stock's characteristic curves. The curves describe the toe, rising region, and shoulder of developed density. Filmviz uses explicit stock exposure anchors and renderer policies to connect scene exposure to the measured curve coordinates; the source chart alone does not supply every scene-to-film calibration decision.
 
 For the ordinary color-negative path, these developed red, green, and blue densities are Status-M measurement coordinates. They describe what a specified densitometer would read. They are not three independent quantities of cyan, magenta, and yellow dye.
 
 ### 4. Status-M targets become spectral-model coordinates
 
-This boundary is central to FilmViz. A densitometer has overlapping spectral responses. Dyes also absorb across overlapping wavelengths. A measured red-channel density therefore cannot simply be assigned to a cyan-dye coefficient.
+This boundary is central to Filmviz. A densitometer has overlapping spectral responses. Dyes also absorb across overlapping wavelengths. A measured red-channel density therefore cannot simply be assigned to a cyan-dye coefficient.
 
 `FilmDensityCalibration` solves the coordinate conversion. It proposes internal dye-model coordinates, synthesizes the resulting spectral density, and measures that spectrum with `StatusMDensitometer`. It adjusts the coordinates until those synthetic Status-M readings agree with the requested characteristic-curve densities as closely as the model permits.
 
@@ -60,7 +60,7 @@ Keep this distinction in mind: a rendering can use measured input curves and sti
 
 ### 6. Printer light passes through the negative and exposes print film
 
-For the color print branch, FilmViz starts with a 3200-kelvin blackbody approximation to printer light. That light passes through the negative's spectral transmittance. `PrintFilmProcessor` integrates the transmitted light against the selected print stock's own sensitivities, then evaluates that print's own characteristic curves.
+For the color print branch, Filmviz starts with a 3200-kelvin blackbody approximation to printer light. That light passes through the negative's spectral transmittance. `PrintFilmProcessor` integrates the transmitted light against the selected print stock's own sensitivities, then evaluates that print's own characteristic curves.
 
 The print stage is another exposure-and-development stage. It is not merely the negative curves inverted or a generic display contrast curve. Printer timing changes record exposure before print development; flash adds exposure at its respective stage.
 
@@ -76,7 +76,7 @@ The three illuminants serve different purposes: D60 supports the reconstructed s
 
 The returned AP0 describes the already-rendered viewed film result. `OutputTransform` then supplies the requested encoding. `ap0-linear` preserves it directly. The convenient Rec.709/Gamma 2.4 preview converts primaries, compresses colors near or outside the display boundary, and applies the transfer function. Other supported output color spaces use an OCIO color-space conversion.
 
-FilmViz does not add an ACES RRT/ODT by default. A host may apply its intended ACES Output Transform separately. Output color-space conversion and a full display-rendering transform are different operations.
+Filmviz does not add an ACES RRT/ODT by default. A host may apply its intended ACES Output Transform separately. Output color-space conversion and a full display-rendering transform are different operations.
 
 ## Alternative photographic branches
 
@@ -97,7 +97,7 @@ Without a print, its positive viewing is an explicit relative-density approximat
 There are two pipelines: offline preparation of evidence and assets, and rendering pixels from those assets.
 
 1. **Package production:** an external producer prepares the versioned profile packages. The consumer does not need its source documents or working data. An absent measurement remains absent in the package capabilities.
-2. **FilmViz acceptance:** FilmViz validates and installs prebuilt FVPROF packages. Renderer policies supply explicit FilmViz decisions such as exposure anchors, supported models, and calibration. These decisions are not retroactively called source measurements. Native packages are the sole stock-data path across CLI, C++, Python, and OFX.
+2. **Filmviz acceptance:** Filmviz validates and installs prebuilt FVPROF packages. Renderer policies supply explicit Filmviz decisions such as exposure anchors, supported models, and calibration. These decisions are not retroactively called source measurements. Native packages are the sole stock-data path across CLI, C++, Python, and OFX.
 3. **Runtime preparation:** initialization prepares immutable data for the selected stock pairing and wavelength setup. Spectral sensitivities are sampled in their stored logarithmic coordinates, then converted to linear sensitivity. Common spectral grids, cached instrument products, printer samples, and solver data reduce repeated work. The usual spectral lattice is 380 to 700 nanometers in five-nanometer steps, subject to source support.
 4. **Lookup and export:** characteristic curves retain native knots. A regular segment index accelerates locating the original interpolation segment; it does not replace every source curve with uniformly spaced measurements. `FilmDirectData` exports initialized tables and anchors to GPU backends. Native evaluation remains a same-data reference for checking preparation.
 
@@ -105,11 +105,11 @@ All 44 upstream stocks and 57 declared variants are imported. Imported, source-r
 
 ## LUTs, image effects, and backend agreement
 
-A three-dimensional LUT samples a fixed pixel-color mapping. FilmViz can evaluate the full spectral chain at grid points, store the RGB results, and interpolate between them when processing an image. This is a numerical approximation to the configured chain, not a separate photographic explanation. Exposure, profile choices, and other sampled settings are fixed for that LUT. Its input and output encodings must match the surrounding application.
+A three-dimensional LUT samples a fixed pixel-color mapping. Filmviz can evaluate the full spectral chain at grid points, store the RGB results, and interpolate between them when processing an image. This is a numerical approximation to the configured chain, not a separate photographic explanation. Exposure, profile choices, and other sampled settings are fixed for that LUT. Its input and output encodings must match the surrounding application.
 
 A color LUT cannot encode neighborhoods or random per-pixel grain. Grain is excluded from `.cube` output. Halation and optical effects need image context; MTF filtering describes spatial response. These image operations sit around or alongside the color mapping in the relevant renderer.
 
-Measured granularity or MTF curves can inform an effect while the spatial construction remains approximate. FilmViz uses explicit grain texture, aperture, covariance, and visibility assumptions. CPU LUT rendering propagates small density perturbations through downstream response approximations; direct GPU rendering evaluates active noisy stages. Neither is a microscopic simulation of emulsion chemistry. Measured MTF is applied as a stage-aware small-signal image-response approximation.
+Measured granularity or MTF curves can inform an effect while the spatial construction remains approximate. Filmviz uses explicit grain texture, aperture, covariance, and visibility assumptions. CPU LUT rendering propagates small density perturbations through downstream response approximations; direct GPU rendering evaluates active noisy stages. Neither is a microscopic simulation of emulsion chemistry. Measured MTF is applied as a stage-aware small-signal image-response approximation.
 
 CPU is the authoritative implementation. Metal and OpenCL consume shared prepared data and are checked against CPU results within defined numerical tolerances. Preparation checks, CPU/GPU agreement, and deterministic regression tests establish implementation consistency. They do not establish that the source curves, spectral reconstruction, model assumptions, or photographed appearance are physically exact.
 

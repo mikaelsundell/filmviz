@@ -18,9 +18,9 @@ ACES input conversion or calibration/validation provenance. ACES in a filename
 does not establish an ACES processing contract. These settings might have been
 chosen or fitted from other data, but the files do not establish that origin.
 Successful import or an attractive result does not establish agreement with
-FilmViz's native renderer.
+Filmviz's native renderer.
 
-## Current FilmViz adapter
+## Current Filmviz adapter
 
 The current experimental pack contains 42 styles plus ICC sidecars. Each style
 selects its generated ICC profile rather than encoding a set of native curve and
@@ -34,12 +34,12 @@ A native-controls exporter is a separate useful approach: it can leave the
 camera's existing ICC selection untouched, remain small and expose editable
 controls. However, a few curves and colour regions cannot be assumed to reproduce
 an arbitrary 3D spectral response. Any adapter should be derived from native
-FilmViz render samples, retain independent holdouts and report its errors.
+Filmviz render samples, retain independent holdouts and report its errors.
 Capture One's curve interpolation, colour-editor behavior and processing order
 require real host renders for verification. Do not copy reference coefficients
 or adjust measured film calibration to make a host preset appear to match.
 
 The reference packs use a `Styles/` top-level folder; the experimental ICC pack
-currently groups styles under `FilmViz/`. The directory difference is worth
+currently groups styles under `Filmviz/`. The directory difference is worth
 checking in host import tests, but these files alone do not prove one layout is
 required or that ICC sidecar import works.

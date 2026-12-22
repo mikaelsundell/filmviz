@@ -4,7 +4,7 @@
 Interoperability contract: pinned Adobe DNG SDK dng_big_table.cpp, revision
 52ff589c0c55941630811c5f1af165ed7c6a63e5. No SDK or third-party decoder code is
 included. MD5 is the format-mandated content ID, not a security primitive.
-The film/color model and direct lattice sampling remain in FilmViz C++.
+The film/color model and direct lattice sampling remain in Filmviz C++.
 Default limits preserve the pinned SDK's 32-cubed compatibility contract.
 Explicit allow_extended mode permits 63-cubed experiments verified in Camera Raw
 28.0.1; it does not assert compatibility with older readers or import tools.
@@ -266,7 +266,7 @@ def validate_text(text, limit):
     return text
 
 
-def xmp_bytes(raw, name, group='FilmViz', description='', profile_uuid=None, *,
+def xmp_bytes(raw, name, group='Filmviz', description='', profile_uuid=None, *,
               copyright_notice='', contact_info='', allow_extended=False):
     parse_raw(raw, allow_extended=allow_extended)
     validate_text(name, 1024)

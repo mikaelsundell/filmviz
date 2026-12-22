@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render native FilmViz, published LUTs and decoded XMP tables for exposure comparison.
+"""Render native Filmviz, published LUTs and decoded XMP tables for exposure comparison.
 
 This invokes independent OCIO tetrahedral file processing through the C++ comparer.
 Adobe host rendering remains a separate test, never inferred from this report.

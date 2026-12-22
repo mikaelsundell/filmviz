@@ -15,7 +15,7 @@
  * @class BleachBypass
  * @brief Profile-independent bleach-bypass process model.
  *
- * FilmViz deliberately keeps this outside FilmStock / PrintFilmStock. The
+ * Filmviz deliberately keeps this outside FilmStock / PrintFilmStock. The
  * stock profiles remain measured source descriptions; this class applies a
  * process look to an already-synthesized spectral-density curve.
  *

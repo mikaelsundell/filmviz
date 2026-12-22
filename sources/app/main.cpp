@@ -36,7 +36,7 @@ using namespace OIIO;
 
 namespace {
 
-struct FilmVizTool {
+struct FilmvizTool {
     bool help = false;
     bool verbose = false;
     bool profiles = false;
@@ -88,7 +88,7 @@ struct FilmVizTool {
     std::string output_image = "filmviz_output.tif";
 };
 
-FilmVizTool tool;
+FilmvizTool tool;
 
 template<typename T>
 void
@@ -148,7 +148,7 @@ default_resources_directory()
 void
 print_profiles()
 {
-    std::cout << "FilmViz native inventory (rendering requires a ready policy):\n"
+    std::cout << "Filmviz native inventory (rendering requires a ready policy):\n"
               << "  input:\n";
 
     for (const auto& entry : ColorProfileCatalog::profiles(false, tool.resources)) {
@@ -358,7 +358,7 @@ try {
 
     ap.arg("--profiles", &tool.profiles).help("List supported production profiles and transforms");
 
-    ap.arg("--version", &tool.version).help("Print FilmViz version");
+    ap.arg("--version", &tool.version).help("Print Filmviz version");
 
     ap.arg("--transforms", &tool.profiles).help("Alias for --profiles (LogCTool-style compatibility)");
 
@@ -532,7 +532,7 @@ try {
         return EXIT_FAILURE;
     }
 
-    FilmVizThreading::set_thread_count(tool.threads);
+    FilmvizThreading::set_thread_count(tool.threads);
 
     print_info("filmviz -- spectral negative + print-film image/LUT processor");
 
@@ -547,7 +547,7 @@ try {
     print_info("push/pull stops: ", tool.push_pull_stops);
     print_info("color separation trim: ", tool.color_density);
     print_info("color depth: ", tool.color_depth);
-    print_info("threads: ", FilmVizThreading::effective_thread_count(tool.lut_size));
+    print_info("threads: ", FilmvizThreading::effective_thread_count(tool.lut_size));
 
     if (std::abs(tool.printer_temperature - 3200.0f) > 0.01f) {
         print_warning("non-reference printer temperature; print C/M/Y calibration was validated at 3200 K: ",
@@ -714,7 +714,7 @@ try {
             destination = "ACES2065-1";
         else if (output_encoding == OutputTransform::Encoding::Rec709Gamma24)
             destination = "Gamma 2.4 Encoded Rec.709";
-        preview_encoder = FilmVizOCIO::catalog(tool.resources)
+        preview_encoder = FilmvizOCIO::catalog(tool.resources)
                               .config->getProcessor("Gamma 2.4 Encoded Rec.709", destination.c_str())
                               ->getDefaultCPUProcessor();
     }
@@ -794,7 +794,7 @@ try {
     }
 
     std::vector<std::string> comments
-        = { "FilmViz production LUT",
+        = { "Filmviz production LUT",
             std::string("Input: ") + tool.input,
             std::string("Negative: ") + tool.negative + " / ISO Status-M density calibration",
             std::string("Exposure stops: ") + std::to_string(tool.exposure_stops),
@@ -805,14 +805,14 @@ try {
                 + std::to_string(tool.printer_light_green) + "/" + std::to_string(tool.printer_light_blue),
             std::string("Print: ") + tool.print + " / printer K=" + std::to_string(tool.printer_temperature),
             std::string("Output: ") + tool.output,
-            "No ACES RRT/ODT is applied by FilmViz" };
+            "No ACES RRT/ODT is applied by Filmviz" };
 
     if (tool.adobe_rgbtable)
         comments.push_back("Encoding: Adobe RGBTable gamma-2.2 cubic toe at both endpoints");
-    comments.push_back(tool.preview_output ? "Rendering: FilmViz direct Rec.709 preview, then output encoding"
+    comments.push_back(tool.preview_output ? "Rendering: Filmviz direct Rec.709 preview, then output encoding"
                                            : "Rendering: unviewed AP0 to output encoding");
 
-    if (!lut.write_cube(tool.output_cube, std::string("FilmViz ") + tool.negative + " to " + tool.print, comments)) {
+    if (!lut.write_cube(tool.output_cube, std::string("Filmviz ") + tool.negative + " to " + tool.print, comments)) {
         print_error("could not write cube: ", tool.output_cube);
 
         return EXIT_FAILURE;
@@ -838,7 +838,7 @@ try {
 }
 
 catch (const std::exception& exception) {
-    print_error("FilmViz: ", exception.what());
+    print_error("Filmviz: ", exception.what());
 
     return EXIT_FAILURE;
 }

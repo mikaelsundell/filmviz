@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate versioned downloadable XMP/Resolve packs from native FilmViz data."""
+"""Generate versioned downloadable XMP/Resolve packs from native Filmviz data."""
 import argparse
 import hashlib
 import json
@@ -70,14 +70,14 @@ def profile_metadata(config, look, encoding, version):
     label = 'sRGB' if encoding == 'srgb' else 'Adobe RGB / gamma 2.2'
     printing = look.get('print_name', look['print']) if look['print'] != 'none' else 'None (positive reversal)'
     settings = config['settings']
-    description = (f"FilmViz {version} spectral film look. Stock: {look['name']}. Print: {printing}. "
+    description = (f"Filmviz {version} spectral film look. Stock: {look['name']}. Print: {printing}. "
                    f"Table input/output: {label}, D65. Exposure: {settings['exposure']:g} EV; "
                    f"Color Separation: {settings['color-density']:g}; Color Depth: {settings['color-depth']:g}. "
                    f"Printer lights: {settings['printer-light-r']:g}/{settings['printer-light-g']:g}/{settings['printer-light-b']:g}; "
                    f"{settings['printer-temperature']:g} K. No grain, halation or MTF. "
                    "Experimental independent film simulation; not endorsed by film manufacturers. "
                    "Full settings and model qualifications accompany the download manifest.")
-    group = config.get('profile_group', 'FilmViz / ' + config['id']) + ' / ' + ('sRGB' if encoding == 'srgb' else 'Adobe RGB')
+    group = config.get('profile_group', 'Filmviz / ' + config['id']) + ' / ' + ('sRGB' if encoding == 'srgb' else 'Adobe RGB')
     if look.get('family') == 'Black and white':
         group += ' / B&W'
     notice = next(line.strip() for line in (ROOT / 'LICENSE.txt').read_text().splitlines() if line.startswith('Copyright'))
@@ -90,7 +90,7 @@ def filmviz_version(path=None):
     text = (Path(path) if path else ROOT / 'CMakeLists.txt').read_text()
     match = re.search(r'project\s*\(\s*filmviz\s+VERSION\s+(\d+\.\d+\.\d+)(?:\s|\))', text, re.IGNORECASE)
     if not match:
-        raise ValueError('FilmViz project VERSION not found in CMakeLists.txt')
+        raise ValueError('Filmviz project VERSION not found in CMakeLists.txt')
     return match.group(1)
 
 
@@ -216,7 +216,7 @@ def download_tables(config, variants, base):
     prefix = base.rstrip('/') + '/' if base else ''
     def link(label, name):
         return '[' + label + '](' + prefix + name + ')'
-    table = ['# FilmViz ' + config['id'] + ' downloads', '', 'Experimental pointwise looks; host validation pending.', '']
+    table = ['# Filmviz ' + config['id'] + ' downloads', '', 'Experimental pointwise looks; host validation pending.', '']
     for extension, title in [('cube', 'LUTs'), ('xmp', 'XMP creative profiles')]:
         keys = [k for k, v in variants.items() if v['extension'] == extension]
         if not keys:
@@ -258,7 +258,7 @@ def main():
     previous_archives = previous_manifest.get('archives', {})
     binary = shutil.which(args.filmviz)
     if binary is None:
-        raise ValueError('FilmViz executable not found')
+        raise ValueError('Filmviz executable not found')
     with tempfile.TemporaryDirectory(prefix='filmviz-catalogue-') as temporary:
         work = Path(temporary)
         settings_path = work / 'settings.json'
@@ -283,7 +283,7 @@ def main():
             manifest['packs'][key] = dict(variants[key], files=[])
         for look in config['looks']:
             print('Sampling ' + look['name'], flush=True)
-            title = 'FilmViz / ' + look['name']
+            title = 'Filmviz / ' + look['name']
             for encoding, (space, _, _) in DOMAINS.items():
                 xkey, ckey = 'adobe-' + encoding, 'resolve-' + encoding
                 if xkey not in variants and ckey not in variants:

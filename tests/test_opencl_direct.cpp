@@ -103,7 +103,7 @@ main(int argc, char** argv)
     cl_mem destination_buffer = clCreateBuffer(context, CL_MEM_WRITE_ONLY, destination.size() * sizeof(float), nullptr,
                                                &status);
 
-    FilmVizOfxRenderSettings settings;
+    FilmvizOfxRenderSettings settings;
 
     settings.input_profile = 1;
     settings.output_profile = 0;
@@ -120,9 +120,9 @@ main(int argc, char** argv)
     settings.printer_light_blue = 25.5f;
     settings.printer_temperature = 3350.0f;
 
-    FilmVizDirectOpenCLProcessor renderer;
+    FilmvizDirectOpenCLProcessor renderer;
     std::string error;
-    FilmVizOfxOpenCLFrame input, output;
+    FilmvizOfxOpenCLFrame input, output;
 
     input.x2 = output.x2 = static_cast<int>(samples.size());
     input.y2 = output.y2 = 1;
@@ -215,7 +215,7 @@ main(int argc, char** argv)
 
                 const auto& stock = entry.identifier;
 
-                settings = FilmVizOfxRenderSettings();
+                settings = FilmvizOfxRenderSettings();
                 settings.input_profile = 1;
                 settings.output_profile = 0;
                 settings.negative_profile = stock;
@@ -271,7 +271,7 @@ main(int argc, char** argv)
     {
         ProfilePortFixture fixture(options.resources);
 
-        settings = FilmVizOfxRenderSettings();
+        settings = FilmvizOfxRenderSettings();
         settings.input_profile = 1;
         settings.output_profile = 0;
         settings.negative_profile = "fixture-reversal";
@@ -315,7 +315,7 @@ main(int argc, char** argv)
             for (const auto* printing : negative_basis_prints(diagnostic_gamuts))
                 for (float trim : negative_basis_trims(diagnostic_gamuts))
                     for (int controls : { 0, 1 }) {
-                        settings = FilmVizOfxRenderSettings();
+                        settings = FilmvizOfxRenderSettings();
                         settings.input_profile = 1;
                         settings.output_profile = 0;
                         settings.negative_profile = stock;

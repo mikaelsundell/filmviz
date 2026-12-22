@@ -64,7 +64,7 @@ replace_first(std::string& text, const std::string& from, const std::string& to)
 std::string
 opencl_source()
 {
-    std::string source = kFilmVizDirectMetalKernelSource;
+    std::string source = kFilmvizDirectMetalKernelSource;
 
     replace_all(source, "#include <metal_stdlib>\nusing namespace metal;",
                 "#pragma OPENCL EXTENSION cl_khr_fp64 : disable");
@@ -153,7 +153,7 @@ std::mutex gOpenCLCacheMutex;
 std::unordered_map<std::string, std::weak_ptr<OpenCLResources>> gOpenCLCache;
 
 std::string
-profile_key(cl_context context, cl_device_id device, const FilmVizOfxRenderSettings& settings,
+profile_key(cl_context context, cl_device_id device, const FilmvizOfxRenderSettings& settings,
             const std::string& resources)
 {
     std::ostringstream stream;
@@ -177,10 +177,10 @@ make_buffer(cl_context context, const std::vector<float>& values, cl_int& status
 }
 
 void
-populate_params(FilmVizDirectParams& p, const FilmDirectData& data, const FilmVizOfxRenderSettings& settings,
+populate_params(FilmvizDirectParams& p, const FilmDirectData& data, const FilmvizOfxRenderSettings& settings,
                 const NegativeProfileCatalog::Profile& negative_profile,
-                const PrintProfileCatalog::Profile* print_profile, const FilmVizOfxOpenCLFrame& source,
-                const FilmVizOfxOpenCLFrame& destination, int render_x1, int render_y1, int render_x2, int render_y2,
+                const PrintProfileCatalog::Profile* print_profile, const FilmvizOfxOpenCLFrame& source,
+                const FilmvizOfxOpenCLFrame& destination, int render_x1, int render_y1, int render_x2, int render_y2,
                 double time)
 {
     p.spectral_count = data.spectral_count;
@@ -296,7 +296,7 @@ populate_params(FilmVizDirectParams& p, const FilmDirectData& data, const FilmVi
 
 }  // namespace
 
-struct FilmVizDirectOpenCLProcessor::Impl {
+struct FilmvizDirectOpenCLProcessor::Impl {
     unsigned diagnostic_stage = 0;
     const NegativeProfileCatalog::Profile* negative_profile = nullptr;
     const PrintProfileCatalog::Profile* print_profile = nullptr;
@@ -309,19 +309,19 @@ struct FilmVizDirectOpenCLProcessor::Impl {
     std::mutex render_mutex;
 };
 
-FilmVizDirectOpenCLProcessor::FilmVizDirectOpenCLProcessor()
+FilmvizDirectOpenCLProcessor::FilmvizDirectOpenCLProcessor()
     : impl_(new Impl)
 {}
 
-FilmVizDirectOpenCLProcessor::~FilmVizDirectOpenCLProcessor() = default;
+FilmvizDirectOpenCLProcessor::~FilmvizDirectOpenCLProcessor() = default;
 void
-FilmVizDirectOpenCLProcessor::set_diagnostic_stage(unsigned stage)
+FilmvizDirectOpenCLProcessor::set_diagnostic_stage(unsigned stage)
 {
     impl_->diagnostic_stage = stage <= 5 ? stage : 0;
 }
 
 bool
-FilmVizDirectOpenCLProcessor::configure(const FilmVizOfxRenderSettings& settings,
+FilmvizDirectOpenCLProcessor::configure(const FilmvizOfxRenderSettings& settings,
                                         const std::string& resources_directory, void* command_queue, std::string& error)
 {
     error.clear();
@@ -454,7 +454,7 @@ FilmVizDirectOpenCLProcessor::configure(const FilmVizOfxRenderSettings& settings
     auto shared = std::make_shared<OpenCLResources>();
 
     if (!pipeline.initialize(pipeline_settings) || !pipeline.direct_data(shared->data)) {
-        error = pipeline.error().empty() ? "could not export FilmViz direct data" : pipeline.error();
+        error = pipeline.error().empty() ? "could not export Filmviz direct data" : pipeline.error();
         return false;
     }
 
@@ -516,15 +516,15 @@ FilmVizDirectOpenCLProcessor::configure(const FilmVizOfxRenderSettings& settings
 }
 
 bool
-FilmVizDirectOpenCLProcessor::render(const FilmVizOfxRenderSettings& settings, void* command_queue,
-                                     const FilmVizOfxOpenCLFrame& source, const FilmVizOfxOpenCLFrame& destination,
+FilmvizDirectOpenCLProcessor::render(const FilmvizOfxRenderSettings& settings, void* command_queue,
+                                     const FilmvizOfxOpenCLFrame& source, const FilmvizOfxOpenCLFrame& destination,
                                      int render_x1, int render_y1, int render_x2, int render_y2, double time,
                                      std::string& error)
 {
     error.clear();
 
     if (!impl_->resources || !command_queue || !source.buffer || !destination.buffer) {
-        error = "FilmViz direct OpenCL processor is not configured";
+        error = "Filmviz direct OpenCL processor is not configured";
         return false;
     }
 
@@ -542,7 +542,7 @@ FilmVizDirectOpenCLProcessor::render(const FilmVizOfxRenderSettings& settings, v
     cl_command_queue queue = reinterpret_cast<cl_command_queue>(command_queue);
     cl_context context = impl_->resources->context;
 
-    FilmVizDirectParams params;
+    FilmvizDirectParams params;
 
     populate_params(params, impl_->resources->data, settings, *impl_->negative_profile, impl_->print_profile, source,
                     destination, render_x1, render_y1, render_x2, render_y2, time);
@@ -557,7 +557,7 @@ FilmVizDirectOpenCLProcessor::render(const FilmVizOfxRenderSettings& settings, v
     const bool use_grain = settings.grain_enabled && (settings.negative_grain > 0.0f || settings.print_grain > 0.0f);
 
     if (use_mtf && !impl_->resources->spatial_response_valid) {
-        error = "FilmViz measured MTF response is unavailable";
+        error = "Filmviz measured MTF response is unavailable";
         return false;
     }
 
@@ -639,7 +639,7 @@ FilmVizDirectOpenCLProcessor::render(const FilmVizOfxRenderSettings& settings, v
     cl_mem prepared = source_buffer, highlight = nullptr, near_a = nullptr, near_b = nullptr, far_a = nullptr,
            far_b = nullptr;
 
-    FilmVizDirectSpatialParams spatial;
+    FilmvizDirectSpatialParams spatial;
 
     if (use_halation) {
         const std::size_t bytes = source_width * source_height * sizeof(float) * 4u;
@@ -736,7 +736,7 @@ FilmVizDirectOpenCLProcessor::render(const FilmVizOfxRenderSettings& settings, v
 
     cl_mem negative_residual = make_temporary(residual_bytes), print_residual = make_temporary(residual_bytes);
 
-    FilmVizDirectParams direct_params = params;
+    FilmvizDirectParams direct_params = params;
 
     if (use_mtf || use_grain) {
         const std::size_t bytes = render_width * render_height * sizeof(float) * 4u;
@@ -900,11 +900,11 @@ FilmVizDirectOpenCLProcessor::render(const FilmVizOfxRenderSettings& settings, v
 }
 
 bool
-FilmVizDirectOpenCLProcessor::render_cpu_bridge(FilmVizOfxProcessor& cpu_processor, void* command_queue,
-                                                const FilmVizOfxOpenCLFrame& source,
-                                                const FilmVizOfxOpenCLFrame& destination, int render_x1, int render_y1,
+FilmvizDirectOpenCLProcessor::render_cpu_bridge(FilmvizOfxProcessor& cpu_processor, void* command_queue,
+                                                const FilmvizOfxOpenCLFrame& source,
+                                                const FilmvizOfxOpenCLFrame& destination, int render_x1, int render_y1,
                                                 int render_x2, int render_y2, double time,
-                                                const FilmVizOfxProcessor::Abort& abort, std::string& error)
+                                                const FilmvizOfxProcessor::Abort& abort, std::string& error)
 {
     cl_command_queue queue = reinterpret_cast<cl_command_queue>(command_queue);
     cl_mem source_buffer = reinterpret_cast<cl_mem>(source.buffer);
@@ -931,7 +931,7 @@ FilmVizDirectOpenCLProcessor::render_cpu_bridge(FilmVizOfxProcessor& cpu_process
         return false;
     }
 
-    FilmVizOfxFrame cpu_source;
+    FilmvizOfxFrame cpu_source;
 
     cpu_source.x1 = source.x1;
     cpu_source.y1 = source.y1;
@@ -940,7 +940,7 @@ FilmVizDirectOpenCLProcessor::render_cpu_bridge(FilmVizOfxProcessor& cpu_process
     cpu_source.row_bytes = source.row_bytes;
     cpu_source.data = reinterpret_cast<float*>(source_bytes.data());
 
-    FilmVizOfxFrame cpu_destination;
+    FilmvizOfxFrame cpu_destination;
 
     cpu_destination.x1 = destination.x1;
     cpu_destination.y1 = destination.y1;

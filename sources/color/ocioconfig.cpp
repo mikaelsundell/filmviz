@@ -17,7 +17,7 @@
 #endif
 
 namespace OCIO = OCIO_NAMESPACE;
-namespace FilmVizOCIO {
+namespace FilmvizOCIO {
 constexpr const char* config_file = "studio-config-v4.0.0_aces-v2.0_ocio-v2.5.ocio";
 std::string
 config_path(const std::string& resources)
@@ -56,7 +56,7 @@ config_path(const std::string& resources)
             return path.string();
     }
 
-    throw std::runtime_error("FilmViz OCIO config not found: " + std::string(config_file));
+    throw std::runtime_error("Filmviz OCIO config not found: " + std::string(config_file));
 }
 
 const Catalog&
@@ -88,4 +88,4 @@ catalog(const std::string& resources)
 
     return catalogs.emplace(path, std::move(value)).first->second;
 }
-}  // namespace FilmVizOCIO
+}  // namespace FilmvizOCIO

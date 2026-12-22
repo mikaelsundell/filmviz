@@ -7,7 +7,7 @@
 #include <algorithm>
 
 namespace OCIO = OCIO_NAMESPACE;
-using FilmVizOCIO::catalog;
+using FilmvizOCIO::catalog;
 struct InputTransform::Impl {
     OCIO::ConstCPUProcessorRcPtr processor;
 };

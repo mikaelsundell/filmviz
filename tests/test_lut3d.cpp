@@ -54,7 +54,7 @@ main()
     passed &= test::check(assigned_lut.assign(5, assigned_values), "precomputed LUT values can be assigned directly");
 
     passed &= test::check(assigned_lut.valid() && assigned_lut.at(3, 2, 4) == lut.at(3, 2, 4),
-                          "assigned LUT preserves FilmViz storage order");
+                          "assigned LUT preserves Filmviz storage order");
 
     const Lut3D::RGB input = { { 0.17f, 0.43f, 0.81f } };
     Lut3D::RGB expected;
@@ -81,7 +81,7 @@ main()
     std::mutex worker_mutex;
     std::set<std::thread::id> worker_ids;
 
-    FilmVizThreading::set_thread_count(4);
+    FilmvizThreading::set_thread_count(4);
 
     Lut3D parallel_lut;
 
@@ -99,7 +99,7 @@ main()
 
     passed &= test::check(worker_ids.size() > 1, "global worker setting distributes LUT slices across threads");
 
-    FilmVizThreading::set_thread_count(1);
+    FilmvizThreading::set_thread_count(1);
 
     Lut3D serial_lut;
 
@@ -122,7 +122,7 @@ main()
 
     passed &= test::check(deterministic, "LUT values are independent of worker count");
 
-    FilmVizThreading::set_thread_count(0);
+    FilmvizThreading::set_thread_count(0);
 
     return test::finish(passed, "3D LUT pipeline sampling");
 }

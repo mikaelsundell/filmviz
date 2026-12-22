@@ -32,7 +32,7 @@ class Lut3D;
 /**
  * @brief Host-owned CPU image data, pixel bounds and row stride in bytes.
  */
-struct FilmVizOfxFrame {
+struct FilmvizOfxFrame {
     int x1 = 0;
     int y1 = 0;
     int x2 = 0;
@@ -44,7 +44,7 @@ struct FilmVizOfxFrame {
 /**
  * @brief Live host controls and stock selections used to configure OFX rendering.
  */
-struct FilmVizOfxRenderSettings {
+struct FilmvizOfxRenderSettings {
     std::string negative_profile;  // Resolved from the selected resource inventory.
     std::string print_profile;
 
@@ -98,19 +98,19 @@ struct FilmVizOfxRenderSettings {
     /**
      * @brief Compares all state contributing to the render/cache identity.
      */
-    bool operator==(const FilmVizOfxRenderSettings& other) const;
+    bool operator==(const FilmvizOfxRenderSettings& other) const;
 
     /**
      * @brief Reports whether render settings differ.
      */
-    bool operator!=(const FilmVizOfxRenderSettings& other) const { return !(*this == other); }
+    bool operator!=(const FilmvizOfxRenderSettings& other) const { return !(*this == other); }
 };
 
 
 /**
  * @brief Prepared transform and film data exposed to GPU adapters.
  */
-struct FilmVizOfxGpuSnapshot {
+struct FilmvizOfxGpuSnapshot {
     std::uint64_t revision = 0;
     std::uint64_t transform_hash = 0;
     int lut_size = 0;
@@ -132,10 +132,10 @@ struct FilmVizOfxGpuSnapshot {
 };
 
 /**
- * @class FilmVizOfxProcessor
+ * @class FilmvizOfxProcessor
  * @brief Adapts film settings and image frames to the OFX processing pipeline.
  */
-class FilmVizOfxProcessor {
+class FilmvizOfxProcessor {
 public:
     /**
      * @brief Host abort callback; returning true requests render cancellation.
@@ -143,45 +143,45 @@ public:
     using Abort = std::function<bool()>;
 
     /**
-     * @brief Creates a FilmVizOfxProcessor instance.
+     * @brief Creates a FilmvizOfxProcessor instance.
      */
-    FilmVizOfxProcessor();
+    FilmvizOfxProcessor();
 
     /**
-     * @brief Releases resources owned by the FilmVizOfxProcessor instance.
+     * @brief Releases resources owned by the FilmvizOfxProcessor instance.
      */
-    ~FilmVizOfxProcessor();
+    ~FilmvizOfxProcessor();
 
     /**
      * @brief Disables copying because this object owns noncopyable processing state.
      */
-    FilmVizOfxProcessor(const FilmVizOfxProcessor&) = delete;
+    FilmvizOfxProcessor(const FilmvizOfxProcessor&) = delete;
 
     /**
      * @brief Disables assignment because this object owns noncopyable processing state.
      */
-    FilmVizOfxProcessor& operator=(const FilmVizOfxProcessor&) = delete;
+    FilmvizOfxProcessor& operator=(const FilmvizOfxProcessor&) = delete;
 
     /**
      * @brief Resolves resources and prepares cached processing state for the requested host settings.
      *
      * @return False with an explanatory error when configuration fails.
      */
-    bool configure(const FilmVizOfxRenderSettings& settings, const std::string& resources_directory,
+    bool configure(const FilmvizOfxRenderSettings& settings, const std::string& resources_directory,
                    std::string& error);
 
     /**
      * @brief True when this instance can use the requested immutable transform
      * without a cache lookup or rebuild. Runtime-only controls are ignored.
      */
-    bool has_transform(const FilmVizOfxRenderSettings& settings, const std::string& resources_directory) const;
+    bool has_transform(const FilmvizOfxRenderSettings& settings, const std::string& resources_directory) const;
 
     /**
      * @brief Processes the requested CPU image rectangle, checking the supplied abort callback.
      *
      * @return False with an explanatory error when rendering cannot complete.
      */
-    bool render(const FilmVizOfxFrame& source, const FilmVizOfxFrame& destination, int render_x1, int render_y1,
+    bool render(const FilmvizOfxFrame& source, const FilmvizOfxFrame& destination, int render_x1, int render_y1,
                 int render_x2, int render_y2, double time, const Abort& abort, std::string& error);
 
     /**
@@ -192,7 +192,7 @@ public:
     /**
      * @brief Copies prepared processing state for GPU configuration, reporting errors on failure.
      */
-    bool gpu_snapshot(FilmVizOfxGpuSnapshot& snapshot, std::string& error);
+    bool gpu_snapshot(FilmvizOfxGpuSnapshot& snapshot, std::string& error);
 
     /**
      * @brief Write the currently configured transform to a persistent OFX cache.
@@ -210,7 +210,7 @@ private:
 
     mutable std::mutex mutex_;
     std::shared_ptr<Cache> cache_;
-    FilmVizOfxRenderSettings settings_;
+    FilmvizOfxRenderSettings settings_;
     std::uint64_t revision_ = 0;
 };
 
@@ -218,5 +218,5 @@ private:
  * @brief Export the deterministic color transform only (no spatial/image effects).
  */
 bool
-filmviz_export_cube(const FilmVizOfxRenderSettings& settings, const std::string& resources, const std::string& filename,
+filmviz_export_cube(const FilmvizOfxRenderSettings& settings, const std::string& resources, const std::string& filename,
                     int size, std::string& error);

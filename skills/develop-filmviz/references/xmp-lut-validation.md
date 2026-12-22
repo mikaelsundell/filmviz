@@ -1,6 +1,6 @@
 # Native, LUT and Adobe profile validation
 
-FilmViz's native pointwise film transform is the reference for export fidelity.
+Filmviz's native pointwise film transform is the reference for export fidelity.
 This comparison does not establish photographic accuracy of a stock model.
 Keep measured profiles, exposure references and backend tolerances unchanged.
 Do not compensate for host differences by fitting contrast or film calibration.
@@ -115,7 +115,7 @@ SDR input and viewing/reference-exposure conventions separately before changing
 any profile calibration. A display-rendered photograph with a pre-existing tone
 curve is not automatically equivalent to a scene-linear camera exposure.
 
-Camera Raw Filter's Exposure slider is not equivalent to FilmViz's scene-linear
+Camera Raw Filter's Exposure slider is not equivalent to Filmviz's scene-linear
 pre-film exposure in these tests. For the preview candidate VISION3/2383 Jonas
 case, host-versus-native RMS was about 0.00058 at zero, 0.065 at -2 and 0.112 at
 +2 stops. Some positive-exposure inputs also exceed the SDR table's domain;
@@ -188,8 +188,8 @@ separate diagnostic package without replacing the published release.
 ## Profile metadata and monochrome
 
 Visible names identify the stock; filenames and descriptions identify its print
-pairing and table domain. Groups carry FilmViz/domain branding. Copyright and
-Contact are author fields for FilmViz's exported work, not ownership claims over
+pairing and table domain. Groups carry Filmviz/domain branding. Copyright and
+Contact are author fields for Filmviz's exported work, not ownership claims over
 manufacturer names or data. Keep UUIDs stable for metadata-only changes.
 
 `SupportsColor`/`SupportsMonochrome` describe input applicability. They are not

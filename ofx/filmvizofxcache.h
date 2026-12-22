@@ -19,7 +19,7 @@
 /**
  * @brief Stock fingerprints, encodings and pointwise controls identifying a cached colour transform.
  */
-struct FilmVizOfxTransformKey {
+struct FilmvizOfxTransformKey {
     std::string negative_profile;
     std::string print_profile;
     std::string profile_fingerprint;
@@ -45,27 +45,27 @@ struct FilmVizOfxTransformKey {
     /**
      * @brief Compares all state contributing to the render/cache identity.
      */
-    bool operator==(const FilmVizOfxTransformKey& other) const;
+    bool operator==(const FilmvizOfxTransformKey& other) const;
 };
 
 /**
  * @brief Three-component colour or exposure value stored at a cached lattice node.
  */
-using FilmVizOfxCachedRGB = std::array<float, 3>;
+using FilmvizOfxCachedRGB = std::array<float, 3>;
 
 /**
  * @brief Six grain sigmas followed by two 3 by 3 downstream log-output Jacobians.
  */
-using FilmVizOfxCachedGrain = std::array<float, 24>;  // Sigmas + downstream log-output Jacobians.
+using FilmvizOfxCachedGrain = std::array<float, 24>;  // Sigmas + downstream log-output Jacobians.
 
 /**
  * @brief Serialized colour, grain-response and optional negative-exposure LUT data.
  */
-struct FilmVizOfxPrebakedData {
+struct FilmvizOfxPrebakedData {
     int lut_size = 0;
-    std::vector<FilmVizOfxCachedRGB> color_lut;
-    std::vector<FilmVizOfxCachedGrain> grain_field;
-    std::vector<FilmVizOfxCachedRGB> negative_exposure_lut;
+    std::vector<FilmvizOfxCachedRGB> color_lut;
+    std::vector<FilmvizOfxCachedGrain> grain_field;
+    std::vector<FilmvizOfxCachedRGB> negative_exposure_lut;
     std::array<float, 3> development_log_min = { { 0.0f, 0.0f, 0.0f } };
     std::array<float, 3> development_log_max = { { 1.0f, 1.0f, 1.0f } };
 };
@@ -74,19 +74,19 @@ struct FilmVizOfxPrebakedData {
  * @brief Returns the deterministic hash of a complete transform cache key.
  */
 std::uint64_t
-filmviz_ofx_transform_hash(const FilmVizOfxTransformKey& key);
+filmviz_ofx_transform_hash(const FilmvizOfxTransformKey& key);
 
 /**
  * @brief Returns the stable cache name derived from a transform key.
  */
 std::string
-filmviz_ofx_transform_name(const FilmVizOfxTransformKey& key);
+filmviz_ofx_transform_name(const FilmvizOfxTransformKey& key);
 
 /**
  * @brief Builds the cache filename for a transform key inside the supplied directory.
  */
 std::string
-filmviz_ofx_prebaked_filename(const std::string& directory, const FilmVizOfxTransformKey& key);
+filmviz_ofx_prebaked_filename(const std::string& directory, const FilmvizOfxTransformKey& key);
 
 /**
  * @brief Loads cached transform data and validates it against the requested key.
@@ -94,7 +94,7 @@ filmviz_ofx_prebaked_filename(const std::string& directory, const FilmVizOfxTran
  * @return False with an explanatory error when loading or validation fails.
  */
 bool
-filmviz_ofx_load_prebaked(const std::string& filename, const FilmVizOfxTransformKey& key, FilmVizOfxPrebakedData& data,
+filmviz_ofx_load_prebaked(const std::string& filename, const FilmvizOfxTransformKey& key, FilmvizOfxPrebakedData& data,
                           std::string& error);
 
 /**
@@ -103,5 +103,5 @@ filmviz_ofx_load_prebaked(const std::string& filename, const FilmVizOfxTransform
  * @return False with an explanatory error when serialization or file I/O fails.
  */
 bool
-filmviz_ofx_save_prebaked(const std::string& filename, const FilmVizOfxTransformKey& key,
-                          const FilmVizOfxPrebakedData& data, std::string& error);
+filmviz_ofx_save_prebaked(const std::string& filename, const FilmvizOfxTransformKey& key,
+                          const FilmvizOfxPrebakedData& data, std::string& error);

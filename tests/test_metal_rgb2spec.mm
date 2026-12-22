@@ -43,14 +43,14 @@ main()
                                                   options:MTLResourceStorageModeShared];
         id<MTLBuffer> destination = [device newBufferWithLength:pixels.size() * sizeof(float)
                                                         options:MTLResourceStorageModeShared];
-        FilmVizOfxMetalFrame a, b;
+        FilmvizOfxMetalFrame a, b;
         a.x2 = b.x2 = int(probes.size());
         a.y2 = b.y2 = 1;
         a.row_bytes = b.row_bytes = pixels.size() * sizeof(float);
         a.buffer = (__bridge void*)source;
         b.buffer = (__bridge void*)destination;
-        FilmVizDirectMetalProcessor processor;
-        FilmVizOfxRenderSettings settings;
+        FilmvizDirectMetalProcessor processor;
+        FilmvizOfxRenderSettings settings;
         settings.input_profile = 1;
         settings.output_profile = 0;
         std::string error;

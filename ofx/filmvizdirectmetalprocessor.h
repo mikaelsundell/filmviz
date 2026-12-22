@@ -18,7 +18,7 @@
 /**
  * @brief Host-owned Metal image buffer, pixel bounds and row stride in bytes.
  */
-struct FilmVizOfxMetalFrame {
+struct FilmvizOfxMetalFrame {
     int x1 = 0;
     int y1 = 0;
     int x2 = 0;
@@ -28,32 +28,32 @@ struct FilmVizOfxMetalFrame {
 };
 
 /**
- * @class FilmVizDirectMetalProcessor
+ * @class FilmvizDirectMetalProcessor
  * @brief Direct spectral Metal backend. This renderer does not sample a transform
  * LUT: measured tables are uploaded once and the film pipeline is evaluated
  * for each pixel with live controls.
  */
-class FilmVizDirectMetalProcessor {
+class FilmvizDirectMetalProcessor {
 public:
     /**
-     * @brief Creates a FilmVizDirectMetalProcessor instance.
+     * @brief Creates a FilmvizDirectMetalProcessor instance.
      */
-    FilmVizDirectMetalProcessor();
+    FilmvizDirectMetalProcessor();
 
     /**
-     * @brief Releases resources owned by the FilmVizDirectMetalProcessor instance.
+     * @brief Releases resources owned by the FilmvizDirectMetalProcessor instance.
      */
-    ~FilmVizDirectMetalProcessor();
+    ~FilmvizDirectMetalProcessor();
 
     /**
      * @brief Disables copying because this object owns noncopyable processing state.
      */
-    FilmVizDirectMetalProcessor(const FilmVizDirectMetalProcessor&) = delete;
+    FilmvizDirectMetalProcessor(const FilmvizDirectMetalProcessor&) = delete;
 
     /**
      * @brief Disables assignment because this object owns noncopyable processing state.
      */
-    FilmVizDirectMetalProcessor& operator=(const FilmVizDirectMetalProcessor&) = delete;
+    FilmvizDirectMetalProcessor& operator=(const FilmvizDirectMetalProcessor&) = delete;
 
     /**
      * @brief Drops cached profile-dependent state so the next configuration rebuilds it.
@@ -80,7 +80,7 @@ public:
      *
      * @return False with an explanatory error if backend configuration fails.
      */
-    bool configure(const FilmVizOfxRenderSettings& settings, const std::string& resources_directory,
+    bool configure(const FilmvizOfxRenderSettings& settings, const std::string& resources_directory,
                    void* command_queue, std::string& error);
 
     /**
@@ -88,8 +88,8 @@ public:
      *
      * @return False with an explanatory error if GPU rendering fails.
      */
-    bool render(const FilmVizOfxRenderSettings& settings, void* command_queue, const FilmVizOfxMetalFrame& source,
-                const FilmVizOfxMetalFrame& destination, int render_x1, int render_y1, int render_x2, int render_y2,
+    bool render(const FilmvizOfxRenderSettings& settings, void* command_queue, const FilmvizOfxMetalFrame& source,
+                const FilmvizOfxMetalFrame& destination, int render_x1, int render_y1, int render_x2, int render_y2,
                 double time, std::string& error);
 
     /**
@@ -97,9 +97,9 @@ public:
      *
      * The supplied abort callback supports cancellation. Failures are reported through error.
      */
-    bool render_cpu_bridge(FilmVizOfxProcessor& cpu_processor, void* command_queue, const FilmVizOfxMetalFrame& source,
-                           const FilmVizOfxMetalFrame& destination, int render_x1, int render_y1, int render_x2,
-                           int render_y2, double time, const FilmVizOfxProcessor::Abort& abort, std::string& error);
+    bool render_cpu_bridge(FilmvizOfxProcessor& cpu_processor, void* command_queue, const FilmvizOfxMetalFrame& source,
+                           const FilmvizOfxMetalFrame& destination, int render_x1, int render_y1, int render_x2,
+                           int render_y2, double time, const FilmvizOfxProcessor::Abort& abort, std::string& error);
 
 private:
     struct Impl;

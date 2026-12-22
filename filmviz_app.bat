@@ -15,5 +15,5 @@ if errorlevel 1 goto missing
 python "%~dp0tools\development\launch_app.py" %*
 exit /b %errorlevel%
 :missing
-echo Python 3 is required for FilmViz development entry points. 1>&2
+echo Python 3 is required for Filmviz development entry points. 1>&2
 exit /b 1

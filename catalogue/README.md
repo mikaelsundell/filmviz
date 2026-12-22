@@ -1,6 +1,6 @@
-# FilmViz download packages
+# Filmviz download packages
 
-FilmViz samples installed `.fvprofile` data through the native C++ pipeline.
+Filmviz samples installed `.fvprofile` data through the native C++ pipeline.
 Generation needs no companion source repository. Scripts and recipes are versioned;
 LUTs, XMPs, ICCs, style packs and ZIPs stay under ignored `working/`.
 
@@ -28,7 +28,7 @@ tolerance is changed. All settings and qualifications remain in the manifest.
 
 ## Generate all three packages
 
-Requirements: built FilmViz, Python 3.9+, Pillow 10.1+, LittleCMS shared library,
+Requirements: built Filmviz, Python 3.9+, Pillow 10.1+, LittleCMS shared library,
 and OpenImageIO/OCIO tools from the dependency prefix. The ICC writer uses
 LittleCMS directly; `--lcms` can select its shared library when system discovery
 cannot find it. Never commit a machine-specific library path into the recipe.
@@ -104,7 +104,7 @@ Review before copying the two JPEG strips to `docs/images/`. Both use 7280 in
 the middle, VISION3 500T/2383 left and Double-X/2302 right. Jonas uses 0 EV;
 all horse examples use +2 EV. Inputs are explicitly AWG3/LogC3 EI800 and resized
 in linear light with a triangle filter before processing. Images remain © ARRI
-and/or their respective rights holders. They are FilmViz previews, not film scans.
+and/or their respective rights holders. They are Filmviz previews, not film scans.
 
 ## Native output and exposure
 
@@ -117,7 +117,7 @@ RRT/ODT in the preview. Legacy `basic-v1.json` remains an explicit older recipe.
 Use independent render tests described in the
 [validation guide](../skills/develop-filmviz/references/xmp-lut-validation.md).
 Finite-grid interpolation and SDR-domain clipping are reported separately.
-Equal EV labels do not imply equal processing: FilmViz exposes scene-linear AP0
+Equal EV labels do not imply equal processing: Filmviz exposes scene-linear AP0
 before film response, while Adobe's Exposure and RAW base processing can differ.
 Apply exposure before a LUT in scene-linear space to compare the same signal.
 Do not fit stock contrast to cancel host differences.
@@ -134,7 +134,7 @@ Actual Resolve project rendering remains a separate host check.
 ## Adobe Camera Raw / Lightroom
 
 Import the XMP ZIP with the profile/preset import command. Profiles appear under
-FilmViz / Adobe RGB, with a B&W subgroup. Names show stock and descriptions show
+Filmviz / Adobe RGB, with a B&W subgroup. Names show stock and descriptions show
 pairing/settings; copyright and contact identify the project. These are creative
 Look profiles, not RAW camera input profiles or sidecar develop settings.
 The embedded table domain does not dictate the document's final ICC profile.
@@ -174,4 +174,4 @@ quantization, ICC numerical checks and per-file SHA-256 checksums. Packages cont
 no reference photos, source PDFs or research datasets. ZIPs contain only declared
 deliverables. Adobe's required MD5 RGBTable ID is a format field, not a security
 claim. Bounded XML/decompression checks remain enforced. Preserve copyright and
-trademark notices; FilmViz is not endorsed by film or host manufacturers.
+trademark notices; Filmviz is not endorsed by film or host manufacturers.

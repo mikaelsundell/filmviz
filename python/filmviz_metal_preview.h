@@ -20,7 +20,7 @@
 /**
  * @brief Preview dimensions, display RGB bytes, floating scope RGB and Metal allocation counters.
  */
-struct FilmVizMetalPreviewResult {
+struct FilmvizMetalPreviewResult {
     int width = 0;
     int height = 0;
     std::vector<std::uint8_t> display_rgb;
@@ -32,32 +32,32 @@ struct FilmVizMetalPreviewResult {
 };
 
 /**
- * @class FilmVizMetalPreview
+ * @class FilmvizMetalPreview
  * @brief Exposes Metal image previews and scope samples to the Python adapter.
  */
-class FilmVizMetalPreview {
+class FilmvizMetalPreview {
 public:
     struct Impl;
 
     /**
-     * @brief Creates a FilmVizMetalPreview instance.
+     * @brief Creates a FilmvizMetalPreview instance.
      */
-    FilmVizMetalPreview();
+    FilmvizMetalPreview();
 
     /**
-     * @brief Releases resources owned by the FilmVizMetalPreview instance.
+     * @brief Releases resources owned by the FilmvizMetalPreview instance.
      */
-    ~FilmVizMetalPreview();
+    ~FilmvizMetalPreview();
 
     /**
      * @brief Disables copying because this object owns noncopyable processing state.
      */
-    FilmVizMetalPreview(const FilmVizMetalPreview&) = delete;
+    FilmvizMetalPreview(const FilmvizMetalPreview&) = delete;
 
     /**
      * @brief Disables assignment because this object owns noncopyable processing state.
      */
-    FilmVizMetalPreview& operator=(const FilmVizMetalPreview&) = delete;
+    FilmvizMetalPreview& operator=(const FilmvizMetalPreview&) = delete;
 
     /**
      * @brief Reports whether the Metal preview backend is available.
@@ -80,8 +80,8 @@ public:
      * @return False with an explanatory error when loading or rendering fails.
      */
     bool render(const std::string& input_filename, const std::string& resources_directory,
-                const FilmVizOfxRenderSettings& settings, int max_dimension, double time,
-                FilmVizMetalPreviewResult& result, std::string& error);
+                const FilmvizOfxRenderSettings& settings, int max_dimension, double time,
+                FilmvizMetalPreviewResult& result, std::string& error);
 
 private:
     std::unique_ptr<Impl> impl_;

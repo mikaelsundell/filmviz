@@ -28,7 +28,7 @@ bypass and push/pull are disabled. This pass reviews colour and tone, not every
 supported effect or auxiliary development.
 
 For manageable review size, inputs are resampled in linear AWG3 to 1440 pixels
-wide with a non-ringing triangle filter and re-encoded in floating-point LogC3 before FilmViz's production CLI
+wide with a non-ringing triangle filter and re-encoded in floating-point LogC3 before Filmviz's production CLI
 processes them. This is intentionally a preview-resolution workflow, unlike the
 older full-resolution original-VISION gallery. It is not suitable for judging
 native-resolution grain/MTF or exact nonlinear differences from processing the
@@ -54,7 +54,7 @@ accepted regression baselines.
 
 For a separate exposure-bracket review, add `--exposures -2 0 2` with a **new output
 directory**. Use `--oiiotool /path/to/oiiotool` if tool discovery fails. Default
-concurrency is two image jobs with four FilmViz worker threads each.
+concurrency is two image jobs with four Filmviz worker threads each.
 
 Review order: neutral/colour charts for gross problems, within-family portrait
 A/B, exposure brackets, then full-resolution effects. Source/model explanations
@@ -68,7 +68,7 @@ source-document pointers. Temporary logs are ignored.
 
 Use `scripts\filmviz_gallery.bat` on Windows. The repository versions this
 script and its inputs, not the generated gallery. Nothing is rendered by building
-FilmViz or by viewing this documentation; generation is an explicit step.
+Filmviz or by viewing this documentation; generation is an explicit step.
 
 
 ## Highlight-edge preparation diagnostic

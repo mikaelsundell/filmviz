@@ -74,7 +74,7 @@ def main():
             raw,_=make_raw(32,evaluate,primaries=primaries,gamma=gamma)
             control=kind+'-'+encoding
             if args.comparer:
-                info=inspect_bytes(xmp_bytes(raw,'Control','FilmViz Validation'))
+                info=inspect_bytes(xmp_bytes(raw,'Control','Filmviz Validation'))
                 size=info['metadata']['size'];samples=info['samples']
                 values=tuple(tuple(v/65535 for v in samples[(r*size+g)*size+b])
                              for b in range(size) for g in range(size) for r in range(size))
@@ -84,7 +84,7 @@ def main():
                 space=DOMAINS[encoding][0]
                 control_routes.append(dict(id=control,file=str(paired),input=space,output=space,
                                            adobe_rgbtable=(encoding=='adobergb'),prophoto_rgbtable=(encoding=='prophoto')))
-            document=xmp_bytes(raw,'FilmViz validation '+control,'FilmViz Validation',profile_uuid=uuid.uuid5(uuid.NAMESPACE_URL,'https://github.com/mikaelsundell/filmviz/validation/'+control).hex)
+            document=xmp_bytes(raw,'Filmviz validation '+control,'Filmviz Validation',profile_uuid=uuid.uuid5(uuid.NAMESPACE_URL,'https://github.com/mikaelsundell/filmviz/validation/'+control).hex)
             for image in args.images:
                 for ev in args.exposures if kind=='identity' else [0]:
                     add('control-'+control+'-'+image+'-ev'+str(int(ev)),document,image,ev,'control-'+control)

@@ -10,11 +10,11 @@
  */
 
 /**
- * @class FilmVizThreading
+ * @class FilmvizThreading
  * @brief Process-wide worker-thread configuration shared by LUT generation, image
  * processing, the command-line tool and the Python application.
  */
-class FilmVizThreading {
+class FilmvizThreading {
 public:
     /**
      * @brief Zero selects the hardware concurrency. Positive values set an explicit

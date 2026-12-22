@@ -105,7 +105,7 @@ main(int argc, const char* argv[])
         FilmPipeline pipeline;
 
         if (!pipeline.initialize(pipeline_settings)) {
-            std::cerr << "Could not initialize FilmViz: " << pipeline.error() << "\n";
+            std::cerr << "Could not initialize Filmviz: " << pipeline.error() << "\n";
 
             return EXIT_FAILURE;
         }
@@ -127,7 +127,7 @@ main(int argc, const char* argv[])
         image_settings.halation_radius_pixels = halation_radius;
         image_settings.halation_threshold = halation_threshold;
 
-        std::cout << "AWG3/LogC3 -> FilmViz -> Rec.709/Gamma 2.4\n"
+        std::cout << "AWG3/LogC3 -> Filmviz -> Rec.709/Gamma 2.4\n"
                   << "Exposure: " << exposure_stops << " stops\n"
                   << "Push/pull: " << push_pull_stops << " stops\n"
                   << "Negative/print grain: " << negative_grain << " / " << print_grain << "\n"

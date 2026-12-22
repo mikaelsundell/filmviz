@@ -1,6 +1,6 @@
 # OFX performance and precision
 
-FilmViz evaluates the spectral model directly per pixel. The Metal improvements
+Filmviz evaluates the spectral model directly per pixel. The Metal improvements
 below preserve the profile curves, spectral samples, FP32 storage/arithmetic,
 solver iteration limits and existing backend tolerances. There is no colour LUT
 or reduced-quality playback mode in this path.
@@ -226,7 +226,7 @@ across contexts; use workflow controls rather than hidden quality reductions.
 
 Bundle size does not establish how another plugin renders. A bundle can contain
 stock data, textures, LUTs, several architectures or large shared libraries.
-In this local build, FilmViz occupies roughly 143 MiB: 55 MiB in libraries and
+In this local build, Filmviz occupies roughly 143 MiB: 55 MiB in libraries and
 87 MiB in resources, primarily spectral reconstruction tables. The plugin
 executable is approximately 0.6 MiB and the optional OFX transform-cache directory
 is empty. These measurements describe this build, not a competitor's design.

@@ -1,4 +1,4 @@
-# FilmViz project invariants and ownership
+# Filmviz project invariants and ownership
 
 Paths in this reference are relative to the repository root unless linked.
 

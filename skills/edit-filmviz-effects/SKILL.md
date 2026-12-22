@@ -1,9 +1,9 @@
 ---
 name: edit-filmviz-effects
-description: Maintain FilmViz's empirical Optical Effects controls and their shared OFX and Python Metal-preview behavior, units, defaults, parameter identifiers and documentation.
+description: Maintain Filmviz's empirical Optical Effects controls and their shared OFX and Python Metal-preview behavior, units, defaults, parameter identifiers and documentation.
 ---
 
-# Edit FilmViz optical effects
+# Edit Filmviz optical effects
 
 Read the [controls reference](references/optical-effects.md) for units, defaults,
 ranges, dependencies and public parameter identifiers. Check it against the

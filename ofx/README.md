@@ -1,12 +1,12 @@
-# FilmViz OpenFX plug-in
+# Filmviz OpenFX plug-in
 
-This folder contains the production OpenFX front end for FilmViz. The plug-in
+This folder contains the production OpenFX front end for Filmviz. The plug-in
 uses `filmviz_core` as the authoritative film model and renders through the GPU
 API supplied by the OpenFX host.
 
 ## GPU backend selection
 
-There is no plug-in-local backend control. FilmViz follows Resolve's configured
+There is no plug-in-local backend control. Filmviz follows Resolve's configured
 GPU processing mode:
 
 - **Metal** evaluates rgb2spec, negative exposure/development,
@@ -18,7 +18,7 @@ GPU processing mode:
 
 Metal is preferred on macOS; OpenCL supports older macOS configurations and is
 the current Windows backend. The OFX plug-in does not silently fall back to CPU.
-If Resolve supplies neither API, FilmViz reports a persistent configuration
+If Resolve supplies neither API, Filmviz reports a persistent configuration
 error. CPU remains available in the standalone validation tools.
 
 ## Direct GPU behavior
@@ -59,7 +59,7 @@ exposure-separated reconstruction are rejected automatically and regenerated.
 On macOS the persistent cache defaults to:
 
 ```text
-~/Library/Caches/FilmViz/ofx
+~/Library/Caches/Filmviz/ofx
 ```
 
 Override it with:
@@ -147,10 +147,10 @@ available to CMake.
 
 ## Timeline/performance logging
 
-FilmViz writes a thread-safe OFX performance log by default. On macOS:
+Filmviz writes a thread-safe OFX performance log by default. On macOS:
 
 ```text
-~/Library/Logs/FilmViz/filmviz_ofx.log
+~/Library/Logs/Filmviz/filmviz_ofx.log
 ```
 
 The log includes plug-in load/unload, node creation/destruction, frame time,
@@ -258,8 +258,8 @@ Advanced:
 
 About (at the bottom of the OFX controls):
 
-- **Project website** opens the [FilmViz repository](https://github.com/mikaelsundell/filmviz).
-- **Report an issue** opens the [FilmViz issue tracker](https://github.com/mikaelsundell/filmviz/issues).
+- **Project website** opens the [Filmviz repository](https://github.com/mikaelsundell/filmviz).
+- **Report an issue** opens the [Filmviz issue tracker](https://github.com/mikaelsundell/filmviz/issues).
 
 The Optical Effects group is disabled by default. Direct Metal and
 OpenCL apply its field-dependent AP0 controls before film exposure; Spectral Tint
@@ -301,7 +301,7 @@ bundled production caches are always generated at 33^3.
 
 ## OpenFX SDK
 
-FilmViz uses the Academy Software Foundation OpenFX repository as a Git
+Filmviz uses the Academy Software Foundation OpenFX repository as a Git
 submodule at:
 
 ```text
@@ -334,14 +334,14 @@ cmake -S . -B build \
 cmake --build build --config Release -j
 ```
 
-Set `CMAKE_PREFIX_PATH` to the directory where you installed FilmViz's
+Set `CMAKE_PREFIX_PATH` to the directory where you installed Filmviz's
 third-party dependencies.
 
 A normal all-target build includes the OFX plug-in and pre-generated caches.
 The bundle is produced at:
 
 ```text
-build/ofx/FilmViz.ofx.bundle
+build/ofx/Filmviz.ofx.bundle
 ```
 
 ## Signed macOS release archive
@@ -353,7 +353,7 @@ staging directory, signs every bundled library and the plug-in with a
 ticket to the bundle, and creates a ZIP plus SHA-256 checksum in `dist/`.
 The normal CMake bundle uses an ad hoc signature for local development.
 
-Prerequisites: Xcode command-line tools, CMake, the [FilmViz build
+Prerequisites: Xcode command-line tools, CMake, the [Filmviz build
 dependencies](../README.md), a Developer ID Application certificate installed
 in your keychain, and Apple notary credentials. The App Store application and
 installer identities in the example script are for a different distribution
@@ -383,10 +383,10 @@ The script also accepts `FILMVIZ_CODESIGN_IDENTITY`, `FILMVIZ_APPLE_TEAM_ID`,
 that build directory or modifies its local OFX bundle. Run `--help` for all
 options. No password or private key is stored in the repository or archive.
 
-Upload `dist/FilmViz-OFX-<version>-macos-<arch>.zip` and its `.sha256` file to
-the matching GitHub Release. The ZIP contains `FilmViz.ofx.bundle` at its root;
+Upload `dist/Filmviz-OFX-<version>-macos-<arch>.zip` and its `.sha256` file to
+the matching GitHub Release. The ZIP contains `Filmviz.ofx.bundle` at its root;
 it does not install the plug-in. The script keeps the Apple submission response
-as `dist/FilmViz-OFX-<version>-macos-<arch>-notary.json` for release records. It refuses to
+as `dist/Filmviz-OFX-<version>-macos-<arch>-notary.json` for release records. It refuses to
 replace an existing release ZIP. If notarization is rejected, inspect the
 generated `-notary-log.json` before trying again.
 
@@ -395,8 +395,8 @@ the web UI or with GitHub CLI (adjust the tag, version and architecture):
 
 ```bash
 gh release upload v0.1.1 \
-  dist/FilmViz-OFX-0.1.1-macos-arm64.zip \
-  dist/FilmViz-OFX-0.1.1-macos-arm64.zip.sha256
+  dist/Filmviz-OFX-0.1.1-macos-arm64.zip \
+  dist/Filmviz-OFX-0.1.1-macos-arm64.zip.sha256
 ```
 
 The signing workflow follows [Apple's notarization requirements](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
@@ -405,11 +405,11 @@ and [custom notarization workflow](https://developer.apple.com/documentation/sec
 ## Bundle layout
 
 ```text
-FilmViz.ofx.bundle/
+Filmviz.ofx.bundle/
   Contents/
     Info.plist
     MacOS/
-      FilmViz.ofx
+      Filmviz.ofx
     Libraries/
       libfilmviz_core.*
       ...bundled non-system runtime dependencies...
@@ -461,7 +461,7 @@ Resolve after installation.
 - Full-frame rendering is requested because halation and MTF are spatial.
 - No custom-drawn OFX UI; Resolve renders the standard parameter controls.
 - Metal halation uses Metal Performance Shaders Gaussian blur while the CPU
-  reference uses FilmViz's CPU spatial approximation, so pixel-level blur can
+  reference uses Filmviz's CPU spatial approximation, so pixel-level blur can
   differ slightly even though the film-stage model and scatter parameters match.
 
 ## Look controls and A/B workflow

@@ -16,13 +16,13 @@
 #include <filesystem>
 #include <vector>
 
-struct FilmVizMetalPreview::Impl {
+struct FilmvizMetalPreview::Impl {
     id<MTLDevice> device = nil;
     id<MTLCommandQueue> queue = nil;
     id<MTLBuffer> source = nil;
     id<MTLBuffer> destination = nil;
 
-    FilmVizDirectMetalProcessor renderer;
+    FilmvizDirectMetalProcessor renderer;
     std::string input_filename;
     std::filesystem::file_time_type input_write_time;
     int max_dimension = 0;
@@ -33,7 +33,7 @@ struct FilmVizMetalPreview::Impl {
 namespace {
 
 bool
-load_input(FilmVizMetalPreview::Impl& impl, const std::string& filename, int max_dimension, std::string& error)
+load_input(FilmvizMetalPreview::Impl& impl, const std::string& filename, int max_dimension, std::string& error)
 {
     std::error_code filesystem_error;
     const auto write_time = std::filesystem::last_write_time(filename, filesystem_error);
@@ -130,7 +130,7 @@ load_input(FilmVizMetalPreview::Impl& impl, const std::string& filename, int max
 
 }  // namespace
 
-FilmVizMetalPreview::FilmVizMetalPreview()
+FilmvizMetalPreview::FilmvizMetalPreview()
     : impl_(std::make_unique<Impl>())
 {
     impl_->device = MTLCreateSystemDefaultDevice();
@@ -140,30 +140,30 @@ FilmVizMetalPreview::FilmVizMetalPreview()
     }
 }
 
-FilmVizMetalPreview::~FilmVizMetalPreview() = default;
+FilmvizMetalPreview::~FilmvizMetalPreview() = default;
 
 bool
-FilmVizMetalPreview::available()
+FilmvizMetalPreview::available()
 {
     return MTLCreateSystemDefaultDevice() != nil;
 }
 
 void
-FilmVizMetalPreview::invalidate_profiles()
+FilmvizMetalPreview::invalidate_profiles()
 {
     impl_->renderer.invalidate_profiles();
 }
 
 std::size_t
-FilmVizMetalPreview::metal_allocated_bytes() const
+FilmvizMetalPreview::metal_allocated_bytes() const
 {
     return impl_->device ? static_cast<std::size_t>(impl_->device.currentAllocatedSize) : 0;
 }
 
 bool
-FilmVizMetalPreview::render(const std::string& input_filename, const std::string& resources_directory,
-                            const FilmVizOfxRenderSettings& settings, int max_dimension, double time,
-                            FilmVizMetalPreviewResult& result, std::string& error)
+FilmvizMetalPreview::render(const std::string& input_filename, const std::string& resources_directory,
+                            const FilmvizOfxRenderSettings& settings, int max_dimension, double time,
+                            FilmvizMetalPreviewResult& result, std::string& error)
 {
     // Python's short-lived worker threads do not necessarily have a Cocoa
     // autorelease pool. Drain command-buffer and image I/O temporaries here.
@@ -182,13 +182,13 @@ FilmVizMetalPreview::render(const std::string& input_filename, const std::string
             return false;
         }
 
-        FilmVizOfxMetalFrame source;
+        FilmvizOfxMetalFrame source;
         source.x2 = impl_->width;
         source.y2 = impl_->height;
         source.row_bytes = static_cast<std::ptrdiff_t>(impl_->width * 4 * sizeof(float));
         source.buffer = (__bridge void*)impl_->source;
 
-        FilmVizOfxMetalFrame destination = source;
+        FilmvizOfxMetalFrame destination = source;
         destination.buffer = (__bridge void*)impl_->destination;
 
         if (!impl_->renderer.configure(settings, resources_directory, (__bridge void*)impl_->queue, error)) {
