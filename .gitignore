@@ -12,3 +12,12 @@ __pycache__/
 /analysis/
 /gallery/**/logs/
 /gallery/**/full/
+
+# Reproducible outputs; retain scripts, recipes and runtime input bundles.
+/downloads/
+/gallery/stock-families/
+*.cube
+*.xmp
+
+# Microsoft Office temporary lock files
+~$*

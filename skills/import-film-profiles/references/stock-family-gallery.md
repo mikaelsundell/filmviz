@@ -49,8 +49,7 @@ and executables are hashed before and after the run. Review files are not
 accepted regression baselines.
 
 ```sh
-python3 -B tools/profile_import/review_stock_families.py \
-  --output working/stock-families
+./scripts/filmviz_gallery.sh --output working/stock-families
 ```
 
 For a separate exposure-bracket review, add `--exposures -2 0 2` with a **new output
@@ -66,3 +65,7 @@ The gallery has no source-checkout option. Stock data comes only from the same
 `.fvprofile` assets and consumer policies used by the application. Public
 metadata uses portable asset names and hashes, never workstation paths or
 source-document pointers. Temporary logs are ignored.
+
+Use `scripts\filmviz_gallery.bat` on Windows. The repository versions this
+script and its inputs, not the generated gallery. Nothing is rendered by building
+FilmViz or by viewing this documentation; generation is an explicit step.

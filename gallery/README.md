@@ -1,19 +1,27 @@
-# FilmViz galleries
+# Local FilmViz galleries
 
-[Open the stock family gallery](stock-families/index.html): all 44 stocks rendered
-with ARRI Helen / John, a colour chart and a neutral step chart, grouped by family
-with A/B comparison controls.
+The repository stores the gallery generator and its inputs. HTML galleries,
+rendered images, resized input copies, logs and manifests are local output and
+are not committed.
 
-This first review uses one default variant per stock at 0 EV. Grain and spatial
-effects are disabled. Each stock retains its own source/relative exposure
-reference and documented model qualifications. See the
-[review conditions](../skills/import-film-profiles/references/stock-family-gallery.md).
+From the repository root, after building FilmViz:
 
-The gallery contains sRGB browser previews and 16-bit Rec.709/Gamma 2.4 review
-files. The manifest records portable input names, settings and package hashes.
-Local copies of the prepared inputs are under `stock-families/inputs/`.
-The generator reads the shipped `.fvprofile` inventory and renderer policies only.
+```sh
+./scripts/filmviz_gallery.sh
+# Choose another local output directory:
+./scripts/filmviz_gallery.sh --output working/stock-families
+```
 
-These are appearance-review artifacts, not accepted regression baselines or
-independent photographic calibration. Temporary experiments belong in the
-ignored `working/` directory.
+On Windows use `scripts\filmviz_gallery.bat`. `--help` lists the executable,
+resources, image-tool, exposure and concurrency options without generating files.
+Pass `--filmviz` for a custom or multi-configuration build layout.
+
+The default output is ignored `working/stock-families/`; after generation open
+its `index.html`. The generator discovers stocks from the installed `.fvprofile`
+inventory and uses the same renderer policies as the application. It has no
+source-checkout dependency and does not modify profile data or calibration.
+
+[Review conditions](../skills/import-film-profiles/references/stock-family-gallery.md)
+describe the input encodings, family grouping and preview limitations. Source
+images remain subject to their own usage terms; generating a local review does
+not grant permission to publish the reference image or processed derivatives.

@@ -79,10 +79,11 @@ function showPair(){el('pair').replaceChildren(...['a','b'].map(id=>figure(revie
 
 
 def main():
+    project = Path(__file__).resolve().parents[2]
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--filmviz', type=Path, default=Path('build.release/bin/filmviz'))
-    p.add_argument('--resources', type=Path, default=Path('resources'))
-    p.add_argument('--output', type=Path, required=True)
+    p.add_argument('--filmviz', type=Path, default=project/'build.release/bin'/('filmviz.exe' if os.name == 'nt' else 'filmviz'))
+    p.add_argument('--resources', type=Path, default=project/'resources')
+    p.add_argument('--output', type=Path, default=project/'working/stock-families')
     p.add_argument('--oiiotool', type=Path)
     p.add_argument('--width', type=int, default=1440)
     p.add_argument('--lut-size', type=int, default=33)

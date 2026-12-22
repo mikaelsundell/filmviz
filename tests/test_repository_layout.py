@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class RepositoryLayout(unittest.TestCase):
     def test_analysis_directories_are_not_public_inputs(self):
-        for name in ['working', 'archive', 'reviews', 'analysis']:
+        for name in ['working', 'archive', 'reviews', 'analysis', 'downloads', 'gallery/stock-families']:
             self.assertEqual(subprocess.run(['git', 'check-ignore', '-q', '--no-index', name+'/example.tmp'], cwd=ROOT).returncode, 0)
         self.assertFalse((ROOT/'tools/profile_import/import_profiles.py').exists())
         gallery = (ROOT/'tools/profile_import/review_stock_families.py').read_text()

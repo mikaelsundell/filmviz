@@ -22,8 +22,10 @@ is shared by CLI, Python and OFX; do not add a second compiled stock catalogue.
 
 Builds, tests, benchmarks, package validation and gallery generation must work
 without any companion source repository. Synthetic format fixtures belong in
-`tests/`; published runtime assets and images stay under `resources/` and
-`gallery/`. Temporary output belongs in ignored `working/`.
+`tests/`. Runtime input assets stay under `resources/`. Commit generation scripts
+and recipes, not rendered galleries, LUT/XMP packs or derived browsing output.
+Keep those outputs under ignored `working/`, `downloads/` or another ignored
+output directory. Generation is opt-in.
 
 First-party C++/Objective-C++ files use the StageViz-style three-line banner:
 SPDX identifier, original copyright year range/author, then the FilmViz GitHub

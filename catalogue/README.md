@@ -1,6 +1,8 @@
 # FilmViz generated-file catalogue
 
-`basic-v1.json` is the recipe for the checked-in `downloads/basic-v1/` packs.
+`basic-v1.json` is the versioned recipe for locally generated LUT/XMP packs.
+Only the recipe and generation tools are stored in Git. Output under
+`downloads/basic-v1/` is ignored and generated only on request.
 Each pack includes this guide and a manifest containing exact settings, stock
 identifiers, colour spaces, resource/sampler hashes and per-file checksums.
 The basic-v1 recipe contains these eight fixed negative/development looks;
@@ -90,7 +92,8 @@ Binary/compiler/OCIO changes can still change numerical results or provenance;
 byte-identical output across toolchains is not promised. Increment the catalogue
 ID, output directory and UUID namespace path when publishing a revised recipe
 that should coexist with an older one. Ordinary single-profile exports create
-fresh UUIDs. Generation only writes local repository files.
+fresh UUIDs. Generation writes ignored local output. Nothing is uploaded or committed.
+On Windows use `scripts\filmviz_catalogue.bat` with the same arguments.
 
 For an individual native sRGB profile and paired Resolve LUT:
 
@@ -110,12 +113,13 @@ colour-space endpoints. Unit-domain 3D cubes of 2..65 divisions are accepted;
 non-32 sources are tetrahedrally resampled. Shapers and custom domains are
 rejected. Files are not overwritten unless `--overwrite` is given.
 
-## Repository downloads
+## Local generated downloads
 
-All generated files live in `downloads/basic-v1/`: four ZIP packs, the
+The default ignored output directory is `downloads/basic-v1/`: four ZIP packs, the
 individual profiles/LUTs under `files/<format>/`, `manifest.json`, `SHA256SUMS`
-and `DOWNLOADS.md`. The root README links the packs and the generated table
-links each stock's files using repository-relative paths. No external hosting,
+and `DOWNLOADS.md`. The generated table links each stock's files relative to the output directory.
+The repository README describes the recipe and commands, without links to
+uncommitted generated packs. No external hosting,
 credentials or upload step is needed. The checksum list covers both individual
 files and packs. Override `--output` to generate into a separate directory.
 

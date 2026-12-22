@@ -65,9 +65,9 @@ documented Status-M closure, chromatic-closure and end-to-end pipeline results,
 not the retired empirical contrast multiplier or the names of old executables.
 
 `test_regression_set` checks deterministic catalog/explicit-native and
-prepared/native equality. The former CSV-specific tests are under
-`tests/historical/`; `regression_set/reference_stats.csv` and reference pictures
-remain historical evidence and were not regenerated to make new data pass.
+prepared/native equality. Legacy CSV-specific diagnostics are outside the
+supported consumer test suite; `regression_set/reference_stats.csv` and reference
+pictures remain historical evidence and were not regenerated to make new data pass.
 
 ## What must remain true
 
@@ -134,9 +134,9 @@ may be verbose because they exist to expose intermediate states.
 
 The [catalogue guide](../../../catalogue/README.md) documents the declarative
 recipe, native 32³ sRGB sampling, Python RGBTable/XMP packing, paired Resolve
-LUTs, manifests and repository download links. The standard library Python adapter
+LUTs, manifests and locally generated download tables. The standard library Python adapter
 is installed as `filmviz-xmp` beside `filmviz`; it does not depend on PySide6 or
 Adobe software. `test_xmp` validates independent synthetic wire fingerprints,
-clipping, traversal, XML and malformed input. `test_download_catalogue` checks
-shipped packs, checksums and paired node values. These tests are not Adobe or
+clipping, traversal, XML and malformed input. `test_download_catalogue` generates synthetic packs in temporary storage and checks
+checksums and paired node values. No checked-in download output is required. These tests are not Adobe or
 Resolve host certification.

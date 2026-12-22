@@ -1,7 +1,11 @@
 # Technical presentations
 
-[Download the FilmViz technical walkthrough](filmviz-technical-walkthrough.pptx?raw=true)
-(19 editable PowerPoint slides).
+Read the 19-slide FilmViz technical walkthrough or download its editable source:
+
+| Format | Use |
+| --- | --- |
+| [PDF](filmviz-technical-walkthrough.pdf) | Read in a browser or PDF viewer |
+| [PowerPoint](filmviz-technical-walkthrough.pptx?raw=true) | Present or edit the slides and speaker notes |
 
 The walkthrough explains the spectral pipeline and its mathematics, including
 RGB reconstruction, film exposure, densitometric calibration, spectral dye
@@ -10,8 +14,10 @@ the implementation.
 
 The profile-preparation slide describes the current `.fvprofile` package boundary:
 an external producer supplies packages, and FilmViz installs and prepares them
-for rendering. The remaining slides retain the supplied presentation's content
-and layout. Inventory counts describe this snapshot and can change.
+for rendering. The deck uses FilmViz's logo, dark navy backgrounds and teal/amber
+accents, with clickable GitHub links on the cover and shared content-slide footer.
+Technical content, editable diagrams and speaker notes are retained. Inventory
+counts describe this snapshot and can change.
 
 For current implementation details and model qualifications, consult the
 [project documentation](../../README.md#production-pipeline) and the
