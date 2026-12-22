@@ -996,3 +996,39 @@ newly supported 48um grain evidence; 5289 grain remains unregistered. Source
 status remains draft and physical photographic fidelity is not certified. See
 5274 and
 5289.
+
+
+## Shadow exposure separation and isolated reversal highlights
+
+The highlight-only exposure separation described above is superseded by the
+same separation at every positive finite AP0/D60 luminance. Reconstruction
+uses Y=0.18 and restores the original energy afterward. If Y is nonpositive,
+a positive-channel peak provides a homogeneous scale; black stays black.
+Measured sensitivities, characteristic curves and density-coordinate models
+are unchanged. This is an explicit RGB-to-spectrum convention, not a measured
+scene spectrum or new photographic calibration.
+
+A grain-free Tri-X 7266 horse-image diagnostic reproduced isolated bright pixels
+on both CPU and Metal. One dark AP0 input near
+`0.00190323 / 0.000339537 / 0.00250102` selected a spectrum near unity at 380 nm,
+despite its low visible luminance. Normalizing spectral shape before restoring
+energy removes this exposure-dependent metamer branch. At 1712x1101, the
+unchanged diagnostic (centre minus 3x3 median >0.2 with median <0.25) falls from
+1678 isolated outliers to zero. Selected CPU/Metal probes agree within
+9.47e-6 after the fix.
+
+`test_shadow_reconstruction` verifies spectral homogeneity from -16 to +10
+stops, including negative channels and nonpositive Y. All 57 Release CTests pass,
+including Metal and OpenCL at existing tolerances. No old snapshot or tolerance
+was refreshed. Shadows intentionally change; earlier bit-identical performance
+comparisons describe their historical renderer revision. OFX cache version 19
+invalidates transforms prepared with the previous shadow convention.
+
+## Reversal bleach-bypass follow-up
+
+Reversal stocks skip the print stage, so print controls, including print bleach
+bypass, are disabled in OFX for those stocks. Negative bleach bypass remains
+unavailable for reversal processing. A reversal-specific retained-silver model
+would require separate implementation and validation; enabling an ignored print
+control does not provide that effect. This remains a follow-up, with no new
+stock calibration or reversal bleach model inferred.

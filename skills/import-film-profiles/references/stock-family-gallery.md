@@ -28,7 +28,7 @@ bypass and push/pull are disabled. This pass reviews colour and tone, not every
 supported effect or auxiliary development.
 
 For manageable review size, inputs are resampled in linear AWG3 to 1440 pixels
-wide and re-encoded in floating-point LogC3 before FilmViz's production CLI
+wide with a non-ringing triangle filter and re-encoded in floating-point LogC3 before FilmViz's production CLI
 processes them. This is intentionally a preview-resolution workflow, unlike the
 older full-resolution original-VISION gallery. It is not suitable for judging
 native-resolution grain/MTF or exact nonlinear differences from processing the
@@ -69,3 +69,20 @@ source-document pointers. Temporary logs are ignored.
 Use `scripts\filmviz_gallery.bat` on Windows. The repository versions this
 script and its inputs, not the generated gallery. Nothing is rendered by building
 FilmViz or by viewing this documentation; generation is an explicit step.
+
+
+## Highlight-edge preparation diagnostic
+
+Signed-lobe downsampling of the horse reference in linear AWG3 produced negative
+LogC3 edge overshoots absent from the source DPX. In a 150x220 highlight crop,
+63 prepared pixels had negative encoded channels (minimum approximately -3.27).
+Direct CPU and 33³-LUT rendering both showed the resulting coloured seams.
+Changing only the resize filter to triangle removed the seams and reduced that
+count to zero; source data, film measurements, exposure and LUT nodes stayed
+unchanged. One affected red-channel value changed from -0.3236 to 0.5140.
+
+This finding concerns preview preparation, not film calibration or an assertion
+that all negative wide-gamut values are invalid. Do not repair it by clipping
+original input data or tuning the film profiles. Use a new directory when
+regenerating an earlier family review so its manifest preserves the prior
+preparation conditions.

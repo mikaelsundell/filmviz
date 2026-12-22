@@ -68,7 +68,7 @@ def publish(out, review):
     page = '''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FilmViz stock families</title><style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#141618;color:#e8e8e8;font:15px/1.5 system-ui,sans-serif}main{max-width:1800px;margin:auto;padding:28px}h1{font-size:30px;margin:0}p{color:#bec3c8;max-width:1100px}a{color:#9acdf3}nav{display:flex;gap:12px;flex-wrap:wrap;position:sticky;top:0;background:#141618ed;padding:14px 0;z-index:2}label{font-size:12px;color:#bcc5cd}select{display:block;background:#252a2e;color:white;border:1px solid #53606a;border-radius:6px;padding:8px;font:inherit;max-width:100%;min-width:145px}.pair,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}figure{margin:0;background:#202529;padding:12px;border-radius:9px;min-width:0}figcaption{font-weight:600;margin-bottom:8px}img{width:100%;height:auto;display:block}small{display:block;color:#aab4bd;margin-top:8px}details{margin-top:10px;font-size:12px;color:#b9c3cb}pre{white-space:pre-wrap;overflow-wrap:anywhere}h2{font-size:21px;margin:30px 0 12px}.notice{padding:12px 16px;border-left:3px solid #bc9d66;background:#292722}.pair figure{border:1px solid #58666f}button{background:#343e46;color:white;border:1px solid #758795;border-radius:5px;padding:5px 8px;cursor:pointer;margin:8px 8px 0 0}.pending{height:160px;display:grid;place-items:center;color:#aaa}@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){main{padding:14px}.pair,.grid{grid-template-columns:1fr}nav{position:static}}
-</style><main><h1>FilmViz / stock families</h1><p id="status"></p><p>ARRI Helen / John, a colour chart and a neutral step chart under shared controls. Compare families, then pin two stocks for A/B. No stock has an individual white balance, grade, automatic levels or output-gray normalization.</p>
+</style><main><h1>FilmViz / stock families</h1><p id="status"></p><p>Jonas, a colour chart and a neutral step chart under shared controls. Compare families, then pin two stocks for A/B. No stock has an individual white balance, grade, automatic levels or output-gray normalization.</p>
 <p class="notice">Colour/tone review: grain, MTF, halation, flash, bleach and push/pull are disabled. Each stock keeps its own exposure reference. Relative references and model approximations remain visible. Different process families are not interchangeable calibration targets.</p>
 <nav><label>Family<select id="family"></select></label><label>Input<select id="input"></select></label><label>Exposure adjustment<select id="exposure"></select></label><label>A<select id="a"></select></label><label>B<select id="b"></select></label></nav>
 <div class="pair" id="pair"></div><p>Click an image for its 16-bit Rec.709/Gamma 2.4 review file. Browser previews are separately encoded sRGB. This gallery uses review-resolution inputs resampled in linear AWG3 before processing; it is not a full-resolution grain or sharpness test.</p><div id="families"></div><details><summary>Inputs, settings and reproducibility</summary><pre id="notes"></pre></details><p><a href="review.json">Commands, hashes and output evidence</a> · <a href="README.md">Scope and reproduction</a></p>
@@ -105,7 +105,7 @@ def main():
 ]
     protected += [root/'references/images'/name for _,_,name in INPUTS]
     snapshot = {str(f): digest(f) for f in protected}
-    settings = dict(input='awg3-logc3-ei800', output='rec709-gamma24', width=args.width, lut_size=args.lut_size,
+    settings = dict(input='awg3-logc3-ei800', output='rec709-gamma24', width=args.width, resize_filter='triangle in linear AWG3 (non-ringing)', lut_size=args.lut_size,
                     exposures=sorted(set(args.exposures)), color_separation=0, color_depth=1, grain=0, mtf=0,
                     halation=0, flash=0, bleach_bypass=0, push_pull=0, middlegray=.18, printer_temperature=3200,
                     printer_lights=[25,25,25], print_selection='Colour negatives → 2383; B&W negatives → 2302; reversals → none; prints use Verita or Double-X.')
@@ -125,7 +125,7 @@ def main():
             source = root/'references/images'/name
             prepared = out/'inputs'/(id+'.exr')
             command = [tool, source, '--colorconvert', 'ARRI LogC3 (EI800)', 'Linear ARRI Wide Gamut 3',
-                       '--resize', f'{args.width}x0', '--colorconvert', 'Linear ARRI Wide Gamut 3', 'ARRI LogC3 (EI800)',
+                       '--resize:filter=triangle', f'{args.width}x0', '--colorconvert', 'Linear ARRI Wide Gamut 3', 'ARRI LogC3 (EI800)',
                        '--attrib', 'oiio:ColorSpace', 'ARRI LogC3 (EI800)', '-d', 'float', '-o', prepared]
             run(command, out/'logs'/(id+'-prepare.log'), env)
             inputs.append(dict(id=id,label=label,original=str(source.relative_to(root.parent)),original_sha256=digest(source),
@@ -189,7 +189,7 @@ def main():
     write_json(manifest_path,review);publish(out,review)
     (out/'README.md').write_text('# FilmViz family gallery\n\n'+str(len(stocks))+' stocks, '+str(len(review['cases']))+' matched production-CLI renders.\n\n'
         '[Open gallery](index.html) · [Manifest](review.json)\n\n'
-        'ARRI Helen / John and bundled LogC3 charts, using explicit AWG3/LogC3 EI800. Charts have no independent colour-space tag; this interpretation is a test convention.\n\n'
+        'Jonas and bundled LogC3 charts, using explicit AWG3/LogC3 EI800. Charts have no independent colour-space tag; this interpretation is a test convention.\n\n'
         'Inputs are resampled in linear AWG3 to '+str(args.width)+' pixels before processing. All spatial effects are off; this is a colour/tone first pass. '
         'Each stock uses its own existing exposure reference. One default variant per stock. No individual white balance, timing or output normalization. '
         'Colour negatives share 2383; B&W negatives share 2302; reversals use no print. Print stocks share Verita (colour) or Double-X (B&W).\n\n'

@@ -76,7 +76,9 @@ main()
         for (std::size_t i = 0; i < probes.size(); ++i) {
             const auto rgb = probes[i];
             const float luminance = .34396645f * rgb[0] + .72816610f * rgb[1] - .07213255f * rgb[2];
-            const float scene = luminance > .18f ? luminance / .18f : 1.0f;
+            const float peak = std::max({ rgb[0], rgb[1], rgb[2], 0.0f });
+            const float candidate = luminance > 0 ? luminance / .18f : peak;
+            const float scene = std::isfinite(candidate) && candidate > 0 ? candidate : (peak > 0 ? peak : 1.0f);
             const float scale = std::max(1.0f, std::max({ rgb[0] / scene, rgb[1] / scene, rgb[2] / scene }));
             Rgb2SpecReference::RGB target;
             for (int c = 0; c < 3; ++c)

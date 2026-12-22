@@ -38,11 +38,13 @@ replaces it. See [OFX performance](../../../ofx/PERFORMANCE.md).
 
 Uses the rgb2spec table to reconstruct an approximate scene spectral factor
 from AP0 RGB. `FilmPipeline` separates scene exposure before reconstruction:
-AP0 values above D60 luminance 0.18 are reconstructed at Y=0.18, then the
-resulting spectrum is scaled back to the original scene exposure. This keeps
-spectral shape homogeneous through highlights and allows scene spectral power
-to exceed the bounded-reflectance range without forcing rgb2spec to select a
-different metamer.
+Every positive finite AP0/D60 luminance is reconstructed at Y=0.18, then the
+resulting spectrum is scaled back to the original scene exposure. Nonpositive
+luminance uses a positive-channel peak scale when available; black remains
+black. This keeps spectral shape homogeneous through shadows and highlights,
+and allows scene spectral power to exceed the bounded-reflectance range without
+forcing rgb2spec to select a different metamer. This is a reconstruction
+convention, not an additional stock calibration.
 
 ### `NegativeProfileCatalog`
 

@@ -38,3 +38,12 @@ For downloadable LUTs, Adobe creative profiles and repository download tables, r
 model with the native executable; keep format packing in the adapter and never
 relabel a camera-log table as sRGB. Host compatibility requires actual host
 validation, separate from binary/round-trip tests.
+
+For native/LUT/XMP equivalence, exposure and actual Adobe-host tests, read
+[the export validation guide](references/xmp-lut-validation.md). Distinguish
+table-domain conversion from RAW base processing and preview rendering.
+
+For ProPhoto RGBTable experiments, grid-size compatibility and the measured
+precision/gamut trade-off, read [ProPhoto domain validation](references/prophoto-domain-validation.md).
+Keep extended tables opt-in until host/import compatibility and peak errors are
+accepted; leave ordinary 32-cubed writer/reader defaults conservative.

@@ -4,6 +4,7 @@
 
 #include "profileinventory.h"
 #include "compactfilmprofile.h"
+#include "displayorder.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
@@ -433,18 +434,15 @@ ProfileInventory::stocks(const std::string& resources, bool printing)
                                    }),
                     inventory.end());
 
-    const auto order = [](const Stock& s) {
-        int result = std::numeric_limits<int>::max();
+    for (auto& stock : inventory)
+        std::stable_sort(stock.variants.begin(), stock.variants.end(),
+                         [](const Variant& a, const Variant& b) { return DisplayOrder::less(a.label, b.label); });
 
-        for (const auto& v : s.variants)
-            if (v.selector_index >= 0)
-                result = std::min(result, v.selector_index);
-
-        return result;
-    };
-
-    std::stable_sort(inventory.begin(), inventory.end(),
-                     [&](const Stock& a, const Stock& b) { return order(a) < order(b); });
+    // Only the derived stock selector is alphabetical. The canonical profile
+    // vectors and selector_index values remain authoritative for saved projects.
+    std::stable_sort(inventory.begin(), inventory.end(), [](const Stock& a, const Stock& b) {
+        return DisplayOrder::less(a.display_name(), b.display_name());
+    });
 
     return inventory;
 }

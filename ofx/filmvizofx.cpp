@@ -558,9 +558,9 @@ stock_controls_changed(OfxImageEffectHandle effect, const char* name)
         gParameterSuite->paramSetValue(instance->negative_bypass, 0.0);
     }
 
-    for (const auto handle :
-         { instance->print_stock, instance->print_development, instance->print_flash, instance->printer_r,
-           instance->printer_g, instance->printer_b, instance->printer_master, instance->push_pull }) {
+    for (const auto handle : { instance->print_stock, instance->print_development, instance->print_flash,
+                               instance->print_bypass, instance->printer_r, instance->printer_g, instance->printer_b,
+                               instance->printer_master, instance->push_pull }) {
         OfxPropertySetHandle properties = nullptr;
 
         if (gParameterSuite->paramGetPropertySet(handle, &properties) == kOfxStatOK)
@@ -1234,9 +1234,9 @@ define_boolean_parameter(OfxParamSetHandle parameter_set, const char* name, cons
     if (std::strcmp(name, kParamGrainOnRender) == 0)
         gPropertySuite->propSetString(
             properties, kOfxParamPropHint, 0,
-            "Also enable grain at its stored strengths for host-reported non-interactive sequences. "
-            "Cache renders may qualify. Enable Grain still works for playback and previews. "
-            "Missing host hints do not enable grain automatically.");
+            "Also enable grain only when the host explicitly reports a non-interactive sequence, "
+            "a non-interactive frame and full quality. This is not a Deliver-only detector: viewer/cache "
+            "renders may qualify. Missing hints keep automatic grain off. Enable Grain remains manual.");
 
     if (std::strcmp(name, "fullQualityEffects") == 0)
         gPropertySuite->propSetString(properties, kOfxParamPropHint, 0,
@@ -1664,7 +1664,7 @@ describe_in_context(OfxImageEffectHandle effect)
         || !define_boolean_parameter(parameter_set, "fullQualityEffects", "Enable both in full-quality renders", 0,
                                      kGroupSpatial)
         || !define_boolean_parameter(parameter_set, kParamEnableGrain, "Enable Grain", 0, kGroupGrain)
-        || !define_boolean_parameter(parameter_set, kParamGrainOnRender, "Enable on non-interactive renders", 0,
+        || !define_boolean_parameter(parameter_set, kParamGrainOnRender, "Follow host render hints (experimental)", 0,
                                      kGroupGrain)
         || !define_double_parameter(parameter_set, kParamNegativeGrain, "Negative", 0.0, 0.0, 2.0, kGroupGrain)
         || !define_double_parameter(parameter_set, kParamPrintGrain, "Print", 0.0, 0.0, 2.0, kGroupGrain)

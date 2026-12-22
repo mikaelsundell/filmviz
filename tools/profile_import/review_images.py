@@ -7,7 +7,7 @@ import shutil
 import subprocess
 
 INPUTS = (
-    ('portrait', 'Helen / John portrait', 'ARRI_Helen_John_ALEXA_Mini_LF_AWG3_LogC3.tif'),
+    ('portrait', 'Jonas portrait', 'ARRI_jonas.dpx'),
     ('digital-sg', 'Digital SG chart', 'logctool_LogC3_digitalsg_DCI_2K.exr'),
     ('stepchart', 'Neutral step chart', 'logctool_LogC3_stepchart_DCI_2K.exr'),
 )

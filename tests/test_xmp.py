@@ -40,6 +40,35 @@ class XmpTests(unittest.TestCase):
                 self.assertEqual(actual, expected)
             self.assertEqual(xmp.unwrap(xmp.wrap(raw)), raw)
 
+    def test_adobergb_domain_metadata_and_nodes(self):
+        cube = xmp.Cube(2, tuple((b, r, g) for b in range(2) for g in range(2) for r in range(2)))
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / 'adobe.xmp'
+            paired = Path(temporary) / 'adobe.cube'
+            report = export(cube, path, 'Adobe RGB fixture', matching_cube=paired, encoding='adobergb')
+            value = xmp.inspect_file(path)
+            # Independently inspect the pinned RGBTable wire fields.
+            self.assertEqual(struct.unpack_from('<3I', value['raw'], 16 + 6 * 32**3), (1, 3, 0))
+            self.assertEqual(report['input'], 'Gamma 2.2 Encoded AdobeRGB')
+            self.assertEqual(report['output'], report['input'])
+            table = xmp.read_cube(paired)
+            for r, g, b in ((0, 0, 0), (3, 17, 29), (31, 31, 31)):
+                self.assertLess(max(abs(a - v/65535) for a, v in zip(table.at(r,g,b), value['samples'][(r*32+g)*32+b])), 1e-9)
+            srgb, _ = xmp.raw_from_cube(cube)
+            self.assertNotEqual(xmp.fingerprint(srgb), value['fingerprint'])
+
+    def test_author_metadata_preserves_table_and_uuid(self):
+        raw, _ = xmp.make_raw(2, lambda rgb: rgb)
+        identifier='1234567890ABCDEF1234567890ABCDEF'
+        data=xmp.xmp_bytes(raw, 'Stock', profile_uuid=identifier,
+                           copyright_notice='Copyright test', contact_info='https://example.test')
+        value=xmp.inspect_bytes(data)
+        self.assertEqual(value['copyright'],'Copyright test')
+        self.assertEqual(value['contact'],'https://example.test')
+        self.assertEqual(value['uuid'],identifier)
+        self.assertEqual(value['raw'],raw)
+        self.assertFalse(value['convert_to_grayscale'])
+
     def test_base85_and_compressed_bounds(self):
         for length in range(1, 101):
             data = bytes((n * 97 + length) % 256 for n in range(length))
@@ -73,6 +102,38 @@ class XmpTests(unittest.TestCase):
                 xmp.inspect_bytes(broken)
         with self.assertRaises(ValueError):
             xmp.xmp_bytes(raw, 'bad\x00name')
+
+    def test_explicit_extended_host_format(self):
+        # An independently assembled predictor-zero table tests the opt-in
+        # reader without changing conservative defaults or known 32-cubed vectors.
+        size = 63
+        raw = (struct.pack('<4I', 1, 1, 3, size) + bytes(6 * size ** 3)
+               + struct.pack('<3Idd', 2, 2, 0, 0., 2.))
+        with self.assertRaises(ValueError):
+            xmp.parse_raw(raw)
+        with self.assertRaises(ValueError):
+            xmp.make_raw(63, lambda rgb: rgb)
+        metadata, samples = xmp.parse_raw(raw, allow_extended=True)
+        self.assertEqual((metadata['size'], metadata['primaries'], metadata['gamma']), (63, 2, 2))
+        self.assertEqual(samples[-1], (65535,65535,65535))
+        self.assertEqual(samples[(31*63+17)*63+5], tuple(xmp.ramp(i,63) for i in (31,17,5)))
+        document = xmp.xmp_bytes(raw, 'Extended diagnostic', allow_extended=True)
+        with self.assertRaises(ValueError):
+            xmp.inspect_bytes(document)
+        self.assertEqual(xmp.inspect_bytes(document, allow_extended=True)['raw'], raw)
+        oversized = struct.pack('<I', xmp.MAX_RAW_EXTENDED+1) + zlib.compress(b'no allocation')
+        with self.assertRaises(ValueError):
+            xmp.unwrap(xmp.encode85(oversized), allow_extended=True)
+
+    def test_prophoto_domain_metadata(self):
+        cube = xmp.Cube(2, tuple((r,g,b) for b in range(2) for g in range(2) for r in range(2)))
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary)/'prophoto.xmp'
+            matching = path.with_suffix('.cube')
+            export(cube,path,'ProPhoto diagnostic',encoding='prophoto',matching_cube=matching)
+            info=xmp.inspect_file(path)
+            self.assertEqual((info['metadata']['primaries'],info['metadata']['gamma']), (2,2))
+            self.assertIn('D50',matching.read_text())
 
     def test_clipping_cube_traversal_and_publication(self):
         cube = xmp.Cube(2, tuple((b - .1, r + .1, g) for b in range(2) for g in range(2) for r in range(2)))

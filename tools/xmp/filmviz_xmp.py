@@ -5,6 +5,9 @@ Interoperability contract: pinned Adobe DNG SDK dng_big_table.cpp, revision
 52ff589c0c55941630811c5f1af165ed7c6a63e5. No SDK or third-party decoder code is
 included. MD5 is the format-mandated content ID, not a security primitive.
 The film/color model and direct lattice sampling remain in FilmViz C++.
+Default limits preserve the pinned SDK's 32-cubed compatibility contract.
+Explicit allow_extended mode permits 63-cubed experiments verified in Camera Raw
+28.0.1; it does not assert compatibility with older readers or import tools.
 """
 from dataclasses import dataclass
 import hashlib
@@ -25,6 +28,7 @@ CRS = 'http://ns.adobe.com/camera-raw-settings/1.0/'
 RDF = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#'
 XMP = 'adobe:ns:meta/'
 MAX_RAW = 48 + 6 * 32 ** 3
+MAX_RAW_EXTENDED = 48 + 6 * 63 ** 3
 MAX_XML = 2 * 1024 * 1024
 for prefix, namespace in [('x', XMP), ('rdf', RDF), ('crs', CRS)]:
     ET.register_namespace(prefix, namespace)
@@ -68,17 +72,17 @@ def decode85(text):
     return bytes(result)
 
 
-def wrap(raw):
-    parse_raw(raw)
+def wrap(raw, *, allow_extended=False):
+    parse_raw(raw, allow_extended=allow_extended)
     return encode85(struct.pack('<I', len(raw)) + zlib.compress(raw))
 
 
-def unwrap(text):
+def unwrap(text, *, allow_extended=False):
     data = decode85(text)
     if len(data) < 6:
         raise ValueError('Truncated compressed table')
     expected, = struct.unpack_from('<I', data)
-    if not 44 <= expected <= MAX_RAW:
+    if not 44 <= expected <= (MAX_RAW_EXTENDED if allow_extended else MAX_RAW):
         raise ValueError('Unsupported RGBTable decompression size')
     decoder = zlib.decompressobj()
     try:
@@ -87,7 +91,7 @@ def unwrap(text):
         raise ValueError('Invalid RGBTable zlib stream') from error
     if len(raw) != expected or not decoder.eof or decoder.unused_data or decoder.unconsumed_tail:
         raise ValueError('RGBTable size mismatch, trailing data or incomplete stream')
-    parse_raw(raw)
+    parse_raw(raw, allow_extended=allow_extended)
     return raw
 
 
@@ -192,8 +196,8 @@ def cube_bytes(cube, title, comments=()):
     return ('\n'.join(lines) + '\n').encode('utf-8')
 
 
-def make_raw(size, evaluate, primaries=0, gamma=1, gamut=0, minimum=0.0, maximum=2.0):
-    if not 2 <= size <= 32:
+def make_raw(size, evaluate, primaries=0, gamma=1, gamut=0, minimum=0.0, maximum=2.0, *, allow_extended=False):
+    if not 2 <= size <= (63 if allow_extended else 32):
         raise ValueError('Adobe export divisions must be 2..32; default is 32')
     if primaries not in range(5) or gamma not in range(5) or gamut not in range(2):
         raise ValueError('Unsupported RGBTable enum')
@@ -224,19 +228,19 @@ def make_raw(size, evaluate, primaries=0, gamma=1, gamut=0, minimum=0.0, maximum
                         'unclipped_minimum': low, 'unclipped_maximum': high, 'maximum_quantization_error': error}
 
 
-def raw_from_cube(cube, size=32):
+def raw_from_cube(cube, size=32, primaries=0, gamma=1, *, allow_extended=False):
     if size == cube.size:
         # Avoid interpolation, including its rounding, when directly sampled at
         # the Adobe grid. Float coordinates select the exact original indices.
-        return make_raw(size, lambda rgb: cube.at(*(int(round(v * (size - 1))) for v in rgb)))
-    return make_raw(size, cube.sample)
+        return make_raw(size, lambda rgb: cube.at(*(int(round(v * (size - 1))) for v in rgb)), primaries, gamma, allow_extended=allow_extended)
+    return make_raw(size, cube.sample, primaries, gamma, allow_extended=allow_extended)
 
 
-def parse_raw(raw):
-    if len(raw) < 44 or len(raw) > MAX_RAW:
+def parse_raw(raw, *, allow_extended=False):
+    if len(raw) < 44 or len(raw) > (MAX_RAW_EXTENDED if allow_extended else MAX_RAW):
         raise ValueError('Unsupported RGBTable raw length')
     kind, version, dimensions, size = struct.unpack_from('<4I', raw)
-    if (kind, version, dimensions) != (1, 1, 3) or not 2 <= size <= 32:
+    if (kind, version, dimensions) != (1, 1, 3) or not 2 <= size <= (63 if allow_extended else 32):
         raise ValueError('Unsupported RGBTable type/version/dimensions/divisions')
     end = 16 + 6 * size ** 3
     if len(raw) not in (end + 28, end + 32):
@@ -262,11 +266,14 @@ def validate_text(text, limit):
     return text
 
 
-def xmp_bytes(raw, name, group='FilmViz', description='', profile_uuid=None):
-    parse_raw(raw)
+def xmp_bytes(raw, name, group='FilmViz', description='', profile_uuid=None, *,
+              copyright_notice='', contact_info='', allow_extended=False):
+    parse_raw(raw, allow_extended=allow_extended)
     validate_text(name, 1024)
     validate_text(group, 1024)
     validate_text(description, 16384)
+    validate_text(copyright_notice, 2048)
+    validate_text(contact_info, 2048)
     identifier = (profile_uuid or uuid.uuid4().hex).upper()
     if not re.fullmatch('[0-9A-F]{32}', identifier):
         raise ValueError('Profile UUID must contain exactly 32 hexadecimal characters')
@@ -278,9 +285,9 @@ def xmp_bytes(raw, name, group='FilmViz', description='', profile_uuid=None):
         'SupportsColor': 'True', 'SupportsMonochrome': 'True', 'SupportsHighDynamicRange': 'False',
         'SupportsNormalDynamicRange': 'True', 'SupportsSceneReferred': 'True', 'SupportsOutputReferred': 'True',
         'RequiresRGBTables': 'False', 'ShowInPresets': 'True', 'ShowInQuickActions': 'False',
-        'CameraModelRestriction': '', 'Copyright': '', 'ContactInfo': '', 'Version': '18.7',
+        'CameraModelRestriction': '', 'Copyright': copyright_notice, 'ContactInfo': contact_info, 'Version': '18.7',
         'ProcessVersion': '15.4', 'ConvertToGrayscale': 'False', 'RGBTable': digest,
-        'Table_' + digest: wrap(raw), 'HasSettings': 'True'}
+        'Table_' + digest: wrap(raw, allow_extended=allow_extended), 'HasSettings': 'True'}
     for key, value in attributes.items():
         node.set(tag(CRS, key), value)
     for key, value in [('Name', name), ('ShortName', ''), ('SortName', ''), ('Group', group), ('Description', description)]:
@@ -288,13 +295,13 @@ def xmp_bytes(raw, name, group='FilmViz', description='', profile_uuid=None):
         alternate = ET.SubElement(field, tag(RDF, 'Alt'))
         ET.SubElement(alternate, tag(RDF, 'li'), {'{http://www.w3.org/XML/1998/namespace}lang': 'x-default'}).text = value
     data = ET.tostring(root, encoding='utf-8')
-    inspected = inspect_bytes(data)
+    inspected = inspect_bytes(data, allow_extended=allow_extended)
     if inspected['raw'] != raw:
         raise ValueError('XMP self-read did not reproduce the RGB table')
     return data
 
 
-def inspect_bytes(data):
+def inspect_bytes(data, *, allow_extended=False):
     if not data or len(data) > MAX_XML:
         raise ValueError('XMP file exceeds supported size limits')
     try:
@@ -319,16 +326,21 @@ def inspect_bytes(data):
     expected = tag(CRS, 'Table_' + digest)
     if payloads != [(node, expected)]:
         raise ValueError('Missing, extra or contradictory embedded RGB table')
-    raw = unwrap(node.attrib[expected])
+    raw = unwrap(node.attrib[expected], allow_extended=allow_extended)
     if fingerprint(raw) != digest.upper():
         raise ValueError('RGBTable fingerprint mismatch')
-    metadata, samples = parse_raw(raw)
+    metadata, samples = parse_raw(raw, allow_extended=allow_extended)
     return {'raw': raw, 'fingerprint': digest.upper(), 'metadata': metadata, 'samples': samples,
-            'uuid': node.get(tag(CRS, 'UUID')), 'name': node.findtext('./' + tag(CRS, 'Name') + '/' + tag(RDF, 'Alt') + '/' + tag(RDF, 'li'))}
+            'uuid': node.get(tag(CRS, 'UUID')),
+            'copyright': node.get(tag(CRS, 'Copyright'), ''), 'contact': node.get(tag(CRS, 'ContactInfo'), ''),
+            'convert_to_grayscale': node.get(tag(CRS, 'ConvertToGrayscale')) == 'True',
+            'group': node.findtext('./' + tag(CRS, 'Group') + '/' + tag(RDF, 'Alt') + '/' + tag(RDF, 'li')),
+            'description': node.findtext('./' + tag(CRS, 'Description') + '/' + tag(RDF, 'Alt') + '/' + tag(RDF, 'li')),
+            'name': node.findtext('./' + tag(CRS, 'Name') + '/' + tag(RDF, 'Alt') + '/' + tag(RDF, 'li'))}
 
 
-def inspect_file(path):
+def inspect_file(path, *, allow_extended=False):
     path = Path(path)
     if path.stat().st_size > MAX_XML:
         raise ValueError('XMP file exceeds supported size limits')
-    return inspect_bytes(path.read_bytes())
+    return inspect_bytes(path.read_bytes(), allow_extended=allow_extended)

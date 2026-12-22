@@ -3,27 +3,12 @@
 // https://github.com/mikaelsundell/filmviz
 
 #include "colorprofilecatalog.h"
+#include "displayorder.h"
 #include "inputtransform.h"
 #include "outputtransform.h"
 #include <algorithm>
 #include <stdexcept>
 #include <utility>
-
-namespace {
-
-// Locale-independent, case-insensitive ordering for the catalog's ASCII labels.
-bool
-alphabetic_less(const std::string& left, const std::string& right)
-{
-    const auto fold = [](unsigned char c) {
-        return c >= 'A' && c <= 'Z' ? static_cast<unsigned char>(c + ('a' - 'A')) : c;
-    };
-
-    return std::lexicographical_compare(left.begin(), left.end(), right.begin(), right.end(),
-                                        [&](unsigned char a, unsigned char b) { return fold(a) < fold(b); });
-}
-
-}  // namespace
 
 std::vector<ColorProfileCatalog::Entry>
 ColorProfileCatalog::profiles(bool output, const std::string& resources)
@@ -121,11 +106,11 @@ ColorProfileCatalog::profiles(bool output, const std::string& resources)
     }
     // Sort presentation metadata only; persistent OCIO profile indices stay fixed.
     std::stable_sort(entries.begin(), entries.end(), [](const Entry& a, const Entry& b) {
-        if (alphabetic_less(a.color_space, b.color_space))
+        if (DisplayOrder::less(a.color_space, b.color_space))
             return true;
-        if (alphabetic_less(b.color_space, a.color_space))
+        if (DisplayOrder::less(b.color_space, a.color_space))
             return false;
-        return alphabetic_less(a.transfer_function, b.transfer_function);
+        return DisplayOrder::less(a.transfer_function, b.transfer_function);
     });
 
     return entries;
@@ -140,7 +125,7 @@ ColorProfileCatalog::color_spaces(const std::vector<Entry>& entries)
         if (std::find(result.begin(), result.end(), entry.color_space) == result.end())
             result.push_back(entry.color_space);
 
-    std::stable_sort(result.begin(), result.end(), alphabetic_less);
+    std::stable_sort(result.begin(), result.end(), DisplayOrder::less);
 
     return result;
 }

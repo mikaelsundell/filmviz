@@ -5,7 +5,7 @@ cmake_minimum_required(VERSION 3.23)
 
 project(
     filmviz
-    VERSION 0.1.1
+    VERSION 0.2.0
     LANGUAGES C CXX
 )
 
@@ -54,6 +54,7 @@ set(FILMVIZ_CORE_SOURCES
     sources/color/inputtransform.cpp
     sources/color/ocioconfig.cpp
     sources/color/outputtransform.cpp
+    sources/color/prophotorgbtable.cpp
     sources/color/spectralcolorimetry.cpp
     sources/color/spectralilluminant.cpp
     sources/color/spectralreconstructor.cpp
@@ -93,6 +94,7 @@ set(FILMVIZ_CORE_SOURCES
 )
 
 set(FILMVIZ_CORE_HEADERS
+    sources/color/adobergbtable.h
     sources/color/cieobserver.h
     sources/color/colorimetry.h
     sources/color/colorprofilecatalog.h
@@ -101,9 +103,11 @@ set(FILMVIZ_CORE_HEADERS
     sources/color/inputtransform.h
     sources/color/ocioconfig.h
     sources/color/outputtransform.h
+    sources/color/prophotorgbtable.h
     sources/color/spectralcolorimetry.h
     sources/color/spectralilluminant.h
     sources/color/spectralreconstructor.h
+    sources/core/displayorder.h
     sources/core/filmdata.h
     sources/core/filmdirectdata.h
     sources/core/filmpipeline.h
@@ -178,6 +182,7 @@ target_compile_definitions(filmviz_core PRIVATE
 add_executable(filmviz
     sources/app/main.cpp
 )
+target_compile_definitions(filmviz PRIVATE FILMVIZ_VERSION_STRING="${PROJECT_VERSION}")
 
 target_link_libraries(filmviz
     PRIVATE
@@ -185,6 +190,9 @@ target_link_libraries(filmviz
 )
 
 # Native package inspection and same-data CPU comparison tools.
+add_executable(filmviz_render_compare sources/app/render_profile_compare.cpp)
+target_link_libraries(filmviz_render_compare PRIVATE filmviz_core)
+
 add_executable(filmviz_profile_inspect sources/app/profile_inspect.cpp)
 target_link_libraries(filmviz_profile_inspect PRIVATE filmviz_core)
 
@@ -239,10 +247,21 @@ filmviz_copy_resources(filmviz)
 # The active suite contains only deterministic tests.
 
 if(BUILD_TESTING)
+    add_executable(test_adobe_rgbtable tests/test_adobe_rgbtable.cpp)
+    target_link_libraries(test_adobe_rgbtable PRIVATE filmviz_core)
+    target_include_directories(test_adobe_rgbtable PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/sources/color)
+    add_test(NAME test_adobe_rgbtable COMMAND test_adobe_rgbtable)
+    add_executable(test_display_order tests/test_display_order.cpp)
+    target_include_directories(test_display_order PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/sources/core)
+    add_test(NAME test_display_order COMMAND test_display_order)
     add_executable(test_render_context tests/test_render_context.cpp)
     target_include_directories(test_render_context PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
     add_test(NAME test_render_context COMMAND test_render_context)
     find_package(Python3 COMPONENTS Interpreter QUIET)
+    add_executable(test_shadow_reconstruction tests/test_shadow_reconstruction.cpp)
+    target_link_libraries(test_shadow_reconstruction PRIVATE filmviz_core)
+    target_compile_definitions(test_shadow_reconstruction PRIVATE FILMVIZ_TEST_RESOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/resources")
+    add_test(NAME test_shadow_reconstruction COMMAND test_shadow_reconstruction)
     add_executable(test_midscale_reference tests/test_midscale_reference.cpp)
     target_link_libraries(test_midscale_reference PRIVATE filmviz_core)
     target_compile_definitions(test_midscale_reference PRIVATE FILMVIZ_TEST_RESOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/resources")
@@ -272,6 +291,8 @@ if(BUILD_TESTING)
                 $<TARGET_FILE:filmviz_statusm_probe>)
         add_test(NAME test_xmp
             COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_xmp.py)
+        add_test(NAME test_ofx_bundle_permissions
+            COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_ofx_bundle_permissions.py)
         add_test(NAME test_download_catalogue
             COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_download_catalogue.py)
         add_test(NAME test_workflow

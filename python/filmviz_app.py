@@ -322,6 +322,21 @@ class ColorResponsePlot(QWidget):
         painter.drawText(5, self.height() - 10, "Slice: neutral density 1.0, chroma RMS 0.2")
 
 
+def _alphabetize_profile_combo(control):
+    """Sort presentation rows while retaining their IDs, flags and selection."""
+    selected, text = control.currentData(), control.currentText()
+    blocked = control.blockSignals(True)
+    role = int(Qt.ItemDataRole.UserRole) + 100
+    for index in range(control.count()):
+        control.setItemData(index, control.itemText(index).casefold(), role)
+    control.model().setSortRole(role)
+    control.model().sort(0, Qt.SortOrder.AscendingOrder)
+    index = control.findData(selected) if selected is not None else control.findText(text)
+    if index >= 0:
+        control.setCurrentIndex(index)
+    control.blockSignals(blocked)
+
+
 class ColorProfileSelector(QObject):
     """Two linked controls retaining the canonical profile as their value."""
     currentIndexChanged = Signal(int)
@@ -4645,6 +4660,7 @@ class FilmVizWindow(QMainWindow):
                 self.profile_family.setItemData(self.profile_family.count() - 1,
                     f"{stock['function']} / {stock['source_status']}\n{variant['reason']}",
                     Qt.ItemDataRole.ToolTipRole)
+        _alphabetize_profile_combo(self.profile_family)
         selected = self.profile_family.findData(current)
         if selected >= 0:
             self.profile_family.setCurrentIndex(selected)
@@ -4666,9 +4682,13 @@ class FilmVizWindow(QMainWindow):
                 control.model().item(index).setEnabled(False)
             if printing:
                 control.addItem("None — view negative (diagnostic)", "none")
+            _alphabetize_profile_combo(control)
             index = control.findData(family)
             control.setCurrentIndex(max(0, index))
             control.blockSignals(blocked)
+
+        _alphabetize_profile_combo(self.negative_profile)
+        _alphabetize_profile_combo(self.print_profile)
 
     def _sync_stock_development(self, printing):
         profile_control = self.print_profile if printing else self.negative_profile
@@ -4686,10 +4706,7 @@ class FilmVizWindow(QMainWindow):
         development_control.clear()
         variants = [entry for entry in profiles
                     if entry["asset"] == family]
-        def development_time(entry):
-            match = re.search(r"([\d.]+) min\)", entry["display_name"])
-            return float(match.group(1)) if match else 0.0
-        for entry in sorted(variants, key=development_time):
+        for entry in sorted(variants, key=lambda e: e.get("development_label", "Standard").casefold()):
             name = entry["display_name"]
             label = entry.get("development_label", "Standard")
             development_control.addItem(label, entry["identifier"])

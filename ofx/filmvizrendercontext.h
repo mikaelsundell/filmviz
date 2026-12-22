@@ -31,7 +31,7 @@ struct FilmVizRenderContext {
      */
     bool grain_enabled(bool manual, bool on_noninteractive_render) const
     {
-        return manual || (on_noninteractive_render && sequence_interactive == 0 && interactive != 1 && draft != 1);
+        return manual || (on_noninteractive_render && sequence_interactive == 0 && interactive == 0 && draft == 0);
     }
 
     /** @brief Returns a conservative label for the explicitly observed context. */

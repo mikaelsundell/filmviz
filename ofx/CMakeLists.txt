@@ -400,6 +400,7 @@ install_bundle()
     mkdir -p \"$destination\"
     rm -rf \"$target\"
     cp -R \"$bundle\" \"$target\"
+    chmod -R a+rX \"$target\"
 }
 
 if [ -d \"$destination\" ] && [ -w \"$destination\" ]; then
@@ -411,6 +412,7 @@ else
     sudo mkdir -p \"$destination\"
     sudo rm -rf \"$target\"
     sudo cp -R \"$bundle\" \"$target\"
+    sudo chmod -R a+rX \"$target\"
 fi
 
 if [ \"$(uname -s)\" = \"Darwin\" ]; then
@@ -440,7 +442,7 @@ endif()
 # A signed bundle must be replaced rather than merged with a previous install;
 # stale sealed resources invalidate its signature.
 install(CODE
-    "file(REMOVE_RECURSE \"${FILMVIZ_OFX_INSTALL_DIR}/FilmViz.ofx.bundle\")"
+    "file(REMOVE_RECURSE \"\$ENV{DESTDIR}${FILMVIZ_OFX_INSTALL_DIR}/FilmViz.ofx.bundle\")"
     COMPONENT ofx)
 
 install(
@@ -449,5 +451,19 @@ install(
     COMPONENT ofx
     USE_SOURCE_PERMISSIONS
 )
+
+# CMake installation preserves executable bits, but must not preserve private
+# source-data read permissions in an administrator-owned runtime bundle.
+if(UNIX)
+    install(CODE "
+        execute_process(COMMAND /bin/sh
+            \"${CMAKE_CURRENT_SOURCE_DIR}/scripts/normalize_bundle_permissions.sh\"
+            \"\$ENV{DESTDIR}${FILMVIZ_OFX_INSTALL_DIR}/FilmViz.ofx.bundle\"
+            RESULT_VARIABLE permission_status)
+        if(NOT permission_status EQUAL 0)
+            message(FATAL_ERROR \"Failed to make the FilmViz runtime bundle readable\")
+        endif()
+    " COMPONENT ofx)
+endif()
 
 filmviz_configure_ide_targets()

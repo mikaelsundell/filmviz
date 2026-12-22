@@ -233,7 +233,7 @@ Color Response:
 Grain:
 
 - Enable grain (manual preview/playback and render)
-- Enable on non-interactive renders (optional, defaults off)
+- Follow host render hints (experimental; optional, defaults off)
 - Negative grain
 - Print grain
 - Grain scale
@@ -472,9 +472,9 @@ shaping and shadow, midtone and highlight gains. These use the same settings
 as the Python application and preserve the measured stock profiles.
 
 **Enable Grain** and **Enable Halation** provide manual A/B control without
-changing the stored strengths. **Enable on non-interactive renders** can also
-enable grain at its stored strengths when the host explicitly reports a
-non-interactive sequence and does not report draft or interactive rendering.
+changing the stored strengths. **Follow host render hints (experimental)** can also enable grain at its stored
+strengths when the host explicitly reports a non-interactive sequence, a
+non-interactive frame and full quality. All three hints must be present.
 The manual switch always enables preview/playback grain. Unknown host hints do
 not activate the automatic option; cache renders may qualify, so this is not a
 Deliver-only detector. The performance log records the observed hints.

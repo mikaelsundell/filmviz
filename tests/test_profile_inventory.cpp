@@ -2,6 +2,7 @@
 // Copyright (c) 2026 - present Mikael Sundell
 // https://github.com/mikaelsundell/filmviz
 
+#include "displayorder.h"
 #include "negativeprofile.h"
 #include "printprofile.h"
 #include "profileinventory.h"
@@ -44,6 +45,21 @@ main()
 
     passed &= test::check(variants == 57 && ready == 54,
                           "all variants visible, source inventory distinct from render readiness");
+
+    for (bool printing : { false, true }) {
+        const auto display = ProfileInventory::stocks(resources, printing);
+        passed &= test::check(std::is_sorted(display.begin(), display.end(),
+                                             [](const auto& a, const auto& b) {
+                                                 return DisplayOrder::less(a.display_name(), b.display_name());
+                                             }),
+                              "stock selectors use alphabetical presentation order");
+        for (const auto& stock : display)
+            passed &= test::check(std::is_sorted(stock.variants.begin(), stock.variants.end(),
+                                                 [](const auto& a, const auto& b) {
+                                                     return DisplayOrder::less(a.label, b.label);
+                                                 }),
+                                  "development labels use alphabetical presentation order");
+    }
 
     const char* old_negative[] = { "verita-200d",          "kodak-50d",
                                    "exr-50d-5245",         "double-x-5222",

@@ -1426,13 +1426,19 @@ FilmPipeline::reconstruct_scene_factor(const std::array<float, 3>& ap0_linear) c
 
     const double luminance = Colorimetry::ap0_to_xyz_d60(ap0).y;
 
-    if (std::isfinite(luminance) && luminance > kRgb2SpecReferenceLuminance) {
-        scene_exposure_scale = static_cast<float>(luminance / kRgb2SpecReferenceLuminance);
-
-        for (float& component : reconstruction_ap0) {
-            component /= scene_exposure_scale;
-        }
-    }
+    // Separate intensity from spectral shape in shadows as well as highlights.
+    // Otherwise near-black RGB can select a high-energy violet metamer that a
+    // blue-sensitive film record sees even though visible luminance is tiny.
+    const float peak = std::max({ ap0_linear[0], ap0_linear[1], ap0_linear[2], 0.0f });
+    scene_exposure_scale = std::isfinite(luminance) && luminance > 0.0
+                               ? static_cast<float>(luminance / kRgb2SpecReferenceLuminance)
+                               : peak;
+    // Nonpositive AP0 luminance may occur for noisy/out-of-gamut inputs. Use
+    // their positive peak as the intensity scale; all-negative/black stays zero.
+    if (!(scene_exposure_scale > 0.0f) || !std::isfinite(scene_exposure_scale))
+        scene_exposure_scale = std::isfinite(peak) && peak > 0.0f ? peak : 1.0f;
+    for (float& component : reconstruction_ap0)
+        component /= scene_exposure_scale;
 
     auto spectrum = reconstructor_->reconstruct(reconstruction_ap0, SpectralReconstructor::Method::Optimized);
 

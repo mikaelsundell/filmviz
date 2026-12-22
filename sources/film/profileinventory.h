@@ -83,7 +83,7 @@ public:
     static std::vector<Stock> load(const std::string& resources) { return catalog(resources); }
 
     /**
-     * @brief Selects the camera or printing subset of the shared inventory.
+     * @brief Returns the camera or printing stock subset in alphabetical display order.
      */
     static std::vector<Stock> stocks(const std::string& resources, bool printing);
 

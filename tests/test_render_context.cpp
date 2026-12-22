@@ -19,6 +19,10 @@ main()
             return 1;
         }
     }
+    // Resolve viewer frames can report a non-interactive sequence while
+    // omitting both per-frame hints. That observation must not enable grain.
+    if (FilmVizRenderContext { -1, -1, 0, -1 }.grain_enabled(false, true))
+        return 1;
     for (int draft : { -1, 0, 1 })
         for (int interactive : { -1, 0, 1 })
             for (int sequence : { -1, 0, 1 }) {
@@ -28,7 +32,7 @@ main()
                     return 1;
                 if (context.grain_enabled(false, false))
                     return 1;
-                const bool expected = sequence == 0 && interactive != 1 && draft != 1;
+                const bool expected = sequence == 0 && interactive == 0 && draft == 0;
                 if (context.grain_enabled(false, true) != expected)
                     return 1;
             }

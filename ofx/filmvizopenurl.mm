@@ -5,9 +5,11 @@
 #include "filmvizopenurl.h"
 #import <AppKit/AppKit.h>
 
-bool filmviz_open_url(const char* url)
+bool
+filmviz_open_url(const char* url)
 {
-    if (!url) return false;
+    if (!url)
+        return false;
 
     NSString* text = [NSString stringWithUTF8String:url];
     NSURL* destination = text ? [NSURL URLWithString:text] : nil;

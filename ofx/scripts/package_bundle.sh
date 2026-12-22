@@ -19,6 +19,7 @@ BUNDLE_LIBRARIES="$BUNDLE_DIR/Contents/Libraries"
 OFX_BINARY="$BUNDLE_MACOS/$PLUGIN_NAME.ofx"
 
 mkdir -p "$BUNDLE_LIBRARIES"
+/bin/sh "$(dirname "$0")/normalize_bundle_permissions.sh" "$BUNDLE_DIR"
 
 if [ "$(uname -s)" = "Darwin" ]; then
     # Source/build files can inherit FinderInfo/resource-fork xattrs. They are

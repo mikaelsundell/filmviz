@@ -2,7 +2,9 @@
 // Copyright (c) 2025 - present Mikael Sundell
 // https://github.com/mikaelsundell/filmviz
 
+#include "adobergbtable.h"
 #include "colorprofilecatalog.h"
+#include "displayorder.h"
 #include "filmcolorresponse.h"
 #include "filmformat.h"
 #include "filmpipeline.h"
@@ -10,6 +12,7 @@
 #include "inputtransform.h"
 #include "lut3d.h"
 #include "negativeprofile.h"
+#include "ocioconfig.h"
 #include "printprofile.h"
 #include "threading.h"
 #include <stdexcept>
@@ -39,6 +42,8 @@ struct FilmVizTool {
     bool profiles = false;
     bool version = false;
     bool no_validate = false;
+    bool preview_output = false;
+    bool adobe_rgbtable = false;
 
     int lut_size = 33;
     int threads = 0;
@@ -152,14 +157,16 @@ print_profiles()
 
     std::cout << "  negative:\n";
 
-    for (const auto& profile : NegativeProfileCatalog::profiles(tool.resources)) {
+    for (const auto& profile : DisplayOrder::sorted(NegativeProfileCatalog::profiles(tool.resources),
+                                                    [](const auto& p) { return p.display_name; })) {
         std::cout << "    " << std::left << std::setw(20) << profile.identifier << "  " << profile.display_name
                   << (profile.renderable ? "" : " [inspection only: " + profile.reason + "]") << "\n";
     }
 
     std::cout << "  print:\n";
 
-    for (const auto& profile : PrintProfileCatalog::profiles(tool.resources)) {
+    for (const auto& profile : DisplayOrder::sorted(PrintProfileCatalog::profiles(tool.resources),
+                                                    [](const auto& p) { return p.display_name; })) {
         std::cout << "    " << std::left << std::setw(20) << profile.identifier << "  " << profile.display_name
                   << (profile.renderable ? "" : " [inspection only: " + profile.reason + "]") << "\n";
     }
@@ -467,6 +474,10 @@ try {
 
     ap.arg("--outputfilename %s:FILE", &tool.output_cube).help("Alias for --outputcube (LogCTool-style compatibility)");
 
+    ap.arg("--preview-output", &tool.preview_output)
+        .help("LUT export: apply the direct Rec.709 preview before the requested output encoding");
+    ap.arg("--adobe-rgbtable", &tool.adobe_rgbtable)
+        .help("LUT export: use Adobe RGBTable gamma-2.2 coordinates at both Adobe RGB endpoints");
     ap.arg("--novalidate", &tool.no_validate).help("Skip the 5x5x5 direct-vs-LUT validation pass");
 
     if (ap.parse_args(argc, (const char**)argv) < 0) {
@@ -486,7 +497,7 @@ try {
     }
 
     if (tool.version) {
-        std::cout << "filmviz 0.1.0\n";
+        std::cout << "filmviz " << FILMVIZ_VERSION_STRING << "\n";
 
         return EXIT_SUCCESS;
     }
@@ -614,6 +625,11 @@ try {
         print_info("halation radius: ", tool.halation_radius);
         print_info("halation threshold: ", tool.halation_threshold);
 
+        if (tool.preview_output || tool.adobe_rgbtable) {
+            print_error("--preview-output and --adobe-rgbtable apply to LUT export only", "");
+            return EXIT_FAILURE;
+        }
+
         ImageProcessor::Settings image_settings;
 
         image_settings.lut_size = tool.lut_size;
@@ -690,6 +706,25 @@ try {
 
     print_info("output cube: ", tool.output_cube);
 
+    OCIO_NAMESPACE::ConstCPUProcessorRcPtr preview_encoder;
+
+    if (tool.preview_output) {
+        std::string destination = tool.output;
+        if (output_encoding == OutputTransform::Encoding::AP0Linear)
+            destination = "ACES2065-1";
+        else if (output_encoding == OutputTransform::Encoding::Rec709Gamma24)
+            destination = "Gamma 2.4 Encoded Rec.709";
+        preview_encoder = FilmVizOCIO::catalog(tool.resources)
+                              .config->getProcessor("Gamma 2.4 Encoded Rec.709", destination.c_str())
+                              ->getDefaultCPUProcessor();
+    }
+
+    if (tool.adobe_rgbtable
+        && (tool.input != "Gamma 2.2 Encoded AdobeRGB" || tool.output != "Gamma 2.2 Encoded AdobeRGB")) {
+        print_error("--adobe-rgbtable requires Gamma 2.2 Encoded AdobeRGB at both endpoints", "");
+        return EXIT_FAILURE;
+    }
+
     Lut3D lut;
 
     std::array<float, 3> failed_input = { { 0.0f, 0.0f, 0.0f } };
@@ -697,7 +732,11 @@ try {
     std::mutex failure_mutex;
 
     const Lut3D::Evaluator evaluator = [&](const Lut3D::RGB& encoded, Lut3D::RGB& output) {
-        const std::array<float, 3> ap0 = input_transform.to_ap0(encoded);
+        auto input = encoded;
+        if (tool.adobe_rgbtable)
+            for (float& channel : input)
+                channel = AdobeRGBTable::to_ocio(channel);
+        const std::array<float, 3> ap0 = input_transform.to_ap0(input);
 
         const FilmPipeline::Result result = pipeline.process(ap0);
 
@@ -711,7 +750,16 @@ try {
             return false;
         }
 
-        output = output_transform.from_ap0(result.ap0);
+        if (preview_encoder) {
+            output = result.rec709_gamma24;
+            preview_encoder->applyRGB(output.data());
+        }
+        else {
+            output = output_transform.from_ap0(result.ap0);
+        }
+        if (tool.adobe_rgbtable)
+            for (float& channel : output)
+                channel = AdobeRGBTable::from_ocio(channel);
 
         return true;
     };
@@ -758,6 +806,11 @@ try {
             std::string("Print: ") + tool.print + " / printer K=" + std::to_string(tool.printer_temperature),
             std::string("Output: ") + tool.output,
             "No ACES RRT/ODT is applied by FilmViz" };
+
+    if (tool.adobe_rgbtable)
+        comments.push_back("Encoding: Adobe RGBTable gamma-2.2 cubic toe at both endpoints");
+    comments.push_back(tool.preview_output ? "Rendering: FilmViz direct Rec.709 preview, then output encoding"
+                                           : "Rendering: unviewed AP0 to output encoding");
 
     if (!lut.write_cube(tool.output_cube, std::string("FilmViz ") + tool.negative + " to " + tool.print, comments)) {
         print_error("could not write cube: ", tool.output_cube);

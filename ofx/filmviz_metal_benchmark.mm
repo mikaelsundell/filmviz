@@ -2,7 +2,9 @@
 // Copyright (c) 2025 - present Mikael Sundell
 // https://github.com/mikaelsundell/filmviz
 
+#include "filmpipeline.h"
 #include "filmvizdirectmetalprocessor.h"
+#include "inputtransform.h"
 #import <Metal/Metal.h>
 #include <OpenImageIO/imagebuf.h>
 #include <nlohmann/json.hpp>
@@ -24,11 +26,14 @@ main(int argc, char** argv)
         int width = 1920, height = 1080, runs = 5, warmup = 2, stage = 0;
         std::string resources = "resources", input, snapshot, input_snapshot, report, reference;
         bool grain = false;
+        std::string negative = "verita-200d", printing = "kodak-2383", probes;
+        float exposure = 0;
         for (int i = 1; i < argc; ++i) {
             const std::string arg = argv[i];
             if (arg == "--help") {
                 std::cout << "filmviz_metal_benchmark [--width N --height N --runs N --warmup N] [--grain]\n"
                              "  [--resources DIR --input-image FILE --report JSON --snapshot RGBA]\n"
+                             "  [--negative STOCK --print STOCK --exposure EV --cpu-probes XY_JSON]\n"
                              "  [--input-snapshot RGBA --reference RGBA] (strict 1e-5 difference gate) [--stage 0..6]\n";
                 return 0;
             }
@@ -51,6 +56,14 @@ main(int argc, char** argv)
                 warmup = std::stoi(value);
             else if (arg == "--stage")
                 stage = std::stoi(value);
+            else if (arg == "--negative")
+                negative = value;
+            else if (arg == "--print")
+                printing = value;
+            else if (arg == "--exposure")
+                exposure = std::stof(value);
+            else if (arg == "--cpu-probes")
+                probes = value;
             else if (arg == "--resources")
                 resources = value;
             else if (arg == "--input-image")
@@ -68,6 +81,8 @@ main(int argc, char** argv)
                 return 2;
             }
         }
+        if (!std::isfinite(exposure) || (!probes.empty() && (grain || stage != 0)))
+            return 2;
         if (width < 1 || height < 1 || width > 8192 || height > 8192 || runs < 1 || warmup < 0 || stage < 0
             || stage > 6)
             return 2;
@@ -122,8 +137,9 @@ main(int argc, char** argv)
         source.buffer = (__bridge void*)src;
         destination.buffer = (__bridge void*)dst;
         FilmVizOfxRenderSettings settings;
-        settings.negative_profile = "verita-200d";
-        settings.print_profile = "kodak-2383";
+        settings.negative_profile = negative;
+        settings.print_profile = printing;
+        settings.exposure_stops = exposure;
         settings.input_profile = 0;
         settings.output_profile = 1;
         settings.grain_enabled = grain;
@@ -205,6 +221,7 @@ main(int argc, char** argv)
                 { "stage", stage },
                 { "input_encoding", "ARRI LogC3 EI800 / AWG3" },
                 { "output", "Rec.709 Gamma 2.4" },
+                { "exposure_stops", exposure },
                 { "negative", settings.negative_profile },
                 { "print", settings.print_profile },
                 { "cold_ms", cold },
@@ -217,6 +234,41 @@ main(int argc, char** argv)
                 { "comparison_max", maximum },
                 { "comparison_rms", std::sqrt(squared / pixels.size()) },
                 { "scope", "Backend configure + render + GPU completion; excludes input I/O and Resolve overhead" } };
+        if (!probes.empty()) {
+            std::ifstream stream(probes);
+            nlohmann::json coordinates;
+            stream >> coordinates;
+            FilmPipeline::Settings cfg;
+            cfg.resources_directory = resources;
+            cfg.negative_profile = negative;
+            cfg.print_profile = printing;
+            cfg.exposure_stops = exposure;
+            FilmPipeline pipeline;
+            if (!pipeline.initialize(cfg)) {
+                std::cerr << pipeline.error() << '\n';
+                return 1;
+            }
+            InputTransform transform(InputTransform::Encoding(settings.input_profile), resources);
+            j["cpu_probes"] = nlohmann::json::array();
+            for (const auto& xy : coordinates) {
+                int x = xy.at(0), y = xy.at(1);
+                if (x < 0 || y < 0 || x >= width || y >= height)
+                    return 2;
+                auto i = (std::size_t(y) * width + x) * 4;
+                std::array<float, 3> input_rgb = { pixels[i], pixels[i + 1], pixels[i + 2] };
+                auto ap0 = transform.to_ap0(input_rgb);
+                auto cpu = pipeline.process(ap0);
+                if (!cpu.valid)
+                    return 1;
+                j["cpu_probes"].push_back(
+                    { { "x", x },
+                      { "y", y },
+                      { "input", input_rgb },
+                      { "ap0", ap0 },
+                      { "cpu", cpu.rec709_gamma24 },
+                      { "gpu", std::array<float, 3> { result[i], result[i + 1], result[i + 2] } } });
+            }
+        }
         j["reference_checked"] = !reference.empty();
         j["reference_passed"] = reference.empty() ? nlohmann::json(nullptr) : nlohmann::json(maximum <= 1e-5);
         if (!report.empty()) {

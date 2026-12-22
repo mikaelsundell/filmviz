@@ -11,6 +11,18 @@ The same C++ core powers the command-line application, Python API and desktop
 application, and OpenFX plug-in. All interfaces discover stocks from the same
 installed `.fvprofile` inventory.
 
+![Jonas — negative to print, reversal and black-and-white](docs/images/jonas-families.jpg)
+
+![Horse in a dark environment — the same three film paths](docs/images/horse-families.jpg)
+
+*From left: VISION3 500T → 2383, Ektachrome 64T 7280 reversal, and Double-X → 2302.
+All horse examples use +2 stops; Jonas and all downloads use 0 EV.
+No individual grading or spatial effects. Reference imagery
+© ARRI and/or its respective rights holders; these are FilmViz previews, not
+photographs made on the simulated film stocks.*
+
+**[LUT pack](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.0/filmviz-0.2.0-luts.zip)** · **[XMP pack](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.0/filmviz-0.2.0-xmp.zip)** · **[Capture One pack — experimental](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.0/filmviz-0.2.0-captureone.costylepack)**
+
 **Technical walkthrough:** [Read the PDF](docs/presentations/filmviz-technical-walkthrough.pdf)
 · [Download the editable PowerPoint](docs/presentations/filmviz-technical-walkthrough.pptx?raw=true)
 
@@ -20,6 +32,9 @@ See [build and launch](#developer-entry-points) to get started, or
 
 ## Contents
 
+- [Previews and downloads](#previews-and-downloads)
+  - [Download packages](#download-packages)
+  - [Supported stocks](#supported-stocks)
 - [Overview](#overview)
   - [Project status](#project-status)
   - [Main functionality](#main-functionality)
@@ -40,6 +55,112 @@ See [build and launch](#developer-entry-points) to get started, or
   - [Examples](#examples)
   - [Source layout](#source-layout)
 - [Copyright, third-party software and trademarks](#copyright-third-party-software-and-trademarks)
+
+## Previews and downloads
+
+FilmViz aims to capture authentic film character through measured data and a
+spectral model. The project is evolving and being optimized with precision and
+image-quality checks kept in place.
+
+### Download packages
+
+The packs contain **42 default looks covering all 44 stocks**, listed below.
+Colour negatives default to **Kodak 2383**, B&W negatives to **Kodak 2302**;
+reversals use no print. Filenames and manifests identify every pairing.
+
+These packs are a **subset of FilmViz's processing capabilities**: fixed pointwise
+colour and tone transforms. The **OFX plug-in provides the full pipeline**, with
+adjustable controls, grain and spatial effects. Precompiled OFX bundles for
+**Windows and macOS are coming soon**.
+
+| Package | Input and output | Download |
+| --- | --- | --- |
+| LUTs — all stocks | AWG3 / LogC3 EI800 → Rec.709/Gamma 2.4 or linear AP0; 33³ | [LUT ZIP](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.0/filmviz-0.2.0-luts.zip) |
+| Adobe creative profiles — all stocks | Adobe RGB RGBTable, D65; 32³; Camera Raw / Lightroom | [XMP ZIP](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.0/filmviz-0.2.0-xmp.zip) |
+| Capture One styles — all stocks | Experimental Adobe RGB input ICC profiles with style sidecars; host testing pending | [COSTYLEPACK](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.0/filmviz-0.2.0-captureone.costylepack) |
+
+**LUTs:** Supply AWG3/LogC3 EI800, use tetrahedral interpolation, and avoid a
+second input conversion. Rec.709 files contain the direct preview without an
+ACES RRT/ODT; AP0 files require a separate viewing transform. LogC3 remains the
+input for this release. An ACES workflow must convert explicitly to the stated
+input and interpret the output; linear ACES is not interchangeable with LogC3.
+
+**Adobe:** Import the XMP ZIP using the profile/preset import command. Profiles
+use **FilmViz / Adobe RGB**, with a B&W subgroup. Adobe RGB describes the table,
+not a requirement to convert each photo beforehand. These are creative looks,
+not RAW camera calibrations. Exposure applied in scene-linear space before the
+look follows native FilmViz exposure; Adobe's Exposure slider and RAW base
+processing are separate and must not be assumed equivalent.
+
+**Capture One:** The pack includes ICC/style pairs sampled independently from
+the native pipeline. Its assumed device input is **encoded Adobe RGB (1998)**,
+not arbitrary RAW camera RGB. Begin testing with a rendered Adobe RGB TIFF and a
+linear response. Separate ICC installation may be required. Import, tone-curve
+placement and rendered results are **unverified in Capture One**; this is not a
+universal RAW camera profile.
+
+Settings: 0 EV, flash/push-pull/bleach 0, Color Separation 0, Color Depth 1,
+printer lights 25/25/25, 3200 K and middle gray 0.18. Grain, halation and MTF are
+excluded. Finite grids and bounded ICC/XMP formats introduce interpolation and
+gamut limits. Stock calibration is unchanged.
+
+Experimental downloads: full RAW, Resolve and Capture One host verification is
+not claimed. Links become available after manual publication.
+[Settings and manifest](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.0/manifest.json) · [Checksums](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.0/SHA256SUMS) ·
+[Installation and generation](catalogue/README.md).
+
+### Supported stocks
+
+Stock availability does not imply identical measurement coverage; the runtime
+inventory retains each stock's qualifications. Packs select default developments;
+OFX exposes supported developments and controls dynamically.
+
+| Family | Stock | Pack development | Default print / use |
+| --- | --- | --- | --- |
+| B&W negative | Eastman Double-X 5222 7222 | D-96, 6.5 min | Kodak Black and White Print Film 2302 3302 |
+| B&W negative | Eastman Plus-X Negative Film 5231 7231 | D-96, 5 min | Kodak Black and White Print Film 2302 3302 |
+| B&W print | Kodak Black and White Print Film 2302 3302 | Standard | Print stock |
+| B&W reversal | Eastman Plus-X Reversal Film 7276 | Standard | None (positive reversal) |
+| B&W reversal | Eastman Tri-X Reversal Film 7266 | Standard | None (positive reversal) |
+| B&W reversal | Kodak Plus-X Reversal Film 7265 | Standard | None (positive reversal) |
+| Colour negative | Eastman EXR 100T 5248 7248 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Eastman EXR 200T 5293 7293 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Eastman EXR 500T 5298 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Eastman EXR 50D 5245 7245 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Fuji 64D 8522 8622 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Fuji F-125 8532 8632 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Fuji F-250 8552 8652 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Fuji F-400 8582 8682 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Fuji F-500 8572 8672 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Fuji Reala 500D 8592 8692 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Kodak 500T 5230 7230 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Kodak Verita 200D 5206 7206 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Kodak Vision 200T 5274 7274 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Kodak Vision 250D 5246 7246 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Kodak Vision 320T 5277 7277 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Kodak Vision 500T 5263 7263 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Kodak Vision 500T 5279 7279 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Kodak Vision 800T 5289 7289 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Kodak Vision Expression 500T 5284 7284 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Kodak Vision2 100T 5212 7212 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Kodak Vision2 200T 5217 7217 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Kodak Vision2 250D 5205 7205 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Kodak Vision2 500T 5218 7218 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Kodak Vision2 500T 5260 7260 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Kodak Vision2 50D 5201 7201 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Kodak Vision2 Expression 500T 5229 7229 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Kodak Vision3 200T 5213 7213 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Kodak Vision3 250D 5207 7207 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Kodak Vision3 500T 5219 7219 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Kodak Vision3 50D 5203 7203 | Standard | Kodak Vision Print 2383 3383 |
+| Colour print | Eastman EXR Print 5386 7386 | Standard | Print stock |
+| Colour print | Kodak Vision Print 2383 3383 | Standard | Print stock |
+| Colour print | Kodak Vision Print 2393 3393 | Standard | Print stock |
+| Colour reversal | Kodak Ektachrome 100D Color Reversal Film 5285 7285 | Standard | None (positive reversal) |
+| Colour reversal | Kodak Ektachrome 160D Color Reversal Film 5239 7239 | Standard | None (positive reversal) |
+| Colour reversal | Kodak Ektachrome 400D Color Reversal Film 2253 7251 | Standard | None (positive reversal) |
+| Colour reversal | Kodak Ektachrome 64T Color Reversal Film 7280 | Standard | None (positive reversal) |
+| Colour reversal | Kodak Kodachrome 25D Movie Film Reversal Film 7267 | Standard | None (positive reversal) |
 
 ## Overview
 
@@ -280,49 +401,23 @@ field controls the same global C++ thread setting as `filmviz --threads`.
 
 ### Download catalogue
 
-Generate Adobe creative profiles and Resolve LUTs locally from FilmViz's installed
-`.fvprofile` data. The repository stores the scripts and the **basic-v1** recipe;
-generated packs, individual files, manifests and download tables are ignored.
-Each pack covers eight fixed negative/development looks with explicit settings.
+Use the [starter download tables](#previews-and-downloads) for individual files
+and complete LogC3 LUT / Adobe RGB XMP ZIPs, covering all 44 stocks. The repository stores recipes
+and generation scripts; generated files remain outside Git.
 
-The application’s Profiles tab can inspect every imported stock/variant.
-Processing menus mark entries that still need a renderer policy or a supported
-process model. Importing measurements does not supply missing calibration.
-
-| Generated pack | Input → output | Size |
-| --- | --- | --- |
-| Adobe XMP profiles | encoded sRGB → encoded sRGB | 32³ |
-| Resolve sRGB LUTs | encoded sRGB → encoded sRGB; same nodes as XMP | 32³ |
-| Resolve LogC3 → Rec.709 LUTs | ARRI Wide Gamut 3 / LogC3 EI800 → Rec.709 / Gamma 2.4 preview | 33³ |
-| Resolve LogC3 → ACES LUTs | ARRI Wide Gamut 3 / LogC3 EI800 → linear ACES2065-1 / AP0 | 33³ |
-
-[Catalogue recipe](catalogue/basic-v1.json) · [Installation and generation guide](catalogue/README.md)
-
-Basic settings use zero exposure/flash/push-pull/bleach trims, colour-density
-trim 0, colour-depth 1, printer lights 25/25/25, 3200 K and middle gray 0.18.
-Grain, halation, MTF and spatial effects cannot be baked into these files.
-Rec.709 preview has no ACES RRT/ODT; AP0 output requires a display transform.
-sRGB delivery clips to [0,1]; the manifest reports clipping for every look.
-
-**Experimental:** Adobe/Resolve host import and rendered-output verification
-are pending. XMPs are creative looks, not camera input profiles. Use the exact
-input encoding in the table; a colour-managed Resolve timeline needs matching
-node transforms. See the catalogue guide for host checks and limitations.
-
-Regenerate the catalogue using the native C++ sampler:
-
-```bash
-./scripts/filmviz_catalogue.sh --filmviz ./build.release/bin/filmviz
+```sh
+./scripts/filmviz_packs.sh --filmviz ./build.release/bin/filmviz
 ```
 
-The [catalogue recipe](catalogue/basic-v1.json) keeps settings separate from file
-formats. The guide also covers individual XMP export. Generation writes the
-packs, individual files and matching download table into ignored `downloads/basic-v1/`.
-On Windows use `scripts\filmviz_catalogue.bat` with the same arguments.
+Windows uses `scripts\filmviz_packs.bat`. The output includes LUT, Adobe RGB XMP
+and experimental Capture One packages, individual LUT/XMP files and an upload-ready tree.
+No gallery is generated by this workflow. Nothing
+is uploaded automatically. See the [catalogue guide](catalogue/README.md) for
+formats, input/output spaces, host checks and the older basic-v1 recipe.
 
 ### Visual stock review
 
-Generate a local gallery of all stocks, grouped by family, with ARRI Helen / John,
+Generate a local gallery of all stocks, grouped by family, with Jonas,
 a colour chart and a neutral step chart:
 
 ```sh
@@ -548,8 +643,8 @@ Convert the bundled ARRI AWG3/LogC3 reference image to a 16-bit Rec.709/Gamma
     --resources resources \
     --input awg3-logc3-ei800 \
     --output rec709-gamma24 \
-    --input-image resources/references/images/ARRI_Helen_John_ALEXA_Mini_LF_AWG3_LogC3.tif \
-    --output-image build/ARRI_Helen_John_filmviz_rec709_gamma24_grain.tif \
+    --input-image resources/references/images/ARRI_jonas.dpx \
+    --output-image build/jonas_filmviz_rec709_gamma24_grain.tif \
     --lutsize 33 \
     --threads 0 \
     --exposure 0 \

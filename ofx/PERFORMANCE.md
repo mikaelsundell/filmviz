@@ -5,6 +5,11 @@ below preserve the profile curves, spectral samples, FP32 storage/arithmetic,
 solver iteration limits and existing backend tolerances. There is no colour LUT
 or reduced-quality playback mode in this path.
 
+The timing and bit-identical snapshot comparisons below describe the spectral
+optimization revision before the subsequent shadow exposure-separation fix.
+That fix intentionally changes shadow reconstruction; benchmark protocol v2
+keeps its baselines separate. See the [calibration history](../skills/develop-filmviz/references/calibration.md#shadow-exposure-separation-and-isolated-reversal-highlights).
+
 ## Measured result
 
 Apple M1 Pro, macOS, Release build and Release dependencies; Verita 200D with
@@ -185,10 +190,11 @@ input staging for diagnosis; the baseline wrapper rejects that override.
 ## Grain controls and Resolve verification
 
 **Enable Grain** remains the manual preview/playback/render switch. The new
-**Enable on non-interactive renders** option, default off, adds grain at stored
-strengths when BeginSequenceRender explicitly reports non-interactive rendering
-and the frame is not reported as draft or interactive. Missing hints do not
-enable it. Manual enable always wins, including during draft playback.
+**Follow host render hints (experimental)** option, default off, adds grain at
+stored strengths only when BeginSequenceRender explicitly reports a
+non-interactive sequence and the frame explicitly reports both non-interactive
+and non-draft rendering. Missing hints do not enable it. Resolve viewer renders
+have been observed to omit the frame hints, so a sequence hint alone is insufficient. Manual enable always wins, including during draft playback.
 
 OFX has no universal Deliver-only flag. Non-interactive sequences may include
 cache renders; sequential frame order and non-draft quality alone cannot identify

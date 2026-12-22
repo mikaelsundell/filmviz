@@ -27,7 +27,8 @@ constexpr char kMagic[8] = { 'F', 'V', 'O', 'F', 'X', 'C', 'H', 'E' };
 // Version 13 stores two downstream density-response Jacobians with the sigmas.
 // Version 14 adopts native profiles and bounded dye coordinates.
 // Version 15 retires CSV products; version 16 adds native Status-A print coordinates.
-constexpr std::uint32_t kVersion = 18u;
+// Version 19 separates reconstruction intensity in shadows and nonpositive-Y inputs.
+constexpr std::uint32_t kVersion = 19u;
 constexpr std::uint32_t kHasNegativeExposure = 1u << 0u;
 
 void

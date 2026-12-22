@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "id": "showcase-v1",
+  "description": "All renderable stocks with documented default negative/print pairings; eight selected gallery looks",
+  "settings": {
+    "exposure": 0,
+    "negative-flash": 0,
+    "print-flash": 0,
+    "push-pull": 0,
+    "color-density": 0,
+    "color-depth": 1,
+    "negative-bleach-bypass": 0,
+    "print-bleach-bypass": 0,
+    "printer-light-r": 25,
+    "printer-light-g": 25,
+    "printer-light-b": 25,
+    "printer-light-master": 0,
+    "printer-temperature": 3200,
+    "middlegray": 0.18
+  },
+  "looks": [
+    {
+      "id": "vision3-50d",
+      "name": "VISION3 50D",
+      "negative": "kodak-50d",
+      "print": "kodak-2383",
+      "family": "Colour negative"
+    },
+    {
+      "id": "vision3-250d",
+      "name": "VISION3 250D",
+      "negative": "kodak-250d",
+      "print": "kodak-2383",
+      "family": "Colour negative"
+    },
+    {
+      "id": "vision3-500t",
+      "name": "VISION3 500T",
+      "negative": "kodak-500t",
+      "print": "kodak-2383",
+      "family": "Colour negative"
+    },
+    {
+      "id": "ektachrome-100d",
+      "name": "Ektachrome 100D",
+      "negative": "ekt100d5285",
+      "print": "none",
+      "family": "Colour reversal"
+    },
+    {
+      "id": "ektachrome-64t",
+      "name": "Ektachrome 64T",
+      "negative": "kodakektachrome64t7280",
+      "print": "none",
+      "family": "Colour reversal"
+    },
+    {
+      "id": "double-x",
+      "name": "Double-X / D-96 6.5 min",
+      "negative": "double-x-5222",
+      "print": "kodak-2302",
+      "family": "Black and white"
+    },
+    {
+      "id": "plus-x",
+      "name": "Plus-X / D-96 5 min",
+      "negative": "plus-x-5231",
+      "print": "kodak-2302",
+      "family": "Black and white"
+    },
+    {
+      "id": "tri-x-reversal",
+      "name": "Tri-X reversal",
+      "negative": "trix7266",
+      "print": "none",
+      "family": "Black and white"
+    }
+  ],
+  "formats": [
+    "resolve-logc3-rec709",
+    "resolve-logc3-ap0",
+    "adobe-adobergb"
+  ],
+  "publish_base": "https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/{version}",
+  "bundles": {
+    "luts": [
+      "resolve-logc3-rec709",
+      "resolve-logc3-ap0"
+    ],
+    "xmp": [
+      "adobe-adobergb"
+    ]
+  },
+  "include_inventory": true,
+  "release_layout": true,
+  "profile_group": "FilmViz",
+  "native_preview": true,
+  "adobe_rgbtable": true
+}

@@ -67,7 +67,7 @@ def main():
     if args.input_image:
         protected.append(args.input_image.resolve())
     before = {path: digest(path) for path in protected}
-    profile = {'protocol': 'ofx-completed-frame-v1', 'hardware': hardware(), 'configuration': configuration,
+    profile = {'protocol': 'ofx-completed-frame-v2', 'hardware': hardware(), 'configuration': configuration,
                'compiler': compiler_identity(build), 'dependencies': dependency_versions(prefix),
                'compiler_flags': cache_value(build, 'CMAKE_CXX_FLAGS_RELEASE'),
                'sizes': sizes, 'runs': args.runs, 'warmup': args.warmup,
