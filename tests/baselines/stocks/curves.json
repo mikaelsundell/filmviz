@@ -1,0 +1,8903 @@
+{
+ "double-x-5222": {
+  "characteristic:monochrome / characteristic": {
+   "count": 301,
+   "sha256": "8d8957585bf01296f20665fee4f75626d0a65b43d0680b6482b35d519c0acbf8",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.99307,
+    -0.3892594
+   ],
+   "y": [
+    0.2226927,
+    1.655402
+   ]
+  }
+ },
+ "double-x-5222-d96-12m": {
+  "characteristic:monochrome / characteristic": {
+   "count": 301,
+   "sha256": "d016dcad7069759506f40043c33e03ce903d61dc0452dc87b65e97e08561b1a0",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.99307,
+    -0.3892594
+   ],
+   "y": [
+    0.2758426,
+    2.517837
+   ]
+  }
+ },
+ "double-x-5222-d96-4m": {
+  "characteristic:monochrome / characteristic": {
+   "count": 301,
+   "sha256": "4e4bbde8faa4a74f92581c06c0819386e3f4f81c4908805f3c0073c1b5f5ee24",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.99307,
+    -0.3814928
+   ],
+   "y": [
+    0.2163761,
+    1.255936
+   ]
+  }
+ },
+ "double-x-5222-d96-5m": {
+  "characteristic:monochrome / characteristic": {
+   "count": 301,
+   "sha256": "36cb12076a29f6e5f11fec66be46380a3eead906975021841de899abf70ef340",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.99307,
+    -0.3892594
+   ],
+   "y": [
+    0.228915,
+    1.405274
+   ]
+  }
+ },
+ "double-x-5222-d96-9m": {
+  "characteristic:monochrome / characteristic": {
+   "count": 301,
+   "sha256": "caa79bdd0f8f2cc34dc3e4ecc3f9e6c3dd5443200ac6b99a8f93171db6c27b51",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.99307,
+    -0.3892594
+   ],
+   "y": [
+    0.2547044,
+    1.99061
+   ]
+  }
+ },
+ "double-x-5222@recommended_control": {
+  "mtf:monochrome / modulation_transfer": {
+   "count": 301,
+   "sha256": "c1a5c9a4eb28553733a35ecc3211e9a02d9c5372fc9d20a8fe90e46ec46bd5e8",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.478094,
+    100.7037
+   ],
+   "y": [
+    15.24051,
+    122.9597
+   ]
+  },
+  "spectral_sensitivity:monochrome / sensitivity_dmin_0p3": {
+   "count": 301,
+   "sha256": "695195c95f5601690157f0f45b3e1042b238646c167e4ffcf5efc921ca5fbaf9",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.9984,
+    670.8416
+   ],
+   "y": [
+    -0.5037971,
+    2.084823
+   ]
+  },
+  "spectral_sensitivity:monochrome / sensitivity_dmin_1p0": {
+   "count": 301,
+   "sha256": "734243c78040cefe1d6bc1ce9ba3de0cff059763316f4aa7ee9f562df587a215",
+   "unit": "wavelength (nm)",
+   "x": [
+    421.2125,
+    660.9754
+   ],
+   "y": [
+    -0.7074323,
+    0.8881438
+   ]
+  }
+ },
+ "ekt100d5285": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "1276f37d4fdb83e57026017230b21dd9940447337069659b4553ee07826bd6b5",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -5.000222,
+    3.000217
+   ],
+   "y": [
+    0.1399927,
+    3.569997
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "82bdabe48adc2bc29eca05e3a20c741c9959fc8539710f866f957d51cd9b81db",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -5.000222,
+    3.000217
+   ],
+   "y": [
+    0.1700551,
+    3.450009
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "3df40607455f2d39e32ae1f9c41fc65fb8d464cc61857242a8c260918ad9ba00",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -5.000222,
+    3.000217
+   ],
+   "y": [
+    0.1699682,
+    3.13002
+   ]
+  },
+  "granularity:B / density": {
+   "count": 301,
+   "sha256": "7213025a391bc2476076223020cc3e5d7b34c6d9d499a794e986e5ccc924ac6f",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.09998,
+    1.985412e-05
+   ],
+   "y": [
+    0.1299957,
+    3.489986
+   ]
+  },
+  "granularity:B / sigma_d": {
+   "count": 301,
+   "sha256": "ddc2516789583c965a60d693e33fb734b39a4e504d154c13d16dd2450b8f070c",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.105855,
+    1.985412e-05
+   ],
+   "y": [
+    0.001912676,
+    0.07239809
+   ]
+  },
+  "granularity:G / density": {
+   "count": 301,
+   "sha256": "263b45a7ee6679690c1edcaccbdf50d92240426a08d307f923e6962c98029d50",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.549968,
+    3.709205e-05
+   ],
+   "y": [
+    0.1199849,
+    3.499997
+   ]
+  },
+  "granularity:G / sigma_d": {
+   "count": 301,
+   "sha256": "c4d6dc25e8ae50ee23da87858aa1f612b52d5ca82b55a510ee72e83e0a003a99",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.999955,
+    7.209831e-05
+   ],
+   "y": [
+    0.002066058,
+    0.0387335
+   ]
+  },
+  "granularity:R / density": {
+   "count": 301,
+   "sha256": "77dd7efeba9182c95eb8269d0486ad42e917bf6206ff7eb6225aa17faf938c74",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.999955,
+    7.209831e-05
+   ],
+   "y": [
+    0.1699937,
+    3.240875
+   ]
+  },
+  "granularity:R / sigma_d": {
+   "count": 301,
+   "sha256": "82abe41c940f121b8b2a99bf779eda9e2199f331d3fbe6e1eeba695e080f1c3a",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.502346,
+    -1.488695e-05
+   ],
+   "y": [
+    0.001780148,
+    0.03923232
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 301,
+   "sha256": "4fe086b86c460c4d8249b0e4b9470be3fb54275f38309e5f213fee6bbfdb80c1",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.503067,
+    80.60416
+   ],
+   "y": [
+    37.15483,
+    103.0634
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 301,
+   "sha256": "94471165a207a2929eff38d1d636fab19d248a02db5d5884a4b300d2d219602c",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.513673,
+    80.61433
+   ],
+   "y": [
+    21.06172,
+    103.9117
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 301,
+   "sha256": "a73aac2974867caa0fa75571f3735a9a23ea4b5aede6d8fb79062e94ecfb4002",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.483399,
+    80.60929
+   ],
+   "y": [
+    9.475163,
+    104.8795
+   ]
+  },
+  "spectral_density:none / cyan": {
+   "count": 301,
+   "sha256": "581498793597aa7c9f6909f2189152d4ffc3214aca9f55e1a88eecb5595e1aa8",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.0016,
+    700.0
+   ],
+   "y": [
+    0.03759833,
+    0.9237532
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 301,
+   "sha256": "d1bfc0a792b2ee35e501c4641ccb71018171f03476e0a701c5ee7c2fb90f0d3e",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.0016,
+    700.0
+   ],
+   "y": [
+    0.003981397,
+    0.8966583
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "683cf372bbc34392eb6dfae279ba584db1fdff33202f6c905f43c98ab34ef09f",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.0016,
+    700.0
+   ],
+   "y": [
+    0.7149928,
+    1.114781
+   ]
+  },
+  "spectral_density:none / yellow": {
+   "count": 301,
+   "sha256": "b1d5ea89c6a94211cda021d5b44a3c6b4980120e118b3d6b589492bf73e7559b",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.0016,
+    700.0
+   ],
+   "y": [
+    -1.516301e-05,
+    0.9141816
+   ]
+  },
+  "spectral_sensitivity:B / sensitivity": {
+   "count": 301,
+   "sha256": "d90a2ead8c8fa4ef3c42d80b30302e7ad5e4db58c682d2d23233ad52e36671b8",
+   "unit": "wavelength (nm)",
+   "x": [
+    379.7832,
+    509.8584
+   ],
+   "y": [
+    -0.7281101,
+    1.581901
+   ]
+  },
+  "spectral_sensitivity:G / sensitivity": {
+   "count": 301,
+   "sha256": "d8f3dd76a67dbcf1ea2214b420d5bfa067a0172510a5e23b8a64f531f518fc69",
+   "unit": "wavelength (nm)",
+   "x": [
+    449.8252,
+    599.9181
+   ],
+   "y": [
+    -0.8490328,
+    1.343428
+   ]
+  },
+  "spectral_sensitivity:R / sensitivity": {
+   "count": 301,
+   "sha256": "84a4b7c4739b1465aa057824d60ad48b0edb6e2448f7e931fca7340f2f45cce2",
+   "unit": "wavelength (nm)",
+   "x": [
+    519.8672,
+    679.9614
+   ],
+   "y": [
+    -0.9580715,
+    1.436003
+   ]
+  }
+ },
+ "ekt400d2253": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "42901c4a059c90d9e789ff51489313eb407395e173e31ae5b77f7e2333527431",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -3.150025,
+    -0.4499953
+   ],
+   "y": [
+    0.2200013,
+    2.979968
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "1373ee9cf1ded2345acc10835d0f61fae39775874e83354cb194032fdba07092",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -3.150025,
+    -0.4499953
+   ],
+   "y": [
+    0.190019,
+    2.949964
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "b1ca47f6a18d1a52135a2618ccc2f9f32b4888604ea2137f017e1c9eb806acaf",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -3.150025,
+    -0.4499953
+   ],
+   "y": [
+    0.190019,
+    2.949964
+   ]
+  },
+  "mtf:none / modulation_transfer": {
+   "count": 301,
+   "sha256": "8aaee06c9dc4e0d8d8fbdc9d6c60531bd8bf0dad3de00949820272d4af1f09de",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.448117,
+    51.0475
+   ],
+   "y": [
+    22.22302,
+    106.1728
+   ]
+  },
+  "spectral_density:none / cyan": {
+   "count": 301,
+   "sha256": "30285fb476f8cdfa2865f465e6b3bac3fef12b62da4d8d07c9f2e279edb5da33",
+   "unit": "wavelength (nm)",
+   "x": [
+    399.9973,
+    700.0
+   ],
+   "y": [
+    0.04043171,
+    1.054552
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 301,
+   "sha256": "e173ffe428bf91b6ac4449df4e7b5a72a66377dc2b61cffa31abccbec561f75e",
+   "unit": "wavelength (nm)",
+   "x": [
+    399.9973,
+    700.0
+   ],
+   "y": [
+    0.005003972,
+    0.7618343
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "c137ef9c4c724d97be458942b9a993675544caf653c934885c7168be3dc660d2",
+   "unit": "wavelength (nm)",
+   "x": [
+    399.9973,
+    700.0
+   ],
+   "y": [
+    0.8600003,
+    1.090016
+   ]
+  },
+  "spectral_density:none / yellow": {
+   "count": 301,
+   "sha256": "2ef40a5858d9c01de097959d57e126dc0f5a4d6203070e2572bd86554649ee04",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.0,
+    700.0027
+   ],
+   "y": [
+    0.01497172,
+    0.8135713
+   ]
+  },
+  "spectral_sensitivity:B / sensitivity": {
+   "count": 301,
+   "sha256": "7ae20be0f5d0ac703452b3bebfaa81ab108838f0bb97d9212c0d6d4de43c53f7",
+   "unit": "wavelength (nm)",
+   "x": [
+    399.993,
+    553.0091
+   ],
+   "y": [
+    -0.8000475,
+    2.011078
+   ]
+  },
+  "spectral_sensitivity:G / sensitivity": {
+   "count": 301,
+   "sha256": "25782dc8cd8dc515e0cc0b072db94c979306f3039253ff84da85e5a1b1548d67",
+   "unit": "wavelength (nm)",
+   "x": [
+    407.0042,
+    622.9997
+   ],
+   "y": [
+    -0.6999881,
+    1.658501
+   ]
+  },
+  "spectral_sensitivity:R / sensitivity": {
+   "count": 301,
+   "sha256": "8256bd49cb1de3ce61bd3b98978188b836231d437e9b54027c7d1e8461a684fe",
+   "unit": "wavelength (nm)",
+   "x": [
+    409.9998,
+    700.0016
+   ],
+   "y": [
+    -0.2999093,
+    1.906994
+   ]
+  }
+ },
+ "exr-50d-5245": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "f7bab8ce814f0e9ad26c20b815f0b7abe0a9712f4e0a2dd273412ef6b5f9856d",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.630004,
+    0.2199233
+   ],
+   "y": [
+    0.9799643,
+    2.36006
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "f7f61698a76c952db8f5e103cd12524c8e07c665a5838e768ec0e7638640ff27",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.630004,
+    0.2199233
+   ],
+   "y": [
+    0.5999414,
+    1.939929
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "f3be292471fe9cebc0aaae032dd990cf62c10606f568e12e934b6ab5f41c9d60",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.630004,
+    0.2199233
+   ],
+   "y": [
+    0.2099236,
+    1.379911
+   ]
+  },
+  "granularity:B / density": {
+   "count": 301,
+   "sha256": "d62aba8bffd080d105eeae4862040147a89b592d702d00637be1aa46851f68f7",
+   "unit": "source_coordinate (normalized_plot_width)",
+   "x": [
+    1.604408e-05,
+    1.000015
+   ],
+   "y": [
+    0.9900377,
+    2.580021
+   ]
+  },
+  "granularity:G / density": {
+   "count": 301,
+   "sha256": "ebe253333c9f52bcb27c53db59930f92dbb863eabb7988be2604db2006543072",
+   "unit": "source_coordinate (normalized_plot_width)",
+   "x": [
+    1.604408e-05,
+    1.000015
+   ],
+   "y": [
+    0.58003,
+    2.100094
+   ]
+  },
+  "granularity:R / density": {
+   "count": 301,
+   "sha256": "00faa22493b4bf21ad57d7cb62b15ab6b208945d670f59cc05113e0daa3580d6",
+   "unit": "source_coordinate (normalized_plot_width)",
+   "x": [
+    1.604408e-05,
+    1.000015
+   ],
+   "y": [
+    0.2145736,
+    1.440074
+   ]
+  },
+  "granularity:none / unassigned_sigma_fragment": {
+   "count": 17,
+   "sha256": "ec326ac40cf216aeb0f95da061c51a939928fae97becb11072cefb0c0ffe9366",
+   "unit": "source_coordinate (normalized_plot_width)",
+   "x": [
+    0.036294,
+    0.05802655
+   ],
+   "y": [
+    0.008718096,
+    0.009013208
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 301,
+   "sha256": "5f1422f5e270e330304e423cb6158bfc9cafbf9f1bec64c78394b34498d7c49d",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.595594,
+    191.1464
+   ],
+   "y": [
+    19.20353,
+    113.9641
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 301,
+   "sha256": "f8e1860dc6cec25c245cd5b4706425534977bcabdc2ec0c2c7844c52f5f8c3f8",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.595594,
+    193.2077
+   ],
+   "y": [
+    7.973874,
+    109.6988
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 301,
+   "sha256": "9da407f1d118e68c378722c1c7b42f74ba855a1ad5918da2c4631d61cf66a1d0",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.595594,
+    195.3282
+   ],
+   "y": [
+    5.262126,
+    102.9409
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "ea460e89569b13f915ae0d63e56382590bc0913bc9618cbf1dcd7689120bf984",
+   "unit": "wavelength (nm)",
+   "x": [
+    399.9962,
+    699.9997
+   ],
+   "y": [
+    0.1376421,
+    0.9495521
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "7dab10da3a2dc3738bfe753802f2c43a9cc3eb65b42e7cc24735967146f27f7f",
+   "unit": "wavelength (nm)",
+   "x": [
+    399.9907,
+    701.7818
+   ],
+   "y": [
+    0.649404,
+    1.680744
+   ]
+  },
+  "spectral_sensitivity:B / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "6deb2ef9ab49dcd99e8e5e609cf8de6f480aa933085e5759b12332d22ea1d1be",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.316,
+    529.5994
+   ],
+   "y": [
+    -1.999984,
+    1.250141
+   ]
+  },
+  "spectral_sensitivity:G / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "2294095b29d944dfd3ee5101392b7c3780b19225a182598dc81a7d5298b3878b",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.316,
+    615.7751
+   ],
+   "y": [
+    -1.999984,
+    1.321654
+   ]
+  },
+  "spectral_sensitivity:R / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "20e0ed1b09e172fa3fe3173208013961975cf63d5ce29bcad8446c459a514e34",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.316,
+    700.9659
+   ],
+   "y": [
+    -1.56985,
+    1.107883
+   ]
+  }
+ },
+ "exr100t": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "7129c0c1779a9ca8b628e2817ea297851cb8294692446e3c507c052254196b34",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.735253,
+    0.09934098
+   ],
+   "y": [
+    1.036857,
+    2.467083
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "37fd4e519b307ed7be44c52d9248987932e98f1a228349729e3f2cf580fc5f3c",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.735253,
+    0.09934098
+   ],
+   "y": [
+    0.5867752,
+    2.017001
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "598e4154598b6c4ff5c969af3149a7a7e11e0310955ca6bf549bcade6ce920b9",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.735253,
+    0.09934098
+   ],
+   "y": [
+    0.1967126,
+    1.486974
+   ]
+  },
+  "granularity:B / density": {
+   "count": 301,
+   "sha256": "1157b410f09eeac269860908f70557bbeb4aa1a7cee6af23671e133fda4f4734",
+   "unit": "source_coordinate (normalized_plot_width)",
+   "x": [
+    0.000178838,
+    1.000179
+   ],
+   "y": [
+    1.019758,
+    2.509709
+   ]
+  },
+  "granularity:B / sigma_d": {
+   "count": 301,
+   "sha256": "36cc91eb0aead998c4fcda3f6f4f10faebdf0cb138a4ec7a7bc198d75a78c683",
+   "unit": "source_coordinate (normalized_plot_width)",
+   "x": [
+    0.1731707,
+    0.196504
+   ],
+   "y": [
+    0.01211293,
+    0.01419009
+   ]
+  },
+  "granularity:G / density": {
+   "count": 301,
+   "sha256": "f29ca3f8bdfa7343db8c8b1d4d4c04cd3471ae7add9aebf9b58eafc031c76cd8",
+   "unit": "source_coordinate (normalized_plot_width)",
+   "x": [
+    0.000178838,
+    1.000179
+   ],
+   "y": [
+    0.6197576,
+    2.059758
+   ]
+  },
+  "granularity:G / sigma_d": {
+   "count": 301,
+   "sha256": "f9887b4a0cb3f5f11822c0b4651886781b75106f41d70e6380da2e44de00ab99",
+   "unit": "source_coordinate (normalized_plot_width)",
+   "x": [
+    0.4430407,
+    0.466374
+   ],
+   "y": [
+    0.005846941,
+    0.006229527
+   ]
+  },
+  "granularity:R / density": {
+   "count": 301,
+   "sha256": "ae814d1f8c6c26e6944abe3e4431fc2c63c56d188d4cb5f7a5930a22e0f129c9",
+   "unit": "source_coordinate (normalized_plot_width)",
+   "x": [
+    0.000178838,
+    1.000179
+   ],
+   "y": [
+    0.2197587,
+    1.359726
+   ]
+  },
+  "granularity:R / sigma_d": {
+   "count": 301,
+   "sha256": "48b03400d4d2c18ab0ae80d5a68a63ad2166d1e0f51aee54c749c1b678a952fe",
+   "unit": "source_coordinate (normalized_plot_width)",
+   "x": [
+    0.7728834,
+    0.7962169
+   ],
+   "y": [
+    0.01069757,
+    0.01070636
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 301,
+   "sha256": "9d81045ccdcf070d6ac982e599f98c47f743d4db3e32200c46edf6c8087a66d7",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.609291,
+    194.6331
+   ],
+   "y": [
+    18.87614,
+    117.33
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 301,
+   "sha256": "cf2f0c2dc5c1c529e0a5f52287885d039ad637569f3c073055b5614bdee0b6fe",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.609291,
+    196.7383
+   ],
+   "y": [
+    7.00357,
+    108.7888
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 301,
+   "sha256": "682899be6ab1b6ceb31e034b303e4c2c367658a88d7b89011f0a031515fb12ff",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.609291,
+    117.9493
+   ],
+   "y": [
+    8.3592,
+    100.1487
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "201e6cdad9a84ee948de0055005f344346a4c17d213183dfd756e22ff30dc9ae",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.0867,
+    699.5393
+   ],
+   "y": [
+    0.1700231,
+    1.010878
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "6c9e19e74dd4f49b5622f66e938b8c001b1fc75e1a6db965cb39de29793ed1e1",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.0867,
+    700.9647
+   ],
+   "y": [
+    0.7078332,
+    1.735682
+   ]
+  },
+  "spectral_sensitivity:B / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "5bbe5d50891b6ce556cfd285ae8c8e12301e7a928930b9e1857ef5a10bf488ae",
+   "unit": "wavelength (nm)",
+   "x": [
+    399.9278,
+    524.0156
+   ],
+   "y": [
+    -1.000731,
+    1.969416
+   ]
+  },
+  "spectral_sensitivity:G / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "e6cb0b2acf70bde895ad13da3810b81a0be2a0ed25d1c2d038b62658530f8952",
+   "unit": "wavelength (nm)",
+   "x": [
+    399.9278,
+    596.0622
+   ],
+   "y": [
+    -1.000757,
+    1.513387
+   ]
+  },
+  "spectral_sensitivity:R / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "46d1c268bff7f32c73eb1ff2327a63b062b435fd0b19f03ced76e70920f235f6",
+   "unit": "wavelength (nm)",
+   "x": [
+    416.9404,
+    687.1082
+   ],
+   "y": [
+    -1.558569,
+    1.092611
+   ]
+  }
+ },
+ "exr200t": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "7230321e443c046a38b765088807bfc769a0245512edea00ec0b849b3ff3db27",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -3.208274,
+    -0.3572964
+   ],
+   "y": [
+    0.9701307,
+    2.252536
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "b64e068bb8f0c724095a335ecb3a41ceb28a5c8f44bccb1e5a0c447aad264349",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -3.208274,
+    -0.3572964
+   ],
+   "y": [
+    0.5836749,
+    1.881187
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "2f7e791846fddb2171af92f219bfce4eadd3a2352fbc8a5da15e1a60011e7dad",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -3.208274,
+    -0.3572964
+   ],
+   "y": [
+    0.1734472,
+    1.332829
+   ]
+  },
+  "granularity:B / density": {
+   "count": 301,
+   "sha256": "4a0a5b78fc3471fad04bc770c73e49e76b9af7518c23a2f3584da9841385c2b6",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.0002954269,
+    2.975746
+   ],
+   "y": [
+    1.011398,
+    2.483106
+   ]
+  },
+  "granularity:B / sigma_d": {
+   "count": 301,
+   "sha256": "f6230ca8c57145b3287f37cfe11b54a75414e88b53f898f809f7d31a58f9a59c",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.1018851,
+    2.975746
+   ],
+   "y": [
+    0.007227222,
+    0.02791146
+   ]
+  },
+  "granularity:G / density": {
+   "count": 301,
+   "sha256": "25684b56c0624ff2fe52c13e666f8a4f1e51bad97c5cf3b7725017117613891b",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.0002954269,
+    2.975746
+   ],
+   "y": [
+    0.6501546,
+    2.083122
+   ]
+  },
+  "granularity:G / sigma_d": {
+   "count": 301,
+   "sha256": "9d69762f0aee8d18eb28989a3123f7a8da405c8b483a618d91e1fe55411e0264",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.1018851,
+    2.975746
+   ],
+   "y": [
+    0.006820858,
+    0.01129979
+   ]
+  },
+  "granularity:R / density": {
+   "count": 301,
+   "sha256": "6ed78ad78911e462c453a4614b7ff0579eee8799e241d6eb4456ed803442f692",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.1018851,
+    2.975746
+   ],
+   "y": [
+    0.1621622,
+    1.541902
+   ]
+  },
+  "granularity:R / sigma_d": {
+   "count": 301,
+   "sha256": "2a8e9ec06b1b36a80c644e34e0efff7903a47745deecc00a9c40843051a735a6",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.1018851,
+    2.975746
+   ],
+   "y": [
+    0.005001897,
+    0.009108545
+   ]
+  },
+  "mtf:B / mtf": {
+   "count": 301,
+   "sha256": "739a1a793142ad4da24af50ee32215df5e1c6a0d4072145beaced9d2edc95d92",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.501969,
+    200.8059
+   ],
+   "y": [
+    15.10508,
+    116.0177
+   ]
+  },
+  "mtf:G / mtf": {
+   "count": 301,
+   "sha256": "3947b9ff119b59f6db653183f006ea56bbaaf3d7ef9bc8d67b9e00083d67559e",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.501969,
+    164.2245
+   ],
+   "y": [
+    10.05612,
+    106.9856
+   ]
+  },
+  "mtf:R / mtf": {
+   "count": 301,
+   "sha256": "f249e186da4818318902e58a9c15bdcd9b0825ce8f52c6facb9b1e960d816334",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.501969,
+    124.3687
+   ],
+   "y": [
+    7.022903,
+    102.4769
+   ]
+  },
+  "spectral_density:B / normalized_dye_density": {
+   "count": 301,
+   "sha256": "5c5a11f586f2ffa3ed50b475754ed3b58cbe5139134de4e4576112abb70ca8fe",
+   "unit": "wavelength (nm)",
+   "x": [
+    350.0675,
+    790.0595
+   ],
+   "y": [
+    0.01274382,
+    1.001962
+   ]
+  },
+  "spectral_density:G / normalized_dye_density": {
+   "count": 301,
+   "sha256": "99531b75e0795bd9d01b33fd0abab4c26a58897a77c5f7afbcefc8dc805df875",
+   "unit": "wavelength (nm)",
+   "x": [
+    350.0675,
+    720.0519
+   ],
+   "y": [
+    0.07371194,
+    1.002959
+   ]
+  },
+  "spectral_density:R / normalized_dye_density": {
+   "count": 301,
+   "sha256": "2199837c590dbe137ae601dcf2a34a096ffbe0d6ee930dd0e4754e0511e24d5b",
+   "unit": "wavelength (nm)",
+   "x": [
+    350.0675,
+    799.6218
+   ],
+   "y": [
+    0.01022791,
+    1.001962
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "2e9f2b3b9985ce19adc0716fef1b9a0972aae14e02dceadfa49cd0540a2eabbd",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.1012,
+    690.2091
+   ],
+   "y": [
+    0.1613117,
+    1.042217
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "3574ccaddb122ed523fb3f505afe3540d0655bf05e41b7617f77d91ed8d1240b",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.1012,
+    690.2091
+   ],
+   "y": [
+    0.6591001,
+    1.711812
+   ]
+  },
+  "spectral_sensitivity:B / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "f42e81dbafa3a0620c5c4dbd0d8156c808fa3eebe3079c3c3fe9886a7cded886",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.1961,
+    520.2708
+   ],
+   "y": [
+    0.4621676,
+    2.558336
+   ]
+  },
+  "spectral_sensitivity:G / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "ea89dd5046acb5a5f379c82a560ab7eeb3caf17c6e1d733d744288e048691a4c",
+   "unit": "wavelength (nm)",
+   "x": [
+    420.2783,
+    580.0939
+   ],
+   "y": [
+    0.4596547,
+    2.295362
+   ]
+  },
+  "spectral_sensitivity:R / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "5644912d129f8412a79e71f57c8b8142b67e086f694c506e5f7e64bef05775dd",
+   "unit": "wavelength (nm)",
+   "x": [
+    550.0752,
+    680.0839
+   ],
+   "y": [
+    0.001664155,
+    1.945065
+   ]
+  }
+ },
+ "exr500t": {
+  "characteristic:B / B": {
+   "count": 301,
+   "sha256": "e93d900502dd362290efbeecff283b11a741a57f0c5d25af1fb99351117ba689",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.995452,
+    0.004428542
+   ],
+   "y": [
+    0.9800689,
+    2.479941
+   ]
+  },
+  "characteristic:G / G": {
+   "count": 301,
+   "sha256": "98998a3ab007312dd650619b0e6c2422b917e07d45bdbb1760ec7477612a7b1b",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.995967,
+    0.004428542
+   ],
+   "y": [
+    0.6106744,
+    2.099904
+   ]
+  },
+  "characteristic:R / R": {
+   "count": 301,
+   "sha256": "2c1b63892d7624b4fb54106dfbfa846df4d72e1cfaa1bdf8dd9d7e66c5c3bef4",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.995967,
+    0.004428542
+   ],
+   "y": [
+    0.1705188,
+    1.481539
+   ]
+  },
+  "granularity:B / B": {
+   "count": 301,
+   "sha256": "812270b036cf927127a41dd2679f5b92e29a68251c758d2bbe007d6ce99b0dd4",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.006394207,
+    3.00715
+   ],
+   "y": [
+    0.9697832,
+    2.490363
+   ]
+  },
+  "granularity:B / sigma_d": {
+   "count": 301,
+   "sha256": "6a53443cb0b150de3f8a00ecab8a8a48fe40db91fabde517daa02bea85346f19",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.007327721,
+    3.00715
+   ],
+   "y": [
+    0.01620326,
+    0.04687654
+   ]
+  },
+  "granularity:G / G": {
+   "count": 301,
+   "sha256": "64af8ecac80b186d16cbf321c1c5b354d931f4749341e57ef808506b639e015d",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.006280393,
+    3.000193
+   ],
+   "y": [
+    0.6005197,
+    2.146153
+   ]
+  },
+  "granularity:G / sigma_d": {
+   "count": 301,
+   "sha256": "3fccec1a5b2c0ba8cd501811fb2228a6d0c4bcadfab7cba90138e80685b41b29",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.006280393,
+    3.00715
+   ],
+   "y": [
+    0.009526335,
+    0.02083626
+   ]
+  },
+  "granularity:R / R": {
+   "count": 301,
+   "sha256": "65853a9575c86d217c912f32e658db682d121c3b60da4c378bc18716579e7b64",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.004251195,
+    3.00715
+   ],
+   "y": [
+    0.1789157,
+    1.510852
+   ]
+  },
+  "granularity:R / sigma_d": {
+   "count": 301,
+   "sha256": "d6b386c5f217b2a5cb2434ce84d7e951ca473b6ffcfd0ceaafc87c610496e65d",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.006117633,
+    3.00715
+   ],
+   "y": [
+    0.008561672,
+    0.01428197
+   ]
+  },
+  "mtf:B / B": {
+   "count": 301,
+   "sha256": "65a29dad6087d28dc67f41c35fcf4a97b9846c63a274e9d50d945231dd637606",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.519139,
+    100.8304
+   ],
+   "y": [
+    45.60721,
+    111.3138
+   ]
+  },
+  "mtf:G / G": {
+   "count": 301,
+   "sha256": "9db3a4a923ffc45e0cd1ce5a2a65b5275910a20afa3124d7ec14b9c3f72d3c12",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.517968,
+    100.8304
+   ],
+   "y": [
+    37.64975,
+    105.018
+   ]
+  },
+  "mtf:R / R": {
+   "count": 301,
+   "sha256": "a73e44b4d5ea92f4fff6128d6bb593cf4231e574825e458cfdf3b25cebbef0b9",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.517968,
+    100.457
+   ],
+   "y": [
+    15.03489,
+    97.73211
+   ]
+  },
+  "spectral_density:none / midscale_neutral": {
+   "count": 301,
+   "sha256": "1565bae9f4965597edc6f0f6fed3f8111ca8dfa60c05916a00faace1768b1d7c",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.3093,
+    700.655
+   ],
+   "y": [
+    0.8876613,
+    1.799892
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "4dc00ca182eee6bc372782bd2200c96cbd526dbfb9ef9f84986abf08771d3eec",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.7183,
+    700.655
+   ],
+   "y": [
+    0.2287438,
+    1.04089
+   ]
+  },
+  "spectral_sensitivity:B / B": {
+   "count": 301,
+   "sha256": "203f68977d3e37e4f3e0cfc1eb4fabff92d9b5e679ea5185ffba67c13cfb86b7",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.1379,
+    540.6381
+   ],
+   "y": [
+    0.1524551,
+    2.737373
+   ]
+  },
+  "spectral_sensitivity:G / G": {
+   "count": 301,
+   "sha256": "3e5527d61f07aabb137407c3f2a3967e454af9d35fb67b0a8dbe95238e1f7d97",
+   "unit": "wavelength (nm)",
+   "x": [
+    460.0788,
+    600.1876
+   ],
+   "y": [
+    0.04533712,
+    2.548719
+   ]
+  },
+  "spectral_sensitivity:R / R": {
+   "count": 301,
+   "sha256": "7b2ce561f91e7379b91c39fc398462a0f1448487fa469015b1e3c889bca77e5d",
+   "unit": "wavelength (nm)",
+   "x": [
+    560.0188,
+    680.3986
+   ],
+   "y": [
+    0.1637646,
+    2.249715
+   ]
+  }
+ },
+ "exrprint5386": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "693e56f6071aeceebe3c40d13862fc45c48c497583eb393f917a03edc5705e69",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -0.7099912,
+    2.38994
+   ],
+   "y": [
+    0.1199936,
+    3.96998
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "1692f3c392ba4a3565b3c5dd873c2e581294b0d14bd02a7b7e87cae7f454f50d",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -0.7099912,
+    2.38994
+   ],
+   "y": [
+    0.03999757,
+    3.880006
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "6212f584ca846689633042a61decfd72243187ccbc2ee1086e9efa0e70fffd0d",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -0.7099912,
+    2.38994
+   ],
+   "y": [
+    0.03999757,
+    3.85003
+   ]
+  },
+  "granularity:B / density": {
+   "count": 301,
+   "sha256": "f9d64132418392766158888d670068d5caead2c8b871a15e1530bb0660f17922",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -8.004903e-05,
+    2.998579
+   ],
+   "y": [
+    0.1409673,
+    3.791138
+   ]
+  },
+  "granularity:B / sigma_d": {
+   "count": 301,
+   "sha256": "5fbc21eab96726272a4e0c35d8e6a09ca3586bacaa603d680de64d38ad8f19cf",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -8.004903e-05,
+    2.051637
+   ],
+   "y": [
+    0.001041425,
+    0.006913056
+   ]
+  },
+  "granularity:G / density": {
+   "count": 301,
+   "sha256": "dd9eb407338c625d60c4308728ece585d9714767f9c3ee1c2ec899da8df84f7d",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -8.004903e-05,
+    2.998579
+   ],
+   "y": [
+    0.03034315,
+    3.610127
+   ]
+  },
+  "granularity:G / sigma_d": {
+   "count": 301,
+   "sha256": "f0fb95156b0a8cc33fd3cc778d86ef6201f9c7746e957c711ebc6be2ffd90a87",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -8.004903e-05,
+    2.367251
+   ],
+   "y": [
+    0.001041425,
+    0.001697211
+   ]
+  },
+  "granularity:R / density": {
+   "count": 301,
+   "sha256": "8d0e64b7fdfa6497aa00347d344f33da2414a6d36b22040fd66bf353874e5d0d",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -8.004903e-05,
+    2.998579
+   ],
+   "y": [
+    0.04040783,
+    3.600061
+   ]
+  },
+  "granularity:R / sigma_d": {
+   "count": 301,
+   "sha256": "44ea07333df2e5de6cc3af75ba508189aa4a73e93898079643ed504406e07695",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -8.004903e-05,
+    2.209435
+   ],
+   "y": [
+    0.001041425,
+    0.00197971
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 301,
+   "sha256": "e488ad66d01ba3661d692d722100b1dc9636e5641ef977ea57c032842a4c4c07",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.428771,
+    149.3939
+   ],
+   "y": [
+    5.408485,
+    99.90897
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 301,
+   "sha256": "592127c575750ead7bb439e2d44c2193d42b11f420f7c6f2a32346d59e051b08",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.46251,
+    188.9887
+   ],
+   "y": [
+    24.70148,
+    101.4356
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 301,
+   "sha256": "6f50c585b7725524add0a96aca3333c50ce7eeca989a56fc2dfcd01cb9c71ce3",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.395416,
+    194.2698
+   ],
+   "y": [
+    9.930089,
+    101.4356
+   ]
+  },
+  "spectral_density:none / cyan": {
+   "count": 301,
+   "sha256": "71c1031c1e45358d1c47fb04b4f7e823b0b94257ebeccae3e0fc9351eead26ac",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.0082,
+    698.7978
+   ],
+   "y": [
+    0.0150071,
+    1.242512
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 301,
+   "sha256": "05c70f50880174cd3a6d681acfd456d2e1862c3f127b01924fd0e46a2b38dc8a",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.0082,
+    698.7978
+   ],
+   "y": [
+    -0.007300249,
+    0.9335254
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "f5d8b9423f214b2ed081992a75a7a699d7924e239db97f5d68694a522b863bd0",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.0082,
+    698.7978
+   ],
+   "y": [
+    0.8536052,
+    1.275326
+   ]
+  },
+  "spectral_density:none / yellow": {
+   "count": 301,
+   "sha256": "f2b1d7d97c2adbb02d4efd904b441ee6be772e64d96447c521b5f6678a07298f",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.0082,
+    698.7978
+   ],
+   "y": [
+    -0.01335185,
+    0.8902892
+   ]
+  },
+  "spectral_sensitivity:B / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "f6f6ef27fcb2067a2d1680345a0101ebb92d8f270392894ea5067d185344374b",
+   "unit": "wavelength (nm)",
+   "x": [
+    399.1037,
+    498.3372
+   ],
+   "y": [
+    -1.905689,
+    0.8085078
+   ]
+  },
+  "spectral_sensitivity:G / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "e8d902f7035a35a41787f0db7318eaa39bd815d866a04df2b0f88b6d18a0e5fb",
+   "unit": "wavelength (nm)",
+   "x": [
+    399.1037,
+    587.6521
+   ],
+   "y": [
+    -2.337601,
+    -0.513739
+   ]
+  },
+  "spectral_sensitivity:R / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "1dd6794ce9a0251c9493c70a0503ca44c0f7e93bef44b6d7d4037754a41ad179",
+   "unit": "wavelength (nm)",
+   "x": [
+    526.1926,
+    726.8283
+   ],
+   "y": [
+    -2.986096,
+    -1.034377
+   ]
+  }
+ },
+ "f125": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "060e4cd1ceac60c40bbfa95dd38631fad08a1abfc3d881d0279fed533a0e4e29",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -3.719319,
+    0.7063404
+   ],
+   "y": [
+    0.7831832,
+    2.208259
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "0f07705401813b814749ed1b04c5bb8c536937aa90c3ee6419398858a9fbf0d4",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -3.719319,
+    0.7063404
+   ],
+   "y": [
+    0.4575773,
+    1.827693
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "502b8707ee328cf0391ede77d9ed1e433866767cd8be88bbbe4b1e53c8cf8ca2",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -3.719319,
+    0.7063404
+   ],
+   "y": [
+    0.1903272,
+    1.419409
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "7b370d8270a12eefba52c094f75bafe9da296684d7eb36b80cf6d899dd7a3fbf",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.3956,
+    700.7168
+   ],
+   "y": [
+    0.05253903,
+    0.865086
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "498ba8850b6b172543010ce05ddca2b4bfac9410033da22f79a3af252e7f31c5",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.4364,
+    700.6332
+   ],
+   "y": [
+    0.7693043,
+    1.805721
+   ]
+  },
+  "spectral_sensitivity:B / sensitivity": {
+   "count": 301,
+   "sha256": "410aa8623f0565554276db5eed8994dce5451e09bc27e8ebdfea507cad9ab2b1",
+   "unit": "wavelength (nm)",
+   "x": [
+    380.5966,
+    507.721
+   ],
+   "y": [
+    0.738379,
+    2.449521
+   ]
+  },
+  "spectral_sensitivity:G / sensitivity": {
+   "count": 301,
+   "sha256": "e87c8a5e39dd33f90c2a51c19c886ac701b0004d6d1589df92130e6efa23ab1d",
+   "unit": "wavelength (nm)",
+   "x": [
+    479.9036,
+    588.641
+   ],
+   "y": [
+    0.6796042,
+    2.161866
+   ]
+  },
+  "spectral_sensitivity:R / sensitivity": {
+   "count": 301,
+   "sha256": "e4ecb8f519f404f5c2842213d621049c088af2e0b71d88991fd39474d171e675",
+   "unit": "wavelength (nm)",
+   "x": [
+    571.2554,
+    663.8716
+   ],
+   "y": [
+    0.7155503,
+    1.772296
+   ]
+  }
+ },
+ "f250": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "f244b6b046a562de01acbe33f4b5a45502af759ecad783d18b1110230f7c22ac",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.999929,
+    0.7845027
+   ],
+   "y": [
+    0.7711159,
+    2.424027
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "f39d581712e5e468d3eaf5b5966187578cdcb2bb46a8092791c22497f755405e",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.999929,
+    0.8185672
+   ],
+   "y": [
+    0.5151644,
+    2.149142
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "528f88477dfe64b777a3a799f69d4958d06ce8e2c0f44c58663089873c879fda",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -3.004957,
+    0.7895481
+   ],
+   "y": [
+    0.1485835,
+    1.502683
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "84f0d491cd32008f591be6fd58a881a001f101685be3095c2b8aa79e0afcc399",
+   "unit": "wavelength (nm)",
+   "x": [
+    414.0561,
+    700.5722
+   ],
+   "y": [
+    0.05540827,
+    0.81074
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "49e7a92dabdca715764df2e14629da5892cf8f4d70f975760d87b87dc410e0cc",
+   "unit": "wavelength (nm)",
+   "x": [
+    409.327,
+    700.7182
+   ],
+   "y": [
+    0.618562,
+    1.460865
+   ]
+  },
+  "spectral_sensitivity:B / sensitivity": {
+   "count": 301,
+   "sha256": "0beefc6c3910e6626433fe9f69532f99cbbfc7218791b1a07a272e981ce2b615",
+   "unit": "wavelength (nm)",
+   "x": [
+    391.438,
+    510.6708
+   ],
+   "y": [
+    0.8266425,
+    2.729342
+   ]
+  },
+  "spectral_sensitivity:G / sensitivity": {
+   "count": 301,
+   "sha256": "91198de0f2b42228ca988013f39187905267e5c75287b743851df0c932c9e5b2",
+   "unit": "wavelength (nm)",
+   "x": [
+    489.3269,
+    590.3687
+   ],
+   "y": [
+    0.8266425,
+    2.31182
+   ]
+  },
+  "spectral_sensitivity:R / sensitivity": {
+   "count": 301,
+   "sha256": "0bccd9e70b0616b9be6a95d8d20f820fd2ca549a2066d72d28a0f106e48d2603",
+   "unit": "wavelength (nm)",
+   "x": [
+    574.1591,
+    671.2169
+   ],
+   "y": [
+    0.5251392,
+    1.88829
+   ]
+  }
+ },
+ "f400": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "da3f042f4acc419692cacd1f6212908239d3bc418309d1a19f0f7f54ff7c16ac",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -3.001576,
+    0.8206279
+   ],
+   "y": [
+    0.8033073,
+    2.262902
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "0180eb3383e5b9ea35d3d3cf5e97f3b4163c51a34198bd99fd45df4e43b95bce",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -3.001576,
+    0.8111521
+   ],
+   "y": [
+    0.5211317,
+    1.965155
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "e94a9e464d93b9cc5b40243aecd4b8177b52bc71cf098471a62d8db323957c33",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.998025,
+    0.8170773
+   ],
+   "y": [
+    0.2252334,
+    1.39759
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "504b9f3d6e3cb8dd31186de51deb59a5c7826ec899c8808e9ff55a4ea1bc74eb",
+   "unit": "wavelength (nm)",
+   "x": [
+    412.2118,
+    700.5959
+   ],
+   "y": [
+    0.1266519,
+    0.8074353
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "1a73e93a7484ab7213f06b746ebb76d9c0def1ac817b9f9d002482c070d9937c",
+   "unit": "wavelength (nm)",
+   "x": [
+    407.3913,
+    699.9068
+   ],
+   "y": [
+    0.7417301,
+    1.524688
+   ]
+  },
+  "spectral_sensitivity:B / sensitivity": {
+   "count": 301,
+   "sha256": "32700fcd0606e94953e6571e89f92a7fed0dd95eb5c76f6dae8d06bc0e8970f0",
+   "unit": "wavelength (nm)",
+   "x": [
+    384.7672,
+    510.5408
+   ],
+   "y": [
+    0.8287041,
+    2.543293
+   ]
+  },
+  "spectral_sensitivity:G / sensitivity": {
+   "count": 301,
+   "sha256": "5d0de824f91c9efa4187fc3c7f7454b2ec88e688f513e8d32d23d94f2eb68259",
+   "unit": "wavelength (nm)",
+   "x": [
+    492.9476,
+    589.5269
+   ],
+   "y": [
+    0.8695051,
+    2.044663
+   ]
+  },
+  "spectral_sensitivity:R / sensitivity": {
+   "count": 301,
+   "sha256": "3a1f028045104693dc0ba7b5b1e0ca049346c2a92d5ae6351d694c9edf35b51a",
+   "unit": "wavelength (nm)",
+   "x": [
+    574.084,
+    674.312
+   ],
+   "y": [
+    0.4410093,
+    1.857665
+   ]
+  }
+ },
+ "f500": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "1b75657b6cff10a01de899d983f8be0d9fb638c47447d62fb16e788f02cf19ea",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -3.000029,
+    0.7749609
+   ],
+   "y": [
+    0.8695388,
+    2.709409
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "e99d7b70591b3cee61f968e5300d298b171250fb12f58a1b49acfcaf4690fea8",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -3.000029,
+    0.778475
+   ],
+   "y": [
+    0.576662,
+    2.324574
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "c5e5e2b3591e969c5e6267e07484a737f544fe1731ef590b6df8dc729c414f2d",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -3.000029,
+    0.785469
+   ],
+   "y": [
+    0.2373641,
+    1.650217
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "b296d41e2ca7d3997884ead2e9c0c7e8df831e5c7ff0221cc486b9be6c262e13",
+   "unit": "wavelength (nm)",
+   "x": [
+    411.3752,
+    700.8034
+   ],
+   "y": [
+    0.09938308,
+    0.851114
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "b75d37ce145483db9bf130458f842ae716bff99891a731207b7f43e13c0c873d",
+   "unit": "wavelength (nm)",
+   "x": [
+    407.2757,
+    700.8034
+   ],
+   "y": [
+    0.6789203,
+    1.604398
+   ]
+  },
+  "spectral_sensitivity:B / sensitivity": {
+   "count": 301,
+   "sha256": "a11cdf45249dbfcec448aec89d28b48a9c1a0369fa32ca54233dd57b57164b40",
+   "unit": "wavelength (nm)",
+   "x": [
+    390.7659,
+    505.1221
+   ],
+   "y": [
+    0.8242034,
+    2.346396
+   ]
+  },
+  "spectral_sensitivity:G / sensitivity": {
+   "count": 301,
+   "sha256": "b6dda56b14b177419a78332f3d165e94631486e8838627e90e9401da928e3eb3",
+   "unit": "wavelength (nm)",
+   "x": [
+    488.2887,
+    589.9851
+   ],
+   "y": [
+    0.8110861,
+    1.960055
+   ]
+  },
+  "spectral_sensitivity:R / sensitivity": {
+   "count": 301,
+   "sha256": "b91a6dbffddc092aaed75e44df57aceea3e29fcf5041f40c096b18a044871e84",
+   "unit": "wavelength (nm)",
+   "x": [
+    576.3514,
+    670.3961
+   ],
+   "y": [
+    0.5487418,
+    1.7096
+   ]
+  }
+ },
+ "fuji64d": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "b82f17ca3e636ebee47eecadf4054c6abfaceed18415edd1d099ed00b28d1e3f",
+   "unit": "source_coordinate (rotated_source_pdf_point)",
+   "x": [
+    469.383,
+    637.078
+   ],
+   "y": [
+    0.7826731,
+    2.048094
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "8ef7a1738f98b52e41d3517c5773a3a7e7143756287695237ad2252b4f1a6582",
+   "unit": "source_coordinate (rotated_source_pdf_point)",
+   "x": [
+    469.383,
+    637.078
+   ],
+   "y": [
+    0.4593121,
+    1.751062
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "c9ab850283b2a50b9d770d6709c03b9baa95caf9f1872ce73799471e3e310276",
+   "unit": "source_coordinate (rotated_source_pdf_point)",
+   "x": [
+    469.383,
+    637.078
+   ],
+   "y": [
+    0.1616804,
+    1.322261
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "1d218cec95e26a51169c3a3aca27bb9fd92e93d481a3ac580c8ac641f0438447",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.0654,
+    700.1302
+   ],
+   "y": [
+    0.07200579,
+    0.9042399
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "4fcf1c93c6b6fa006850886a1ec0a167fad186bd5d98334d7fccd4e37ec7a7ac",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.6123,
+    700.022
+   ],
+   "y": [
+    0.7366057,
+    1.844376
+   ]
+  },
+  "spectral_sensitivity:B / sensitivity": {
+   "count": 301,
+   "sha256": "091a708d9738bc976ba2c6e1e5d884d2682cbb83b910ebdc4ad5ba20e70df70b",
+   "unit": "wavelength (nm)",
+   "x": [
+    374.4382,
+    508.1488
+   ],
+   "y": [
+    0.2969913,
+    1.804928
+   ]
+  },
+  "spectral_sensitivity:G / sensitivity": {
+   "count": 301,
+   "sha256": "ad10890a1ea7bcabc9d86ec380dcf1ae5774b871c282885de3d7dcc3ba6f3239",
+   "unit": "wavelength (nm)",
+   "x": [
+    492.9801,
+    584.6166
+   ],
+   "y": [
+    0.2969913,
+    1.732509
+   ]
+  },
+  "spectral_sensitivity:R / sensitivity": {
+   "count": 301,
+   "sha256": "453a6942c1d2ccd093aa5f7f21189bf050890fadf48803749bc258e663e0659c",
+   "unit": "wavelength (nm)",
+   "x": [
+    580.042,
+    668.3597
+   ],
+   "y": [
+    0.2969913,
+    1.613597
+   ]
+  }
+ },
+ "kodachrome25d7267": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "67782a5cc16625627ee09f54400c234bc463529bd37e57f3289fde8f50dbc75c",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -1.79141,
+    0.6220544
+   ],
+   "y": [
+    0.1599874,
+    3.360014
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "ba4fb3178bd5783218b8fc60e62a91cf10079b5e6c28fe3958b1109da7456e97",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -1.79141,
+    0.6220544
+   ],
+   "y": [
+    0.1599226,
+    3.460021
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "27e896bc4d377713239722d9b02f7a24845b33471066ebc18d0dc8cf617ed934",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -1.79141,
+    0.6220544
+   ],
+   "y": [
+    0.1800625,
+    3.770017
+   ]
+  },
+  "mtf:none / modulation_transfer": {
+   "count": 301,
+   "sha256": "ef4bd5012039b812dd8bfdf9acd9de87e46d90df85bda9ca7bf9e9759b0e2ce7",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    4.9436,
+    81.32492
+   ],
+   "y": [
+    8.762424,
+    163.2397
+   ]
+  },
+  "spectral_density:none / cyan": {
+   "count": 301,
+   "sha256": "84f656d7766f8dd690176b0297400c1275f5d9f57646de9f3d97a168c2a9d385",
+   "unit": "wavelength (nm)",
+   "x": [
+    420.4285,
+    700.9601
+   ],
+   "y": [
+    0.0200297,
+    1.202585
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 301,
+   "sha256": "350f59cdd6fb04774fa98a48effa6d80c646db5d02a400551b16aa4339dbd136",
+   "unit": "wavelength (nm)",
+   "x": [
+    420.4285,
+    700.9601
+   ],
+   "y": [
+    0.03995097,
+    1.021481
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "dd8d41715d7d9d85b27c8c219b492c5a2f64675f9eb13379345cc08167f01b21",
+   "unit": "wavelength (nm)",
+   "x": [
+    420.4285,
+    700.9601
+   ],
+   "y": [
+    0.6200027,
+    1.305058
+   ]
+  },
+  "spectral_density:none / yellow": {
+   "count": 301,
+   "sha256": "f493af0fd43967c1140ab97077d0ec72917d1c2fd86f8adcb4d92d1ce6e9b78e",
+   "unit": "wavelength (nm)",
+   "x": [
+    420.4285,
+    700.9601
+   ],
+   "y": [
+    4.055768e-05,
+    0.7320001
+   ]
+  },
+  "spectral_sensitivity:B / yellow": {
+   "count": 301,
+   "sha256": "093a70d3572850cd04690b92e1e7849a5178862cedebb09adf4bf99f015c757e",
+   "unit": "wavelength (nm)",
+   "x": [
+    387.1367,
+    540.003
+   ],
+   "y": [
+    -1.999983,
+    0.8642567
+   ]
+  },
+  "spectral_sensitivity:G / magenta": {
+   "count": 301,
+   "sha256": "0a47b3e54c74fcdba52e5b7d3dc36a6401d3cac26168424481e7bf7f8c0bcd6f",
+   "unit": "wavelength (nm)",
+   "x": [
+    480.006,
+    621.9994
+   ],
+   "y": [
+    -2.000009,
+    0.488741
+   ]
+  },
+  "spectral_sensitivity:R / cyan": {
+   "count": 301,
+   "sha256": "e92fc382b7fbff6caf5089b6cc06c0cfe23a1444679554aa356b058b2aa310b1",
+   "unit": "wavelength (nm)",
+   "x": [
+    510.007,
+    701.9979
+   ],
+   "y": [
+    -2.000009,
+    0.5850046
+   ]
+  }
+ },
+ "kodak-200t": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "1c71b1a62b1a7b77ac3d030ab079c4aafca1e7f1c88f4e503ac9e06e7d0ab3dd",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.964714,
+    7.942711
+   ],
+   "y": [
+    0.8443706,
+    2.69834
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "cdd44144d7d50ca03c1c71fb908830376bc533756898373e00ef1faee11a3e93",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.964714,
+    8.007628
+   ],
+   "y": [
+    0.576513,
+    2.524728
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "5b8d49ffe0eb2b573e68c462eaa8ec01391c61950a4393b6e3466ac3a5855d4e",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.964714,
+    7.998476
+   ],
+   "y": [
+    0.1742453,
+    1.82046
+   ]
+  },
+  "granularity:B / density": {
+   "count": 301,
+   "sha256": "1cc433e610d356f80d5eca3de773e689430d04581b5421aa94896faedc9d8c13",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.01858654,
+    4.985469
+   ],
+   "y": [
+    0.9047849,
+    2.945931
+   ]
+  },
+  "granularity:G / density": {
+   "count": 301,
+   "sha256": "cf3874481e6fc67eefacd4d80a24d6c59047d28155ea31fcdbffb86fbcfc6a2b",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.01614615,
+    4.997118
+   ],
+   "y": [
+    0.6147566,
+    2.659844
+   ]
+  },
+  "granularity:R / density": {
+   "count": 301,
+   "sha256": "ab02f806f6823a1dda721a25fa5726d5a75c414c788fc39aded3b0b3cba475de",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.01614615,
+    4.98548
+   ],
+   "y": [
+    0.2003298,
+    2.046942
+   ]
+  },
+  "granularity:none / unassigned_sigma_path_17": {
+   "count": 301,
+   "sha256": "1a85875a4c0eec0ee3ac445c37a0ebccf945e0c3b3782daecda5e60684e51788",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.01614615,
+    4.997118
+   ],
+   "y": [
+    0.003177288,
+    0.009818683
+   ]
+  },
+  "granularity:none / unassigned_sigma_path_18": {
+   "count": 301,
+   "sha256": "1d39a216f0dfa375df5533b1ffbc77b433568824ea2821577ced01abfa8f05dd",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.01614615,
+    4.997118
+   ],
+   "y": [
+    0.00297522,
+    0.009288231
+   ]
+  },
+  "granularity:none / unassigned_sigma_path_30": {
+   "count": 301,
+   "sha256": "fcf3a4633db9817b8897ce0d2f6b01ac7dadfbe7af88b3f6b3a839fa09fedb1e",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.01031927,
+    4.991292
+   ],
+   "y": [
+    0.003123732,
+    0.009653179
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 301,
+   "sha256": "8c5ad80f54c707151ba2c8a136a58f9fc75d22bdc0735f728c7939110e947cd1",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.504356,
+    80.31491
+   ],
+   "y": [
+    38.47459,
+    109.3733
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 301,
+   "sha256": "2ef21e2fdbd7922d4c5a7ccd2af8989382c6ed9af4ee397b4b7d452b7bd0e325",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.504356,
+    80.31491
+   ],
+   "y": [
+    36.2681,
+    108.1675
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 301,
+   "sha256": "29d82aab4735bf43a137d99098012ec58ae470c22d714166ad24b8b500c74dcf",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.504356,
+    80.18101
+   ],
+   "y": [
+    18.38192,
+    101.3392
+   ]
+  },
+  "spectral_density:none / cyan": {
+   "count": 301,
+   "sha256": "e4bf02f6e39bf4a2b1f75fbf40f8062a30ce01352def9ba9310c04a786a65e6d",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.5195,
+    799.978
+   ],
+   "y": [
+    0.03143096,
+    0.9988791
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 301,
+   "sha256": "3958dd0c2649858e738f367ab69ec79bcef0eab7a0584c1eb0716b942c0b9dab",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.8671,
+    799.2421
+   ],
+   "y": [
+    0.005149473,
+    0.99887
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "23436493db5fa586862d59121e540482f7b015c8f1310047372f8531455f964b",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.5195,
+    787.313
+   ],
+   "y": [
+    0.08853314,
+    0.8465928
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "61642a90ffcaed3263d515cc729cf157ea5729757ff32e66de08973fabd7835a",
+   "unit": "wavelength (nm)",
+   "x": [
+    401.1986,
+    799.2428
+   ],
+   "y": [
+    0.1797014,
+    1.588184
+   ]
+  },
+  "spectral_density:none / yellow": {
+   "count": 301,
+   "sha256": "61ab7a2240a81f8a8fe240462f5a7f0ddcec03d3d4c459b5d2277a8505086faa",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.0893,
+    799.2404
+   ],
+   "y": [
+    -0.001527181,
+    1.002034
+   ]
+  },
+  "spectral_sensitivity:B / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "a00e745288a89cc2637ee501367e3d639f2270273e7ef3c1717f40fffc0bb771",
+   "unit": "wavelength (nm)",
+   "x": [
+    380.7468,
+    520.2602
+   ],
+   "y": [
+    0.4577704,
+    2.853343
+   ]
+  },
+  "spectral_sensitivity:G / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "e51ef03b47dc645c6e5189c10b1e0a3c856f86cdb97957e0ea2d002f563d4dca",
+   "unit": "wavelength (nm)",
+   "x": [
+    480.1842,
+    600.4358
+   ],
+   "y": [
+    0.264814,
+    2.474674
+   ]
+  },
+  "spectral_sensitivity:R / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "cb98c8644fecf44864834209cb597432efb214ba897bbecb28ae34a7cd476909",
+   "unit": "wavelength (nm)",
+   "x": [
+    560.4949,
+    679.9669
+   ],
+   "y": [
+    0.3251837,
+    2.1809
+   ]
+  }
+ },
+ "kodak-2302": {
+  "characteristic:monochrome / characteristic": {
+   "count": 301,
+   "sha256": "61a279320d5507c8e13213a545f117fc0427d9b5d42f445559e74828a7ea8670",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -0.9535204,
+    2.054983
+   ],
+   "y": [
+    0.004473866,
+    3.663309
+   ]
+  }
+ },
+ "kodak-2302-d97-2m": {
+  "characteristic:monochrome / characteristic": {
+   "count": 301,
+   "sha256": "597770027ed40dc0146ac28fdb6522295df353a71c9d3cc6c7df434540e58ce2",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -0.9647688,
+    2.052826
+   ],
+   "y": [
+    0.002043875,
+    2.560614
+   ]
+  }
+ },
+ "kodak-2302-d97-3_5m": {
+  "characteristic:monochrome / characteristic": {
+   "count": 301,
+   "sha256": "53ccc5d578651fdb0755ced5aa6239bb619e73f4dc713ae61334a2e33dd11966",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -0.9601515,
+    2.054976
+   ],
+   "y": [
+    0.0004173268,
+    3.231067
+   ]
+  },
+  "granularity:monochrome / density": {
+   "count": 301,
+   "sha256": "970037aa9f353de39bff6e06b43ac8e375112c6fdb62a5e58b730c7c08a5825a",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.01121411,
+    2.551243
+   ],
+   "y": [
+    0.07952828,
+    3.396652
+   ]
+  },
+  "granularity:monochrome / sigma_d": {
+   "count": 301,
+   "sha256": "60340c39141fd3bde0bbc74e959196c3c361bcc782c40a75d91743cd513cecf0",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.003736794,
+    2.557776
+   ],
+   "y": [
+    0.001851746,
+    0.02044741
+   ]
+  },
+  "mtf:monochrome / modulation_transfer": {
+   "count": 301,
+   "sha256": "49f2995b9e8cfbee580162dea301571ac6a92557270a097fda0011207f8319c1",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.475867,
+    80.52165
+   ],
+   "y": [
+    15.33213,
+    104.8688
+   ]
+  },
+  "spectral_sensitivity:monochrome / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "013c2d18a16bead68e6c997123b00a3ffbba260fd6bdf57aca1390706a8f486e",
+   "unit": "wavelength (nm)",
+   "x": [
+    380.0554,
+    500.3421
+   ],
+   "y": [
+    -1.118486,
+    0.6815017
+   ]
+  }
+ },
+ "kodak-2302-d97-7m": {
+  "characteristic:monochrome / characteristic": {
+   "count": 301,
+   "sha256": "ad5765ec7c4118893ff5ef7e1315333cdbf850c7fb1dbe82693aeb66b16995ce",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -0.9644041,
+    1.932222
+   ],
+   "y": [
+    0.009058542,
+    3.918691
+   ]
+  }
+ },
+ "kodak-2302-d97-9m": {
+  "characteristic:monochrome / characteristic": {
+   "count": 301,
+   "sha256": "9c5226f3763ba6146910894d6866bb7b37f77c8cd758cc74eb643bee5a7d6343",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -0.9574955,
+    1.770747
+   ],
+   "y": [
+    0.01324992,
+    4.001818
+   ]
+  }
+ },
+ "kodak-2383": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "a2fc16640a84f91a8c9dfd53447b9590f502d0fa400b3d246c0fcd26e34056ad",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -0.965259,
+    1.977354
+   ],
+   "y": [
+    0.106383,
+    4.102691
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "1a306e5e4da8a1509473d800ac24c859cf1c0f5eb311731ff43490fe8dbf3d79",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -0.6595352,
+    2.594478
+   ],
+   "y": [
+    0.06235508,
+    4.106182
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "47c6bd0f724175831d5a763828f4c20fd6387d22012440590271e5d110fcdcfe",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -0.3829205,
+    2.594501
+   ],
+   "y": [
+    0.05888191,
+    4.106188
+   ]
+  },
+  "granularity:B / density": {
+   "count": 301,
+   "sha256": "70897f00cad8321ba5ddca105179eabfa4042bd06e156c9c53819c0963c0f574",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.0008072355,
+    1.946991
+   ],
+   "y": [
+    0.07005487,
+    3.322988
+   ]
+  },
+  "granularity:B / sigma_d": {
+   "count": 301,
+   "sha256": "6c8fb4253e66f229648b9bb07d0760c7fefbd23070a8accf7a571d83ed05cbf1",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.008749879,
+    1.947004
+   ],
+   "y": [
+    0.007072152,
+    0.059905
+   ]
+  },
+  "granularity:G / density": {
+   "count": 301,
+   "sha256": "edf7c0265c00b2eeba90f296ad14516a8f77ae65db9b0cf376348f5395b88634",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.0008072355,
+    1.953508
+   ],
+   "y": [
+    0.07005487,
+    3.15115
+   ]
+  },
+  "granularity:G / sigma_d": {
+   "count": 301,
+   "sha256": "59d4c6421e4975d603297036c8bf2aa4c0e0aa608b948ee2ae05168b8d793402",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.008749879,
+    1.936663
+   ],
+   "y": [
+    0.002293795,
+    0.01497884
+   ]
+  },
+  "granularity:R / density": {
+   "count": 301,
+   "sha256": "3f41c71ce4f263c870eb99fa55a5d6d149645829856c47d2cf261c404dae2612",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -0.005716605,
+    1.957261
+   ],
+   "y": [
+    0.06943712,
+    3.093466
+   ]
+  },
+  "granularity:R / sigma_d": {
+   "count": 301,
+   "sha256": "b3f288a8bb9f98ddd9f31ff9a446f52c542a9157898b3d3a853976dc5c869096",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.008749879,
+    1.947004
+   ],
+   "y": [
+    0.002095465,
+    0.01612375
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 301,
+   "sha256": "70fd18069eed55a43188a2d67d8995d04fade20d7d748c31b0e806eb189ff899",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.4537,
+    78.51065
+   ],
+   "y": [
+    30.33048,
+    107.3178
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 301,
+   "sha256": "e5cef8647e0d0f00285b8b309d1ed5998b1bd807104a73ca8d94e3477e76fde5",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.620379,
+    78.51127
+   ],
+   "y": [
+    66.27431,
+    107.3184
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 301,
+   "sha256": "7f160dcb20f2f27608a9b496ccbb52fe61d520fef09ecdbc557f577a48dfbf28",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.620379,
+    78.51127
+   ],
+   "y": [
+    55.22432,
+    107.3184
+   ]
+  },
+  "spectral_density:none / cyan": {
+   "count": 301,
+   "sha256": "5dc4acab4a91e4164ff589188cb77090e9ac4c3da00a35c7b2bb7f386ead3b8c",
+   "unit": "wavelength (nm)",
+   "x": [
+    346.4569,
+    748.3574
+   ],
+   "y": [
+    0.02442278,
+    1.088447
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 301,
+   "sha256": "8a895f7b511257b987e09f075fc233a2af46fd5705f35c6fabf4c80e45ae4f14",
+   "unit": "wavelength (nm)",
+   "x": [
+    350.543,
+    752.7621
+   ],
+   "y": [
+    0.001490397,
+    0.8801301
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "e282385286f833d6ace47d6e3483cc99c5e627884fc1bec9b34caccfff0e28de",
+   "unit": "wavelength (nm)",
+   "x": [
+    350.543,
+    748.3563
+   ],
+   "y": [
+    0.4019756,
+    1.20624
+   ]
+  },
+  "spectral_density:none / yellow": {
+   "count": 301,
+   "sha256": "e47eb209e646473e9d9e0348670762fe4c44c54d943907232bab837aac45f410",
+   "unit": "wavelength (nm)",
+   "x": [
+    350.543,
+    750.2058
+   ],
+   "y": [
+    0.004755781,
+    0.8124844
+   ]
+  },
+  "spectral_sensitivity:B / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "672deb86d21ed6d9b57e28b00ea5c66e870f9469658c9c45aeddc115ea756929",
+   "unit": "wavelength (nm)",
+   "x": [
+    362.1751,
+    510.5273
+   ],
+   "y": [
+    -2.993698,
+    0.6586407
+   ]
+  },
+  "spectral_sensitivity:G / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "1fdd397369d01d7f3efd1dadaaa8709f9e85c8a1f75e8f535dcb00c9694eba52",
+   "unit": "wavelength (nm)",
+   "x": [
+    449.3303,
+    589.0236
+   ],
+   "y": [
+    -2.98172,
+    -0.1246215
+   ]
+  },
+  "spectral_sensitivity:R / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "5835056bfef6609851fbbb9065670d89c6c1235cb748cf01e45f804f9fca4416",
+   "unit": "wavelength (nm)",
+   "x": [
+    583.45,
+    728.2256
+   ],
+   "y": [
+    -3.016594,
+    -1.072661
+   ]
+  },
+  "spectral_sensitivity:none / auxiliary_a": {
+   "count": 301,
+   "sha256": "ee97e0f24afd5dd5e9456297fff44fb768b65055354d8baf789858570a2d3410",
+   "unit": "wavelength (nm)",
+   "x": [
+    371.0804,
+    400.6406
+   ],
+   "y": [
+    -2.981718,
+    -0.7308694
+   ]
+  }
+ },
+ "kodak-2393": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "b0e558d2ab42fa24b104adb3a144690719dac8ad7fd0a6bbe82f82ea94d8459d",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -0.7090397,
+    2.290935
+   ],
+   "y": [
+    0.06999271,
+    5.386171
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "a0b2bd9338dff785c3aadc0f52131b79ff21247576580f67e6a9b34666c61e96",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -0.7090397,
+    2.290935
+   ],
+   "y": [
+    0.05001538,
+    5.524227
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "e55249985dd0a7a098c4b293703ca28a6c686c51e55d991f0a8e71aa59dc2c1d",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -0.7090397,
+    2.290935
+   ],
+   "y": [
+    0.05001538,
+    5.260122
+   ]
+  },
+  "granularity:B / density": {
+   "count": 301,
+   "sha256": "797c2912eef38ba1c40b1f27f6176ecc79245c85b1b98a772b9c92531470a9eb",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    3.115336e-05,
+    1.94995
+   ],
+   "y": [
+    0.07007171,
+    3.619941
+   ]
+  },
+  "granularity:B / sigma_d": {
+   "count": 301,
+   "sha256": "205bd0265c25349c5e781d6a522f31fc4b263aff0173814bd693b91c41c5be0e",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    3.115336e-05,
+    1.820002
+   ],
+   "y": [
+    0.004588448,
+    0.08738332
+   ]
+  },
+  "granularity:G / density": {
+   "count": 301,
+   "sha256": "b69b6c08d991c41275fafab44fd91dd999a77540bda5233f30875b8cd719a698",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    3.115336e-05,
+    1.94995
+   ],
+   "y": [
+    0.05007331,
+    3.309921
+   ]
+  },
+  "granularity:G / sigma_d": {
+   "count": 301,
+   "sha256": "67d34bcc19542070d805ef92c322c97284c711e554c0b9004b53dbd580d3d638",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    3.115336e-05,
+    1.94995
+   ],
+   "y": [
+    0.002105003,
+    0.01794749
+   ]
+  },
+  "granularity:R / density": {
+   "count": 301,
+   "sha256": "5e0ea82fa6597dbdca6faf7db08d089a8630a848dc622462273516c47a36063d",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    3.115336e-05,
+    1.94995
+   ],
+   "y": [
+    0.05007331,
+    3.309921
+   ]
+  },
+  "granularity:R / sigma_d": {
+   "count": 301,
+   "sha256": "3dfee6f1cb67e15897d7f5579f9355f638fc1a4a7882f06e27f3314552fe2600",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    3.115336e-05,
+    1.94995
+   ],
+   "y": [
+    0.001732405,
+    0.02289473
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 301,
+   "sha256": "013d4cee22eb3adb1cf20963f64a97bac7c3fd72dcb7fa4baa5ee6e8ae9ec986",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.397768,
+    81.20334
+   ],
+   "y": [
+    27.99378,
+    103.678
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 301,
+   "sha256": "b15ca8c92d5d54206f6d5148ef9e42d6fee546a7b67e31b58b33922cd7fd1159",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.412841,
+    81.00817
+   ],
+   "y": [
+    64.93171,
+    111.6227
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 301,
+   "sha256": "5f5f732ffa473661d83a0c51138047bf66632e4d93decb7613b3629a1fdcfd24",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.412841,
+    82.31093
+   ],
+   "y": [
+    51.68204,
+    108.0833
+   ]
+  },
+  "spectral_density:none / cyan": {
+   "count": 301,
+   "sha256": "c3c615f2e41047348a0dc09720b1586f2ba6a06083ec351167256eec8243c3b6",
+   "unit": "wavelength (nm)",
+   "x": [
+    351.1381,
+    749.7677
+   ],
+   "y": [
+    0.03002908,
+    1.078953
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 301,
+   "sha256": "dc48cee3f98489de60fb6ac2cbd48db2f9926cbeedb65ddc8be8899e26e06970",
+   "unit": "wavelength (nm)",
+   "x": [
+    351.1381,
+    749.9544
+   ],
+   "y": [
+    2.34731e-05,
+    0.8597631
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "ce1aff23f9d1ab6ceadc8c84057a5dc6166dd4d55e594e13ff7ff489421c7f22",
+   "unit": "wavelength (nm)",
+   "x": [
+    351.1381,
+    749.9544
+   ],
+   "y": [
+    0.4000261,
+    1.21
+   ]
+  },
+  "spectral_density:none / yellow": {
+   "count": 301,
+   "sha256": "8107bf206db70dfc29e1b5736a5b442c42c1b4eaee9c32fa75f19946582d9a99",
+   "unit": "wavelength (nm)",
+   "x": [
+    351.1381,
+    749.9544
+   ],
+   "y": [
+    -6.656274e-06,
+    0.7689593
+   ]
+  },
+  "spectral_sensitivity:B / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "5da0576353042e4f19e24c05f210b1ac33866275e02b82521c4528309fb9a7b0",
+   "unit": "wavelength (nm)",
+   "x": [
+    358.1706,
+    504.4907
+   ],
+   "y": [
+    -2.999341,
+    0.626601
+   ]
+  },
+  "spectral_sensitivity:G / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "2caef9646682b197cf65bfb0ace253cad0ae9dc4ea3f80c55630de17dbc9ff90",
+   "unit": "wavelength (nm)",
+   "x": [
+    442.3512,
+    588.6713
+   ],
+   "y": [
+    -2.999368,
+    -0.2186158
+   ]
+  },
+  "spectral_sensitivity:R / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "9870ad92ea5808e0181904dfeb56d034230fce8bb06203a7167f77423ccf1aaf",
+   "unit": "wavelength (nm)",
+   "x": [
+    579.7599,
+    728.969
+   ],
+   "y": [
+    -2.999368,
+    -0.8418058
+   ]
+  },
+  "spectral_sensitivity:none / auxiliary": {
+   "count": 301,
+   "sha256": "f0a8193bc95051b1ead945baf648858992f870b03785ad2d74a659a6d753e36b",
+   "unit": "wavelength (nm)",
+   "x": [
+    358.198,
+    388.7887
+   ],
+   "y": [
+    -2.973794,
+    -0.6606148
+   ]
+  }
+ },
+ "kodak-250d": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "3c5e5036b2d29a1a43a2b4bb46505700d34f963bb8c56a1e74f07d821f140729",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.96264,
+    7.993482
+   ],
+   "y": [
+    0.8385092,
+    2.725872
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "3f5d61842f71396fab28d1a07de2da3b9f7f615b536b2bbd5419616f1fa8f0f1",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.96264,
+    8.005716
+   ],
+   "y": [
+    0.5749208,
+    2.545981
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "71b65fe1e4546bbda37dbe08b857c92d8be21d4de48eb64be103d044c82735ed",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.96264,
+    7.993482
+   ],
+   "y": [
+    0.1744708,
+    1.835424
+   ]
+  },
+  "granularity:B / density": {
+   "count": 301,
+   "sha256": "c8517accc1008bd4d51dbc8b6bd9950cefa1e574820e9ca6c623edbfcede4cdb",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.01671714,
+    4.852177
+   ],
+   "y": [
+    1.001868,
+    2.989494
+   ]
+  },
+  "granularity:B / sigma_d": {
+   "count": 301,
+   "sha256": "12de34d0809a06fa0f8e8d200d7eac3592116297a706abb46232c72431cff712",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.02293593,
+    4.994922
+   ],
+   "y": [
+    0.005989129,
+    0.01640114
+   ]
+  },
+  "granularity:G / density": {
+   "count": 301,
+   "sha256": "333d6f65c95d5467474999dd5a7d6c81bc6d3575c9b379b1c24a850796d3f67d",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.004975341,
+    4.994887
+   ],
+   "y": [
+    0.5943475,
+    2.690436
+   ]
+  },
+  "granularity:G / sigma_d": {
+   "count": 301,
+   "sha256": "b01491646c9cdc2c04120c42dd6f5031c589dd50837bd2ef0d0f1ce771f3f2ca",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.01671714,
+    4.994896
+   ],
+   "y": [
+    0.004524874,
+    0.01072012
+   ]
+  },
+  "granularity:R / density": {
+   "count": 301,
+   "sha256": "4e1314b16d07be253b4b65aea34f511c09e483fc043f863c33e6e694ce0e7687",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.004975341,
+    4.994887
+   ],
+   "y": [
+    0.2266617,
+    2.018165
+   ]
+  },
+  "granularity:R / sigma_d": {
+   "count": 301,
+   "sha256": "b8bd11925d2f5492c0111f7480e016c894ee282b974c1f34fcbc8f1a0588d764",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.01671714,
+    4.989162
+   ],
+   "y": [
+    0.004142076,
+    0.01000369
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 301,
+   "sha256": "2a9816ce3060a6e8b757bca3d0d8130f83f86223f559273cf519879214d6e799",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.506781,
+    80.3007
+   ],
+   "y": [
+    37.87103,
+    104.0849
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 301,
+   "sha256": "72469cc395d65eca66ac407e996e4482355593b8ea5e5f7b786c970d582b6822",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.506781,
+    79.00563
+   ],
+   "y": [
+    36.8938,
+    100.2867
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 301,
+   "sha256": "ccf7f78fbaa9c16a1cd7a2ae6bf679540b5525dc97ad9881aacd5a2f361089bf",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.506781,
+    79.95708
+   ],
+   "y": [
+    16.2072,
+    99.49266
+   ]
+  },
+  "spectral_density:none / cyan": {
+   "count": 301,
+   "sha256": "4e2d114ebcfd62a655b140ad7782508fe58d25d37af4b1a88eb0be375d875439",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.5409,
+    799.3614
+   ],
+   "y": [
+    0.02719553,
+    1.00058
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 301,
+   "sha256": "5596f41ff322439dd82a0bffd4802cedb28f495b4f36c066172faa87d8382ba8",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.5409,
+    799.3614
+   ],
+   "y": [
+    -0.02107118,
+    1.000011
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "539a20e3cbe7ef6729e62bf0811a89e7794574e1da44fd9c73e675fafb4e6ee3",
+   "unit": "wavelength (nm)",
+   "x": [
+    401.1673,
+    799.3608
+   ],
+   "y": [
+    0.09684108,
+    0.8924192
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "45a46e5bd312d55b1ea64774e7698f56671bb2f42ca3adfc623791b56a38bb43",
+   "unit": "wavelength (nm)",
+   "x": [
+    401.1673,
+    799.3608
+   ],
+   "y": [
+    0.1810552,
+    1.572742
+   ]
+  },
+  "spectral_density:none / yellow": {
+   "count": 301,
+   "sha256": "1f7949350444832d5b3a1dc95f63edda6c67d99b261f6d1887434941bc7a56fd",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.5409,
+    790.741
+   ],
+   "y": [
+    -0.005808537,
+    1.004553
+   ]
+  },
+  "spectral_sensitivity:B / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "52f9d98d8d0bfbca617c07b7da440e06fdcdcf96eaae45d29af8dc49deef9ccf",
+   "unit": "wavelength (nm)",
+   "x": [
+    360.1472,
+    520.3017
+   ],
+   "y": [
+    0.0758324,
+    2.486067
+   ]
+  },
+  "spectral_sensitivity:G / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "44240ac7c1de686a35bef848d2ffcbd672944430f3eefa07b837b8433df2b02c",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.6508,
+    600.0438
+   ],
+   "y": [
+    0.3331058,
+    2.403605
+   ]
+  },
+  "spectral_sensitivity:R / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "280581305101d27905f38ef1c2526d1ebaf6b459688b1b4d02edb3cd3c380652",
+   "unit": "wavelength (nm)",
+   "x": [
+    530.4871,
+    700.1194
+   ],
+   "y": [
+    0.02445228,
+    2.37889
+   ]
+  }
+ },
+ "kodak-500t": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "ff29800036998c987747d8942cec278a013a43d600b79c613326965ea42c0a76",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.989128,
+    7.975474
+   ],
+   "y": [
+    0.836899,
+    2.741989
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "8ba6e7cddcf40d359ebef0218e17ee6bce51298afaade9af2d78a40f3459180c",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.943668,
+    7.975511
+   ],
+   "y": [
+    0.5801742,
+    2.552034
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "bffd93e91c2c223e8357ad6403a1bee138527040b3560737dfb0fc6951f39a96",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.971472,
+    7.975562
+   ],
+   "y": [
+    0.1819543,
+    1.855322
+   ]
+  },
+  "granularity:B / density": {
+   "count": 301,
+   "sha256": "8a865fdc045679ff51f234342980301b40389c436ad3cd03b4449311bc69402f",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.0211775,
+    4.989805
+   ],
+   "y": [
+    0.8902742,
+    2.961959
+   ]
+  },
+  "granularity:B / sigma_d": {
+   "count": 301,
+   "sha256": "1960274945c959819ab973d7dbc8a617ab332e692f090db4ecc2a89333cb8db7",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.0211775,
+    4.976538
+   ],
+   "y": [
+    0.01041526,
+    0.03095194
+   ]
+  },
+  "granularity:G / density": {
+   "count": 301,
+   "sha256": "545307b785960c709665d62d1f9bd80f120127ffeb8f36ce4fff700894d33601",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.01474901,
+    4.976534
+   ],
+   "y": [
+    0.5942951,
+    2.705062
+   ]
+  },
+  "granularity:G / sigma_d": {
+   "count": 301,
+   "sha256": "85631109c1278d4a44637ecae467baa7ac692b42f8763f951366b0a0581ab63d",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.03242301,
+    4.989797
+   ],
+   "y": [
+    0.005772317,
+    0.01394013
+   ]
+  },
+  "granularity:R / density": {
+   "count": 301,
+   "sha256": "8c6511e34d84abff34ee7684b722745f0a77fa0e54c371375a7a29ae3fb4127f",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.01474901,
+    4.976534
+   ],
+   "y": [
+    0.2100878,
+    1.998832
+   ]
+  },
+  "granularity:R / sigma_d": {
+   "count": 301,
+   "sha256": "0426e27a06030170a19a4c16c3f7b18bc738927fc6ebceef50ffd9e9ce52e0b0",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.03242301,
+    4.97653
+   ],
+   "y": [
+    0.004962144,
+    0.01041801
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 301,
+   "sha256": "91a5232c52b581bd989245d66066ce6463d75bb5defd9f95f8ccf8ed49e5c496",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.56301,
+    79.88268
+   ],
+   "y": [
+    16.28596,
+    103.194
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 301,
+   "sha256": "59de11e0ef41414b3caad0106edc64bf3f249121acdb0c4567ebb8ea2665a0a4",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.482875,
+    79.88371
+   ],
+   "y": [
+    29.4629,
+    106.2791
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 301,
+   "sha256": "cae30babdf8cd848e6d84176505c7ac5b738d1eaca7b4f27128f7a729b2eafdd",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.482875,
+    79.88371
+   ],
+   "y": [
+    38.27196,
+    107.4489
+   ]
+  },
+  "spectral_density:none / cyan": {
+   "count": 301,
+   "sha256": "fa63b5b367a31788f1900a4547b9528907b9567e309621d4b41b35bbe6d04408",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.6082,
+    799.1524
+   ],
+   "y": [
+    0.009899997,
+    1.000863
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 301,
+   "sha256": "c9576fa83f7f56bd2df2fae407963df5c9f9d8fc46543314685e9944a43454f8",
+   "unit": "wavelength (nm)",
+   "x": [
+    401.3683,
+    798.4609
+   ],
+   "y": [
+    -0.0433959,
+    0.998684
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "782f8f853ee8ee37bac58906ab51ee7909981a4a5edcfd39a6fe30b62adf8122",
+   "unit": "wavelength (nm)",
+   "x": [
+    401.3683,
+    789.6027
+   ],
+   "y": [
+    0.07334485,
+    0.8669547
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "eca167017f46daf4b2943e4301e6a5bb07f291e0240c39a1cd309abab0a97a6a",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.6082,
+    799.1524
+   ],
+   "y": [
+    0.1421596,
+    1.64487
+   ]
+  },
+  "spectral_density:none / yellow": {
+   "count": 301,
+   "sha256": "b26d1d1bedfbf807a60f53c6a29c9bf84a512d13bd6d6523ca2926b5211bfd2e",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.6082,
+    799.1524
+   ],
+   "y": [
+    -0.004337962,
+    1.003603
+   ]
+  },
+  "spectral_sensitivity:B / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "1ca2edb2bb4aa46e8f5f29834f28aa30133b8243a6d5e1fe9376dbafa168b0bc",
+   "unit": "wavelength (nm)",
+   "x": [
+    370.2378,
+    530.0772
+   ],
+   "y": [
+    0.6813665,
+    3.199448
+   ]
+  },
+  "spectral_sensitivity:G / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "6dd2d7c8be0b4be37c6c2c50367784f8145263b56728ec69e9e3daae93ddbd78",
+   "unit": "wavelength (nm)",
+   "x": [
+    450.1582,
+    600.2909
+   ],
+   "y": [
+    0.7336463,
+    2.785915
+   ]
+  },
+  "spectral_sensitivity:R / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "2af1b77a98dfd0d9d7bd718147aa82ef5ee598f24a7c3e1bc96b85931a44991b",
+   "unit": "wavelength (nm)",
+   "x": [
+    510.523,
+    679.8537
+   ],
+   "y": [
+    0.5982794,
+    2.456307
+   ]
+  }
+ },
+ "kodak-50d": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "67730dc7c993a0e46254338db588375ea625b26733d7b99fe36c85ef14be13f2",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.953714,
+    7.992498
+   ],
+   "y": [
+    0.8490393,
+    2.82494
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "fa3a6ab27834ee06e88c2b1f1b0d578bc9a4a65c2908aa5d4a1382ad57df7d30",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.919711,
+    7.936274
+   ],
+   "y": [
+    0.5799661,
+    2.621136
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "11039d8ca6505c239c79201865d24815d4f7f5bc28f5c91b69d33c21c8422da6",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.953714,
+    7.887799
+   ],
+   "y": [
+    0.168376,
+    1.886821
+   ]
+  },
+  "granularity:B / density": {
+   "count": 301,
+   "sha256": "754554f543d8af03304c1cd6cd8ba56e7a1bbcee3743dfb91737bf237b90dfdb",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.005842457,
+    4.987626
+   ],
+   "y": [
+    0.9019333,
+    2.868168
+   ]
+  },
+  "granularity:B / sigma_d": {
+   "count": 301,
+   "sha256": "7128ea6f03195974c8410c8e48d807a2ffd0944a898a29d1fc4b9ab90454e9d3",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.005842457,
+    5.001548
+   ],
+   "y": [
+    0.003403272,
+    0.01206952
+   ]
+  },
+  "granularity:G / density": {
+   "count": 301,
+   "sha256": "e49f8e3b387188aa3af14cb4307340709d82a1100d5a1b1d6c2a9fb2a8745e40",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.005842457,
+    4.995988
+   ],
+   "y": [
+    0.6132286,
+    2.627047
+   ]
+  },
+  "granularity:G / sigma_d": {
+   "count": 301,
+   "sha256": "776f0b00466ead28e2c976280646a8cf3d09d08c59058ca83fb2c8a286305b28",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.009566597,
+    4.987631
+   ],
+   "y": [
+    0.001999974,
+    0.00670667
+   ]
+  },
+  "granularity:R / density": {
+   "count": 301,
+   "sha256": "5596bd0b9ad36505020352b3e6e5d88e30e3c36f9945d2ff45be25513aaeac09",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.005842457,
+    4.995988
+   ],
+   "y": [
+    0.175293,
+    1.993532
+   ]
+  },
+  "granularity:R / sigma_d": {
+   "count": 301,
+   "sha256": "749d1d1e6f4234d0ed7ddf78830a0fd2e69a20fe1700db5b1d334bbf52f695b9",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.009566597,
+    4.987631
+   ],
+   "y": [
+    0.001858474,
+    0.006491009
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 301,
+   "sha256": "96ce3de81c35761f3f2896d730dab86016a00a972fcea8af1a9582b77f0ce3e7",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.519441,
+    80.52188
+   ],
+   "y": [
+    22.66685,
+    100.1754
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 301,
+   "sha256": "63689ebba55af27c158d1684ea16b14abe9ef2f62cc23f9564af779c79871abd",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.538379,
+    80.26119
+   ],
+   "y": [
+    17.41372,
+    102.0885
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 301,
+   "sha256": "e6d13e2d8c85f4ff32e1d1d40eae6d3a9f56113608b7d5bddf9c0353ed5d1181",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.53364,
+    80.25854
+   ],
+   "y": [
+    10.7955,
+    102.0885
+   ]
+  },
+  "spectral_density:none / cyan": {
+   "count": 301,
+   "sha256": "40a1a65d2c72d635a5bff450295ea8b223113470ce82f6fec128895d6a59d190",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.5131,
+    759.9268
+   ],
+   "y": [
+    0.03279641,
+    1.001557
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 301,
+   "sha256": "0f7f5ca0c28260d4ccbd6d0e0b15b079fdd546d767ac9f3556af4ef128d8a735",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.5131,
+    759.1489
+   ],
+   "y": [
+    -0.00285424,
+    0.9987642
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "de1397304da0318ac60197282e6cedc226a0f555b625f438f695b194de85cfde",
+   "unit": "wavelength (nm)",
+   "x": [
+    401.4851,
+    759.1469
+   ],
+   "y": [
+    0.1224917,
+    0.8547709
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "05f2bd8b13dadd140c23aa35b30fb11daecefc2c9153fc0fe745f6a6c2c62af9",
+   "unit": "wavelength (nm)",
+   "x": [
+    401.4851,
+    759.9249
+   ],
+   "y": [
+    0.4588305,
+    1.551754
+   ]
+  },
+  "spectral_density:none / yellow": {
+   "count": 301,
+   "sha256": "e8fdf292e517bb57c6de916e1fee3b163c313b57a0662fd4d85dac2f407ad399",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.5131,
+    759.1489
+   ],
+   "y": [
+    0.006697134,
+    0.9984774
+   ]
+  },
+  "spectral_sensitivity:B / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "96d9b8a921ce33f8810d33f12c29667bdd23a47122d77db3bef1f3bef18115a8",
+   "unit": "wavelength (nm)",
+   "x": [
+    361.1902,
+    499.1617
+   ],
+   "y": [
+    1.002031,
+    2.803588
+   ]
+  },
+  "spectral_sensitivity:G / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "8aca248206c9060e44f174fab472c5f505f02164aa92ef38ee6221bc37564621",
+   "unit": "wavelength (nm)",
+   "x": [
+    477.8671,
+    593.3341
+   ],
+   "y": [
+    1.014151,
+    2.591623
+   ]
+  },
+  "spectral_sensitivity:R / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "20d5ef0cd5dd94f8719955e8d2d3bc02d520b1a2f22380da5357b78f908d5a7a",
+   "unit": "wavelength (nm)",
+   "x": [
+    574.1603,
+    679.1891
+   ],
+   "y": [
+    1.014151,
+    2.545315
+   ]
+  }
+ },
+ "kodak-ektachrome-160d-5239-7239": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "d173032ff2c8df178082271e7d84a69c65c1a46805b794fffb024226047b7410",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.669971,
+    0.06999672
+   ],
+   "y": [
+    0.1699914,
+    3.239967
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "a60c8cc051e44df672f3f08ba89f7c5a7fb55584cbc13e8de7bc7c311a74eeb3",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.669971,
+    0.06999672
+   ],
+   "y": [
+    0.1699914,
+    3.099952
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "adb6086d23e15bb2893ae160276b531b2ee2dde908d96fd69e52f5bdbd5d3281",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.669971,
+    0.06999672
+   ],
+   "y": [
+    0.1699914,
+    3.219991
+   ]
+  },
+  "mtf:none / modulation_transfer": {
+   "count": 301,
+   "sha256": "8940157c66e31769ffcfe58f606ed5f3b4ef4885e5c2945fa80eb42ed69442d2",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.449492,
+    39.76419
+   ],
+   "y": [
+    26.56365,
+    110.1616
+   ]
+  },
+  "spectral_density:none / cyan": {
+   "count": 301,
+   "sha256": "67fabc4612142d25833f5b98dcdf60ed9f054cd5c496d1426472de5ece73db93",
+   "unit": "wavelength (nm)",
+   "x": [
+    399.9973,
+    700.0
+   ],
+   "y": [
+    0.0122748,
+    1.027656
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 301,
+   "sha256": "d98f7e49e0a84b89ccd687bff2016843c3257183a702000884b9ef4631599d81",
+   "unit": "wavelength (nm)",
+   "x": [
+    399.7042,
+    700.0
+   ],
+   "y": [
+    0.004996683,
+    0.9145609
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "43cc912f7bc8c99c464de920876b0affc89d3ee309ef0b5f3638e3f57cb68ec3",
+   "unit": "wavelength (nm)",
+   "x": [
+    399.9973,
+    700.0
+   ],
+   "y": [
+    0.8074877,
+    1.12813
+   ]
+  },
+  "spectral_density:none / yellow": {
+   "count": 301,
+   "sha256": "6d5ae66741abc0efbeea2717d3f0b29bb89185645d89de898d17dd8ee40272d8",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.0,
+    700.0027
+   ],
+   "y": [
+    0.004980542,
+    0.9363654
+   ]
+  },
+  "spectral_sensitivity:B / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "bc44414194c8e42ba598779f116291bc74c76aa3f5917d8842fdeb6ef34b0192",
+   "unit": "wavelength (nm)",
+   "x": [
+    401.997,
+    553.0008
+   ],
+   "y": [
+    -1.380005,
+    1.73044
+   ]
+  },
+  "spectral_sensitivity:G / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "7193b907a9b6ef8fb97da4d78269bea7c57072241b19c6facf693d0708004875",
+   "unit": "wavelength (nm)",
+   "x": [
+    404.9992,
+    621.9992
+   ],
+   "y": [
+    -1.0,
+    1.123139
+   ]
+  },
+  "spectral_sensitivity:R / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "f1d9b36a4109f7933acef8f9e450323304993b9ad4e3af42ba619255ea9704ad",
+   "unit": "wavelength (nm)",
+   "x": [
+    405.1261,
+    699.9991
+   ],
+   "y": [
+    -0.8999928,
+    1.273738
+   ]
+  }
+ },
+ "kodak500t5230": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "d93797b30a08e27083e43275ab065ed19769e9c0fe1e69b746033286d0deaec6",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.998053,
+    7.99742
+   ],
+   "y": [
+    0.847324,
+    2.454238
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "b90e929ea71b7be5f19819b4d7eb2e31903cbc98dfef5966ddd448a1193cbf38",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.998053,
+    7.99742
+   ],
+   "y": [
+    0.58137,
+    2.255877
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "aa41c3d1d1a0a6f54619816c3db25298b83b0a82ca27eb067fda2c31f3e60745",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.998053,
+    7.99742
+   ],
+   "y": [
+    0.1798409,
+    1.579808
+   ]
+  },
+  "granularity:B / density": {
+   "count": 301,
+   "sha256": "2c1be51fa683a36fee47205131f16584b6bfb67d2beab838d8336e5907a27054",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.0002335544,
+    5.000057
+   ],
+   "y": [
+    0.8470408,
+    2.630002
+   ]
+  },
+  "granularity:B / sigma_d": {
+   "count": 301,
+   "sha256": "d5d565100f088933fbf046007b4e1076c5fd254d0c13a043dc1686dc8e64f539",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.0002335544,
+    5.000057
+   ],
+   "y": [
+    0.01470299,
+    0.03211403
+   ]
+  },
+  "granularity:G / density": {
+   "count": 301,
+   "sha256": "1c038170f811e84eab0712a02af3d868ccb334905e5c8eb2f5017d1a9a704882",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.0002335544,
+    5.000057
+   ],
+   "y": [
+    0.5763228,
+    2.311689
+   ]
+  },
+  "granularity:G / sigma_d": {
+   "count": 301,
+   "sha256": "4a49a951d7c1dd45299996b70ba120384f56a69888e9b7981eb5275faaa54521",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.0002335544,
+    5.000057
+   ],
+   "y": [
+    0.004396279,
+    0.01421954
+   ]
+  },
+  "granularity:R / density": {
+   "count": 301,
+   "sha256": "2f60d210881c90c6760e38338fe219aeda1a1f3fde28f54d607637fc9047b6d9",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.0002335544,
+    5.000057
+   ],
+   "y": [
+    0.2009033,
+    1.769196
+   ]
+  },
+  "granularity:R / sigma_d": {
+   "count": 301,
+   "sha256": "3488f5d17dc4cc1bee33cf17f19c69de8f43541be2a0ba1cc47a5065afc45e05",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.0002335544,
+    5.000057
+   ],
+   "y": [
+    0.003894241,
+    0.01131725
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 301,
+   "sha256": "d7c7f56d84c607fb9fe7706ee80f7e417c891e1ffcedc65873b5ad3f1c229900",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.514242,
+    80.95758
+   ],
+   "y": [
+    43.71696,
+    110.0886
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 301,
+   "sha256": "ac6d1c3fca6ad6153f01ed1822dc79218eb07e351a3bc623f4773bd667436ba2",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.514242,
+    80.95758
+   ],
+   "y": [
+    33.35147,
+    105.2026
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 301,
+   "sha256": "936b622bcf895e1b0b0d656539a989fd36fc4d70bfb852e8e3bad466bc7900df",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.514242,
+    80.95758
+   ],
+   "y": [
+    21.85799,
+    102.5069
+   ]
+  },
+  "spectral_density:none / cyan": {
+   "count": 301,
+   "sha256": "ca94bfcc67f334f336e5e4220a2de04f71fc982b51030bd0b36898b27b748aba",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.0738,
+    799.987
+   ],
+   "y": [
+    0.02513988,
+    1.00355
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 301,
+   "sha256": "1abb06d8ae83b692c6e52b51da3e3934b78c879377a4ee44a44c5dbaf23d5338",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.0738,
+    799.987
+   ],
+   "y": [
+    -0.05840442,
+    1.00347
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "849122e75cec1797f0c42ae89a3828410e6d11a0026357e0b87efe8387ca8ecf",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.0738,
+    799.987
+   ],
+   "y": [
+    0.0792207,
+    0.8497003
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "d4d1f7003f441c90d16c289e50c101de0bff8a2926f682da4b474b8ed4f8e20d",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.0738,
+    799.987
+   ],
+   "y": [
+    0.1853649,
+    1.642301
+   ]
+  },
+  "spectral_density:none / yellow": {
+   "count": 301,
+   "sha256": "33d730103ef1994e24a41297e4d411fc00d5c44367a06a261a08e5546c041e30",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.0738,
+    799.987
+   ],
+   "y": [
+    0.0011784,
+    1.0034
+   ]
+  },
+  "spectral_sensitivity:B / sensitivity": {
+   "count": 301,
+   "sha256": "b3a1088ce3a36cc9fae798c84c0b787a3420a95016373d41a5b52959524460ff",
+   "unit": "wavelength (nm)",
+   "x": [
+    380.9865,
+    542.8333
+   ],
+   "y": [
+    0.4581538,
+    2.911819
+   ]
+  },
+  "spectral_sensitivity:G / sensitivity": {
+   "count": 301,
+   "sha256": "d729b73d7457a3ed7d80fa40eb9fe2610d9479c8f74d1a71b329f48a1bcb42ba",
+   "unit": "wavelength (nm)",
+   "x": [
+    467.2903,
+    618.2688
+   ],
+   "y": [
+    0.2804505,
+    2.536248
+   ]
+  },
+  "spectral_sensitivity:R / sensitivity": {
+   "count": 301,
+   "sha256": "0828feee77a3c28b77a34c69ae00fba5e8558cf2ac0dd2cad5cdc8b3e1571835",
+   "unit": "wavelength (nm)",
+   "x": [
+    531.9597,
+    704.5672
+   ],
+   "y": [
+    0.2658036,
+    2.347544
+   ]
+  }
+ },
+ "kodakektachrome64t7280": {
+  "characteristic:B / characteristic": {
+   "count": 232,
+   "sha256": "f8f6658079a0acd4f74a2e771180684d85d29ab3f34982d934751991a187529c",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.86037,
+    0.9421184
+   ],
+   "y": [
+    0.1271123,
+    3.381452
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 232,
+   "sha256": "5c42a59b715da5fea1ba59d0104449901f4909627db0798420862f5b607d6668",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.86037,
+    0.9421184
+   ],
+   "y": [
+    0.1471061,
+    3.221528
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 232,
+   "sha256": "8e71cebd56161165a68d067c05b5ecf411a20705be60ae3b7bd3af0b168779c4",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.86037,
+    0.9421184
+   ],
+   "y": [
+    0.1071413,
+    3.040188
+   ]
+  },
+  "granularity:B / density": {
+   "count": 350,
+   "sha256": "e62abd4be41e7c6c5b6c1ba337b9ef44db5dce5573f8864c2227e0134710476c",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -2.848688,
+    -0.007577045
+   ],
+   "y": [
+    0.1731067,
+    3.215069
+   ]
+  },
+  "granularity:B / sigma_d": {
+   "count": 313,
+   "sha256": "97af899c43067eb7dcf4997821654307c694f0bb1985c09c9b9b903feea527e3",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -2.848688,
+    -0.3062664
+   ],
+   "y": [
+    0.002584189,
+    0.07572742
+   ]
+  },
+  "granularity:G / sigma_d": {
+   "count": 313,
+   "sha256": "19633a4a2b0a20558a01056121ad96984b1627111d16cbb78a036297e603a4cb",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -2.848688,
+    -0.3062664
+   ],
+   "y": [
+    0.001825024,
+    0.03665889
+   ]
+  },
+  "granularity:R / sigma_d": {
+   "count": 350,
+   "sha256": "0e6f2fb1a68c36931fae7a8f5148f452f0b9bbe2b7f669a5ecb5a167dc656048",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -2.848688,
+    -0.007577045
+   ],
+   "y": [
+    0.002231678,
+    0.04486087
+   ]
+  },
+  "granularity:none / unassigned_density_a": {
+   "count": 350,
+   "sha256": "ee39043975a3c28f287a2e62513765710b8ebc6623a5a5db36d73e539e329c94",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -2.848688,
+    -0.007577045
+   ],
+   "y": [
+    0.1185956,
+    3.281428
+   ]
+  },
+  "granularity:none / unassigned_density_b": {
+   "count": 350,
+   "sha256": "d0bd08777b32d35837620212e0cf935c4f097cef643b679f5f87570940396042",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -2.848688,
+    -0.007577045
+   ],
+   "y": [
+    0.1564961,
+    3.283766
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 219,
+   "sha256": "3797ea08561f85191f70363b04575bd247ebce0c58fffabc9a2739fa6db0cc43",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.499788,
+    79.88643
+   ],
+   "y": [
+    25.5254,
+    98.65604
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 219,
+   "sha256": "9909451f1f96d80510bd8e78e8076400dc31a93fda1b603680ba3542233b89e5",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.499788,
+    79.88643
+   ],
+   "y": [
+    13.09342,
+    98.42268
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 219,
+   "sha256": "92b0f4e1e165e08b38f88f90863a80174cfae1265189686c86e47ce964b840d3",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.499788,
+    79.88643
+   ],
+   "y": [
+    7.86034,
+    98.42268
+   ]
+  },
+  "spectral_density:none / cyan": {
+   "count": 370,
+   "sha256": "d7cf28aa4a7e6c61428a9901f8d358bc57fd7ca6d116938b756e7a095a53db99",
+   "unit": "wavelength (nm)",
+   "x": [
+    399.9414,
+    700.3401
+   ],
+   "y": [
+    0.02720253,
+    0.896143
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 370,
+   "sha256": "5032ca0df3f34a080e97f205d5b95df2dc9ae90540fb60c80c1ec536f0a22198",
+   "unit": "wavelength (nm)",
+   "x": [
+    399.9414,
+    700.3401
+   ],
+   "y": [
+    0.01934852,
+    0.9221623
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 370,
+   "sha256": "729785f6d2705250879c8ecdf3ba3d6391679307cedc0e3e81f5d03dbd8bbac5",
+   "unit": "wavelength (nm)",
+   "x": [
+    399.9414,
+    700.3401
+   ],
+   "y": [
+    0.7302026,
+    1.144068
+   ]
+  },
+  "spectral_density:none / yellow": {
+   "count": 370,
+   "sha256": "26257891351353735838912613aad2bda56ff95aa38aa5e4baa05be62ce40ead",
+   "unit": "wavelength (nm)",
+   "x": [
+    399.9414,
+    700.3401
+   ],
+   "y": [
+    0.01787245,
+    0.8798768
+   ]
+  },
+  "spectral_sensitivity:B / yellow_forming_layer": {
+   "count": 153,
+   "sha256": "b5e5c1360da32a8323ffc044dc24a3534ec53439ec7b329f3ef9ef0854c411a1",
+   "unit": "wavelength (nm)",
+   "x": [
+    349.1726,
+    539.0413
+   ],
+   "y": [
+    -1.857793,
+    1.594612
+   ]
+  },
+  "spectral_sensitivity:G / magenta_forming_layer": {
+   "count": 137,
+   "sha256": "8251e44b7ff980699f97484ac005795fbed69d1fdba7b2de189d02588a90c630",
+   "unit": "wavelength (nm)",
+   "x": [
+    439.1371,
+    609.0245
+   ],
+   "y": [
+    -1.557905,
+    1.020208
+   ]
+  },
+  "spectral_sensitivity:R / cyan_forming_layer": {
+   "count": 193,
+   "sha256": "24dbedfa7380b58eb2fefd2e1d409bf3c59b3becf6f7b9ad8d1059d155c21272",
+   "unit": "wavelength (nm)",
+   "x": [
+    459.116,
+    698.9916
+   ],
+   "y": [
+    -1.408051,
+    0.9500306
+   ]
+  }
+ },
+ "plus-x-5231": {
+  "characteristic:monochrome / characteristic": {
+   "count": 301,
+   "sha256": "3fe139ab3f5174d627dac16d365d799880c091203b54f09059f299441aeffd95",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.800018,
+    8.729481e-05
+   ],
+   "y": [
+    0.2100033,
+    1.760043
+   ]
+  }
+ },
+ "plus-x-5231-d96-4m": {
+  "characteristic:monochrome / characteristic": {
+   "count": 301,
+   "sha256": "9b7a68f63f40dec8eb8f4722982153bbe7554bb96720a4e412f766a302cd20ba",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.800018,
+    8.729481e-05
+   ],
+   "y": [
+    0.2100033,
+    1.539954
+   ]
+  }
+ },
+ "plus-x-5231-d96-6m": {
+  "characteristic:monochrome / characteristic": {
+   "count": 301,
+   "sha256": "966a2dad3a5cd19dfacd8f746b24e9e6fdff1eac8f1e990ffae04c7500514802",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.800018,
+    8.729481e-05
+   ],
+   "y": [
+    0.2100033,
+    1.890003
+   ]
+  }
+ },
+ "plus-x-5231@recommended_control": {
+  "mtf:monochrome / modulation_transfer": {
+   "count": 301,
+   "sha256": "28852e83f5214e24b724d33d75f1e81fb099d407476463f8b9e45b7f7238f7fe",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.449411,
+    100.0
+   ],
+   "y": [
+    24.96887,
+    105.5994
+   ]
+  },
+  "spectral_sensitivity:monochrome / sensitivity_dmin_0p3": {
+   "count": 301,
+   "sha256": "9dced5e222513a020cbfd72a03a14027ed14e56201564158277158ceb7e3aad2",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.01,
+    670.0
+   ],
+   "y": [
+    -0.3999781,
+    1.559995
+   ]
+  },
+  "spectral_sensitivity:monochrome / sensitivity_dmin_1p0": {
+   "count": 301,
+   "sha256": "942bd21db513dc170c970a05885f077f00cf1c4df895b2af6fc0a6c7f1f6ec8d",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.0074,
+    660.0001
+   ],
+   "y": [
+    -0.3600009,
+    0.3074141
+   ]
+  }
+ },
+ "plus-x-reversal-7276": {
+  "characteristic:monochrome / characteristic": {
+   "count": 301,
+   "sha256": "2286fd67834130dd526cf7033987c7f3f64be56a82135a6888f233ba2650adf6",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.360006,
+    0.3400067
+   ],
+   "y": [
+    0.2599237,
+    2.420003
+   ]
+  },
+  "mtf:monochrome / modulation_transfer": {
+   "count": 301,
+   "sha256": "4fb6306a5c292d27e72fd07edf68b1a5d6fc84054acdff2f2d07f28bf39b58e9",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.437977,
+    134.9319
+   ],
+   "y": [
+    10.74123,
+    101.0769
+   ]
+  },
+  "spectral_sensitivity:monochrome / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "4026b91745e1c0250c8834153951642296b2be2511acbe6bbe5978f7f0a0d32e",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.3281,
+    640.8598
+   ],
+   "y": [
+    -0.2074433,
+    0.6079596
+   ]
+  }
+ },
+ "plus-x-reversal-7276@negative_processing": {},
+ "plusxrev7265": {
+  "characteristic:monochrome / characteristic": {
+   "count": 301,
+   "sha256": "b57b29cc27aa3245be0044a96b5ca65f00251cdead4d5fa428edc6e61177ca34",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.868948,
+    0.1334528
+   ],
+   "y": [
+    0.3132544,
+    2.853232
+   ]
+  },
+  "granularity:monochrome / density": {
+   "count": 301,
+   "sha256": "c82a8b5072426fab7710fd43dda7b0cdc091527636f688ee8006ac7d2160e30c",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.001931408,
+    2.996004
+   ],
+   "y": [
+    0.2620468,
+    3.187156
+   ]
+  },
+  "granularity:monochrome / sigma_d": {
+   "count": 301,
+   "sha256": "b33861ec4528bb9e39c7711b2a63133ad8b8e35f8628e7f53eaf5f68dd38c675",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.001931408,
+    3.002073
+   ],
+   "y": [
+    0.002177385,
+    0.03265281
+   ]
+  },
+  "mtf:monochrome / modulation_transfer": {
+   "count": 301,
+   "sha256": "84d7730b71666b9ae5453bc64146e1d53cbf2eb42c3513cc1397f650fc389a50",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.511577,
+    80.00736
+   ],
+   "y": [
+    35.00427,
+    96.53105
+   ]
+  },
+  "spectral_sensitivity:monochrome / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "09332c8bf1627e9f3515c391edaf1763358461ceb5e2e110b98a867ce506eb5d",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.229,
+    640.1828
+   ],
+   "y": [
+    -0.3322937,
+    0.8789865
+   ]
+  }
+ },
+ "reala500d": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "2c914ad1224035a066fbc8755dbbeebda4b11a492d96a39c0c5d5473d246d040",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.996637,
+    0.8102011
+   ],
+   "y": [
+    0.8882029,
+    2.446332
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "f44661d784340a639f572b97ae4f0860c9f21941b9cfedb64625b92c5725217d",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.996637,
+    0.8102011
+   ],
+   "y": [
+    0.6243991,
+    2.159091
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "5671905208bc5ce3fdd0d8097eee8ed49649585821fce3dc815eaa0d0a28203a",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -2.996637,
+    0.8102011
+   ],
+   "y": [
+    0.2316059,
+    1.542538
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "ad009149b1b2f4bf4b5fa09a3ee150b3ad6fd1e910c489c59877a42e720b80e7",
+   "unit": "wavelength (nm)",
+   "x": [
+    399.2811,
+    699.2907
+   ],
+   "y": [
+    0.1347283,
+    1.134756
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "68391a5e8d38db27dac6d002d0f4fa4fdd54977859ea87588c86b9e7c71b06dc",
+   "unit": "wavelength (nm)",
+   "x": [
+    399.9725,
+    699.2907
+   ],
+   "y": [
+    0.6737209,
+    1.698981
+   ]
+  },
+  "spectral_sensitivity:B / sensitivity": {
+   "count": 301,
+   "sha256": "2aac2461f2a470e8d0eff4d51b2c96585b4418a8064223fe2264731f006f2549",
+   "unit": "wavelength (nm)",
+   "x": [
+    383.4881,
+    500.0307
+   ],
+   "y": [
+    0.2383344,
+    1.871364
+   ]
+  },
+  "spectral_sensitivity:G / sensitivity": {
+   "count": 301,
+   "sha256": "b986bd45f90a14dc61212f3ed0782f3c5e7400974889747ec1e98393ca4dc958",
+   "unit": "wavelength (nm)",
+   "x": [
+    480.0536,
+    599.3678
+   ],
+   "y": [
+    0.2733515,
+    1.952551
+   ]
+  },
+  "spectral_sensitivity:R / sensitivity": {
+   "count": 301,
+   "sha256": "eacc07a8d2b7d466fe3c97a3c4451750eb64600dc3cde5604a904f81276feaab",
+   "unit": "wavelength (nm)",
+   "x": [
+    555.524,
+    670.956
+   ],
+   "y": [
+    0.2383344,
+    1.732095
+   ]
+  }
+ },
+ "trix7266": {
+  "characteristic:monochrome / characteristic": {
+   "count": 301,
+   "sha256": "36c7dd15fac1e892923bf1cf0c62fac1e490aeb2e9c679cc69d9d7d017cc77bd",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -3.0,
+    -0.1202371
+   ],
+   "y": [
+    0.2143296,
+    2.590605
+   ]
+  },
+  "granularity:monochrome / density": {
+   "count": 301,
+   "sha256": "c897db2ce518f38f31d99c427d5d3aab1ec352eddcc407d1b43aaaafe06d3618",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.005033494,
+    2.990344
+   ],
+   "y": [
+    0.2457702,
+    3.194627
+   ]
+  },
+  "granularity:monochrome / sigma_d": {
+   "count": 301,
+   "sha256": "c9da2cde8b95746877d55420b86f9dfcb340c9af30c7598eedc52b0fa1e2d913",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.003212427,
+    2.996718
+   ],
+   "y": [
+    0.001900075,
+    0.05148088
+   ]
+  },
+  "mtf:monochrome / modulation_transfer": {
+   "count": 301,
+   "sha256": "6d502b224cc0c4368266e052c62f5771a9225f2cec796fdb37654f8be669e51f",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.503314,
+    78.80745
+   ],
+   "y": [
+    32.64659,
+    101.0274
+   ]
+  },
+  "spectral_sensitivity:monochrome / spectral_sensitivity": {
+   "count": 301,
+   "sha256": "34ab210b7d8260cfdf237d1fc5c264c8aa856662b274f98bba2cfd70155ff1b0",
+   "unit": "wavelength (nm)",
+   "x": [
+    380.32,
+    640.4217
+   ],
+   "y": [
+    0.03153948,
+    1.323707
+   ]
+  }
+ },
+ "verita-200d": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "1ec0d6f9009fd4c44b05c48198ec1f444c6fb07573919df2c55f5c10d0ac9a08",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -8.371656,
+    8.408788
+   ],
+   "y": [
+    0.9121356,
+    3.129709
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "d7dabcfccbf57393d3626a5e664790e77881f3053d5e2621d253be489b3b6a19",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -8.371656,
+    8.408788
+   ],
+   "y": [
+    0.6569065,
+    2.393308
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "dd34443630580fc9377ac8c4ee53f4457dc6ea7472ad80053bbcc30530425667",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -8.371656,
+    8.408788
+   ],
+   "y": [
+    0.2092068,
+    2.121341
+   ]
+  },
+  "granularity:B / density": {
+   "count": 301,
+   "sha256": "8d50b4c89a254ac2a70b7730e3f77c708cdfc5d7d8112d0fad93e2b892f56940",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -3.029697,
+    2.00703
+   ],
+   "y": [
+    0.9756943,
+    3.195768
+   ]
+  },
+  "granularity:B / sigma_d": {
+   "count": 301,
+   "sha256": "6c268679f3e85a282c2678d7a71b8ec68f01f4ddec03cf39716fcdac96e64fcd",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -3.029697,
+    2.00703
+   ],
+   "y": [
+    0.009021516,
+    0.02021437
+   ]
+  },
+  "granularity:G / density": {
+   "count": 301,
+   "sha256": "02100c8b5dc090ae448238131b64e10cdf88f4991c8fad1c41372f97c5d07187",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -3.029697,
+    2.00703
+   ],
+   "y": [
+    0.7149236,
+    2.490983
+   ]
+  },
+  "granularity:G / sigma_d": {
+   "count": 301,
+   "sha256": "566493ba41e4539f64c27d5ea514cd9d70143e975a90cee6993ffba4e4b791cb",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -3.029697,
+    2.00703
+   ],
+   "y": [
+    0.005576034,
+    0.009891517
+   ]
+  },
+  "granularity:R / density": {
+   "count": 301,
+   "sha256": "8f129d6c8e933118df968e0c499c8bad2a2293ca097caab951f8c374811a7516",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -3.029697,
+    2.00703
+   ],
+   "y": [
+    0.2638612,
+    2.328882
+   ]
+  },
+  "granularity:R / sigma_d": {
+   "count": 301,
+   "sha256": "b6c6a26c3bab597884c9084668c2b97f6eb3975de30c0e3b3d67f4c3675b8f92",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -3.029697,
+    2.00703
+   ],
+   "y": [
+    0.006634556,
+    0.01410021
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 301,
+   "sha256": "ddf59bdad7fc8881f2ffb7bd3ad0b959db259dbfe26419420a023845f36e525c",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.494051,
+    79.90069
+   ],
+   "y": [
+    18.01137,
+    97.83944
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 301,
+   "sha256": "ae5dae578df9324fa053e6558d2d28cbaf4eb4631d73bb520e678c2ea0942dba",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.494051,
+    79.90069
+   ],
+   "y": [
+    18.95688,
+    95.65157
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 301,
+   "sha256": "11998a72b55acb199fd04da734006e3105d7736a138c061bb236622b7b58d30d",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.494051,
+    79.90069
+   ],
+   "y": [
+    7.943027,
+    94.62495
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "0881fc9bb8343d9288a32ec01ca57db45624b551457fefc40b95f5efedb7faeb",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.0731,
+    700.1475
+   ],
+   "y": [
+    0.2454577,
+    0.9657115
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "4796aa0433e7ad883cd8b9b87db180411301de67e450023bf3c92997b4b15ad4",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.0731,
+    700.1473
+   ],
+   "y": [
+    0.6014566,
+    1.42859
+   ]
+  },
+  "spectral_sensitivity:B / yellow_forming_sensitivity": {
+   "count": 301,
+   "sha256": "8d704455651dafbfad2adeeeb28fa902a10f357096694dc4fc1ff6383af47840",
+   "unit": "wavelength (nm)",
+   "x": [
+    370.3224,
+    510.2186
+   ],
+   "y": [
+    -0.003845459,
+    2.082824
+   ]
+  },
+  "spectral_sensitivity:G / magenta_forming_sensitivity": {
+   "count": 301,
+   "sha256": "4a1ec7e4857f3de032d9feaa4ee3eafb7e02da2f1edc237e8081b813b48238a0",
+   "unit": "wavelength (nm)",
+   "x": [
+    390.1841,
+    600.0284
+   ],
+   "y": [
+    -0.0653836,
+    2.014366
+   ]
+  },
+  "spectral_sensitivity:R / cyan_forming_sensitivity": {
+   "count": 301,
+   "sha256": "0ef89a849e06bf4786e3f8f5e21a5fca66fdeed593c3f059b44879302b5b37c7",
+   "unit": "wavelength (nm)",
+   "x": [
+    499.8559,
+    679.4757
+   ],
+   "y": [
+    -0.2499997,
+    2.132898
+   ]
+  }
+ },
+ "vision200t5274": {
+  "characteristic:B / characteristic": {
+   "count": 1201,
+   "sha256": "ef4d3f248737e2da7b53509bf795293774f054702fe4d732ca1ec853881cb1aa",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -6.999608,
+    5.001958
+   ],
+   "y": [
+    0.9399019,
+    2.510601
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 1201,
+   "sha256": "916194f36b7d0da23e0b8132b533027dcab6a630b90773ce7114dfab039d0009",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -6.999608,
+    5.001958
+   ],
+   "y": [
+    0.570065,
+    2.109722
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 1201,
+   "sha256": "ff2fc8783c141e44bbd7b5815f143269497ffe05d0c8781099209c34276905ef",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -6.999608,
+    5.001958
+   ],
+   "y": [
+    0.1502663,
+    1.480615
+   ]
+  },
+  "granularity:B / density": {
+   "count": 1201,
+   "sha256": "ab253ca1375463a9df2cece2ea0d09c04149ad08929624543481cf876ca64eeb",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.002614192,
+    4.004638
+   ],
+   "y": [
+    0.9203552,
+    2.541129
+   ]
+  },
+  "granularity:B / sigma_d": {
+   "count": 1201,
+   "sha256": "7fcc5a30d3567d29bb525d78120bf7bf4d35e41e72b944ed765eae938eeccf29",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.002614192,
+    4.004638
+   ],
+   "y": [
+    0.008100037,
+    0.02503874
+   ]
+  },
+  "granularity:G / density": {
+   "count": 1201,
+   "sha256": "361228002b9cdaf26a4ebfcffad5e75329a81c72a8e39a150239b61241bae1d3",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.002631883,
+    4.004638
+   ],
+   "y": [
+    0.5904537,
+    2.220805
+   ]
+  },
+  "granularity:G / sigma_d": {
+   "count": 1201,
+   "sha256": "df31bde45ff9204c054f4b7bd275f9426a9d8260eb4df9b44bc32d2943cc8105",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.004638082,
+    4.004637
+   ],
+   "y": [
+    0.005527806,
+    0.0115759
+   ]
+  },
+  "granularity:R / density": {
+   "count": 1201,
+   "sha256": "c4908c9f451c213fa03fc1c6d0e8d1b490734b019c7647e60e8a92e9cb6bf32b",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.002650164,
+    4.004638
+   ],
+   "y": [
+    0.1582571,
+    1.581222
+   ]
+  },
+  "granularity:R / sigma_d": {
+   "count": 1201,
+   "sha256": "6e991254fd32bb87c04d4a3f8274f7a2ff186b2d280a8b6ee2b51f741c64b6c7",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.004638082,
+    4.0
+   ],
+   "y": [
+    0.004778387,
+    0.009126566
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 801,
+   "sha256": "cdb1f49ac4826fca2e59aedd2d77cd7b52bfd5eaa32895a8ac07bbdee85ae276",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.501216,
+    80.64402
+   ],
+   "y": [
+    45.71666,
+    115.8977
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 801,
+   "sha256": "c4659d675fafad4ee117353e015a8369def5216cb976da91b689f6de3a94a356",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.501138,
+    80.64402
+   ],
+   "y": [
+    43.78631,
+    113.118
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 801,
+   "sha256": "b7dd5253cefde1e9e52b41f67ef21f9250952d1368fb9c48e9aa3c08f27aff5e",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.500238,
+    80.58422
+   ],
+   "y": [
+    16.0016,
+    102.777
+   ]
+  },
+  "spectral_density:none / cyan": {
+   "count": 1201,
+   "sha256": "24ccd0362196af0c76c461da5df683a4258326a57bf614795da73383c4613382",
+   "unit": "wavelength (nm)",
+   "x": [
+    350.0129,
+    799.9755
+   ],
+   "y": [
+    0.009378908,
+    1.000719
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 1201,
+   "sha256": "3996d26ddab3582776f72f927fd86ac49fc70194bbada3ebe1c3e41cb3950ab1",
+   "unit": "wavelength (nm)",
+   "x": [
+    349.8693,
+    798.8212
+   ],
+   "y": [
+    1.149179e-05,
+    0.9997611
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 1201,
+   "sha256": "d036152366081e6eb05a72823e7bc42920d006e870631ec553a0c8cf4bfc6b1c",
+   "unit": "wavelength (nm)",
+   "x": [
+    349.8489,
+    800.3929
+   ],
+   "y": [
+    0.07026432,
+    0.95985
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 1201,
+   "sha256": "c3b2f20665d602664d35a7aa2b2bc6be2b0127ea798d9016734a158ecfd665a8",
+   "unit": "wavelength (nm)",
+   "x": [
+    349.8502,
+    800.3684
+   ],
+   "y": [
+    0.1998752,
+    1.861009
+   ]
+  },
+  "spectral_density:none / yellow": {
+   "count": 1201,
+   "sha256": "e1fa6f42ada107c3e0453d1e1380338882237448170203aab49c8f887ad4ae7e",
+   "unit": "wavelength (nm)",
+   "x": [
+    349.884,
+    800.393
+   ],
+   "y": [
+    -0.0004756464,
+    1.00075
+   ]
+  },
+  "spectral_sensitivity:B / sensitivity": {
+   "count": 801,
+   "sha256": "8f4ad19e22b4d3661d16a249a1d810cf2c9c8dee1dfa27d5ecc4834ef7b51def",
+   "unit": "wavelength (nm)",
+   "x": [
+    369.6659,
+    510.3941
+   ],
+   "y": [
+    0.8717406,
+    2.815116
+   ]
+  },
+  "spectral_sensitivity:G / sensitivity": {
+   "count": 801,
+   "sha256": "08000a4f2f833ac2c3daf339132a8c6e23e46ee06b7be70ebc75a6d3786648fc",
+   "unit": "wavelength (nm)",
+   "x": [
+    469.6965,
+    590.4071
+   ],
+   "y": [
+    0.6220169,
+    2.521897
+   ]
+  },
+  "spectral_sensitivity:R / sensitivity": {
+   "count": 801,
+   "sha256": "181d085c2e0f9ea292b2fca321b37b85cf83fc98bfef90a322f715565da430d2",
+   "unit": "wavelength (nm)",
+   "x": [
+    529.7357,
+    680.3812
+   ],
+   "y": [
+    0.01040926,
+    2.309372
+   ]
+  }
+ },
+ "vision250d5246": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "0ff5fd1dcfda835bde0946aa7d7ff51bba1310cb142c0c078b2831d71c221b4c",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.426721,
+    5.100022
+   ],
+   "y": [
+    0.9114428,
+    2.485312
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "d3716fde5fc469f2b2bedb3144103bd56c844e93df6eaba9caf6e58b0659a974",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.426721,
+    5.100022
+   ],
+   "y": [
+    0.5827366,
+    2.166476
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "e9f3bc99a3b552bf91dae586766ba69a54cbd2128199635e95f22e481fdafdea",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.426721,
+    5.100022
+   ],
+   "y": [
+    0.154139,
+    1.53893
+   ]
+  },
+  "granularity:B / density": {
+   "count": 301,
+   "sha256": "a161d60bae9694b4d1e23d0422ced420055e2a27649ac0417ad70891ac8cf647",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    3.878109e-05,
+    4.000061
+   ],
+   "y": [
+    0.9199954,
+    2.560014
+   ]
+  },
+  "granularity:B / sigma_d": {
+   "count": 301,
+   "sha256": "5c586ad06d336d09c8e90a3d0ec3899b70eac7443679e200504855cc353af9b9",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    3.878109e-05,
+    4.000061
+   ],
+   "y": [
+    0.006097775,
+    0.02120256
+   ]
+  },
+  "granularity:G / density": {
+   "count": 301,
+   "sha256": "343638701278e710b629af023f8289f173c39e5b33b565790b80200534f8f8b1",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    3.878109e-05,
+    4.000061
+   ],
+   "y": [
+    0.5900029,
+    2.209998
+   ]
+  },
+  "granularity:G / sigma_d": {
+   "count": 301,
+   "sha256": "1ce11da687e39e13e6b4f3e52fd5521bd49698f6383b121b4a7781af181bf8db",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    3.878109e-05,
+    4.000061
+   ],
+   "y": [
+    0.006848998,
+    0.01344672
+   ]
+  },
+  "granularity:R / density": {
+   "count": 301,
+   "sha256": "39521ffbe279fabec4397fd23804cb8ccc0a7e324080f6d691bde80d1d37c111",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    3.878109e-05,
+    4.000061
+   ],
+   "y": [
+    0.1600092,
+    1.579934
+   ]
+  },
+  "granularity:R / sigma_d": {
+   "count": 301,
+   "sha256": "11633323bb684dfce59de22ec0e84e26c5a3775413edc3f91fe99a5d7c35b717",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    3.878109e-05,
+    4.000061
+   ],
+   "y": [
+    0.007056899,
+    0.01260581
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 301,
+   "sha256": "bfbe1588ff3a800618542373e1404abd5144b7fa1c0cb8ed46d5856200f71f16",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.423595,
+    81.11814
+   ],
+   "y": [
+    64.55367,
+    105.642
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 301,
+   "sha256": "bf6b6784fb8360be27fc1f4f874dfeb6a0846da05fd98130856177130fb335be",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.46583,
+    81.10779
+   ],
+   "y": [
+    48.33908,
+    105.8652
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 301,
+   "sha256": "dc9d53231676de590639c796e82fbe3372371f3d8554bba3ca59174757e31b38",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.444582,
+    81.11294
+   ],
+   "y": [
+    23.03341,
+    102.1031
+   ]
+  },
+  "spectral_density:none / cyan": {
+   "count": 301,
+   "sha256": "29d31bed257a95ffc0de16060e09b76ae4574a237c8ccda5f1887b1ec3dd2b8d",
+   "unit": "wavelength (nm)",
+   "x": [
+    351.3776,
+    799.9602
+   ],
+   "y": [
+    0.1311903,
+    1.01165
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 301,
+   "sha256": "c6d29b61104079ef77093d7caaa10e6cb451d6fea23f44b8c6ffefa46a0cd0cc",
+   "unit": "wavelength (nm)",
+   "x": [
+    351.3776,
+    800.0874
+   ],
+   "y": [
+    0.100778,
+    1.009372
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "17e6459b800e7c589083f149a90af58ee2c9a3ad441ef5f17047fd19f836a221",
+   "unit": "wavelength (nm)",
+   "x": [
+    351.3776,
+    799.998
+   ],
+   "y": [
+    0.0920167,
+    0.9927117
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "0c79f842ebbf60371ca2f241f3025c5ecc524ba99cc4333546d2756135ab2e27",
+   "unit": "wavelength (nm)",
+   "x": [
+    351.3776,
+    799.9547
+   ],
+   "y": [
+    0.2068034,
+    1.306852
+   ]
+  },
+  "spectral_density:none / yellow": {
+   "count": 301,
+   "sha256": "d5923b5c462b648b4d33347e6fc51a353edc77f4d399b6f520a878500c844111",
+   "unit": "wavelength (nm)",
+   "x": [
+    351.3776,
+    800.1469
+   ],
+   "y": [
+    0.1037639,
+    1.012405
+   ]
+  },
+  "spectral_sensitivity:B / sensitivity": {
+   "count": 301,
+   "sha256": "d852e84c04d03e8cded41764f66e23b445ff4f3d2cc43c36722291320842185f",
+   "unit": "wavelength (nm)",
+   "x": [
+    358.4912,
+    508.8459
+   ],
+   "y": [
+    0.3219367,
+    2.529958
+   ]
+  },
+  "spectral_sensitivity:G / sensitivity": {
+   "count": 301,
+   "sha256": "a08344d81b68866553aeac23e3d7b3211c0e6e894ce4101730527cec98ed7902",
+   "unit": "wavelength (nm)",
+   "x": [
+    388.5631,
+    599.0542
+   ],
+   "y": [
+    -0.0327666,
+    2.590914
+   ]
+  },
+  "spectral_sensitivity:R / sensitivity": {
+   "count": 301,
+   "sha256": "a8ca78cd1452a5e569a4677e9e151898698133bbfd1a8c0e97f336ba8fc1fbf8",
+   "unit": "wavelength (nm)",
+   "x": [
+    498.8219,
+    679.256
+   ],
+   "y": [
+    0.05851188,
+    2.533635
+   ]
+  }
+ },
+ "vision2_100t5212": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "4dfa28e2fed10081fbdbf0ddbae9af122e42765edbc83995aa2c0fb4f03c78a5",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -6.994679,
+    6.008323
+   ],
+   "y": [
+    0.963641,
+    2.483706
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "78d954a41e88a0380bfe954c6f4c75427693726127c4d720be061ef79c20d0e8",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -6.994679,
+    6.008323
+   ],
+   "y": [
+    0.5824599,
+    2.147498
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "863d9b3db1537b5bc8cccd1011fab19ea5d6b361e2776b804af264cde4885223",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -6.994679,
+    6.008323
+   ],
+   "y": [
+    0.1728436,
+    1.546105
+   ]
+  },
+  "granularity:B / density": {
+   "count": 301,
+   "sha256": "6f9b0387b440c2aab0155dc8358ee0cfef982cef20247bce0471dfe2017b9871",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.0004161366,
+    4.000416
+   ],
+   "y": [
+    0.9592192,
+    2.687384
+   ]
+  },
+  "granularity:B / sigma_d": {
+   "count": 301,
+   "sha256": "4a798e00e4cc7fc464e49b13b8c155c56c962c05423a147bc98b669bec692597",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.0004161366,
+    4.000416
+   ],
+   "y": [
+    0.0115715,
+    0.02565626
+   ]
+  },
+  "granularity:G / density": {
+   "count": 301,
+   "sha256": "c11c967692280a832bd79d18592f80c497878b1350682cc94351b319ad290f09",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.0004161366,
+    4.000416
+   ],
+   "y": [
+    0.5180973,
+    2.250541
+   ]
+  },
+  "granularity:G / sigma_d": {
+   "count": 301,
+   "sha256": "068e6b4e0bc5db8a7bfa2b52bb89ce2f4c10db5cce5aa6154704e92c1c459f8e",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.0004161366,
+    4.000416
+   ],
+   "y": [
+    0.006324801,
+    0.01557315
+   ]
+  },
+  "granularity:R / density": {
+   "count": 301,
+   "sha256": "4e70bfd8b63c4effa1d2aebb00035f047ceb4ebaf108bcfaaacca5e5c3f6ba02",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.0004161366,
+    4.000416
+   ],
+   "y": [
+    0.160147,
+    1.583587
+   ]
+  },
+  "granularity:R / sigma_d": {
+   "count": 301,
+   "sha256": "3cd241376d319b04e8568e2e279fbfe8a9359e438314b624d402ac87bb37e8bf",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.0004161366,
+    4.000416
+   ],
+   "y": [
+    0.003761103,
+    0.01103909
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 301,
+   "sha256": "5bdfd5aaf298e37a2a62b3f19f689f115437c7b7df40794c6ce60af228efe138",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.504661,
+    80.26581
+   ],
+   "y": [
+    47.40457,
+    114.4571
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 301,
+   "sha256": "998bba1fccb1140264fc78de05aec36aee2236d0e8cd5e211f65a1fd68fee37b",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.504661,
+    80.26581
+   ],
+   "y": [
+    40.0472,
+    116.1273
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 301,
+   "sha256": "97e22b2a01e180ef7b4fa58a9af5c963b269ad60d96b8284e64a2d446c9b0b06",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.504661,
+    80.26581
+   ],
+   "y": [
+    15.95918,
+    104.9517
+   ]
+  },
+  "spectral_density:none / cyan": {
+   "count": 301,
+   "sha256": "2c344dcf581cbba108cbc55499e6f15f9b7efca802cd043550b7a953e49c8354",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.1958,
+    800.2414
+   ],
+   "y": [
+    0.02134003,
+    1.001094
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 301,
+   "sha256": "21ea3176d84de353f95ef4068e707fe56629a9e01eb03f7df0351696a09d4dd0",
+   "unit": "wavelength (nm)",
+   "x": [
+    390.2231,
+    760.3562
+   ],
+   "y": [
+    0.02553891,
+    1.003905
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "2999ee1b8b61ea1279ae77ca73f552665d7b60ae52f970aac2a9a3a3d65d1b1b",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.1958,
+    790.2687
+   ],
+   "y": [
+    0.09131721,
+    0.9547661
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "0cc06b5b6376eae3e7b3b9d26f522e1cc3ccb9f4a2f5e6c0a7c2b25650529d8e",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.1958,
+    800.2414
+   ],
+   "y": [
+    0.1892854,
+    1.779294
+   ]
+  },
+  "spectral_density:none / yellow": {
+   "count": 301,
+   "sha256": "c8a3c4db6b81e9580ac591aead514416af28cf5b1f5b4669427d08f1a0a1c14e",
+   "unit": "wavelength (nm)",
+   "x": [
+    380.2477,
+    790.2687
+   ],
+   "y": [
+    -0.006650314,
+    1.001095
+   ]
+  },
+  "spectral_sensitivity:B / sensitivity": {
+   "count": 301,
+   "sha256": "2531d096f46c15c95c7186aca5203680f95a2c06cbe19a26841bc5d76036b25e",
+   "unit": "wavelength (nm)",
+   "x": [
+    359.9605,
+    534.9299
+   ],
+   "y": [
+    0.005728064,
+    2.68706
+   ]
+  },
+  "spectral_sensitivity:G / sensitivity": {
+   "count": 301,
+   "sha256": "bc05afce60e658cecc02fe64d05b8f8b9da6f1ca2e9e4ad6ce539cfe8e9f9952",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.0981,
+    606.3588
+   ],
+   "y": [
+    0.01058491,
+    2.247486
+   ]
+  },
+  "spectral_sensitivity:R / sensitivity": {
+   "count": 301,
+   "sha256": "bccde5db9cecbe95b1c682fee58e7d4867afbbba952375fe92749ccd807bb7f7",
+   "unit": "wavelength (nm)",
+   "x": [
+    521.7826,
+    680.0517
+   ],
+   "y": [
+    0.0002381393,
+    2.005728
+   ]
+  }
+ },
+ "vision2_200t5217": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "79896402ec0d6b7ac1c2a6729c449054ce115f718142e9c7b0c83a7b2d8c9bd8",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -6.990851,
+    6.008151
+   ],
+   "y": [
+    0.9636705,
+    2.483705
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "1909ac25fb30d1360e4b78b5ced9aac356781795480793b6aa4765ab2116ce00",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -6.990851,
+    6.008151
+   ],
+   "y": [
+    0.5824758,
+    2.147495
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "bd5348b2f7259d0e299a96e0bd4e6afadb0a4bb3d130f1f291108d9c19323711",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -6.990851,
+    6.008151
+   ],
+   "y": [
+    0.1728778,
+    1.54612
+   ]
+  },
+  "granularity:B / density": {
+   "count": 301,
+   "sha256": "fbaf65782722c50ceb6dae5e72d25f6e3606c361ed1bf7f634833530e35b94ba",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.0004158942,
+    4.000416
+   ],
+   "y": [
+    0.9485544,
+    2.638396
+   ]
+  },
+  "granularity:B / sigma_d": {
+   "count": 301,
+   "sha256": "e649a951b1620bd1e016fbf8d0e7c14d6e999666b5ea452e7eaa41008c2314c3",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.0004158942,
+    4.000416
+   ],
+   "y": [
+    0.01086931,
+    0.02539517
+   ]
+  },
+  "granularity:G / density": {
+   "count": 301,
+   "sha256": "a0fdf8c6fb16ddcc6fdc7ea4bd735b2629a23966ea3ab4668b8860477823f9a8",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.0004158942,
+    4.000416
+   ],
+   "y": [
+    0.5117383,
+    2.227129
+   ]
+  },
+  "granularity:G / sigma_d": {
+   "count": 301,
+   "sha256": "96ebc109b603c892612b7b7f0d8c0ebb8928c866f778f9fa70f9c29c27c8760b",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.0004158942,
+    4.000416
+   ],
+   "y": [
+    0.006034958,
+    0.01532545
+   ]
+  },
+  "granularity:R / density": {
+   "count": 301,
+   "sha256": "aa5955e0d3d2d0b2886eb19e434c6fca3d563ed24bbfc8e80af66767ca32d771",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.0004158942,
+    4.000416
+   ],
+   "y": [
+    0.1537473,
+    1.570799
+   ]
+  },
+  "granularity:R / sigma_d": {
+   "count": 301,
+   "sha256": "0320d8f3711f48a65d6101898d95c25234c36eaab68187866c0c11da33aed2d8",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.0004158942,
+    4.000416
+   ],
+   "y": [
+    0.003741254,
+    0.01070093
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 301,
+   "sha256": "37bf9e2e9bb11353ea2619d19b6d763b92bbd1b2618433be5aa03ae0ba1bde9e",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.50458,
+    80.26633
+   ],
+   "y": [
+    40.43664,
+    114.4655
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 301,
+   "sha256": "3fbc40f069919b537b1ca728163984bd2473e24d9ce06cfbb93877f88dda9a52",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.50458,
+    80.26633
+   ],
+   "y": [
+    34.99738,
+    110.1377
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 301,
+   "sha256": "a2e22405f03965888d80407955d7b0c16ecc7b08719c6137ae3e062f75d5ccee",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.50458,
+    80.26633
+   ],
+   "y": [
+    10.54643,
+    104.9596
+   ]
+  },
+  "spectral_density:none / cyan": {
+   "count": 301,
+   "sha256": "e354683d90bf2f4e89687e2517c32bbed83b13a97d14e92f6586431828c9ee35",
+   "unit": "wavelength (nm)",
+   "x": [
+    390.1236,
+    800.2307
+   ],
+   "y": [
+    0.0213601,
+    1.001102
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 301,
+   "sha256": "7034b0e1ebd168aec0136d465edb7f204315a72907624ae7cf1b5953c0df929f",
+   "unit": "wavelength (nm)",
+   "x": [
+    380.2821,
+    760.2009
+   ],
+   "y": [
+    0.02554582,
+    1.003544
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "a3012e4e9c593ce9747963ee3465e10e72cafa9dc36cf8e99d15446eee2b2ab4",
+   "unit": "wavelength (nm)",
+   "x": [
+    390.1236,
+    790.1697
+   ],
+   "y": [
+    0.0885295,
+    0.9521078
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "f55808ed45f7b773cd56a692ddec1031dab8d1eb28296cb620eee8e3eace3bc5",
+   "unit": "wavelength (nm)",
+   "x": [
+    390.1236,
+    800.2307
+   ],
+   "y": [
+    0.1739164,
+    1.699513
+   ]
+  },
+  "spectral_density:none / yellow": {
+   "count": 301,
+   "sha256": "d9cfb73a786609b325c095fb6217358fc4b71589c04ba4a730b6931ca0f06b70",
+   "unit": "wavelength (nm)",
+   "x": [
+    380.2821,
+    800.2307
+   ],
+   "y": [
+    -0.006639333,
+    1.001102
+   ]
+  },
+  "spectral_sensitivity:B / sensitivity": {
+   "count": 301,
+   "sha256": "4ad48e047e20c379681a016ed975c5a4a8986f1c361da84ba1b251b9e2796922",
+   "unit": "wavelength (nm)",
+   "x": [
+    370.043,
+    529.9889
+   ],
+   "y": [
+    0.3524742,
+    2.850641
+   ]
+  },
+  "spectral_sensitivity:G / sensitivity": {
+   "count": 301,
+   "sha256": "ada198e513fb43a5ebaac98cdf048a3962d646a7ea7a5536784c9c17212ba313",
+   "unit": "wavelength (nm)",
+   "x": [
+    450.1182,
+    610.0616
+   ],
+   "y": [
+    0.03503332,
+    2.447717
+   ]
+  },
+  "spectral_sensitivity:R / sensitivity": {
+   "count": 301,
+   "sha256": "2ea4176e90cb481374d1a27ab8e069c02adcf5b1a9a8b906ca18aa93c9c68aad",
+   "unit": "wavelength (nm)",
+   "x": [
+    510.0212,
+    680.0458
+   ],
+   "y": [
+    0.1986278,
+    2.210845
+   ]
+  }
+ },
+ "vision2_250d5205": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "a5954a4b97901b769d570194f7fb34f0fc1dafb7b6c63dd29b6a281c76b8d0d0",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.000119,
+    6.006683
+   ],
+   "y": [
+    0.9601226,
+    2.480702
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "97c246fd6a5c5f23d3ba56eb55862661d9c13f1002d44c8071546d9545b72d14",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.000119,
+    6.006683
+   ],
+   "y": [
+    0.5788152,
+    2.144387
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "87716357083fef3b6added991a8087a0121cdf40d7debe8197349f07c728de68",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.000119,
+    6.006683
+   ],
+   "y": [
+    0.1690729,
+    1.54278
+   ]
+  },
+  "granularity:none / density": {
+   "count": 301,
+   "sha256": "9220fbb806e8c3bd7eccc185a23ecd3a37752ddf69a2c8d00cab76441883634d",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.0006713968,
+    4.000583
+   ],
+   "y": [
+    0.1959281,
+    1.669564
+   ]
+  },
+  "granularity:none / sigma_d": {
+   "count": 301,
+   "sha256": "da8641f5755887a0caba92da78914eb90438dd84b23b12533ba4d51cacb87f61",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.0008012651,
+    4.000799
+   ],
+   "y": [
+    0.004462441,
+    0.01820681
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 301,
+   "sha256": "d1b746d83ccff6edeb0ea0e7fa35140078fbb699d73d6541812ac1c8287a35fc",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.503355,
+    80.13025
+   ],
+   "y": [
+    37.11821,
+    112.2671
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 301,
+   "sha256": "00b1a4268fde204bc7171077f86a82ab7c23ac1b50804b476f6daeecedc205d8",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.503355,
+    80.13025
+   ],
+   "y": [
+    30.49748,
+    105.4893
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 301,
+   "sha256": "72ec818be73c955d121e779d8492875de5ffc3129bc364b4cbb0259de75993f8",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.503355,
+    80.13025
+   ],
+   "y": [
+    10.83463,
+    101.5272
+   ]
+  },
+  "spectral_density:none / cyan": {
+   "count": 301,
+   "sha256": "625544d6388d02e462aaadd75ace87c89d600f576f566d3b78e4705317559edb",
+   "unit": "wavelength (nm)",
+   "x": [
+    390.0625,
+    800.0803
+   ],
+   "y": [
+    0.03431179,
+    1.000127
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 301,
+   "sha256": "f48e3b58b85fe02a9567834629b4b138029ce9f6dc6e6762de47689587c89ac6",
+   "unit": "wavelength (nm)",
+   "x": [
+    370.1192,
+    800.0803
+   ],
+   "y": [
+    0.01189484,
+    1.005698
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "15b6bb8d5367bd9706a83d59f1b1378b90cd45367af744546b4bd4e0370ece40",
+   "unit": "wavelength (nm)",
+   "x": [
+    390.0625,
+    790.11
+   ],
+   "y": [
+    0.08468759,
+    0.9707387
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "c5b07b29d3978200fd5ccfef9663f91e649ee473a4ef3ba665043ce3722e6a1f",
+   "unit": "wavelength (nm)",
+   "x": [
+    390.0625,
+    800.3215
+   ],
+   "y": [
+    0.17116,
+    1.669061
+   ]
+  },
+  "spectral_density:none / yellow": {
+   "count": 301,
+   "sha256": "eae46b51fe0f65a6b50a56d666b43d6c99ce06ead9cde98736792337c12bdb2d",
+   "unit": "wavelength (nm)",
+   "x": [
+    370.1192,
+    800.0803
+   ],
+   "y": [
+    -0.002109904,
+    1.008523
+   ]
+  },
+  "spectral_sensitivity:B / sensitivity": {
+   "count": 301,
+   "sha256": "2088997e2ff965f56ec5dcce07430e2b535b8e0c3fdb06ae2a6998a59d63971e",
+   "unit": "wavelength (nm)",
+   "x": [
+    380.0166,
+    509.9974
+   ],
+   "y": [
+    0.7447507,
+    2.614304
+   ]
+  },
+  "spectral_sensitivity:G / sensitivity": {
+   "count": 301,
+   "sha256": "6301d5f9af70a07408a04f715899f89c6068e029f077fb4c46b1632297fe776e",
+   "unit": "wavelength (nm)",
+   "x": [
+    480.0176,
+    600.1389
+   ],
+   "y": [
+    0.4010346,
+    2.470512
+   ]
+  },
+  "spectral_sensitivity:R / sensitivity": {
+   "count": 301,
+   "sha256": "9310d5e6b54d3f849324f4191df26b668ffcd84abf42349cb8c3a620ef40a9fc",
+   "unit": "wavelength (nm)",
+   "x": [
+    550.0362,
+    680.0146
+   ],
+   "y": [
+    0.4010346,
+    2.531451
+   ]
+  }
+ },
+ "vision2_500t5218": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "328cf31edf5b2500be849ee35f3ad450f16df4cc0ca6f3b10c488b4f7f78b7c4",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.000003,
+    5.999996
+   ],
+   "y": [
+    0.9161338,
+    2.511724
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "91c915a1daa0560917b991bf2ec63c30976ed6f56478a9b15efa0f1b3e0ee2a5",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -6.937047,
+    6.000065
+   ],
+   "y": [
+    0.6021239,
+    2.222542
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "9c3803bb08cf4edaf2b13f96d2046ae506f10ddebcba5027ddb70ff98414b8b3",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.000003,
+    5.999996
+   ],
+   "y": [
+    0.1801946,
+    1.599696
+   ]
+  },
+  "granularity:B / density": {
+   "count": 301,
+   "sha256": "92fbbaddc6a3944ef35f910956105772c6618eb51047e40673277efa7706228e",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.200015,
+    4.00004
+   ],
+   "y": [
+    0.9071933,
+    2.542003
+   ]
+  },
+  "granularity:B / sigma_d": {
+   "count": 301,
+   "sha256": "583dc061f77100b2dd74855b16e08e90dc0d4deae48e91a4c0751f631e2d71aa",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.200015,
+    4.00004
+   ],
+   "y": [
+    0.01213251,
+    0.03650942
+   ]
+  },
+  "granularity:G / density": {
+   "count": 301,
+   "sha256": "335f6ff8c43ad907163e3265d7d37dffe1d79caab0eb24d0311d81d9928e05c1",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.200015,
+    4.00004
+   ],
+   "y": [
+    0.5924092,
+    2.321457
+   ]
+  },
+  "granularity:G / sigma_d": {
+   "count": 301,
+   "sha256": "2cc31221ca373d803dfd0dc026ddaa4b9aa75a8d6611ea529e008edc04e999ce",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.200015,
+    4.00004
+   ],
+   "y": [
+    0.006783967,
+    0.01428939
+   ]
+  },
+  "granularity:R / density": {
+   "count": 301,
+   "sha256": "4391aca356447efda7c7b0b8da69d6e2150f7938f9de79f8bd46fdd734c76ea7",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.200015,
+    4.00004
+   ],
+   "y": [
+    0.1753967,
+    1.698053
+   ]
+  },
+  "granularity:R / sigma_d": {
+   "count": 301,
+   "sha256": "aedb6a1b9eb88d4193924ec3eef27dc1b9704e1d4a79d91479f55324a93c6393",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.200015,
+    4.00004
+   ],
+   "y": [
+    0.005511792,
+    0.0104097
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 301,
+   "sha256": "c788b5b12daeedce30ab46b4caf88b80a35eef3061b1a330beb4fb1261c9ef30",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.472366,
+    81.70448
+   ],
+   "y": [
+    45.33445,
+    108.7701
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 301,
+   "sha256": "76e1a6cc1badcbcd9dbe5985dd0c56df28d9e975dd70cbd9f92606b01820283b",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.493135,
+    81.68894
+   ],
+   "y": [
+    33.35308,
+    103.4881
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 301,
+   "sha256": "c6fd3ce301b463e8ebd080f7bc0e4b6a9b3605812cfadd973d1c311f6eacecbc",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.472366,
+    81.70448
+   ],
+   "y": [
+    20.34968,
+    102.76
+   ]
+  },
+  "spectral_density:none / cyan": {
+   "count": 301,
+   "sha256": "71ca87f08bc98eabdab2b9374dd7c40e680c854d6310e53d09ceebbd5a585008",
+   "unit": "wavelength (nm)",
+   "x": [
+    379.9981,
+    800.0109
+   ],
+   "y": [
+    0.02001685,
+    0.9966509
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 301,
+   "sha256": "23c85de11d49f4e5e2077304fe78df0616676e348d142c1b6720b661a21a4a37",
+   "unit": "wavelength (nm)",
+   "x": [
+    379.9981,
+    800.0109
+   ],
+   "y": [
+    0.001378781,
+    0.9888336
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "fd5c0020e3fbe6df72788fcbc749cea60f6aac4472d640f6a96a84cc174f0979",
+   "unit": "wavelength (nm)",
+   "x": [
+    379.9981,
+    800.0109
+   ],
+   "y": [
+    0.07981116,
+    1.009002
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "e7f642a8fc1527d80d3f6e42dbbe69c5f075da887af8c0cdf509bf8b9f879ee6",
+   "unit": "wavelength (nm)",
+   "x": [
+    375.2975,
+    799.9945
+   ],
+   "y": [
+    0.1700222,
+    1.621725
+   ]
+  },
+  "spectral_density:none / yellow": {
+   "count": 301,
+   "sha256": "44d68b0753c6ed7e645d2e60135f6eec88d497b0a19393be8c0d3d9ecdbbbc34",
+   "unit": "wavelength (nm)",
+   "x": [
+    379.9981,
+    800.0109
+   ],
+   "y": [
+    2.072945e-05,
+    0.9925496
+   ]
+  },
+  "spectral_sensitivity:B / sensitivity": {
+   "count": 301,
+   "sha256": "7c65b5905b5f47791c1f190f3133bc76479230ed8d2727bf4d743255f7fc22e3",
+   "unit": "wavelength (nm)",
+   "x": [
+    359.7563,
+    529.9702
+   ],
+   "y": [
+    0.7200297,
+    3.121085
+   ]
+  },
+  "spectral_sensitivity:G / sensitivity": {
+   "count": 301,
+   "sha256": "cfaf2d078c53b99cef68337ad145ef075801d64328a2dfe9bb0ba8e7e1ad3909",
+   "unit": "wavelength (nm)",
+   "x": [
+    470.0165,
+    609.9093
+   ],
+   "y": [
+    0.4610123,
+    2.758416
+   ]
+  },
+  "spectral_sensitivity:R / sensitivity": {
+   "count": 301,
+   "sha256": "c6de975c782c9eaf042def1fa4b0f1b96b93487486390f07383935dd56c7c3f0",
+   "unit": "wavelength (nm)",
+   "x": [
+    559.9495,
+    679.8619
+   ],
+   "y": [
+    0.6970628,
+    2.578712
+   ]
+  }
+ },
+ "vision2_500t5260": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "c3ebd1604b086ee98a8d464a1d27b8a2eab8b85a9dcc86ffeb8e1ccacc68a8e4",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -8.000476,
+    7.999521
+   ],
+   "y": [
+    0.9231697,
+    2.618969
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "6249393e4c173e821a2bc32f32d4c6bb6487e28f65e8a45d6ac64775c1c11302",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -8.000476,
+    7.999521
+   ],
+   "y": [
+    0.6146017,
+    2.382592
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "2fd4038c1ae7865f96b51bb4b0a01bc8cafe75ce2b43ce88ab3bd295536d2797",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -8.000476,
+    7.999521
+   ],
+   "y": [
+    0.1941063,
+    1.713438
+   ]
+  },
+  "granularity:B / density": {
+   "count": 301,
+   "sha256": "8f96f7348d3d14ee741b4dab8c01fefe658f3f62ff96b708ec1f086c25cd1c1c",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.01646264,
+    4.999794
+   ],
+   "y": [
+    0.8918131,
+    2.820214
+   ]
+  },
+  "granularity:B / sigma_d": {
+   "count": 301,
+   "sha256": "938f88618485e16e209cefe0aa42df3e7e75896784ac86b56acf261a4bc068a9",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.01510882,
+    4.999795
+   ],
+   "y": [
+    0.01522587,
+    0.03636787
+   ]
+  },
+  "granularity:G / density": {
+   "count": 301,
+   "sha256": "4b71afb99ed34eafd75ee0cffb7544ef778dfff1aed1cf1448cae1d714f52d66",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.01413389,
+    4.999795
+   ],
+   "y": [
+    0.5885881,
+    2.549724
+   ]
+  },
+  "granularity:G / sigma_d": {
+   "count": 301,
+   "sha256": "be9d3bd9a1d3d19d8114d9345dbe43b18a301c73640c9dbcc661ea365d48695d",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.009638781,
+    4.999822
+   ],
+   "y": [
+    0.00751006,
+    0.01554907
+   ]
+  },
+  "granularity:R / density": {
+   "count": 301,
+   "sha256": "e21d44f99c40c3dac6a019e47235665173381e89eadb162aac18069fec3f1d82",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.01348394,
+    4.999795
+   ],
+   "y": [
+    0.2033894,
+    1.839623
+   ]
+  },
+  "granularity:R / sigma_d": {
+   "count": 301,
+   "sha256": "c451535a0018a4257d1c94cde9b989331a5ad29d9076da3308ba7292e3746d21",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.01416095,
+    4.999822
+   ],
+   "y": [
+    0.005391458,
+    0.01163061
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 301,
+   "sha256": "84d97844b09179c412240a43f188ff42a0d0a5d776452676834fe2d884c84da3",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.500727,
+    80.00191
+   ],
+   "y": [
+    40.85622,
+    109.9986
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 301,
+   "sha256": "169a21661cfcd2bff68f05114e6a4a0b062965c1d36c162de131bde249e190a3",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.500727,
+    80.00191
+   ],
+   "y": [
+    33.54524,
+    103.639
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 301,
+   "sha256": "1d0108ddb4241031d2d1a3161469b7f031d6de60fc9bda7aa7f2afbbdf544318",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.500727,
+    80.00191
+   ],
+   "y": [
+    23.52041,
+    103.639
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 301,
+   "sha256": "171e72d10325915cc8908ccb00aa9a972b4c168191c8618b623bf5a1bbcc6d5b",
+   "unit": "wavelength (nm)",
+   "x": [
+    399.9993,
+    799.9992
+   ],
+   "y": [
+    -0.06595595,
+    1.001358
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "984f5058dc5fb89ef750aa2a934086ef358308dcc4d9bff31f782d2d6ea032b5",
+   "unit": "wavelength (nm)",
+   "x": [
+    399.9993,
+    790.0144
+   ],
+   "y": [
+    0.0902857,
+    0.9452502
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "3a93dfd176dda6d4ebb1b46050db6097f81899cc1eabd23f9b818e0898ef1094",
+   "unit": "wavelength (nm)",
+   "x": [
+    399.9993,
+    799.9992
+   ],
+   "y": [
+    0.1851795,
+    1.755329
+   ]
+  },
+  "spectral_density:none / source_label_cyan": {
+   "count": 301,
+   "sha256": "b34d83d7b3bec9b4dc3fed536e3a5d3c340d236c9e3954fae7255a5f079b3b28",
+   "unit": "wavelength (nm)",
+   "x": [
+    399.9993,
+    799.9992
+   ],
+   "y": [
+    -0.01505175,
+    1.004173
+   ]
+  },
+  "spectral_density:none / source_label_yellow": {
+   "count": 301,
+   "sha256": "4ad332dccacf55e872eabff906b0ef230482196b0e4f0c807ce82187d4ee959f",
+   "unit": "wavelength (nm)",
+   "x": [
+    399.9993,
+    799.9992
+   ],
+   "y": [
+    0.007952679,
+    1.00156
+   ]
+  },
+  "spectral_sensitivity:B / sensitivity": {
+   "count": 301,
+   "sha256": "6dc36112046cbe4e6fccb6cb69665ae7be67357b801d131d10a9293f1de93a42",
+   "unit": "wavelength (nm)",
+   "x": [
+    369.9361,
+    529.9454
+   ],
+   "y": [
+    0.7283829,
+    3.07471
+   ]
+  },
+  "spectral_sensitivity:G / sensitivity": {
+   "count": 301,
+   "sha256": "0ccaea8813c6120880968dbe1e253e3673ce1ab7989d23153d3dd020c08c14c2",
+   "unit": "wavelength (nm)",
+   "x": [
+    479.9538,
+    600.0138
+   ],
+   "y": [
+    0.4725986,
+    2.72955
+   ]
+  },
+  "spectral_sensitivity:R / sensitivity": {
+   "count": 301,
+   "sha256": "9f0d65a8538a354cba21ccd2227c358077af936a67740819808688d9eb9d000f",
+   "unit": "wavelength (nm)",
+   "x": [
+    529.9454,
+    680.0147
+   ],
+   "y": [
+    0.5225305,
+    2.469956
+   ]
+  }
+ },
+ "vision2_50d5201": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "52f10e76bde72c5773c5bd8e7bca90430f1c9385ad486f3872ee47ac432e460b",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -6.027541,
+    6.004435
+   ],
+   "y": [
+    0.9506722,
+    2.589954
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "54ff3eff42e422edc9ba3e8e3fb2bbfef69491f568d6f6af59b465b39c5db783",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -6.027541,
+    6.004435
+   ],
+   "y": [
+    0.5993913,
+    2.180137
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "f77e831f0b78475f9f24d83e35b3a5058f26d197314dc56a7a2dc0a9420bae03",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -6.027541,
+    6.004435
+   ],
+   "y": [
+    0.1731621,
+    1.543148
+   ]
+  },
+  "granularity:B / density": {
+   "count": 301,
+   "sha256": "f192ecf4c2ab4614def7b5558a4adb7dcd65c8c021eae13dc89861937229e053",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.001428413,
+    4.005895
+   ],
+   "y": [
+    1.017363,
+    2.786126
+   ]
+  },
+  "granularity:B / sigma_d": {
+   "count": 301,
+   "sha256": "b681285856eb325ec4f9473ab72fadbfc109ce6eb8abb687b06e07ccf27fdc25",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.001428413,
+    4.005895
+   ],
+   "y": [
+    0.006777592,
+    0.01300209
+   ]
+  },
+  "granularity:G / density": {
+   "count": 301,
+   "sha256": "560881e920c3ef451881a2329bcef7147834d786ac89e4fc64b0c143917cdb1a",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.001428413,
+    4.005895
+   ],
+   "y": [
+    0.6250038,
+    2.349232
+   ]
+  },
+  "granularity:G / sigma_d": {
+   "count": 301,
+   "sha256": "0ffb250c206f333fd5e52fa2309010b5bbdd95a1c3f2c35482b4984ea3323a2d",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.001428413,
+    4.005895
+   ],
+   "y": [
+    0.002890927,
+    0.0064721
+   ]
+  },
+  "granularity:R / density": {
+   "count": 301,
+   "sha256": "004bf5983528bf524d879e6c1a2c8ab81999ce2192912491071d125db8da7345",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.001428413,
+    4.005895
+   ],
+   "y": [
+    0.164793,
+    1.611195
+   ]
+  },
+  "granularity:R / sigma_d": {
+   "count": 301,
+   "sha256": "a8cc0b9605be5e575c8e23e72697ba4f336d3044e69e153f63b651fcddf28367",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.001428413,
+    4.005895
+   ],
+   "y": [
+    0.00319045,
+    0.00657228
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 301,
+   "sha256": "20687ed60c14322d11c9996976fd246563c984444dcb687ed5dd1590c469bca2",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.50018,
+    79.4146
+   ],
+   "y": [
+    29.81011,
+    104.7463
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 301,
+   "sha256": "d665404fe1d9c8922649effcb1c4fd5d294b972adff0d358fd8564906f489b9a",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.50018,
+    79.4146
+   ],
+   "y": [
+    24.87219,
+    105.7501
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 301,
+   "sha256": "1877dea8e01342fd5785695a8b45e2b290e6c4355c556e644783ec0549b3af05",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.50018,
+    79.4146
+   ],
+   "y": [
+    9.810935,
+    101.7686
+   ]
+  },
+  "spectral_density:none / cyan": {
+   "count": 301,
+   "sha256": "8b8c751f23be850306e8f7852a4c5af533ce28c53348480b8aa4b32fdda42085",
+   "unit": "wavelength (nm)",
+   "x": [
+    430.1075,
+    800.5578
+   ],
+   "y": [
+    0.03757756,
+    1.005645
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 301,
+   "sha256": "2c14e423bf8fcb1ad36f8b7ab50d7c8f88ba6777834c479478fbfb080c4f61b1",
+   "unit": "wavelength (nm)",
+   "x": [
+    390.1349,
+    800.5578
+   ],
+   "y": [
+    0.01247268,
+    1.005645
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "9e36b95dc1eb2bad6452b00739daafc129c4effc2194905a85deb0ee7353b42a",
+   "unit": "wavelength (nm)",
+   "x": [
+    400.1266,
+    790.5633
+   ],
+   "y": [
+    0.08919708,
+    1.014009
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "34c9b27c7dbc98c72dd0b5f02acf7fc70be7ce32a57a65faf548f8de1f30068d",
+   "unit": "wavelength (nm)",
+   "x": [
+    380.1404,
+    800.5578
+   ],
+   "y": [
+    0.1701091,
+    1.668216
+   ]
+  },
+  "spectral_density:none / yellow": {
+   "count": 301,
+   "sha256": "7bf576d455ce199d4417ba4908d0bab86a80e71e53c4d877d6434f00d8804b66",
+   "unit": "wavelength (nm)",
+   "x": [
+    370.1486,
+    800.5578
+   ],
+   "y": [
+    -0.02239591,
+    1.012336
+   ]
+  },
+  "spectral_sensitivity:B / sensitivity": {
+   "count": 301,
+   "sha256": "5873a21744eb2d2e97e8de33fb881906cff71010a3b1df9cbede5a9c7d89c680",
+   "unit": "wavelength (nm)",
+   "x": [
+    359.806,
+    499.6808
+   ],
+   "y": [
+    0.09251522,
+    1.990857
+   ]
+  },
+  "spectral_sensitivity:G / sensitivity": {
+   "count": 301,
+   "sha256": "8e98d1298048e3a2163d1ae1c0528b7d7aa493b02b3c1aa0475633284010bea4",
+   "unit": "wavelength (nm)",
+   "x": [
+    459.6892,
+    589.5156
+   ],
+   "y": [
+    0.1016611,
+    1.768117
+   ]
+  },
+  "spectral_sensitivity:R / sensitivity": {
+   "count": 301,
+   "sha256": "e9ceb42b7547889fc971f70b2b657fe314d96641e5b3f2dee2c11a413d8b47cb",
+   "unit": "wavelength (nm)",
+   "x": [
+    559.5674,
+    669.2969
+   ],
+   "y": [
+    0.04506136,
+    1.768012
+   ]
+  }
+ },
+ "vision2_expression500t5229": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "64feb94d96d0e923f974d9db8050277ca49b507a2a57d91567fbcc4967a18d6e",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -6.990757,
+    6.008164
+   ],
+   "y": [
+    0.9115704,
+    2.370089
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "1e1626bc42d545b767c81ffa98c782dab18a0b79e2b22fd11ab7b5ff22785da7",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -6.990757,
+    6.008164
+   ],
+   "y": [
+    0.6179968,
+    2.055172
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "00df5d79bef0edcab339f92cdaeb4720d2fbea5c6bf6b10c7fcace962490d1fc",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -6.990757,
+    6.008164
+   ],
+   "y": [
+    0.1681681,
+    1.463245
+   ]
+  },
+  "granularity:B / density": {
+   "count": 301,
+   "sha256": "773f4a0530dfbc89d2a0dba621df975436e713aa227328f355c462d2bd19a400",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.003209195,
+    3.999024
+   ],
+   "y": [
+    0.9908776,
+    2.519353
+   ]
+  },
+  "granularity:B / sigma_d": {
+   "count": 301,
+   "sha256": "4d23d3b07f0edf7209a57145a19124b6946cc8bd3fc1dbe1c8c6e9ff577bf325",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.002016647,
+    4.002038
+   ],
+   "y": [
+    0.01671234,
+    0.03840387
+   ]
+  },
+  "granularity:G / density": {
+   "count": 301,
+   "sha256": "b1c10348a2d5a21ebbf8e21de4be32e61dd64f06cd2277c388a9870496294f48",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.002016647,
+    4.002038
+   ],
+   "y": [
+    0.6096718,
+    2.200629
+   ]
+  },
+  "granularity:G / sigma_d": {
+   "count": 301,
+   "sha256": "9cf538752c0b84d720c3f23f5493673485b7ac1a3906adc77304a5b48c197b30",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.002016647,
+    4.002038
+   ],
+   "y": [
+    0.009020587,
+    0.01834362
+   ]
+  },
+  "granularity:R / density": {
+   "count": 301,
+   "sha256": "e2be2e0c78183f12999045fccf56ce7681101a1456b31cc35ae813f0751317af",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.002016647,
+    4.002038
+   ],
+   "y": [
+    0.1755625,
+    1.556977
+   ]
+  },
+  "granularity:none / sigma_d": {
+   "count": 301,
+   "sha256": "09e6a4b07a74ac3ebd2635a79f4092ccfec7c01c3e8f3eee8c992c5fe5bd7543",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    0.002016647,
+    4.002038
+   ],
+   "y": [
+    0.005659756,
+    0.0135868
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 301,
+   "sha256": "c057218a4c0fe2610b4d57d7602db29ac537dcc577c56d2551ec6e79fd571d72",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.509021,
+    80.24987
+   ],
+   "y": [
+    43.07128,
+    118.9434
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 301,
+   "sha256": "41720f5ee6d5db4835ecd20e4ad98c6f2b7fac1822d26c133eb0c8409a788c7d",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.509021,
+    80.24987
+   ],
+   "y": [
+    33.04282,
+    103.4457
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 301,
+   "sha256": "fc7a9030793fc8ff7f6565be1a13e903de864ada2979c7e5ac11675cba3583fe",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.509021,
+    80.24987
+   ],
+   "y": [
+    15.10205,
+    100.9855
+   ]
+  },
+  "spectral_density:none / cyan": {
+   "count": 301,
+   "sha256": "7a2ad26c57b857871990f175d8aaf9399c59ecf0c4fcdb88ef609b19c831a216",
+   "unit": "wavelength (nm)",
+   "x": [
+    410.2442,
+    800.2306
+   ],
+   "y": [
+    0.02025371,
+    1.001751
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 301,
+   "sha256": "add97f2d1e12635bedf2f8927ac5dd2c1558564eabab416b683ef710a2e1445c",
+   "unit": "wavelength (nm)",
+   "x": [
+    380.2811,
+    800.2306
+   ],
+   "y": [
+    -0.03773202,
+    1.001751
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "aa8864c0a54dfe9c6662d978e8c16ddab9e4aae6fbf23d5c70bb5b138bacc80c",
+   "unit": "wavelength (nm)",
+   "x": [
+    380.2811,
+    790.1685
+   ],
+   "y": [
+    0.08777943,
+    1.014448
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "8ea9fda338e8f175af6f0578d9f79cb9d70591f5ae0cf44bbf57fec3b03552ba",
+   "unit": "wavelength (nm)",
+   "x": [
+    380.2811,
+    800.2306
+   ],
+   "y": [
+    0.1752216,
+    1.672809
+   ]
+  },
+  "spectral_density:none / yellow": {
+   "count": 301,
+   "sha256": "4cf0c79637d6cba32485714bc03aa5d63216261948f6c6d14a7cdaf3c410a21c",
+   "unit": "wavelength (nm)",
+   "x": [
+    380.2811,
+    800.2306
+   ],
+   "y": [
+    -0.02081374,
+    1.001236
+   ]
+  },
+  "spectral_sensitivity:B / sensitivity": {
+   "count": 301,
+   "sha256": "0ad25e775fb5655ed133a57843a0adb7f87ee0269dc0f5e05f793e3f5d7bd065",
+   "unit": "wavelength (nm)",
+   "x": [
+    360.1011,
+    530.1306
+   ],
+   "y": [
+    0.6186799,
+    3.166378
+   ]
+  },
+  "spectral_sensitivity:G / sensitivity": {
+   "count": 301,
+   "sha256": "308a98f1c1e3cd7b617ddb8ba84ab2410a16e641c4d038081d061c84db7eb6df",
+   "unit": "wavelength (nm)",
+   "x": [
+    470.2285,
+    600.1212
+   ],
+   "y": [
+    0.8754228,
+    2.843636
+   ]
+  },
+  "spectral_sensitivity:R / sensitivity": {
+   "count": 301,
+   "sha256": "cf4f12b668f76b1d1ee718b662d138f06ba0ce18e3a19da6ad615f1c85445040",
+   "unit": "wavelength (nm)",
+   "x": [
+    560.1839,
+    680.1927
+   ],
+   "y": [
+    0.8240726,
+    2.652947
+   ]
+  }
+ },
+ "vision320t5277": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "26fc889a41412d094bc817888bf8d4c3ffa88e4b78f53c4daa60ed58c4a80ec3",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -8.013861,
+    4.984597
+   ],
+   "y": [
+    0.8894052,
+    2.330032
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "dcf9d9cbfa31a09cfc7b677c3c29c8a6237335455c7889a914a2ffbb6f0199a7",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -8.013861,
+    4.984597
+   ],
+   "y": [
+    0.5594169,
+    1.997901
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "5cc5cf8491ec22965cbb7a9920b62721b1ca30217e0589d6f96255ffc2a2602d",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -8.013861,
+    4.984597
+   ],
+   "y": [
+    0.1194317,
+    1.405886
+   ]
+  },
+  "granularity:B / density": {
+   "count": 301,
+   "sha256": "95e0918f2347635d1dc3d66786b3197d0956d6183615aff815141b52a69efbf9",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    4.007437e-06,
+    3.99998
+   ],
+   "y": [
+    0.9140116,
+    2.319961
+   ]
+  },
+  "granularity:B / sigma_d": {
+   "count": 301,
+   "sha256": "74ffe2bd4f44ac714c5a86e583f343607a6468937f0ec3f3bd43cfacbddb9c7e",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    4.007437e-06,
+    3.99998
+   ],
+   "y": [
+    0.01417892,
+    0.03329944
+   ]
+  },
+  "granularity:G / density": {
+   "count": 301,
+   "sha256": "2fbc98a0c6f8e1a98a4bd86c4669640afd41c2d47f40e10596940feb85b56b9e",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    4.007437e-06,
+    3.99998
+   ],
+   "y": [
+    0.5680116,
+    1.989985
+   ]
+  },
+  "granularity:G / sigma_d": {
+   "count": 301,
+   "sha256": "83f3e17e26cae9118bdf4a0ebb4a1ff11a4db68e86f63439a5502d74ff256a9a",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    4.007437e-06,
+    3.99998
+   ],
+   "y": [
+    0.006083143,
+    0.01441345
+   ]
+  },
+  "granularity:R / density": {
+   "count": 301,
+   "sha256": "93113df4d532164ba4d095c0ef24f3a42594fede8cc9f406a68cadfbf66851ee",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    4.007437e-06,
+    3.99998
+   ],
+   "y": [
+    0.1600008,
+    1.400024
+   ]
+  },
+  "granularity:R / sigma_d": {
+   "count": 301,
+   "sha256": "45a38aaaf0f2a9e6d7b27fb46b57a7b743513bfda3d501098efc3f8e601d7589",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    4.007437e-06,
+    4.000049
+   ],
+   "y": [
+    0.004827124,
+    0.00932235
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 301,
+   "sha256": "949d71dc3630ab5a1fdaafe571e5cc7bebf3b27d34d23578857aee1d195b4ada",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.322922,
+    81.56613
+   ],
+   "y": [
+    53.41148,
+    123.583
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 301,
+   "sha256": "5ac765bd8d3483c76a1507d26b23ea070bd1c9f6efab487f01aae26a445543e8",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.322922,
+    81.56613
+   ],
+   "y": [
+    48.24563,
+    119.7958
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 301,
+   "sha256": "4d0d5ebad44f6a4eb72dd9e645a9348a1963afd6dac52f4729be832b1d7061ca",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.322922,
+    81.09846
+   ],
+   "y": [
+    28.39034,
+    101.3439
+   ]
+  },
+  "spectral_density:none / cyan": {
+   "count": 301,
+   "sha256": "caae0377679d3751a9270da0d44fd46fa3aec651101d6375e47855b7946edb89",
+   "unit": "wavelength (nm)",
+   "x": [
+    360.0,
+    800.0056
+   ],
+   "y": [
+    -0.006656486,
+    0.9989246
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 301,
+   "sha256": "5187b4f9dfd00a316c38c1cfd62e482709bf71f6adde3813ed3de189c10ac17b",
+   "unit": "wavelength (nm)",
+   "x": [
+    360.0,
+    800.0056
+   ],
+   "y": [
+    -0.02449374,
+    1.004523
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "55d9fb1e11f9eb2cfcd99adb2a0b4fc915fff2ace27089b6a54a46871b87a204",
+   "unit": "wavelength (nm)",
+   "x": [
+    360.0,
+    800.0056
+   ],
+   "y": [
+    0.06999025,
+    0.8950835
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "291f919547a7408d564b6cf0b704bbb427bac1332c672aa2d74d1315933a88b2",
+   "unit": "wavelength (nm)",
+   "x": [
+    360.0,
+    800.0056
+   ],
+   "y": [
+    0.152773,
+    1.4739
+   ]
+  },
+  "spectral_density:none / yellow": {
+   "count": 301,
+   "sha256": "183d751675269c132443b38dd6287188c66b0790756dd381391e4314d633de49",
+   "unit": "wavelength (nm)",
+   "x": [
+    360.0,
+    800.0056
+   ],
+   "y": [
+    2.998366e-05,
+    1.001667
+   ]
+  },
+  "spectral_sensitivity:B / sensitivity": {
+   "count": 301,
+   "sha256": "65bcdcf386c66e5c271bad764a57ebc8c0d31a3933a5367ef7816e6dd02a416c",
+   "unit": "wavelength (nm)",
+   "x": [
+    370.0796,
+    530.4185
+   ],
+   "y": [
+    0.5000166,
+    3.067099
+   ]
+  },
+  "spectral_sensitivity:G / sensitivity": {
+   "count": 301,
+   "sha256": "466216bd5988715ca763b6f8fb0eed5864f8ab6e456c2ace5af40eae4c2ae7c1",
+   "unit": "wavelength (nm)",
+   "x": [
+    440.2286,
+    610.5891
+   ],
+   "y": [
+    0.1879715,
+    2.676888
+   ]
+  },
+  "spectral_sensitivity:R / sensitivity": {
+   "count": 301,
+   "sha256": "42bb392e8399fc786164dfa574481d0b19f5d0424180c4729209ee5e76daa1c1",
+   "unit": "wavelength (nm)",
+   "x": [
+    500.3585,
+    680.7531
+   ],
+   "y": [
+    0.414996,
+    2.490287
+   ]
+  }
+ },
+ "vision500t5263": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "135064930f2dfd125a216caa1c616448e87ce3dd3c1a6f0ad9d7fe46bbee7e76",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.000011,
+    4.999989
+   ],
+   "y": [
+    0.9235626,
+    2.359942
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "d9cff7d0c0f519660f6417d10da0741afe97119bb2131c2c64f6acea93c07cc6",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.000011,
+    4.999989
+   ],
+   "y": [
+    0.5729706,
+    2.037612
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "5bde86a220a53530e8fefc527673df83d7bf95de1e4b5ff9ca256d68af2c58ff",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.000011,
+    4.999989
+   ],
+   "y": [
+    0.1540353,
+    1.388766
+   ]
+  },
+  "granularity:B / density": {
+   "count": 301,
+   "sha256": "9f8ed46857ef6b21a78f9a5c182c086d1e166e5866985be95cfcc3bc6fa276b8",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.006531284,
+    3.999982
+   ],
+   "y": [
+    0.937204,
+    2.47296
+   ]
+  },
+  "granularity:B / sigma_d": {
+   "count": 301,
+   "sha256": "8e19f62559d1e38592b9b5d334d7bab41487c3f65cc32660239c10412c1aee8d",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.001998708,
+    3.999982
+   ],
+   "y": [
+    0.01774507,
+    0.04469541
+   ]
+  },
+  "granularity:G / density": {
+   "count": 301,
+   "sha256": "90e85e7bc175c95d4d93c4b9f991f48166e096087667d97d396909b179825992",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.006531284,
+    3.999982
+   ],
+   "y": [
+    0.5977065,
+    2.079984
+   ]
+  },
+  "granularity:G / sigma_d": {
+   "count": 301,
+   "sha256": "332498d6779d5ef61f45a09d1def8dba6effaf3eb90d4202627279c756dc22aa",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    0.002020379,
+    4.000004
+   ],
+   "y": [
+    0.008762427,
+    0.02264383
+   ]
+  },
+  "granularity:R / density": {
+   "count": 301,
+   "sha256": "fd2ed6f2d270f97b3f6b868b85b34e93003e4fe62ccc1d5d844eb85106eaf58b",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.002534034,
+    3.999982
+   ],
+   "y": [
+    0.1837006,
+    1.488944
+   ]
+  },
+  "granularity:R / sigma_d": {
+   "count": 301,
+   "sha256": "a7905e486e1f3401a8f620589def402ade8a950b5d44c524c230cd8953901661",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.002534034,
+    3.999982
+   ],
+   "y": [
+    0.006131787,
+    0.01532623
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 301,
+   "sha256": "8a78a5670754d42f02ee1c7c970c5a24495b06654ef38f9188b7ad2deb643414",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.452828,
+    81.67632
+   ],
+   "y": [
+    36.84264,
+    109.0233
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 301,
+   "sha256": "f91d818a947602d6897b4273f37c0e8bb3bc553325d493efa7abc032812fafac",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.447645,
+    81.7285
+   ],
+   "y": [
+    30.08209,
+    103.3718
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 301,
+   "sha256": "026a45be9d5b52357f95a862d4603e95beddc48bff6907ae596d6c901a7b02de",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.447645,
+    81.7285
+   ],
+   "y": [
+    11.24553,
+    105.3977
+   ]
+  },
+  "spectral_density:none / cyan": {
+   "count": 301,
+   "sha256": "cfd3a99c2aff280504b67e6b0fc3a4ea8404e664cf056c647abaa8617c0e4c96",
+   "unit": "wavelength (nm)",
+   "x": [
+    350.0004,
+    800.0053
+   ],
+   "y": [
+    1.048425e-05,
+    1.001004
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 301,
+   "sha256": "abd5420d2561e4e050baf0143906d59e93aada3b34eca8a7c2920f85c2573a5d",
+   "unit": "wavelength (nm)",
+   "x": [
+    350.0004,
+    800.0053
+   ],
+   "y": [
+    -0.003015603,
+    1.006897
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "d2f08e4ee727d0d7bb199f0db0a1d7b960837703fa21781ce61c95632be8c99c",
+   "unit": "wavelength (nm)",
+   "x": [
+    350.0004,
+    739.9916
+   ],
+   "y": [
+    0.1422935,
+    1.054554
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "77149da97996ee6d4ea8f2db0a4f3af74648b0badae582eee279a4122f998c38",
+   "unit": "wavelength (nm)",
+   "x": [
+    350.0004,
+    739.9916
+   ],
+   "y": [
+    0.5290892,
+    1.633131
+   ]
+  },
+  "spectral_density:none / yellow": {
+   "count": 301,
+   "sha256": "8ec2308d97413f0e6db7f7d6a446b135ba81a3966327a5101d77708b4fd86cfb",
+   "unit": "wavelength (nm)",
+   "x": [
+    350.0004,
+    640.0041
+   ],
+   "y": [
+    -2.829376e-05,
+    1.00348
+   ]
+  },
+  "spectral_sensitivity:B / sensitivity": {
+   "count": 301,
+   "sha256": "b4db18cced7138c90feb042bed4e2a5ca98a81e2b9edbe49b6430d4eedea6863",
+   "unit": "wavelength (nm)",
+   "x": [
+    361.146,
+    531.504
+   ],
+   "y": [
+    0.8959728,
+    3.24059
+   ]
+  },
+  "spectral_sensitivity:G / sensitivity": {
+   "count": 301,
+   "sha256": "a07c4ae03414791fe5df957b6c6b0aa4762494d038a6f173521300e7ba27d6cf",
+   "unit": "wavelength (nm)",
+   "x": [
+    471.3841,
+    611.6896
+   ],
+   "y": [
+    0.3410206,
+    2.884345
+   ]
+  },
+  "spectral_sensitivity:R / sensitivity": {
+   "count": 301,
+   "sha256": "0effa8260e61610ddabef7c21c7909a7554ea3493906f7fd701f344bf95deba7",
+   "unit": "wavelength (nm)",
+   "x": [
+    501.449,
+    681.8436
+   ],
+   "y": [
+    0.5680178,
+    2.644158
+   ]
+  }
+ },
+ "vision500t5279": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "41bf7a8ade13743e52b399543b55585ed5d0e44c30301a60b5d733c685b2e0ed",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -3.795936,
+    0.005268218
+   ],
+   "y": [
+    0.9245763,
+    2.550388
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "8cfd0d2d55eb132fa9973c54d4be491adc484022ab8dcf322f53887dfd964b41",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -3.795936,
+    0.005268218
+   ],
+   "y": [
+    0.594222,
+    2.215723
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "c79520965baa624daa2cde00dece50eef09caf1dc7d2506b78bb3e102a5c7520",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    -3.795936,
+    0.005268218
+   ],
+   "y": [
+    0.1580598,
+    1.585252
+   ]
+  },
+  "granularity:B / density": {
+   "count": 301,
+   "sha256": "68fc9300c1140aacf83469977f5f8d4fe10f604e1de0475a176116dfd7ee7544",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    5.893768e-08,
+    4.0
+   ],
+   "y": [
+    0.9200005,
+    2.559957
+   ]
+  },
+  "granularity:B / sigma_d": {
+   "count": 301,
+   "sha256": "803647abacaf5aebf59c79aa524287a6714f74a1d2e5a8eb0feaa8346dcd9dd9",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    5.893768e-08,
+    4.0
+   ],
+   "y": [
+    0.0141799,
+    0.04585116
+   ]
+  },
+  "granularity:G / density": {
+   "count": 301,
+   "sha256": "63564319bb9e314cd135aaa9fb6f1e083cf21e313621a74340993103fba1cdca",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    5.893768e-08,
+    4.0
+   ],
+   "y": [
+    0.5799857,
+    2.219959
+   ]
+  },
+  "granularity:G / sigma_d": {
+   "count": 301,
+   "sha256": "94eb730bcc903328ac4fe53cc4e8b9ba8d79eed446490d19b134cffd670f699f",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    5.893768e-08,
+    4.0
+   ],
+   "y": [
+    0.006692345,
+    0.01937399
+   ]
+  },
+  "granularity:R / density": {
+   "count": 301,
+   "sha256": "c1f2f6e41bb03cdd77f0dadd464b321cdbd34268113c1b03e7a52e2980201d6b",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    5.893768e-08,
+    4.0
+   ],
+   "y": [
+    0.1599977,
+    1.589969
+   ]
+  },
+  "granularity:R / sigma_d": {
+   "count": 301,
+   "sha256": "ecf481caf3f39a21e7bc7e2f42e348beb0a726d70b17b94753e71e7aa4e3075b",
+   "unit": "log10_exposure (log10(lux*s))",
+   "x": [
+    5.893768e-08,
+    4.000093
+   ],
+   "y": [
+    0.005397666,
+    0.01436039
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 301,
+   "sha256": "f8d84a7975aee0a8a6f176451665e06d710d36bb89ca3a25cc0624fcbefa9cb4",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.536457,
+    80.67563
+   ],
+   "y": [
+    48.64972,
+    132.5586
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 301,
+   "sha256": "79cb3160b579a0216b8d46d222f92e49b6923eec4ca6af39db4b852767176374",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.536457,
+    81.55152
+   ],
+   "y": [
+    46.56887,
+    125.4467
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 301,
+   "sha256": "5a1963945e31c27957fc81d42fc6af343d23df2fbc45efa733eb85e7f07b0450",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.536457,
+    80.8976
+   ],
+   "y": [
+    24.40628,
+    106.6
+   ]
+  },
+  "spectral_density:none / cyan": {
+   "count": 301,
+   "sha256": "a04431e064fd956c8d3a95f06bdca637b85364dab82d8242466928aa072f234e",
+   "unit": "wavelength (nm)",
+   "x": [
+    351.3878,
+    800.1831
+   ],
+   "y": [
+    -0.001850813,
+    1.007531
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 301,
+   "sha256": "dda2a30a7ea315715d6e4435bd491d503eee1de12b9ee3a398a47552322f5c7d",
+   "unit": "wavelength (nm)",
+   "x": [
+    351.3878,
+    800.1831
+   ],
+   "y": [
+    -0.01309742,
+    1.00472
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "47202036cfab8b72623ed4ab87ff63d2e6ad8072a65ee2bf4cdc71e088c46aeb",
+   "unit": "wavelength (nm)",
+   "x": [
+    351.3878,
+    800.1831
+   ],
+   "y": [
+    0.07719976,
+    0.9252836
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "7790f5c99f5294f30764d08205eea5a2b65f621053f520bb13de2eddf6703353",
+   "unit": "wavelength (nm)",
+   "x": [
+    351.3878,
+    800.1831
+   ],
+   "y": [
+    0.1844994,
+    1.663621
+   ]
+  },
+  "spectral_density:none / yellow": {
+   "count": 301,
+   "sha256": "c295e1b14b01bfff9469e4bdae996d736800884b5e1b6b41641f1721d3e0012d",
+   "unit": "wavelength (nm)",
+   "x": [
+    351.3878,
+    800.1831
+   ],
+   "y": [
+    0.003803369,
+    1.007531
+   ]
+  },
+  "spectral_sensitivity:B / sensitivity": {
+   "count": 301,
+   "sha256": "a71a39e2906b6891627c957f2c99b686cbba32bd4bf99c58b025ee020effb903",
+   "unit": "wavelength (nm)",
+   "x": [
+    359.6046,
+    530.4295
+   ],
+   "y": [
+    -0.8299668,
+    1.720199
+   ]
+  },
+  "spectral_sensitivity:G / sensitivity": {
+   "count": 301,
+   "sha256": "d2813c4bb458689a492103ce3247aece89bb69a3157159143a5952e44bb0ac2f",
+   "unit": "wavelength (nm)",
+   "x": [
+    460.2742,
+    600.5774
+   ],
+   "y": [
+    -1.020036,
+    1.452353
+   ]
+  },
+  "spectral_sensitivity:R / sensitivity": {
+   "count": 301,
+   "sha256": "2ef5ce0ef90897ed3ab14918032e85d141b777de6e4f90b4c7c00636f041a9b6",
+   "unit": "wavelength (nm)",
+   "x": [
+    520.4027,
+    680.742
+   ],
+   "y": [
+    -0.7999916,
+    1.196541
+   ]
+  }
+ },
+ "vision800t5289": {
+  "characteristic:B / characteristic": {
+   "count": 484,
+   "sha256": "ebcb60c744e970429a30ed5ebcf0aed6877aec5e3ce81837a3187a2771376081",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.005366,
+    4.964888
+   ],
+   "y": [
+    0.9611393,
+    2.500472
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 268,
+   "sha256": "b4bbfcd7201355ad9cf069eea4624f228b6a0fcfe7e339e7735e7fd051d08707",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.005366,
+    4.964888
+   ],
+   "y": [
+    0.5962114,
+    2.142179
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 251,
+   "sha256": "0c52bcaded14f17f4e4847359d06c6107a9e5447c8821db8560c02f1511290d2",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.005366,
+    4.940105
+   ],
+   "y": [
+    0.171568,
+    1.538389
+   ]
+  },
+  "granularity:B / density": {
+   "count": 516,
+   "sha256": "7ceb1f7b9e2831e78b492772d5261484184292f122a3dd9d70cc0c8be37a37ad",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.001203364,
+    3.789028
+   ],
+   "y": [
+    0.967533,
+    2.55309
+   ]
+  },
+  "granularity:B / sigma_d": {
+   "count": 522,
+   "sha256": "70730cb4b6ee35e3512234c971bf8e3386b40593c099ec12c383a547ac02dc34",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.001203364,
+    3.789028
+   ],
+   "y": [
+    0.02184292,
+    0.04914908
+   ]
+  },
+  "granularity:G / density": {
+   "count": 297,
+   "sha256": "ae2c09111347ccdc3c84eed6f719e6ee0a3f5bd760053ede8aaf1079f1408b0b",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.001203364,
+    3.789028
+   ],
+   "y": [
+    0.5925258,
+    2.210978
+   ]
+  },
+  "granularity:G / sigma_d": {
+   "count": 297,
+   "sha256": "98c5c2165e78f36d1cca73b55750c70e01c181a5e28ab6e1594167d81c138858",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.001203364,
+    3.789028
+   ],
+   "y": [
+    0.01086018,
+    0.01967264
+   ]
+  },
+  "granularity:R / density": {
+   "count": 268,
+   "sha256": "26fea28eed3e20bde568ffc2f7fe8ee30e48c4ee6fc0e4b228bae6020627cf7f",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.001203364,
+    3.789028
+   ],
+   "y": [
+    0.164886,
+    1.585966
+   ]
+  },
+  "granularity:R / sigma_d": {
+   "count": 270,
+   "sha256": "787c340298e512e60feacb6afc9ac58a94b979254fa8a0b2120130be6550eac6",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.001203364,
+    3.789028
+   ],
+   "y": [
+    0.008361269,
+    0.013459
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 353,
+   "sha256": "848407bdbff212e205a8150de35e7718339a65a03ddc0b83d0a68d1ef6f045bb",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.502259,
+    79.46964
+   ],
+   "y": [
+    27.6413,
+    107.7625
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 203,
+   "sha256": "0542f66475d7fe4b447546a160ade9ce83cad7caf82515b750ac8ec995d2660a",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.572833,
+    79.46964
+   ],
+   "y": [
+    29.78695,
+    103.0355
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 194,
+   "sha256": "8ebd14d443cfa8100f6b9f3a57f8f59427a57ff4b9b27ed7045b3a3e120cb25c",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.502259,
+    79.46964
+   ],
+   "y": [
+    16.37894,
+    103.0355
+   ]
+  },
+  "spectral_density:none / cyan": {
+   "count": 401,
+   "sha256": "e1df31d1aa426c1e7db4c4537d4bdbebd87107ab2fec42e5ebbac107c7e39baa",
+   "unit": "wavelength (nm)",
+   "x": [
+    350.0916,
+    748.9939
+   ],
+   "y": [
+    -0.02044172,
+    1.010432
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 434,
+   "sha256": "d2c95f27e34497385b7c1c34e878dd28d4e54354474230354d21494028aab1f4",
+   "unit": "wavelength (nm)",
+   "x": [
+    350.0916,
+    749.5426
+   ],
+   "y": [
+    0.03110198,
+    0.9985375
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 627,
+   "sha256": "2201286d1371219452d281ff97d589288b0ccd7ef9a44dad44cd32aae51bb646",
+   "unit": "wavelength (nm)",
+   "x": [
+    350.0916,
+    749.5426
+   ],
+   "y": [
+    0.1619437,
+    0.8795905
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 389,
+   "sha256": "c53b4860b00df09709abe8e1ba8afec87cde56add326de16b29bed8dffcc0889",
+   "unit": "wavelength (nm)",
+   "x": [
+    352.2864,
+    747.3478
+   ],
+   "y": [
+    0.5386091,
+    1.628957
+   ]
+  },
+  "spectral_density:none / yellow": {
+   "count": 721,
+   "sha256": "b2528d22dc9f9ac59d188a2fa9e36004fac458dc9ece16c0c072492161019c8e",
+   "unit": "wavelength (nm)",
+   "x": [
+    350.0916,
+    749.5426
+   ],
+   "y": [
+    -0.008547019,
+    1.010432
+   ]
+  },
+  "spectral_sensitivity:B / sensitivity": {
+   "count": 252,
+   "sha256": "f661d8642914588388612dcc58c1b6abadc2bf00b7885782c9f651576853141d",
+   "unit": "wavelength (nm)",
+   "x": [
+    360.1351,
+    529.7297
+   ],
+   "y": [
+    0.5110132,
+    2.964758
+   ]
+  },
+  "spectral_sensitivity:G / sensitivity": {
+   "count": 131,
+   "sha256": "2d2d8d42b47a937a85e9f74b750562e3f15f053271472a493e133aca3daeb80a",
+   "unit": "wavelength (nm)",
+   "x": [
+    470.2703,
+    600.0
+   ],
+   "y": [
+    0.5110132,
+    2.647577
+   ]
+  },
+  "spectral_sensitivity:R / sensitivity": {
+   "count": 163,
+   "sha256": "01d6a834456fa7a84f9dc39bc7ff018fcafdfc1117b265864bec2a3db4cac7e7",
+   "unit": "wavelength (nm)",
+   "x": [
+    510.1351,
+    679.7297
+   ],
+   "y": [
+    0.6035242,
+    2.286344
+   ]
+  }
+ },
+ "vision_expression500t5284": {
+  "characteristic:B / characteristic": {
+   "count": 301,
+   "sha256": "184dbd54f947460338baf00e1b7967b327066882f94cd245fcda31b28300a848",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -6.996079,
+    5.003922
+   ],
+   "y": [
+    0.9213127,
+    2.383894
+   ]
+  },
+  "characteristic:G / characteristic": {
+   "count": 301,
+   "sha256": "e8dbb4aab6796c02d97366ed5832f99144a0fc4fa559b1ebc72572cb91aac210",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.003923,
+    5.011765
+   ],
+   "y": [
+    0.5910106,
+    2.048664
+   ]
+  },
+  "characteristic:R / characteristic": {
+   "count": 301,
+   "sha256": "95626ae80727b6b94def0598b5c9368737f62ab6d285756a1a6c6992b0f71b77",
+   "unit": "camera_stops (stops)",
+   "x": [
+    -7.005491,
+    4.92549
+   ],
+   "y": [
+    0.1595518,
+    1.444811
+   ]
+  },
+  "granularity:B / density": {
+   "count": 301,
+   "sha256": "8dffad9dd5a3bdfb8b2cd9b1c7f06ff4c7a59fe81c6cfcd42178a69d147b34d7",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.0003862336,
+    3.999613
+   ],
+   "y": [
+    0.9196616,
+    2.473573
+   ]
+  },
+  "granularity:B / sigma_d": {
+   "count": 301,
+   "sha256": "e7542434081fee0b90921b8697a24184bd344fe3f25689c6029674d01a2fc11b",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.0003862336,
+    3.999613
+   ],
+   "y": [
+    0.02668468,
+    0.04133216
+   ]
+  },
+  "granularity:G / density": {
+   "count": 301,
+   "sha256": "16d0b9399f45d04cb26d72f58699bd847ca7daf778f53187b793297fbf2a4eab",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.0006179903,
+    4.004251
+   ],
+   "y": [
+    0.5715572,
+    2.208123
+   ]
+  },
+  "granularity:G / sigma_d": {
+   "count": 301,
+   "sha256": "ada02fd1fcd418e50e2b496dacd0149fcb7a18e7bde4bbef66fd94b5d0d738f9",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.00131326,
+    3.990338
+   ],
+   "y": [
+    0.01075374,
+    0.02050719
+   ]
+  },
+  "granularity:R / density": {
+   "count": 301,
+   "sha256": "c3f0cb417ff6269ae624d3b0951884dac643ad337f40f173b352856a85baff81",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.003168493,
+    4.004251
+   ],
+   "y": [
+    0.1627911,
+    1.603934
+   ]
+  },
+  "granularity:R / sigma_d": {
+   "count": 301,
+   "sha256": "a0abe9c163b35e461354c90fefb02d07aefc5866bde48683c0b15d8c87191b2f",
+   "unit": "log10_relative_exposure (log10(relative_exposure))",
+   "x": [
+    -0.005255482,
+    4.004251
+   ],
+   "y": [
+    0.007846595,
+    0.01458581
+   ]
+  },
+  "mtf:B / modulation_transfer": {
+   "count": 301,
+   "sha256": "cbbb37f8521f74ca01d39d63274fda3c2b24cb45ccc5e76deb9de5c174e3d160",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.502923,
+    79.97891
+   ],
+   "y": [
+    44.52048,
+    118.2158
+   ]
+  },
+  "mtf:G / modulation_transfer": {
+   "count": 301,
+   "sha256": "901cba9d0ea92867e761a4e10db6baf9d237d59ad63b45e7d8d077af223846a6",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.502178,
+    80.45678
+   ],
+   "y": [
+    37.6447,
+    105.3256
+   ]
+  },
+  "mtf:R / modulation_transfer": {
+   "count": 301,
+   "sha256": "345448d1effc0252521ca35f8a1230c54a52d301f1eb82ce74e1d858d1bddef8",
+   "unit": "spatial_frequency (cycles/mm)",
+   "x": [
+    2.493993,
+    78.79653
+   ],
+   "y": [
+    13.50294,
+    100.8627
+   ]
+  },
+  "spectral_density:none / cyan": {
+   "count": 301,
+   "sha256": "d434e4201cbe658dc820ae95ddf67bb9ec787fa0f3adda8de71fee3944c4a9bc",
+   "unit": "wavelength (nm)",
+   "x": [
+    349.608,
+    800.4356
+   ],
+   "y": [
+    0.002384555,
+    1.00149
+   ]
+  },
+  "spectral_density:none / magenta": {
+   "count": 301,
+   "sha256": "630b676035fec2b92d5e10cd78e70ad2e1e858373d4d192dfb310f3f8d8861c0",
+   "unit": "wavelength (nm)",
+   "x": [
+    349.804,
+    800.0
+   ],
+   "y": [
+    -0.00287932,
+    1.000266
+   ]
+  },
+  "spectral_density:none / minimum_density": {
+   "count": 301,
+   "sha256": "dd7d035846cf114173e1beb7317f2b91c9cbeb06ab2e98ddb0dead4a4e1036f9",
+   "unit": "wavelength (nm)",
+   "x": [
+    349.804,
+    750.3485
+   ],
+   "y": [
+    0.1206637,
+    1.081039
+   ]
+  },
+  "spectral_density:none / neutral": {
+   "count": 301,
+   "sha256": "7a6373d79b88adb38ad8da74dc2337ef302a8801c6218f77143cb4febd61b538",
+   "unit": "wavelength (nm)",
+   "x": [
+    350.0871,
+    749.9129
+   ],
+   "y": [
+    0.4590165,
+    1.645306
+   ]
+  },
+  "spectral_density:none / yellow": {
+   "count": 301,
+   "sha256": "97f33f5f4aa008bd12ffd868082b7b62945cfbcfc3fe8835efcda783905dbe52",
+   "unit": "wavelength (nm)",
+   "x": [
+    350.0871,
+    800.0
+   ],
+   "y": [
+    -0.003562187,
+    1.005067
+   ]
+  },
+  "spectral_sensitivity:B / sensitivity": {
+   "count": 301,
+   "sha256": "09349bb42bb3b2f3cade1d47af15a1029c4bf8b853d6a5792d138bc435fe18d1",
+   "unit": "wavelength (nm)",
+   "x": [
+    360.0717,
+    540.0717
+   ],
+   "y": [
+    0.1178122,
+    3.186536
+   ]
+  },
+  "spectral_sensitivity:G / sensitivity": {
+   "count": 301,
+   "sha256": "52e5dffe92211bef54eeaba1da4f2d0f6db30ccca6403f2b70c3b88fcabcbf2c",
+   "unit": "wavelength (nm)",
+   "x": [
+    439.7706,
+    610.3943
+   ],
+   "y": [
+    0.387097,
+    2.914446
+   ]
+  },
+  "spectral_sensitivity:R / sensitivity": {
+   "count": 301,
+   "sha256": "ba2093042ace687efdbb1f1b6fcb7d27614744a6400eea3e29bcc20d0ed05d9d",
+   "unit": "wavelength (nm)",
+   "x": [
+    499.7921,
+    690.3943
+   ],
+   "y": [
+    0.1206171,
+    2.675958
+   ]
+  }
+ }
+}

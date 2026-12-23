@@ -53,6 +53,8 @@ See [build and launch](#developer-entry-points) to get started, or
   - [Build](#build)
   - [Examples](#examples)
   - [Source layout](#source-layout)
+  - [AI-assisted development](#ai-assisted-development)
+  - [Commit messages](#commit-messages)
 - [Copyright, third-party software and trademarks](#copyright-third-party-software-and-trademarks)
 
 ## Previews and downloads
@@ -220,7 +222,12 @@ a fixed Verita-only pipeline or the pairing used by every download.
 | Filmviz preview | Rec.709 / Gamma 2.4 with preview gamut handling; no ACES RRT/ODT |
 
 CLI output defaults to `ap0-linear`; Python's desktop app and OFX default to
-`rec709-gamma24`. Saved host settings and presets can override interface defaults.
+`rec709-gamma24`. Rendering stays floating point until the file is written and
+nothing is clamped on the way. `ap0-linear` is written as half float in OpenEXR
+and 32-bit float in TIFF and PFM, so unprinted negatives and reversals keep
+values above 1 and print shadows keep full precision; formats without float
+(PNG, PPM) are written as 16-bit integers. Display-encoded outputs are written
+as 16-bit integers, limited to their 0..1 code range when written. Saved host settings and presets can override interface defaults.
 Stock defaults come from persistent runtime policies, not alphabetical menu order.
 The reference middle gray is an input exposure convention, not a guarantee that
 every stock renders it to the same output value. Download packs use the per-stock
@@ -749,7 +756,7 @@ cost more than the previous output-noise approximation.
 
 `--grain-chroma` operates after grain filtering. `0` preserves working-RGB
 color ratios, `1` retains the propagated channel differences. Its weighted
-relative-noise component is preserved before clipping and output conversion.
+relative-noise component is preserved through output conversion.
 The revised model changes the appearance of existing nonzero grain settings;
 start comparisons at strength/scale 1 before applying extra boosts.
 
@@ -813,6 +820,28 @@ See [AGENTS.md](AGENTS.md) for the skill index. The development skill includes
 [architecture](skills/develop-filmviz/references/architecture.md),
 [calibration history](skills/develop-filmviz/references/calibration.md) and
 [build/test guidance](skills/develop-filmviz/references/development.md).
+
+### AI-assisted development
+
+Filmviz is developed with the help of AI coding agents, mainly Anthropic's
+Claude (Claude Code). [AGENTS.md](AGENTS.md) and the `skills/` workflows are the
+instructions agents follow: repository boundaries, the colour and spectral rules
+to preserve, file banners and the build, test and validation steps. Agents
+propose and implement changes; the maintainer reviews, tests and commits them.
+Agent work must keep measured values, backend tolerances and the regression
+baselines intact, and any behaviour change needs the maintainer's approval
+first. This note replaces per-commit attribution: commit messages carry no
+co-author trailers for agents.
+
+### Commit messages
+
+Commits use [Conventional Commits](https://www.conventionalcommits.org/)
+prefixes: `feat:` new behaviour or capability, `fix:` a bug fix, `perf:` a speed
+change with unchanged output, `docs:` documentation only, `test:` tests and
+baselines only, `refactor:` code changes without behaviour change, `build:` the
+build system and packaging, `chore:` maintenance. The subject is a short
+imperative summary; a bullet list follows when a change has several parts.
+Prefer several focused commits over one large commit when the parts stand alone.
 
 ## Copyright, third-party software and trademarks
 

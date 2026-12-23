@@ -34,3 +34,8 @@ file descriptions and `@class`/`@brief` class descriptions. Document public API
 contracts where units, colour coordinates, ownership or failure behavior matter;
 preserve the technical qualifications in existing comments. Preserve third-party
 licences and copyright notices.
+
+Leave commits to the maintainer unless asked. Commit messages use the
+Conventional Commits prefixes described in the README (`feat:`, `fix:`,
+`perf:`, `docs:`, `test:`, `refactor:`, `build:`, `chore:`) and carry no agent
+co-author trailers; AI assistance is documented once in the README.

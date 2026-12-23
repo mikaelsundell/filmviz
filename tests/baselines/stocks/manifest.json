@@ -1,0 +1,4691 @@
+{
+ "configurations": [
+  {
+   "default": false,
+   "negative": "double-x-5222-d96-4m",
+   "print": "kodak-2302-d97-2m"
+  },
+  {
+   "default": false,
+   "negative": "double-x-5222-d96-4m",
+   "print": "kodak-2302-d97-3_5m"
+  },
+  {
+   "default": true,
+   "negative": "double-x-5222-d96-4m",
+   "print": "kodak-2302"
+  },
+  {
+   "default": false,
+   "negative": "double-x-5222-d96-4m",
+   "print": "kodak-2302-d97-7m"
+  },
+  {
+   "default": false,
+   "negative": "double-x-5222-d96-4m",
+   "print": "kodak-2302-d97-9m"
+  },
+  {
+   "default": false,
+   "negative": "double-x-5222-d96-4m",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "double-x-5222-d96-5m",
+   "print": "kodak-2302-d97-2m"
+  },
+  {
+   "default": false,
+   "negative": "double-x-5222-d96-5m",
+   "print": "kodak-2302-d97-3_5m"
+  },
+  {
+   "default": true,
+   "negative": "double-x-5222-d96-5m",
+   "print": "kodak-2302"
+  },
+  {
+   "default": false,
+   "negative": "double-x-5222-d96-5m",
+   "print": "kodak-2302-d97-7m"
+  },
+  {
+   "default": false,
+   "negative": "double-x-5222-d96-5m",
+   "print": "kodak-2302-d97-9m"
+  },
+  {
+   "default": false,
+   "negative": "double-x-5222-d96-5m",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "double-x-5222",
+   "print": "kodak-2302-d97-2m"
+  },
+  {
+   "default": false,
+   "negative": "double-x-5222",
+   "print": "kodak-2302-d97-3_5m"
+  },
+  {
+   "default": true,
+   "negative": "double-x-5222",
+   "print": "kodak-2302"
+  },
+  {
+   "default": false,
+   "negative": "double-x-5222",
+   "print": "kodak-2302-d97-7m"
+  },
+  {
+   "default": false,
+   "negative": "double-x-5222",
+   "print": "kodak-2302-d97-9m"
+  },
+  {
+   "default": false,
+   "negative": "double-x-5222",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "double-x-5222-d96-9m",
+   "print": "kodak-2302-d97-2m"
+  },
+  {
+   "default": false,
+   "negative": "double-x-5222-d96-9m",
+   "print": "kodak-2302-d97-3_5m"
+  },
+  {
+   "default": true,
+   "negative": "double-x-5222-d96-9m",
+   "print": "kodak-2302"
+  },
+  {
+   "default": false,
+   "negative": "double-x-5222-d96-9m",
+   "print": "kodak-2302-d97-7m"
+  },
+  {
+   "default": false,
+   "negative": "double-x-5222-d96-9m",
+   "print": "kodak-2302-d97-9m"
+  },
+  {
+   "default": false,
+   "negative": "double-x-5222-d96-9m",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "double-x-5222-d96-12m",
+   "print": "kodak-2302-d97-2m"
+  },
+  {
+   "default": false,
+   "negative": "double-x-5222-d96-12m",
+   "print": "kodak-2302-d97-3_5m"
+  },
+  {
+   "default": true,
+   "negative": "double-x-5222-d96-12m",
+   "print": "kodak-2302"
+  },
+  {
+   "default": false,
+   "negative": "double-x-5222-d96-12m",
+   "print": "kodak-2302-d97-7m"
+  },
+  {
+   "default": false,
+   "negative": "double-x-5222-d96-12m",
+   "print": "kodak-2302-d97-9m"
+  },
+  {
+   "default": false,
+   "negative": "double-x-5222-d96-12m",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "exr100t",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "exr100t",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "exr100t",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "exr100t",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "exr200t",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "exr200t",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "exr200t",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "exr200t",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "exr500t",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "exr500t",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "exr500t",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "exr500t",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "exr-50d-5245",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "exr-50d-5245",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "exr-50d-5245",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "exr-50d-5245",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "plus-x-5231-d96-4m",
+   "print": "kodak-2302-d97-2m"
+  },
+  {
+   "default": false,
+   "negative": "plus-x-5231-d96-4m",
+   "print": "kodak-2302-d97-3_5m"
+  },
+  {
+   "default": true,
+   "negative": "plus-x-5231-d96-4m",
+   "print": "kodak-2302"
+  },
+  {
+   "default": false,
+   "negative": "plus-x-5231-d96-4m",
+   "print": "kodak-2302-d97-7m"
+  },
+  {
+   "default": false,
+   "negative": "plus-x-5231-d96-4m",
+   "print": "kodak-2302-d97-9m"
+  },
+  {
+   "default": false,
+   "negative": "plus-x-5231-d96-4m",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "plus-x-5231",
+   "print": "kodak-2302-d97-2m"
+  },
+  {
+   "default": false,
+   "negative": "plus-x-5231",
+   "print": "kodak-2302-d97-3_5m"
+  },
+  {
+   "default": true,
+   "negative": "plus-x-5231",
+   "print": "kodak-2302"
+  },
+  {
+   "default": false,
+   "negative": "plus-x-5231",
+   "print": "kodak-2302-d97-7m"
+  },
+  {
+   "default": false,
+   "negative": "plus-x-5231",
+   "print": "kodak-2302-d97-9m"
+  },
+  {
+   "default": false,
+   "negative": "plus-x-5231",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "plus-x-5231-d96-6m",
+   "print": "kodak-2302-d97-2m"
+  },
+  {
+   "default": false,
+   "negative": "plus-x-5231-d96-6m",
+   "print": "kodak-2302-d97-3_5m"
+  },
+  {
+   "default": true,
+   "negative": "plus-x-5231-d96-6m",
+   "print": "kodak-2302"
+  },
+  {
+   "default": false,
+   "negative": "plus-x-5231-d96-6m",
+   "print": "kodak-2302-d97-7m"
+  },
+  {
+   "default": false,
+   "negative": "plus-x-5231-d96-6m",
+   "print": "kodak-2302-d97-9m"
+  },
+  {
+   "default": false,
+   "negative": "plus-x-5231-d96-6m",
+   "print": "none"
+  },
+  {
+   "default": true,
+   "negative": "plus-x-reversal-7276",
+   "print": "none"
+  },
+  {
+   "default": true,
+   "negative": "trix7266",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "fuji64d",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "fuji64d",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "fuji64d",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "fuji64d",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "f125",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "f125",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "f125",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "f125",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "f250",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "f250",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "f250",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "f250",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "f400",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "f400",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "f400",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "f400",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "f500",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "f500",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "f500",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "f500",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "reala500d",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "reala500d",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "reala500d",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "reala500d",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "kodak500t5230",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "kodak500t5230",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "kodak500t5230",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "kodak500t5230",
+   "print": "none"
+  },
+  {
+   "default": true,
+   "negative": "ekt100d5285",
+   "print": "none"
+  },
+  {
+   "default": true,
+   "negative": "kodak-ektachrome-160d-5239-7239",
+   "print": "none"
+  },
+  {
+   "default": true,
+   "negative": "ekt400d2253",
+   "print": "none"
+  },
+  {
+   "default": true,
+   "negative": "kodakektachrome64t7280",
+   "print": "none"
+  },
+  {
+   "default": true,
+   "negative": "kodachrome25d7267",
+   "print": "none"
+  },
+  {
+   "default": true,
+   "negative": "plusxrev7265",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "verita-200d",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "verita-200d",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "verita-200d",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "verita-200d",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "vision200t5274",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "vision200t5274",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "vision200t5274",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "vision200t5274",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "vision250d5246",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "vision250d5246",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "vision250d5246",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "vision250d5246",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "vision320t5277",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "vision320t5277",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "vision320t5277",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "vision320t5277",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "vision500t5263",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "vision500t5263",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "vision500t5263",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "vision500t5263",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "vision500t5279",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "vision500t5279",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "vision500t5279",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "vision500t5279",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "vision800t5289",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "vision800t5289",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "vision800t5289",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "vision800t5289",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "vision_expression500t5284",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "vision_expression500t5284",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "vision_expression500t5284",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "vision_expression500t5284",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "vision2_100t5212",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "vision2_100t5212",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "vision2_100t5212",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "vision2_100t5212",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "vision2_200t5217",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "vision2_200t5217",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "vision2_200t5217",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "vision2_200t5217",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "vision2_250d5205",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "vision2_250d5205",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "vision2_250d5205",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "vision2_250d5205",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "vision2_500t5218",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "vision2_500t5218",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "vision2_500t5218",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "vision2_500t5218",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "vision2_500t5260",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "vision2_500t5260",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "vision2_500t5260",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "vision2_500t5260",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "vision2_50d5201",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "vision2_50d5201",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "vision2_50d5201",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "vision2_50d5201",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "vision2_expression500t5229",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "vision2_expression500t5229",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "vision2_expression500t5229",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "vision2_expression500t5229",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "kodak-200t",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "kodak-200t",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "kodak-200t",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "kodak-200t",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "kodak-250d",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "kodak-250d",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "kodak-250d",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "kodak-250d",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "kodak-500t",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "kodak-500t",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "kodak-500t",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "kodak-500t",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "kodak-50d",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "kodak-50d",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "kodak-50d",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "kodak-50d",
+   "print": "none"
+  }
+ ],
+ "filmviz_commit": "93bb24ddadee7bde100c79689811e46386564c85",
+ "generated": "2026-12-23T16:00:04Z",
+ "identity": {
+  "catalog_source_revision": "8f8b95e23eb39994d4c33942b3b38f242a9517d4",
+  "packages": {
+   "catalog.json": "4323ed156255124804723a3243f36cfea7412b7dc958ae633760c11b907a23e0",
+   "double-x-5222.fvprofile": "5159b12861ceb86668dd81e74d3732ab490c45d8b7b4c6924d83f03dd7306953",
+   "ekt100d5285.fvprofile": "6137dcafac2aa11d5724ccf6570df47ed86e6fa33e644c250bfa04be90fa54c7",
+   "ekt400d2253.fvprofile": "62b46ef31a5bb954ee20803e9fb0f43fd0e13b07fc717f6260b4eb9f63d9e78e",
+   "exr-50d-5245.fvprofile": "6ecfb3fb5abe84357093003d44c8c68891c5d2d40b7def98e3129c6427feb020",
+   "exr100t.fvprofile": "8987331d308bb30a664685edfac371944b8f33607c5c9198e557a826497597dc",
+   "exr200t.fvprofile": "467666b6630b7b95f8c4e4743e8e0feea9f2ddd1f278802496232df670f4b863",
+   "exr500t.fvprofile": "b9b48fba34d1fc117a8dbbc26cc502af598103f1640171f97982a4d8cc9369f6",
+   "exrprint5386.fvprofile": "9f924c37f86f94fdd79ee616b641f486f23469b41766a58aabc5f0a83b568e67",
+   "f125.fvprofile": "dc5f8f59f0c5903544109ccf4918d8cde216576333205b5d3558b75b1c219fbb",
+   "f250.fvprofile": "ee1bd16aed6fdb900592a3104b2766f312219c4ed383b55c74023e2033550e5e",
+   "f400.fvprofile": "8fd29ae3d9be7573a38fedac76bbca0d47a59734e7b20c6c95411f0d58c30f28",
+   "f500.fvprofile": "df37139349f3a2d22e97af6b22dc6b7b2df34cc6b64ccad646dd204927a1c589",
+   "fuji64d.fvprofile": "797f41e25398b6c8a48a101e5de12d22f489ace97cb7b1cd1bb7fac797a61e13",
+   "kodachrome25d7267.fvprofile": "0ffa4728b4b3b33b26e4382c4fdc1e5433db708cdde078bee2a73801fe3c046c",
+   "kodak-200t.fvprofile": "3ccc549961aae0bf4013063743c9e77b9a97264aecdc8cb476d0cc308c80e427",
+   "kodak-2302.fvprofile": "d24602fc49cea68bc45fe257c848b81042173bd702ba96da2fd6d14662296277",
+   "kodak-2383.fvprofile": "f8dce6e3d4dee4e33ce50e32d7b3d6de348e41994c210baaeeb68dd1c2a122fa",
+   "kodak-2393.fvprofile": "f6fa9e1df3e9b9fc6c70099bbe328b1d95e954d98cfcc2afcae5404e9acb10ff",
+   "kodak-250d.fvprofile": "cb477a03db97f6fefa6ec456625a07362eca8e9a168ac1d60e2954681214e978",
+   "kodak-500t.fvprofile": "3af9872c6362744a74e92315ea1466a696b7a365e2e301b7579edf511e261df9",
+   "kodak-50d.fvprofile": "c666eb9cf64b1c63eb8471bb69ff1df2d14126f31c5ff5bfc58b0b81da467054",
+   "kodak-ektachrome-160d-5239-7239.fvprofile": "d67631c5aa49ad735a819805170ca9eee8b397501d9ec270d9c6aa08fd1526c5",
+   "kodak500t5230.fvprofile": "ec1139a4bec4cf2901bbbd11ed5b96cd5dd0e03c9f15bb54b99a25abb98db8d3",
+   "kodakektachrome64t7280.fvprofile": "40d5d56bfe065ff0a5b99ba352d9f1a86fd69dccb12b560b5e0b9e506e459253",
+   "plus-x-5231.fvprofile": "876edc02dd1f698404e457cfca1d76a25e1113d3828924723f8d47cfbc9b6e72",
+   "plus-x-reversal-7276.fvprofile": "08fd37474b316b8da73069a7062c288d3daf9dda4ac3329d254939b635484661",
+   "plusxrev7265.fvprofile": "e78f76e9cd8318a3db9678b7e50e0170008b1206fb1e3557468a84b1dea9b1dd",
+   "reala500d.fvprofile": "3b9f0600136cbe5ab53cbfe355fa3a77dc26189a73c0c4737a4d85d967962cec",
+   "trix7266.fvprofile": "3129b064a98b820f57a9372b00dac979caa5e97a7b7a0e9bd07055239685de01",
+   "verita200d5206.fvprofile": "ef4136ed898404e8d5df387e03672c9550219c1619dfcb0dde81d951ebf50e6c",
+   "vision200t5274.fvprofile": "039ac6d5c295208859ce357a78ee767a2268d3158a6762fdd4ac4e668456a76e",
+   "vision250d5246.fvprofile": "40c2b149edb8b8e9b141907f2e1bf3c0393d93d520a74ecb035588f6de82aaf9",
+   "vision2_100t5212.fvprofile": "979e58df01cb09caf53a318af25e7627bf672b7ac64cc2c4abbf0b647bd47feb",
+   "vision2_200t5217.fvprofile": "43119162a29760a78eb0276664a7755cbfc4cc0d78077bab3d88d982db1238fc",
+   "vision2_250d5205.fvprofile": "42691e6710fef2c736945b9d522592c502a694536565a8ec272627630b859a4d",
+   "vision2_500t5218.fvprofile": "248cab74c2dd8b4119f056fd694982aa39b3634a246e360d80158646c48f45be",
+   "vision2_500t5260.fvprofile": "3ae72bb89d46ccc058f017599966158ccd0c1be48a9d7fd406b684f989369e3b",
+   "vision2_50d5201.fvprofile": "d98aba568d9672f4deba363a91975f1b7d3b3f96f5ab6adcd2ed340435d03fdd",
+   "vision2_expression500t5229.fvprofile": "a6f96e147fdbabc9a73d1c4235f8ab9f76bd407542a235a34e9b09bdb3913b83",
+   "vision320t5277.fvprofile": "5bca967d41fbf977fd0b2b5b71a495e528e22b6cdd268b49e14e6b41cea21da8",
+   "vision500t5263.fvprofile": "1ea3b83ce457dad3645e7b2db6009ec5adb4afe56ca7d3c9e37b83785ac70929",
+   "vision500t5279.fvprofile": "aef283f1c4beb48220cd8d45c8f9b04a39bd35714df89f497e5c5c2fc2f042e5",
+   "vision800t5289.fvprofile": "b51f3b21fe16a03a0387954ec3ddb2a1d86bde2a168d612497c368ab21b8997b",
+   "vision_expression500t5284.fvprofile": "0f846cffdaf3c529d4577879754eb53cdfc647a7fbdb4ab91874a4fa70e79d38"
+  },
+  "renderer_policies_sha256": "2e628bb4f77367908b0d63077f28d2c8f0b03e080e6a416944aebf53937412e6"
+ },
+ "machine": {
+  "machine": "arm64",
+  "python": "3.9.6",
+  "release": "25.6.0",
+  "system": "Darwin"
+ },
+ "probe_coverage": "default configurations: all probes; other configurations: neutral and saturated probes",
+ "probes": [
+  {
+   "ap0": [
+    0.000703125,
+    0.000703125,
+    0.000703125
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.000885882,
+    0.000885882,
+    0.000885882
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.001116141,
+    0.001116141,
+    0.001116141
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.00140625,
+    0.00140625,
+    0.00140625
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.001771764,
+    0.001771764,
+    0.001771764
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.002232283,
+    0.002232283,
+    0.002232283
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.0028125,
+    0.0028125,
+    0.0028125
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.003543528,
+    0.003543528,
+    0.003543528
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.004464565,
+    0.004464565,
+    0.004464565
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.005625,
+    0.005625,
+    0.005625
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.007087056,
+    0.007087056,
+    0.007087056
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.008929131,
+    0.008929131,
+    0.008929131
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.01125,
+    0.01125
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.01417411,
+    0.01417411,
+    0.01417411
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.01785826,
+    0.01785826,
+    0.01785826
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.0225,
+    0.0225,
+    0.0225
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.02834822,
+    0.02834822,
+    0.02834822
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.03571652,
+    0.03571652,
+    0.03571652
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.045,
+    0.045
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.05669645,
+    0.05669645,
+    0.05669645
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.07143305,
+    0.07143305,
+    0.07143305
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.09,
+    0.09
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.1133929,
+    0.1133929,
+    0.1133929
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.1428661,
+    0.1428661,
+    0.1428661
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.18,
+    0.18
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.2267858,
+    0.2267858,
+    0.2267858
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.2857322,
+    0.2857322,
+    0.2857322
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.36,
+    0.36
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.4535716,
+    0.4535716,
+    0.4535716
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.5714644,
+    0.5714644,
+    0.5714644
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.72,
+    0.72,
+    0.72
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.9071432,
+    0.9071432,
+    0.9071432
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    1.142929,
+    1.142929,
+    1.142929
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    1.44,
+    1.44,
+    1.44
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    1.814286,
+    1.814286,
+    1.814286
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    2.285858,
+    2.285858,
+    2.285858
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    2.88,
+    2.88,
+    2.88
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    3.628573,
+    3.628573,
+    3.628573
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    4.571715,
+    4.571715,
+    4.571715
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    5.76,
+    5.76,
+    5.76
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    7.257145,
+    7.257145,
+    7.257145
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    9.14343,
+    9.14343,
+    9.14343
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    11.52,
+    11.52,
+    11.52
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    14.51429,
+    14.51429,
+    14.51429
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    18.28686,
+    18.28686,
+    18.28686
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    23.04,
+    23.04,
+    23.04
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    29.02858,
+    29.02858,
+    29.02858
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    36.57372,
+    36.57372,
+    36.57372
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    46.08,
+    46.08,
+    46.08
+   ],
+   "group": "neutral"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.00140625,
+    0.00140625
+   ],
+   "group": "saturated"
+  },
+  {
+   "ap0": [
+    0.00140625,
+    0.045,
+    0.00140625
+   ],
+   "group": "saturated"
+  },
+  {
+   "ap0": [
+    0.00140625,
+    0.00140625,
+    0.045
+   ],
+   "group": "saturated"
+  },
+  {
+   "ap0": [
+    0.00140625,
+    0.045,
+    0.045
+   ],
+   "group": "saturated"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.00140625,
+    0.045
+   ],
+   "group": "saturated"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.045,
+    0.00140625
+   ],
+   "group": "saturated"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.005625,
+    0.005625
+   ],
+   "group": "saturated"
+  },
+  {
+   "ap0": [
+    0.005625,
+    0.18,
+    0.005625
+   ],
+   "group": "saturated"
+  },
+  {
+   "ap0": [
+    0.005625,
+    0.005625,
+    0.18
+   ],
+   "group": "saturated"
+  },
+  {
+   "ap0": [
+    0.005625,
+    0.18,
+    0.18
+   ],
+   "group": "saturated"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.005625,
+    0.18
+   ],
+   "group": "saturated"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.18,
+    0.005625
+   ],
+   "group": "saturated"
+  },
+  {
+   "ap0": [
+    0.72,
+    0.0225,
+    0.0225
+   ],
+   "group": "saturated"
+  },
+  {
+   "ap0": [
+    0.0225,
+    0.72,
+    0.0225
+   ],
+   "group": "saturated"
+  },
+  {
+   "ap0": [
+    0.0225,
+    0.0225,
+    0.72
+   ],
+   "group": "saturated"
+  },
+  {
+   "ap0": [
+    0.0225,
+    0.72,
+    0.72
+   ],
+   "group": "saturated"
+  },
+  {
+   "ap0": [
+    0.72,
+    0.0225,
+    0.72
+   ],
+   "group": "saturated"
+  },
+  {
+   "ap0": [
+    0.72,
+    0.72,
+    0.0225
+   ],
+   "group": "saturated"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.0,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.0,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.0,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.0,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.0,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.0,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.01125,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.01125,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.01125,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.01125,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.01125,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.01125,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.01125,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.045,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.045,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.045,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.045,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.045,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.045,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.045,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.09,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.09,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.09,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.09,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.09,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.09,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.09,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.18,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.18,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.18,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.18,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.18,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.18,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.18,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.36,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.36,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.36,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.36,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.36,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.36,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    0.36,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    1.44,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    1.44,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    1.44,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    1.44,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    1.44,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    1.44,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.0,
+    1.44,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.0,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.0,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.0,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.0,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.0,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.0,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.0,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.01125,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.01125,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.01125,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.01125,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.01125,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.01125,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.01125,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.045,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.045,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.045,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.045,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.045,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.045,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.045,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.09,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.09,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.09,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.09,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.09,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.09,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.09,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.18,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.18,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.18,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.18,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.18,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.18,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.18,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.36,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.36,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.36,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.36,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.36,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.36,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    0.36,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    1.44,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    1.44,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    1.44,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    1.44,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    1.44,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    1.44,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.01125,
+    1.44,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.0,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.0,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.0,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.0,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.0,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.0,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.0,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.01125,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.01125,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.01125,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.01125,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.01125,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.01125,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.01125,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.045,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.045,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.045,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.045,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.045,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.045,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.045,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.09,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.09,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.09,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.09,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.09,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.09,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.09,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.18,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.18,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.18,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.18,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.18,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.18,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.18,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.36,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.36,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.36,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.36,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.36,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.36,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    0.36,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    1.44,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    1.44,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    1.44,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    1.44,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    1.44,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    1.44,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.045,
+    1.44,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.0,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.0,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.0,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.0,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.0,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.0,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.0,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.01125,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.01125,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.01125,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.01125,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.01125,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.01125,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.01125,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.045,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.045,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.045,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.045,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.045,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.045,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.045,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.09,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.09,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.09,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.09,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.09,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.09,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.09,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.18,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.18,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.18,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.18,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.18,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.18,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.18,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.36,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.36,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.36,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.36,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.36,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.36,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    0.36,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    1.44,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    1.44,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    1.44,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    1.44,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    1.44,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    1.44,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.09,
+    1.44,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.0,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.0,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.0,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.0,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.0,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.0,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.0,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.01125,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.01125,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.01125,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.01125,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.01125,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.01125,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.01125,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.045,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.045,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.045,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.045,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.045,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.045,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.045,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.09,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.09,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.09,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.09,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.09,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.09,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.09,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.18,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.18,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.18,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.18,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.18,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.18,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.18,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.36,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.36,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.36,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.36,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.36,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.36,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    0.36,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    1.44,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    1.44,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    1.44,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    1.44,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    1.44,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    1.44,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.18,
+    1.44,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.0,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.0,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.0,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.0,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.0,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.0,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.0,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.01125,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.01125,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.01125,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.01125,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.01125,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.01125,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.01125,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.045,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.045,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.045,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.045,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.045,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.045,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.045,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.09,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.09,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.09,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.09,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.09,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.09,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.09,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.18,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.18,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.18,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.18,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.18,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.18,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.18,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.36,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.36,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.36,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.36,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.36,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.36,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    0.36,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    1.44,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    1.44,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    1.44,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    1.44,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    1.44,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    1.44,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    0.36,
+    1.44,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.0,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.0,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.0,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.0,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.0,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.0,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.0,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.01125,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.01125,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.01125,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.01125,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.01125,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.01125,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.01125,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.045,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.045,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.045,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.045,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.045,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.045,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.045,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.09,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.09,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.09,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.09,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.09,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.09,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.09,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.18,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.18,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.18,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.18,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.18,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.18,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.18,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.36,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.36,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.36,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.36,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.36,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.36,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    0.36,
+    1.44
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    1.44,
+    0.0
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    1.44,
+    0.01125
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    1.44,
+    0.045
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    1.44,
+    0.09
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    1.44,
+    0.18
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    1.44,
+    0.36
+   ],
+   "group": "cube"
+  },
+  {
+   "ap0": [
+    1.44,
+    1.44,
+    1.44
+   ],
+   "group": "cube"
+  }
+ ],
+ "render": "exact CPU path, use_lut_acceleration=False, input ap0-linear, output ap0-linear, no grain, halation, MTF or lens effects; ImageProcessor writes 16-bit integers, so rendered values are clipped to 0..1 and quantized to 1/65535; probes hold the unclipped float values",
+ "stages": [
+  "negative_status_m",
+  "negative_calibrated",
+  "print_density",
+  "output_ap0"
+ ],
+ "variants": [
+  {
+   "asset": "double-x-5222.fvprofile",
+   "function": "negative",
+   "identifier": "double-x-5222-d96-4m",
+   "monochrome": true,
+   "renderable": true,
+   "stock": "double-x-5222"
+  },
+  {
+   "asset": "double-x-5222.fvprofile",
+   "function": "negative",
+   "identifier": "double-x-5222-d96-5m",
+   "monochrome": true,
+   "renderable": true,
+   "stock": "double-x-5222"
+  },
+  {
+   "asset": "double-x-5222.fvprofile",
+   "function": "negative",
+   "identifier": "double-x-5222",
+   "monochrome": true,
+   "renderable": true,
+   "stock": "double-x-5222"
+  },
+  {
+   "asset": "double-x-5222.fvprofile",
+   "function": "negative",
+   "identifier": "double-x-5222-d96-9m",
+   "monochrome": true,
+   "renderable": true,
+   "stock": "double-x-5222"
+  },
+  {
+   "asset": "double-x-5222.fvprofile",
+   "function": "negative",
+   "identifier": "double-x-5222-d96-12m",
+   "monochrome": true,
+   "renderable": true,
+   "stock": "double-x-5222"
+  },
+  {
+   "asset": "double-x-5222.fvprofile",
+   "function": "negative",
+   "identifier": "double-x-5222@recommended_control",
+   "monochrome": true,
+   "renderable": false,
+   "stock": "double-x-5222"
+  },
+  {
+   "asset": "exr100t.fvprofile",
+   "function": "negative",
+   "identifier": "exr100t",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "exr100t"
+  },
+  {
+   "asset": "exr200t.fvprofile",
+   "function": "negative",
+   "identifier": "exr200t",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "exr200t"
+  },
+  {
+   "asset": "exr500t.fvprofile",
+   "function": "negative",
+   "identifier": "exr500t",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "exr500t"
+  },
+  {
+   "asset": "exr-50d-5245.fvprofile",
+   "function": "negative",
+   "identifier": "exr-50d-5245",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "exr-50d-5245"
+  },
+  {
+   "asset": "exrprint5386.fvprofile",
+   "function": "print",
+   "identifier": "exrprint5386",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "exrprint5386"
+  },
+  {
+   "asset": "plus-x-5231.fvprofile",
+   "function": "negative",
+   "identifier": "plus-x-5231-d96-4m",
+   "monochrome": true,
+   "renderable": true,
+   "stock": "plus-x-5231"
+  },
+  {
+   "asset": "plus-x-5231.fvprofile",
+   "function": "negative",
+   "identifier": "plus-x-5231",
+   "monochrome": true,
+   "renderable": true,
+   "stock": "plus-x-5231"
+  },
+  {
+   "asset": "plus-x-5231.fvprofile",
+   "function": "negative",
+   "identifier": "plus-x-5231-d96-6m",
+   "monochrome": true,
+   "renderable": true,
+   "stock": "plus-x-5231"
+  },
+  {
+   "asset": "plus-x-5231.fvprofile",
+   "function": "negative",
+   "identifier": "plus-x-5231@recommended_control",
+   "monochrome": true,
+   "renderable": false,
+   "stock": "plus-x-5231"
+  },
+  {
+   "asset": "plus-x-reversal-7276.fvprofile",
+   "function": "reversal",
+   "identifier": "plus-x-reversal-7276",
+   "monochrome": true,
+   "renderable": true,
+   "stock": "plus-x-reversal-7276"
+  },
+  {
+   "asset": "plus-x-reversal-7276.fvprofile",
+   "function": "reversal",
+   "identifier": "plus-x-reversal-7276@negative_processing",
+   "monochrome": true,
+   "renderable": false,
+   "stock": "plus-x-reversal-7276"
+  },
+  {
+   "asset": "trix7266.fvprofile",
+   "function": "reversal",
+   "identifier": "trix7266",
+   "monochrome": true,
+   "renderable": true,
+   "stock": "trix7266"
+  },
+  {
+   "asset": "fuji64d.fvprofile",
+   "function": "negative",
+   "identifier": "fuji64d",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "fuji64d"
+  },
+  {
+   "asset": "f125.fvprofile",
+   "function": "negative",
+   "identifier": "f125",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "f125"
+  },
+  {
+   "asset": "f250.fvprofile",
+   "function": "negative",
+   "identifier": "f250",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "f250"
+  },
+  {
+   "asset": "f400.fvprofile",
+   "function": "negative",
+   "identifier": "f400",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "f400"
+  },
+  {
+   "asset": "f500.fvprofile",
+   "function": "negative",
+   "identifier": "f500",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "f500"
+  },
+  {
+   "asset": "reala500d.fvprofile",
+   "function": "negative",
+   "identifier": "reala500d",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "reala500d"
+  },
+  {
+   "asset": "kodak500t5230.fvprofile",
+   "function": "negative",
+   "identifier": "kodak500t5230",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "kodak500t5230"
+  },
+  {
+   "asset": "kodak-2302.fvprofile",
+   "function": "print",
+   "identifier": "kodak-2302-d97-2m",
+   "monochrome": true,
+   "renderable": true,
+   "stock": "kodak-2302"
+  },
+  {
+   "asset": "kodak-2302.fvprofile",
+   "function": "print",
+   "identifier": "kodak-2302-d97-3_5m",
+   "monochrome": true,
+   "renderable": true,
+   "stock": "kodak-2302"
+  },
+  {
+   "asset": "kodak-2302.fvprofile",
+   "function": "print",
+   "identifier": "kodak-2302",
+   "monochrome": true,
+   "renderable": true,
+   "stock": "kodak-2302"
+  },
+  {
+   "asset": "kodak-2302.fvprofile",
+   "function": "print",
+   "identifier": "kodak-2302-d97-7m",
+   "monochrome": true,
+   "renderable": true,
+   "stock": "kodak-2302"
+  },
+  {
+   "asset": "kodak-2302.fvprofile",
+   "function": "print",
+   "identifier": "kodak-2302-d97-9m",
+   "monochrome": true,
+   "renderable": true,
+   "stock": "kodak-2302"
+  },
+  {
+   "asset": "ekt100d5285.fvprofile",
+   "function": "reversal",
+   "identifier": "ekt100d5285",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "ekt100d5285"
+  },
+  {
+   "asset": "kodak-ektachrome-160d-5239-7239.fvprofile",
+   "function": "reversal",
+   "identifier": "kodak-ektachrome-160d-5239-7239",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "kodak-ektachrome-160d-5239-7239"
+  },
+  {
+   "asset": "ekt400d2253.fvprofile",
+   "function": "reversal",
+   "identifier": "ekt400d2253",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "ekt400d2253"
+  },
+  {
+   "asset": "kodakektachrome64t7280.fvprofile",
+   "function": "reversal",
+   "identifier": "kodakektachrome64t7280",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "kodakektachrome64t7280"
+  },
+  {
+   "asset": "kodachrome25d7267.fvprofile",
+   "function": "reversal",
+   "identifier": "kodachrome25d7267",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "kodachrome25d7267"
+  },
+  {
+   "asset": "plusxrev7265.fvprofile",
+   "function": "reversal",
+   "identifier": "plusxrev7265",
+   "monochrome": true,
+   "renderable": true,
+   "stock": "plusxrev7265"
+  },
+  {
+   "asset": "verita200d5206.fvprofile",
+   "function": "negative",
+   "identifier": "verita-200d",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "verita200d5206"
+  },
+  {
+   "asset": "vision200t5274.fvprofile",
+   "function": "negative",
+   "identifier": "vision200t5274",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "vision200t5274"
+  },
+  {
+   "asset": "vision250d5246.fvprofile",
+   "function": "negative",
+   "identifier": "vision250d5246",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "vision250d5246"
+  },
+  {
+   "asset": "vision320t5277.fvprofile",
+   "function": "negative",
+   "identifier": "vision320t5277",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "vision320t5277"
+  },
+  {
+   "asset": "vision500t5263.fvprofile",
+   "function": "negative",
+   "identifier": "vision500t5263",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "vision500t5263"
+  },
+  {
+   "asset": "vision500t5279.fvprofile",
+   "function": "negative",
+   "identifier": "vision500t5279",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "vision500t5279"
+  },
+  {
+   "asset": "vision800t5289.fvprofile",
+   "function": "negative",
+   "identifier": "vision800t5289",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "vision800t5289"
+  },
+  {
+   "asset": "vision_expression500t5284.fvprofile",
+   "function": "negative",
+   "identifier": "vision_expression500t5284",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "vision_expression500t5284"
+  },
+  {
+   "asset": "kodak-2383.fvprofile",
+   "function": "print",
+   "identifier": "kodak-2383",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "kodak-2383"
+  },
+  {
+   "asset": "kodak-2393.fvprofile",
+   "function": "print",
+   "identifier": "kodak-2393",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "kodak-2393"
+  },
+  {
+   "asset": "vision2_100t5212.fvprofile",
+   "function": "negative",
+   "identifier": "vision2_100t5212",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "vision2_100t5212"
+  },
+  {
+   "asset": "vision2_200t5217.fvprofile",
+   "function": "negative",
+   "identifier": "vision2_200t5217",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "vision2_200t5217"
+  },
+  {
+   "asset": "vision2_250d5205.fvprofile",
+   "function": "negative",
+   "identifier": "vision2_250d5205",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "vision2_250d5205"
+  },
+  {
+   "asset": "vision2_500t5218.fvprofile",
+   "function": "negative",
+   "identifier": "vision2_500t5218",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "vision2_500t5218"
+  },
+  {
+   "asset": "vision2_500t5260.fvprofile",
+   "function": "negative",
+   "identifier": "vision2_500t5260",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "vision2_500t5260"
+  },
+  {
+   "asset": "vision2_50d5201.fvprofile",
+   "function": "negative",
+   "identifier": "vision2_50d5201",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "vision2_50d5201"
+  },
+  {
+   "asset": "vision2_expression500t5229.fvprofile",
+   "function": "negative",
+   "identifier": "vision2_expression500t5229",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "vision2_expression500t5229"
+  },
+  {
+   "asset": "kodak-200t.fvprofile",
+   "function": "negative",
+   "identifier": "kodak-200t",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "kodak-200t"
+  },
+  {
+   "asset": "kodak-250d.fvprofile",
+   "function": "negative",
+   "identifier": "kodak-250d",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "kodak-250d"
+  },
+  {
+   "asset": "kodak-500t.fvprofile",
+   "function": "negative",
+   "identifier": "kodak-500t",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "kodak-500t"
+  },
+  {
+   "asset": "kodak-50d.fvprofile",
+   "function": "negative",
+   "identifier": "kodak-50d",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "kodak-50d"
+  }
+ ]
+}
