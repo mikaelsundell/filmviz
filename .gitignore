@@ -1,0 +1,23 @@
+.DS_Store
+.vscode
+build*/
+dist/
+
+# Local scratch output; source analysis is not part of this repository.
+/working/
+/archive/
+__pycache__/
+*.pyc
+/reviews/
+/analysis/
+/gallery/**/logs/
+/gallery/**/full/
+
+# Reproducible outputs; retain scripts, recipes and runtime input bundles.
+/downloads/
+/gallery/stock-families/
+*.cube
+*.xmp
+
+# Microsoft Office temporary lock files
+~$*

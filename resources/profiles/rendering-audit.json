@@ -1,0 +1,1249 @@
+{
+  "schema": 1,
+  "scope": "Packaged runtime capabilities; source research and extraction records are not included.",
+  "source_revision": "568f4abea781435c9c1694eb8cae629e493b530e",
+  "stocks": [
+    {
+      "asset_sha256": "1f0e0e517c6f90cb37226904c1c634160955dc12df36a436ea5a1dd4dfeae452",
+      "function": "negative",
+      "id": "double-x-5222",
+      "image_type": "monochrome",
+      "name": "Eastman Double-X 5222 7222",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [
+            "Published scalar RMS is available only through the documented constant-RMS rendering approximation, not a measured density-dependent/channel grain law."
+          ],
+          "exposure_policy": "source_log_exposure_anchor",
+          "id": "d96-4m",
+          "identifier": "double-x-5222-d96-4m",
+          "renderable": true
+        },
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "source_log_exposure_anchor",
+          "id": "d96-5m",
+          "identifier": "double-x-5222-d96-5m",
+          "renderable": true
+        },
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "source_log_exposure_anchor",
+          "id": "d96-6p5m",
+          "identifier": "double-x-5222",
+          "renderable": true
+        },
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "source_log_exposure_anchor",
+          "id": "d96-9m",
+          "identifier": "double-x-5222-d96-9m",
+          "renderable": true
+        },
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "source_log_exposure_anchor",
+          "id": "d96-12m",
+          "identifier": "double-x-5222-d96-12m",
+          "renderable": true
+        },
+        {
+          "axes": [],
+          "blockers": [
+            {
+              "code": "NO_CHARACTERISTIC_IN_VARIANT",
+              "kind": "measurement",
+              "message": "Control/alternate-process variant has no characteristic curve; do not borrow another development curve."
+            }
+          ],
+          "effects_limitations": [],
+          "id": "recommended_control",
+          "renderable": false
+        }
+      ]
+    },
+    {
+      "asset_sha256": "3f05f6be666cd7251ba0ae0ce2fa27f9ac3df070dac374c59b2193848a1f22db",
+      "function": "negative",
+      "id": "exr100t",
+      "image_type": "color",
+      "name": "Eastman EXR 100T 5248 7248",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "source_log_exposure_anchor",
+          "id": "standard",
+          "identifier": "exr100t",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "99d41ce5b43f50dc18c55ab4ac7a1e88e6897a36702d5e2ac0f2d75802330192",
+      "function": "negative",
+      "id": "exr200t",
+      "image_type": "color",
+      "name": "Eastman EXR 200T 5293 7293",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "source_log_exposure_anchor",
+          "id": "standard",
+          "identifier": "exr200t",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "2f71d4e085d678a7b8dcdad3fc40ea3d168cada2d8e15f7fc301c706afbf53cd",
+      "function": "negative",
+      "id": "exr500t",
+      "image_type": "color",
+      "name": "Eastman EXR 500T 5298",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "source_midscale_reference",
+          "id": "standard",
+          "identifier": "exr500t",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "a4d58f6d0d3040a7aab0c39813858222680971ee9d05dd4e74d7559ba4fd8d12",
+      "function": "negative",
+      "id": "exr-50d-5245",
+      "image_type": "color",
+      "name": "Eastman EXR 50D 5245 7245",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [
+            "Grain sigma paths have no record assignment: color/LUT output can be supported, but measured grain cannot be enabled.",
+            "Published scalar RMS is available only through the documented constant-RMS rendering approximation, not a measured density-dependent/channel grain law."
+          ],
+          "exposure_policy": "source_log_exposure_anchor",
+          "id": "standard",
+          "identifier": "exr-50d-5245",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "11848c94697f20301fe20173b0cbe147255e9051cd7d9f0a676bd8d34b82e9c6",
+      "function": "print",
+      "id": "exrprint5386",
+      "image_type": "color",
+      "name": "Eastman EXR Print 5386 7386",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "source_log_exposure_anchor",
+          "id": "standard-print",
+          "identifier": "exrprint5386",
+          "model_limitations": [
+            "Fixed native dye basis and band-limited Status-A inverse; no inferred base or borrowed 2383 calibration.",
+            "Own published LAD timing convention; no identification with the spectral-chart patch.",
+            "Unattainable colour targets are bounded projections, not exact measurement closure.",
+            "5386 excludes its censored sensitivity gap and views only supported 405..695 nm lattice samples."
+          ],
+          "print_coordinate_model": "native_status_a_fixed_basis",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "dde1e7207969ef86a0aa8dc416864838bbb33fcfd803474b67c227ccab8e46c8",
+      "function": "negative",
+      "id": "plus-x-5231",
+      "image_type": "monochrome",
+      "name": "Eastman Plus-X Negative Film 5231 7231",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "native_density_reference",
+          "id": "d96-4m",
+          "identifier": "plus-x-5231-d96-4m",
+          "renderable": true
+        },
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "native_density_reference",
+          "id": "d96-5m",
+          "identifier": "plus-x-5231",
+          "renderable": true
+        },
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "native_density_reference",
+          "id": "d96-6m",
+          "identifier": "plus-x-5231-d96-6m",
+          "renderable": true
+        },
+        {
+          "axes": [],
+          "blockers": [
+            {
+              "code": "NO_CHARACTERISTIC_IN_VARIANT",
+              "kind": "measurement",
+              "message": "Control/alternate-process variant has no characteristic curve; do not borrow another development curve."
+            }
+          ],
+          "effects_limitations": [
+            "Published scalar RMS is available only through the documented constant-RMS rendering approximation, not a measured density-dependent/channel grain law."
+          ],
+          "id": "recommended_control",
+          "renderable": false
+        }
+      ]
+    },
+    {
+      "asset_sha256": "8a831ea28658150a8fb626690156c2af94cf0dcf1d33ee84bd483c41935a4ff1",
+      "function": "reversal",
+      "id": "plus-x-reversal-7276",
+      "image_type": "monochrome",
+      "name": "Eastman Plus-X Reversal Film 7276",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [
+            "Neutral silver reversal uses 10^-D with no negative inversion/extra print. Its own density-1 crossing is an explicitly relative preview origin, not manufacturer normal exposure.",
+            "Published scalar RMS is available only through the documented constant-RMS rendering approximation, not a measured density-dependent/channel grain law."
+          ],
+          "exposure_policy": "native_density_reference",
+          "id": "standard",
+          "identifier": "plus-x-reversal-7276",
+          "renderable": true
+        },
+        {
+          "axes": [],
+          "blockers": [
+            {
+              "code": "NO_CHARACTERISTIC_IN_VARIANT",
+              "kind": "measurement",
+              "message": "Control/alternate-process variant has no characteristic curve; do not borrow another development curve."
+            }
+          ],
+          "effects_limitations": [
+            "Neutral silver reversal requires its own explicit preview policy; no scene exposure anchor is inferred."
+          ],
+          "id": "negative_processing",
+          "renderable": false
+        }
+      ]
+    },
+    {
+      "asset_sha256": "ba02f373d58c8c003fa4a9919b271c4eee32f1617d0618e87c227985627d1a3f",
+      "function": "reversal",
+      "id": "trix7266",
+      "image_type": "monochrome",
+      "name": "Eastman Tri-X Reversal Film 7266",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [
+            "Neutral silver reversal uses 10^-D with no negative inversion/extra print. Its own density-1 crossing is an explicitly relative preview origin, not manufacturer normal exposure."
+          ],
+          "exposure_policy": "native_density_reference",
+          "id": "standard-reversal",
+          "identifier": "trix7266",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "4224ee3d4f5f72d8455c2fd420a6840180f1aefe5ed4a89b4bc42d01bec009ca",
+      "function": "negative",
+      "id": "fuji64d",
+      "image_type": "color",
+      "name": "Fuji 64D 8522 8622",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "source_coordinate"
+          ],
+          "blockers": [],
+          "effects_limitations": [
+            "Published scalar RMS is available only through the documented constant-RMS rendering approximation, not a measured density-dependent/channel grain law.",
+            "Only CTF is supplied; no CTF-to-MTF substitution is made."
+          ],
+          "exposure_policy": "source_midscale_reference",
+          "id": "standard-negative",
+          "identifier": "fuji64d",
+          "model_limitations": [
+            "Native PDF coordinates retained because absolute exposure labels conflict; interval scale comes only from own unambiguous marks.",
+            "Own gross-neutral Status-M reference removes arbitrary coordinate placement; no repaired absolute logH, EI intercept or manufacturer N.",
+            "Existing sensitivity-window negative basis remains an estimate, not measured independent dye spectra."
+          ],
+          "renderable": true,
+          "source_coordinate_interval_policy": {
+            "source_exposure_coordinate_origin": 593.0390014648438,
+            "source_log_exposure_per_coordinate": 0.017616463649334217
+          }
+        }
+      ]
+    },
+    {
+      "asset_sha256": "2c322f115ee8c28eb8a843b3a72dbb47bde587f34e95c18cff3522687cb9726b",
+      "function": "negative",
+      "id": "f125",
+      "image_type": "color",
+      "name": "Fuji F-125 8532 8632",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [
+            "Published scalar RMS is available only through the documented constant-RMS rendering approximation, not a measured density-dependent/channel grain law.",
+            "Only CTF is supplied; no CTF-to-MTF substitution is made."
+          ],
+          "exposure_policy": "source_midscale_reference",
+          "id": "standard-negative",
+          "identifier": "f125",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "3094f9b524eab4ba8944461f2078f32e3b73cd5398affab90aba1d0e5d69ef21",
+      "function": "negative",
+      "id": "f250",
+      "image_type": "color",
+      "name": "Fuji F-250 8552 8652",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [
+            "Published scalar RMS is available only through the documented constant-RMS rendering approximation, not a measured density-dependent/channel grain law.",
+            "Only CTF is supplied; no CTF-to-MTF substitution is made."
+          ],
+          "exposure_policy": "source_midscale_reference",
+          "id": "standard-negative",
+          "identifier": "f250",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "3f7c84011b7c1c02e46d0ab1d919e123df7f8f72867ebd0144e6aff0f1b8f571",
+      "function": "negative",
+      "id": "f400",
+      "image_type": "color",
+      "name": "Fuji F-400 8582 8682",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [
+            "Published scalar RMS is available only through the documented constant-RMS rendering approximation, not a measured density-dependent/channel grain law.",
+            "Only CTF is supplied; no CTF-to-MTF substitution is made."
+          ],
+          "exposure_policy": "source_midscale_reference",
+          "id": "standard-negative",
+          "identifier": "f400",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "0b1bd6234b3e092b532cb2fe00bde58641b8deb52622d9d4514ab9f122b38826",
+      "function": "negative",
+      "id": "f500",
+      "image_type": "color",
+      "name": "Fuji F-500 8572 8672",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [
+            "Published scalar RMS is available only through the documented constant-RMS rendering approximation, not a measured density-dependent/channel grain law.",
+            "Only CTF is supplied; no CTF-to-MTF substitution is made."
+          ],
+          "exposure_policy": "source_midscale_reference",
+          "id": "standard-negative",
+          "identifier": "f500",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "37eb93794b69b999f8e0653d1dec4843bd4b1510f944367ccc7fe6930b6a27f3",
+      "function": "negative",
+      "id": "reala500d",
+      "image_type": "color",
+      "name": "Fuji Reala 500D 8592 8692",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [
+            "Published scalar RMS is available only through the documented constant-RMS rendering approximation, not a measured density-dependent/channel grain law.",
+            "Only CTF is supplied; no CTF-to-MTF substitution is made."
+          ],
+          "exposure_policy": "source_midscale_reference",
+          "id": "standard-negative",
+          "identifier": "reala500d",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "ecb4c51031a06d9071cebe9118abfe371f52f3b0b4aa2dfa663da4e4214e404b",
+      "function": "negative",
+      "id": "kodak500t5230",
+      "image_type": "color",
+      "name": "Kodak 500T 5230 7230",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "camera_stops"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "relative_camera_stops",
+          "id": "standard-negative",
+          "identifier": "kodak500t5230",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "8b91ba1f876a9646fc980a3d61b01bf553eaacccbd93799df301ef793922e865",
+      "function": "print",
+      "id": "kodak-2302",
+      "image_type": "monochrome",
+      "name": "Kodak Black and White Print Film 2302 3302",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "source_log_exposure_anchor",
+          "id": "d97-2m",
+          "identifier": "kodak-2302-d97-2m",
+          "renderable": true
+        },
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "source_log_exposure_anchor",
+          "id": "d97-3p5m",
+          "identifier": "kodak-2302-d97-3_5m",
+          "renderable": true
+        },
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "source_log_exposure_anchor",
+          "id": "d97-5m",
+          "identifier": "kodak-2302",
+          "renderable": true
+        },
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "source_log_exposure_anchor",
+          "id": "d97-7m",
+          "identifier": "kodak-2302-d97-7m",
+          "renderable": true
+        },
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "source_log_exposure_anchor",
+          "id": "d97-9m",
+          "identifier": "kodak-2302-d97-9m",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "5075658cf8ad3a2d74a043a110524f1eee581442661c9c323ba58a0f70934e87",
+      "function": "reversal",
+      "id": "ekt100d5285",
+      "image_type": "color",
+      "name": "Kodak Ektachrome 100D Color Reversal Film 5285 7285",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "camera_stops"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "relative_camera_stops",
+          "id": "standard-reversal",
+          "identifier": "ekt100d5285",
+          "model_limitations": [
+            "Own-source common-exposure coordinate curves; off-neutral independent-layer development is a stated approximation.",
+            "Native dye spectra are used under the explicit basis convention (source_normalized); no borrowed amplitudes or D-min are inferred.",
+            "Exposure placement follows the explicit consumer policy (relative_camera_stops); supported-band D55 viewing is not manufacturer camera calibration or measured RGB-volume approval."
+          ],
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "4f8b68fff2c15b305cafe87ca086ff62d89800aa54624046f16a5cee6e73fef6",
+      "function": "reversal",
+      "id": "kodak-ektachrome-160d-5239-7239",
+      "image_type": "color",
+      "name": "Kodak Ektachrome 160D Color Reversal Film 5239 7239",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [
+            "Published photographic MTF has no per-record identity; native data is inspectable, but no B/G/R MTF curves are invented.",
+            "Published scalar RMS is available only through the documented constant-RMS rendering approximation, not a measured density-dependent/channel grain law."
+          ],
+          "exposure_policy": "reversal_source_neutral_green",
+          "id": "standard",
+          "identifier": "kodak-ektachrome-160d-5239-7239",
+          "model_limitations": [
+            "Own-source common-exposure coordinate curves; off-neutral independent-layer development is a stated approximation.",
+            "Native dye spectra are used under the explicit basis convention (source_normalized); no borrowed amplitudes or D-min are inferred.",
+            "Exposure placement follows the explicit consumer policy (reversal_source_neutral_green); supported-band D55 viewing is not manufacturer camera calibration or measured RGB-volume approval."
+          ],
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "c296ad014395a1613f0cccddcbaac8e73f8686f89e2bdba56d9f2fd2b17b95cd",
+      "function": "reversal",
+      "id": "ekt400d2253",
+      "image_type": "color",
+      "name": "Kodak Ektachrome 400D Color Reversal Film 2253 7251",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [
+            "Published photographic MTF has no per-record identity; native data is inspectable, but no B/G/R MTF curves are invented.",
+            "Project-derived scalar grain fallback, not a stock-specific manufacturer measurement or measured density/channel law."
+          ],
+          "exposure_policy": "reversal_source_neutral_green",
+          "id": "standard-reversal",
+          "identifier": "ekt400d2253",
+          "model_limitations": [
+            "Own-source common-exposure coordinate curves; off-neutral independent-layer development is a stated approximation.",
+            "Native dye spectra are used under the explicit basis convention (source_normalized); no borrowed amplitudes or D-min are inferred.",
+            "Exposure placement follows the explicit consumer policy (reversal_source_neutral_green); supported-band D55 viewing is not manufacturer camera calibration or measured RGB-volume approval."
+          ],
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "93502bc7121b8e16750399cb3317fdbcea79c02f6461a3add4870fe24950414e",
+      "function": "reversal",
+      "id": "kodakektachrome64t7280",
+      "image_type": "color",
+      "name": "Kodak Ektachrome 64T Color Reversal Film 7280",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [
+            "Unassigned granularity density paths prevent complete measured per-record grain pairing; stock grain rendering remains unavailable."
+          ],
+          "exposure_policy": "source_camera_stop_zero",
+          "id": "standard-reversal",
+          "identifier": "kodakektachrome64t7280",
+          "model_limitations": [
+            "Own-source common-exposure coordinate curves; off-neutral independent-layer development is a stated approximation.",
+            "Native dye spectra are used under the explicit basis convention (source_normalized); no borrowed amplitudes or D-min are inferred.",
+            "Exposure placement follows the explicit consumer policy (source_camera_stop_zero); supported-band D55 viewing is not manufacturer camera calibration or measured RGB-volume approval."
+          ],
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "1a4af56aebe607324f8bf2488a416f1ec858921e50168c02d1cff33eae92ce7d",
+      "function": "reversal",
+      "id": "kodachrome25d7267",
+      "image_type": "color",
+      "name": "Kodak Kodachrome 25D Movie Film Reversal Film 7267",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [
+            "Published photographic MTF has no per-record identity; native data is inspectable, but no B/G/R MTF curves are invented.",
+            "Published scalar RMS is available only through the documented constant-RMS rendering approximation, not a measured density-dependent/channel grain law."
+          ],
+          "exposure_policy": "reversal_source_neutral_green",
+          "id": "standard-reversal",
+          "identifier": "kodachrome25d7267",
+          "model_limitations": [
+            "Own-source common-exposure coordinate curves; off-neutral independent-layer development is a stated approximation.",
+            "Native dye spectra are used under the explicit basis convention (source_defined_density); no borrowed amplitudes or D-min are inferred.",
+            "Exposure placement follows the explicit consumer policy (reversal_source_neutral_green); supported-band D55 viewing is not manufacturer camera calibration or measured RGB-volume approval."
+          ],
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "f13e515d86700659fc57ab644bc041ea31eea0491a49bebf4bec8c95afcb75bb",
+      "function": "reversal",
+      "id": "plusxrev7265",
+      "image_type": "monochrome",
+      "name": "Kodak Plus-X Reversal Film 7265",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [
+            "Neutral silver reversal uses 10^-D with no negative inversion/extra print. Its own density-1 crossing is an explicitly relative preview origin, not manufacturer normal exposure."
+          ],
+          "exposure_policy": "native_density_reference",
+          "id": "standard-reversal",
+          "identifier": "plusxrev7265",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "4a6d2aaa6620c4aaeb784ef01bfbf220377d66b2238b4edaaec0581021070f25",
+      "function": "negative",
+      "id": "verita200d5206",
+      "image_type": "color",
+      "name": "Kodak Verita 200D 5206 7206",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "camera_stops"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "source_log_exposure_anchor",
+          "id": "standard-negative",
+          "identifier": "verita-200d",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "9dd39b379a46894d77c5cfaccfaa41cd1c18ab5ff8e27e18da0077809b5540f3",
+      "function": "negative",
+      "id": "vision200t5274",
+      "image_type": "color",
+      "name": "Kodak Vision 200T 5274 7274",
+      "source_spectral_inventory": {
+        "dye_curves": "Own page 6 signed C/M/Y; D-mins subtracted caption retained per series",
+        "gross_midscale_neutral": "page 6 independently labelled Midscale Neutral",
+        "gross_minimum_density": "page 6 independently labelled Minimum Density"
+      },
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "camera_stops"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "relative_camera_stops",
+          "id": "standard-negative",
+          "identifier": "vision200t5274",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "727a24a22f59be98f20d8050df789feb29717e160ea292c83e76b5071dccf11f",
+      "function": "negative",
+      "id": "vision250d5246",
+      "image_type": "color",
+      "name": "Kodak Vision 250D 5246 7246",
+      "source_spectral_inventory": {
+        "dye_curves": "Explicitly peak-normalized Y14/0+15/0,M15/1+16/0+17/0,C17/1+18/0; all source values retained",
+        "gross_midscale_neutral": "Published labelled solid path18/1+19/0+20/0",
+        "gross_minimum_density": "Published dashed path21/0+22/0"
+      },
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "camera_stops"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "relative_camera_stops",
+          "id": "standard-negative",
+          "identifier": "vision250d5246",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "c4a6f0b4a9d01e4d129f3e25190609b348a96dfedeaa8f546ac949de57e69e54",
+      "function": "negative",
+      "id": "vision320t5277",
+      "image_type": "color",
+      "name": "Kodak Vision 320T 5277 7277",
+      "source_spectral_inventory": {
+        "dye_curves": "Source-defined density shapes 42/43/40; no explicit individual normalization caption",
+        "gross_midscale_neutral": "Published solid curve, drawing 39",
+        "gross_minimum_density": "Published solid curve, drawing 41"
+      },
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "camera_stops"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "relative_camera_stops",
+          "id": "standard-negative",
+          "identifier": "vision320t5277",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "7c550f3493273cc7867a6a1f244b20fdcb5255eceaf8a3a849f872f8ff7f2171",
+      "function": "negative",
+      "id": "vision500t5263",
+      "image_type": "color",
+      "name": "Kodak Vision 500T 5263 7263",
+      "source_spectral_inventory": {
+        "dye_curves": "Explicitly peak-normalized C/M/Y paths39/40/41; gross references retained as drawn",
+        "gross_midscale_neutral": "Published separate Midscale Neutral path38",
+        "gross_minimum_density": "Published separate Minimum Density path42"
+      },
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "camera_stops"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "relative_camera_stops",
+          "id": "standard-negative",
+          "identifier": "vision500t5263",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "dd23d78ceea28df4ab030d24f1f30f85f037d828ad2e5ed7128f4ef3d8790129",
+      "function": "negative",
+      "id": "vision500t5279",
+      "image_type": "color",
+      "name": "Kodak Vision 500T 5279 7279",
+      "source_spectral_inventory": {
+        "dye_curves": "Own peak-normalized Y23/0 M23/1 C24/0",
+        "gross_midscale_neutral": "Published labelled curve24/1",
+        "gross_minimum_density": "Published dashed curve25/0"
+      },
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "source_log_exposure_anchor",
+          "id": "standard-negative",
+          "identifier": "vision500t5279",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "d6430dd66e14302c8317de4a968eb234e8e12bb763dcd593737e3d995070eb05",
+      "function": "negative",
+      "id": "vision800t5289",
+      "image_type": "color",
+      "name": "Kodak Vision 800T 5289 7289",
+      "source_spectral_inventory": {
+        "dye_curves": "Own page 11 C/M/Y; D-mins subtracted caption retained.",
+        "gross_midscale_neutral": "Page 11 separate Midscale Neutral",
+        "gross_minimum_density": "Page 11 separate Minimum Density"
+      },
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "camera_stops"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "relative_camera_stops",
+          "id": "standard-negative",
+          "identifier": "vision800t5289",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "0fc7734be4638e9b796dbc622c693705fe9a3630abf1f34cea6715c892b6ca50",
+      "function": "negative",
+      "id": "vision_expression500t5284",
+      "image_type": "color",
+      "name": "Kodak Vision Expression 500T 5284 7284",
+      "source_spectral_inventory": {
+        "dye_curves": "Own published Y/M/C image-dye shapes, no imposed peak normalization",
+        "gross_midscale_neutral": "Explicit black midscale neutral",
+        "gross_minimum_density": "Explicit purple dashed minimum"
+      },
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "camera_stops",
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "source_log_exposure_anchor",
+          "id": "standard-negative",
+          "identifier": "vision_expression500t5284",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "6ed5ce550f89d0a6c1114914750280b1f0fd741dd5069582f658ea8953954bad",
+      "function": "print",
+      "id": "kodak-2383",
+      "image_type": "color",
+      "name": "Kodak Vision Print 2383 3383",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "source_log_exposure_anchor",
+          "id": "standard",
+          "identifier": "kodak-2383",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "50a3a75fbe1df4f886325d78d463802bd810bbceaa20d42b6d579b8fc60658dc",
+      "function": "print",
+      "id": "kodak-2393",
+      "image_type": "color",
+      "name": "Kodak Vision Print 2393 3393",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "log10_exposure"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "source_log_exposure_anchor",
+          "id": "standard",
+          "identifier": "kodak-2393",
+          "model_limitations": [
+            "Fixed native dye basis and band-limited Status-A inverse; no inferred base or borrowed 2383 calibration.",
+            "Own published LAD timing convention; no identification with the spectral-chart patch.",
+            "Unattainable colour targets are bounded projections, not exact measurement closure.",
+            "Status-A closure is not exact spectral or D55 appearance reproduction."
+          ],
+          "print_coordinate_model": "native_status_a_fixed_basis",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "3c45af253f7c200465c0dc1743e4af6ad424f3e00349bcd5dd5c3763eb738cb6",
+      "function": "negative",
+      "id": "vision2_100t5212",
+      "image_type": "color",
+      "name": "Kodak Vision2 100T 5212 7212",
+      "source_spectral_inventory": {
+        "dye_curves": "Own peak-normalized CMY with complete touching fragments",
+        "gross_midscale_neutral": "Published19/1",
+        "gross_minimum_density": "Published20/0"
+      },
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "camera_stops"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "relative_camera_stops",
+          "id": "standard-negative",
+          "identifier": "vision2_100t5212",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "00a7e8733963d7d5c06c74b5d8aacbe19723fb9e4fa8f85a80ba83a369f9f104",
+      "function": "negative",
+      "id": "vision2_200t5217",
+      "image_type": "color",
+      "name": "Kodak Vision2 200T 5217 7217",
+      "source_spectral_inventory": {
+        "dye_curves": "Own peak-normalized CMY with complete touching fragments",
+        "gross_midscale_neutral": "Published19/1",
+        "gross_minimum_density": "Published20/0"
+      },
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "camera_stops"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "relative_camera_stops",
+          "id": "standard-negative",
+          "identifier": "vision2_200t5217",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "5a84dbb310f228b571dc420af7a1657106ad6082ccf6c02381684f4e7fe5f54d",
+      "function": "negative",
+      "id": "vision2_250d5205",
+      "image_type": "color",
+      "name": "Kodak Vision2 250D 5205 7205",
+      "source_spectral_inventory": {
+        "dye_curves": "Own peak-normalized Y48/49 M51/52 C54/55",
+        "gross_midscale_neutral": "Published labelled58",
+        "gross_minimum_density": "Published dashed57"
+      },
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "camera_stops"
+          ],
+          "blockers": [],
+          "effects_limitations": [
+            "Grain sigma paths have no record assignment: color/LUT output can be supported, but measured grain cannot be enabled.",
+            "Unassigned granularity density paths prevent complete measured per-record grain pairing; stock grain rendering remains unavailable."
+          ],
+          "exposure_policy": "relative_camera_stops",
+          "id": "standard-negative",
+          "identifier": "vision2_250d5205",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "d794cd588638951ed0d815b5c8702e15784bc323fbe86e012f42e0f2a961bffc",
+      "function": "negative",
+      "id": "vision2_500t5218",
+      "image_type": "color",
+      "name": "Kodak Vision2 500T 5218 7218",
+      "source_spectral_inventory": {
+        "dye_curves": "Own peak-normalized Y46 M47 C45",
+        "gross_midscale_neutral": "Published labelled49",
+        "gross_minimum_density": "Published labelled44"
+      },
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "camera_stops"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "relative_camera_stops",
+          "id": "standard-negative",
+          "identifier": "vision2_500t5218",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "768dfcde260bc3bd06a0cb04663d79c8c4c1503df9ff484b2e515b585f6a95ad",
+      "function": "negative",
+      "id": "vision2_500t5260",
+      "image_type": "color",
+      "name": "Kodak Vision2 500T 5260 7260",
+      "source_spectral_inventory": {
+        "dye_curves": "Original Cyan/Yellow labels conflict with absorption identity; source_label_* roles preserve names without physical assignment",
+        "gross_midscale_neutral": "Published labelled139",
+        "gross_minimum_density": "Published dashed140"
+      },
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "camera_stops"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "relative_camera_stops",
+          "id": "standard-negative",
+          "identifier": "vision2_500t5260",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "6c7b1905c61d445cd80d41745cfc745558b800d6fddc37c7fdd808a052d11192",
+      "function": "negative",
+      "id": "vision2_50d5201",
+      "image_type": "color",
+      "name": "Kodak Vision2 50D 5201 7201",
+      "source_spectral_inventory": {
+        "dye_curves": "Own peak-normalized Y19/0 M21/0 C22/1",
+        "gross_midscale_neutral": "Published labelled21/1",
+        "gross_minimum_density": "Published labelled22/0"
+      },
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "camera_stops"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "relative_camera_stops",
+          "id": "standard-negative",
+          "identifier": "vision2_50d5201",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "8d7f24d1ba6caffc511512c8a95d8bd93088e6f8069ac392ade203e41c209722",
+      "function": "negative",
+      "id": "vision2_expression500t5229",
+      "image_type": "color",
+      "name": "Kodak Vision2 Expression 500T 5229 7229",
+      "source_spectral_inventory": {
+        "dye_curves": "Own peak-normalized Y45/0 M45/1+46/0 C46/1+47/0",
+        "gross_midscale_neutral": "Published labelled47/1+48/0",
+        "gross_minimum_density": "Published dashed49/0"
+      },
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "camera_stops"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "relative_camera_stops",
+          "id": "standard-negative",
+          "identifier": "vision2_expression500t5229",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "4465b08829968dff535396091bfac124e7ba3e5c11aeda97093c8b8e9f16ec86",
+      "function": "negative",
+      "id": "kodak-200t",
+      "image_type": "color",
+      "name": "Kodak Vision3 200T 5213 7213",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "camera_stops"
+          ],
+          "blockers": [],
+          "effects_limitations": [
+            "Grain sigma paths have no record assignment: color/LUT output can be supported, but measured grain cannot be enabled."
+          ],
+          "exposure_policy": "relative_camera_stops",
+          "id": "standard",
+          "identifier": "kodak-200t",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "3ca234582b3725fd203f62f0a604b7e3aaf933c8e4b5b0fb1e4521f351bd852f",
+      "function": "negative",
+      "id": "kodak-250d",
+      "image_type": "color",
+      "name": "Kodak Vision3 250D 5207 7207",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "camera_stops"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "relative_camera_stops",
+          "id": "standard",
+          "identifier": "kodak-250d",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "3ca2ad9b30bf8cda00f628d62e793815515453e9d48e7637cc275fa0ad3782df",
+      "function": "negative",
+      "id": "kodak-500t",
+      "image_type": "color",
+      "name": "Kodak Vision3 500T 5219 7219",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "camera_stops"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "relative_camera_stops",
+          "id": "standard",
+          "identifier": "kodak-500t",
+          "renderable": true
+        }
+      ]
+    },
+    {
+      "asset_sha256": "6d784110589e6c68c84937394328ee646ef5f3ddf452425d76396ab061528b3a",
+      "function": "negative",
+      "id": "kodak-50d",
+      "image_type": "color",
+      "name": "Kodak Vision3 50D 5203 7203",
+      "source_status": "draft",
+      "variants": [
+        {
+          "axes": [
+            "camera_stops"
+          ],
+          "blockers": [],
+          "effects_limitations": [],
+          "exposure_policy": "source_log_exposure_anchor",
+          "id": "standard",
+          "identifier": "kodak-50d",
+          "renderable": true
+        }
+      ]
+    }
+  ]
+}
