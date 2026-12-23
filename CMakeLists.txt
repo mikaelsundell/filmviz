@@ -336,6 +336,7 @@ if(BUILD_TESTING)
         tests/test_exposure_boundary.cpp
         tests/test_granularity.cpp
         tests/test_grain_response.cpp
+        tests/test_output_precision.cpp
         tests/test_halation_model.cpp
         tests/test_input_transform.cpp
         tests/test_kodak_50d_sensitivity.cpp
@@ -526,6 +527,19 @@ exec \"${CMAKE_CURRENT_SOURCE_DIR}/filmviz_app.sh\" $<CONFIG> --build-dir \"${CM
                 "Build the Filmviz Python module and generated application launcher"
             VERBATIM
         )
+
+        # Per-stock rendering baseline (tests/baselines/stocks), frozen with
+        # tools/profile_import/stock_baseline.py freeze. The quick check renders
+        # every negative/print configuration through the exact CPU path and
+        # probes neutral and saturated colours for each default configuration.
+        if(BUILD_TESTING AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/baselines/stocks/manifest.json")
+            add_test(NAME test_stock_baseline
+                COMMAND ${Python3_EXECUTABLE} -B
+                    ${CMAKE_CURRENT_SOURCE_DIR}/tools/profile_import/stock_baseline.py check --quick
+                    --module-dir $<TARGET_FILE_DIR:filmviz_python>
+                    --resources ${CMAKE_CURRENT_SOURCE_DIR}/resources)
+            set_tests_properties(test_stock_baseline PROPERTIES TIMEOUT 300 LABELS "regression;profiles")
+        endif()
     else()
         message(STATUS
             "Filmviz Python binding disabled: Python3 development files or pybind11 were not found")

@@ -19,6 +19,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <cctype>
 #include <cmath>
 #include <filesystem>
 #include <limits>
@@ -78,6 +79,31 @@ float
 from_linear(float value, ImageProcessor::Output output)
 {
     return output == ImageProcessor::Output::Rec709Gamma24 ? std::pow(std::max(0.0f, value), 1.0f / 2.4f) : value;
+}
+
+// The pipeline stays floating point to the file boundary; nothing is clamped
+// on the way. Linear AP0 is written as floating point where the format holds
+// it: half in OpenEXR (as SMPTE ST 2065-4 specifies for ACES2065-1), 32-bit
+// float in TIFF and PFM. Display-encoded outputs, and formats without float,
+// are written as 16-bit integers; OpenImageIO clamps to the 0..1 code range
+// and rounds when it converts.
+TypeDesc
+output_type(const std::string& filename, ImageProcessor::Output output)
+{
+    if (output != ImageProcessor::Output::AP0Linear)
+        return TypeDesc::UINT16;
+
+    std::string extension = std::filesystem::path(filename).extension().string();
+
+    std::transform(extension.begin(), extension.end(), extension.begin(),
+                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+
+    if (extension == ".exr")
+        return TypeDesc::HALF;
+    if (extension == ".tif" || extension == ".tiff" || extension == ".pfm")
+        return TypeDesc::FLOAT;
+
+    return TypeDesc::UINT16;
 }
 
 // E[exp(clamp(X, -2, 2))], X ~ N(0, variance). Normalize the
@@ -677,7 +703,7 @@ ImageProcessor::process(const std::string& input_filename, const std::string& ou
                                                                                               : direct.ap0;
 
                         for (int channel = 0; channel < 3; ++channel) {
-                            output_pixels[pixel * 3u + channel] = std::clamp(converted[channel], 0.0f, 1.0f);
+                            output_pixels[pixel * 3u + channel] = converted[channel];
                         }
 
                         continue;
@@ -700,8 +726,7 @@ ImageProcessor::process(const std::string& input_filename, const std::string& ou
                     std::array<float, 3> linear;
                     for (int channel = 0; channel < 3; ++channel) {
                         linear[channel] = to_linear(converted[channel], settings.output);
-                        output_pixels[pixel * 3u + channel] = use_grain ? converted[channel]
-                                                                        : std::clamp(converted[channel], 0.0f, 1.0f);
+                        output_pixels[pixel * 3u + channel] = converted[channel];
                     }
                     if (use_grain) {
                         const auto response = sample_field(grain_field, size, lookup_input);
@@ -765,7 +790,7 @@ ImageProcessor::process(const std::string& input_filename, const std::string& ou
         spatial_settings.negative_amount = settings.negative_mtf_amount;
         spatial_settings.print_amount = print_mtf_amount;
         spatial_settings.gamma24_encoded = settings.output == Output::Rec709Gamma24;
-        spatial_settings.clamp_output = !use_grain;
+        spatial_settings.clamp_output = false;
 
         if (progress) {
             progress("Measured MTF", 0, 1);
@@ -817,7 +842,7 @@ ImageProcessor::process(const std::string& input_filename, const std::string& ou
                                                  settings.grain_highlights);
 
             for (int c = 0; c < 3; ++c)
-                output_pixels[pixel * 3u + c] = std::clamp(from_linear(grained[c], settings.output), 0.0f, 1.0f);
+                output_pixels[pixel * 3u + c] = from_linear(grained[c], settings.output);
         }
     }
 
@@ -846,7 +871,7 @@ ImageProcessor::process(const std::string& input_filename, const std::string& ou
         return false;
     }
 
-    ImageSpec output_spec(input_spec.width, input_spec.height, 3, TypeDesc::UINT16);
+    ImageSpec output_spec(input_spec.width, input_spec.height, 3, output_type(output_filename, settings.output));
 
     output_spec.x = input_spec.x;
     output_spec.y = input_spec.y;

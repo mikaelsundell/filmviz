@@ -262,7 +262,7 @@ remain unclipped through filtering. This is a stage-aware small-signal rendering
 approximation, not microscopic spatial development or a measured scanner model.
 
 Grain chroma operates on the final relative RGB residual after filtering.
-Zero preserves working-RGB color ratios before clipping/output conversion;
+Zero preserves working-RGB color ratios before output conversion;
 one retains the propagated channel response. Intermediate values preserve the
 Rec.709-weighted relative-noise component, not an exact post-transfer luminance.
 
@@ -420,3 +420,14 @@ neutral spectra; they now use the standard gross-reference estimator and
 Status-M conversion, are not Approximate and do not require a print. The path
 remains for explicit diagnostics (`--diagnostic-negative-basis`) and their
 regression tests. See the calibration record.
+
+## Output precision
+
+`ImageProcessor` keeps every stage floating point and clamps nothing before the
+file is written. The output file type follows the encoding: `ap0-linear` is
+half float in OpenEXR (SMPTE ST 2065-4) and 32-bit float in TIFF/PFM, falling
+back to 16-bit integers for formats without float; display encodings are 16-bit
+integers. OpenImageIO limits values to 0..1 and rounds when it converts to an
+integer type. Rec.709 Gamma 2.4 encoding still floors negative light at 0,
+because the 1/2.4 power is undefined below it. `tests/test_output_precision.cpp`
+covers the file types and unclamped linear values.
