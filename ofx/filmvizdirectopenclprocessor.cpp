@@ -13,11 +13,14 @@
 #include "filmpipeline.h"
 #include "filmvizdirectkernelsource.h"
 #include "filmvizdirectparams.h"
+#include "filmvizofxlog.h"
+#include "filmvizsplitcache.h"
 #include "granularitymodel.h"
 #include "negativeprofile.h"
 #include "printprofile.h"
 #include "runtimeprofiles.h"
 #include "spatialresponsemodel.h"
+#include "threading.h"
 
 #define CL_TARGET_OPENCL_VERSION 120
 #ifdef __APPLE__
@@ -32,11 +35,15 @@
 #include <cstdint>
 #include <cstring>
 #include <filesystem>
+#include <initializer_list>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <sstream>
 #include <string>
+#include <thread>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -89,8 +96,11 @@ opencl_source()
     replace_all(source, "solve3(M,rhs,step)", "solve3(M,rhs,&step)");
     replace_all(source, "solve3(M,right,step)", "solve3(M,right,&step)");
     replace_all(source, "abs(", "fabs(");
+    // Split-cache kernels (compiled only with FILMVIZ_SPLIT_CACHE); absent from the exact kernels.
+    replace_all(source, "__constant SplitCacheParams& split", "__constant SplitCacheParams* split");
+    replace_all(source, "split.", "split->");
 
-    for (int i = 0; i < 18; ++i) {
+    for (int i = 0; i < 21; ++i) {
         replace_all(source, " [[buffer(" + std::to_string(i) + ")]]", "");
     }
 
@@ -128,10 +138,49 @@ opencl_error(const char* operation, cl_int code)
     return std::string(operation) + " failed with OpenCL error " + std::to_string(code);
 }
 
+cl_program
+build_program(cl_context context, cl_device_id device, const char* options, std::string& error)
+{
+    const std::string source = opencl_source();
+    const char* source_pointer = source.c_str();
+    const std::size_t source_size = source.size();
+    cl_int status = CL_SUCCESS;
+    cl_program program = clCreateProgramWithSource(context, 1, &source_pointer, &source_size, &status);
+
+    if (status == CL_SUCCESS)
+        status = clBuildProgram(program, 1, &device, options, nullptr, nullptr);
+    if (status != CL_SUCCESS) {
+        std::string log;
+
+        if (program) {
+            std::size_t length = 0;
+
+            clGetProgramBuildInfo(program, device, CL_PROGRAM_BUILD_LOG, 0, nullptr, &length);
+            log.assign(length, '\0');
+            if (length)
+                clGetProgramBuildInfo(program, device, CL_PROGRAM_BUILD_LOG, length, log.data(), nullptr);
+            clReleaseProgram(program);
+        }
+        error = opencl_error("clBuildProgram", status) + (log.empty() ? "" : "\n" + log);
+        return nullptr;
+    }
+    return program;
+}
+
 struct OpenCLResources {
     cl_context context = nullptr;
     cl_device_id device = nullptr;
     cl_program program = nullptr;
+    // Split cache (fast_playback): a second program built on first use from the same source with
+    // FILMVIZ_SPLIT_CACHE defined, so the exact program is never affected.
+    cl_program split_program = nullptr;
+    bool split_attempted = false;
+    std::mutex split_mutex;
+    // Specialised programs keyed by split, grain mask, routes and prepared exposure: the same
+    // source with those switches compiled in, as Metal does with function constants. A variant
+    // that fails to build is recorded as null and the general program is used instead.
+    std::map<std::string, cl_program> variants;
+    std::mutex variant_mutex;
     std::array<cl_mem, 12> buffers = { { nullptr } };
     FilmDirectData data;
     SpatialResponseModel spatial_response;
@@ -144,9 +193,77 @@ struct OpenCLResources {
                 clReleaseMemObject(buffer);
         if (program)
             clReleaseProgram(program);
+        if (split_program)
+            clReleaseProgram(split_program);
+        for (auto& entry : variants)
+            if (entry.second)
+                clReleaseProgram(entry.second);
         if (context)
             clReleaseContext(context);
     }
+
+    bool split_ready()
+    {
+        std::lock_guard<std::mutex> lock(split_mutex);
+
+        if (!split_attempted) {
+            std::string error;
+
+            split_attempted = true;
+            split_program = build_program(context, device, "-cl-std=CL1.2 -DFILMVIZ_SPLIT_CACHE", error);
+            if (!split_program)
+                FilmvizOfxLog::write("fast_playback_unavailable", error);
+        }
+        return split_program != nullptr;
+    }
+
+    cl_program variant(bool split, unsigned grain_mask, unsigned negative_route, unsigned print_route, bool prepared)
+    {
+        const std::string options = std::string("-cl-std=CL1.2") + (split ? " -DFILMVIZ_SPLIT_CACHE" : "")
+                                    + " -DFILMVIZ_VARIANT_GRAIN=" + std::to_string(grain_mask)
+                                    + "u -DFILMVIZ_VARIANT_NEGATIVE_ROUTE=" + std::to_string(negative_route)
+                                    + "u -DFILMVIZ_VARIANT_PRINT_ROUTE=" + std::to_string(print_route)
+                                    + "u -DFILMVIZ_VARIANT_PREPARED=" + (prepared ? "1u" : "0u");
+        std::lock_guard<std::mutex> lock(variant_mutex);
+        const auto found = variants.find(options);
+
+        if (found != variants.end())
+            return found->second;
+
+        std::string error;
+        cl_program value = build_program(context, device, options.c_str(), error);
+
+        if (!value)
+            FilmvizOfxLog::write("opencl_variant_unavailable", options + ": " + error);
+        variants.emplace(options, value);
+        return value;
+    }
+};
+
+// Per-node split-cache tables, rebuilt when the stock pair, lens glass tone or push/pull changes.
+struct OpenCLSplitTables {
+    cl_context context = nullptr;
+    cl_mem negative = nullptr, calibration = nullptr, print = nullptr, print_state = nullptr;
+    std::size_t negative_bytes = 0, calibration_bytes = 0, print_bytes = 0, print_state_bytes = 0;
+    std::string negative_key, calibration_key, print_key;
+    FilmvizSplitCacheParams params;
+
+    void reset()
+    {
+        for (cl_mem* buffer : { &negative, &calibration, &print, &print_state }) {
+            if (*buffer)
+                clReleaseMemObject(*buffer);
+            *buffer = nullptr;
+        }
+        negative_bytes = calibration_bytes = print_bytes = print_state_bytes = 0;
+        negative_key.clear();
+        calibration_key.clear();
+        print_key.clear();
+        params = FilmvizSplitCacheParams();
+        context = nullptr;
+    }
+
+    ~OpenCLSplitTables() { reset(); }
 };
 
 std::mutex gOpenCLCacheMutex;
@@ -296,6 +413,107 @@ populate_params(FilmvizDirectParams& p, const FilmDirectData& data, const Filmvi
 
 }  // namespace
 
+/**
+ * Per-processor OpenCL objects reused across frames: kernels (per program and name) and
+ * device-only work buffers (per allocation slot within a render). Reuse is ordered by
+ * waiting on the previous frame's completion marker before the next frame enqueues work,
+ * so a buffer is never rewritten while an earlier frame can still read it.
+ */
+struct OpenCLFrameCache {
+    struct Kernel {
+        cl_program program = nullptr;
+        std::string name;
+        cl_kernel kernel = nullptr;
+    };
+    struct Buffer {
+        cl_mem buffer = nullptr;
+        std::size_t bytes = 0;
+    };
+
+    cl_context context = nullptr;
+    const OpenCLResources* resources = nullptr;
+    std::vector<Kernel> kernels;
+    std::vector<Buffer> buffers;
+    Buffer input;
+    cl_event previous_frame = nullptr;
+
+    void wait_previous()
+    {
+        if (previous_frame) {
+            clWaitForEvents(1, &previous_frame);
+            clReleaseEvent(previous_frame);
+            previous_frame = nullptr;
+        }
+    }
+    void release_kernels()
+    {
+        for (auto& entry : kernels)
+            if (entry.kernel)
+                clReleaseKernel(entry.kernel);
+        kernels.clear();
+    }
+    void release_buffers()
+    {
+        for (auto& entry : buffers)
+            if (entry.buffer)
+                clReleaseMemObject(entry.buffer);
+        buffers.clear();
+        if (input.buffer)
+            clReleaseMemObject(input.buffer);
+        input = Buffer();
+    }
+    void reset()
+    {
+        wait_previous();
+        release_kernels();
+        release_buffers();
+        context = nullptr;
+        resources = nullptr;
+    }
+    ~OpenCLFrameCache() { reset(); }
+};
+
+/**
+ * Applies a per-pixel colour transform to row bands on worker threads. The transforms are
+ * pixel-local (OCIO CPU processors are thread-safe), so the result is identical to one call.
+ */
+template<typename Apply>
+void
+apply_row_bands(float* pixels, std::size_t width, std::size_t height, std::size_t row_bytes, const Apply& apply)
+{
+    const int workers = FilmvizThreading::effective_thread_count(static_cast<int>((height + 63u) / 64u));
+
+    if (workers <= 1) {
+        apply(pixels, width, height);
+        return;
+    }
+
+    const std::size_t band = (height + static_cast<std::size_t>(workers) - 1u) / static_cast<std::size_t>(workers);
+    std::vector<std::thread> threads;
+    std::vector<std::exception_ptr> failures(static_cast<std::size_t>(workers));
+
+    threads.reserve(static_cast<std::size_t>(workers));
+    for (int worker = 0; worker < workers; ++worker) {
+        const std::size_t y = static_cast<std::size_t>(worker) * band;
+
+        if (y >= height)
+            break;
+        threads.emplace_back([&, worker, y]() {
+            try {
+                apply(reinterpret_cast<float*>(reinterpret_cast<char*>(pixels) + y * row_bytes), width,
+                      std::min(band, height - y));
+            } catch (...) {
+                failures[static_cast<std::size_t>(worker)] = std::current_exception();
+            }
+        });
+    }
+    for (auto& thread : threads)
+        thread.join();
+    for (const auto& failure : failures)
+        if (failure)
+            std::rethrow_exception(failure);
+}
+
 struct FilmvizDirectOpenCLProcessor::Impl {
     unsigned diagnostic_stage = 0;
     const NegativeProfileCatalog::Profile* negative_profile = nullptr;
@@ -306,6 +524,8 @@ struct FilmvizDirectOpenCLProcessor::Impl {
     std::string output_key;
     std::shared_ptr<OpenCLResources> resources;
     std::string profile_key;
+    OpenCLSplitTables split;
+    OpenCLFrameCache cache;
     std::mutex render_mutex;
 };
 
@@ -469,25 +689,10 @@ FilmvizDirectOpenCLProcessor::configure(const FilmvizOfxRenderSettings& settings
     shared->context = context;
     shared->device = device;
 
-    const std::string source = opencl_source();
-    const char* source_pointer = source.c_str();
-    const std::size_t source_size = source.size();
+    shared->program = build_program(context, device, "-cl-std=CL1.2", error);
 
-    shared->program = clCreateProgramWithSource(context, 1, &source_pointer, &source_size, &status);
-
-    if (status == CL_SUCCESS)
-        status = clBuildProgram(shared->program, 1, &device, "-cl-std=CL1.2", nullptr, nullptr);
-    if (status != CL_SUCCESS) {
-        std::size_t length = 0;
-        clGetProgramBuildInfo(shared->program, device, CL_PROGRAM_BUILD_LOG, 0, nullptr, &length);
-        std::string log(length, '\0');
-
-        if (length)
-            clGetProgramBuildInfo(shared->program, device, CL_PROGRAM_BUILD_LOG, length, log.data(), nullptr);
-
-        error = opencl_error("clBuildProgram", status) + (log.empty() ? "" : "\n" + log);
+    if (!shared->program)
         return false;
-    }
 
     const std::array<const std::vector<float>*, 12> values
         = { { &shared->data.negative_exposure_samples, &shared->data.negative_density_samples,
@@ -549,6 +754,25 @@ FilmvizDirectOpenCLProcessor::render(const FilmvizOfxRenderSettings& settings, v
     params.reserved_response[1] = static_cast<float>(impl_->diagnostic_stage);
     cl_mem source_buffer = reinterpret_cast<cl_mem>(source.buffer);
     cl_mem destination_buffer = reinterpret_cast<cl_mem>(destination.buffer);
+    OpenCLFrameCache& cache = impl_->cache;
+
+    // Reused buffers may still be read by the previous frame, possibly on another queue.
+    cache.wait_previous();
+    if (cache.context != context) {
+        cache.reset();
+        cache.context = context;
+    }
+    if (cache.resources != impl_->resources.get()) {
+        cache.release_kernels();
+        cache.resources = impl_->resources.get();
+    }
+
+    // Every return path marks the end of this frame's work for the next frame to wait on.
+    struct FrameMarker {
+        cl_command_queue queue;
+        cl_event& event;
+        ~FrameMarker() { clEnqueueMarkerWithWaitList(queue, 0, nullptr, &event); }
+    } frame_marker { queue, cache.previous_frame };
 
     const bool use_halation = settings.halation_enabled && settings.halation_strength > 0.0f
                               && settings.halation_radius > 0.0f;
@@ -564,13 +788,22 @@ FilmvizDirectOpenCLProcessor::render(const FilmvizOfxRenderSettings& settings, v
     const std::size_t source_width = source.x2 - source.x1, source_height = source.y2 - source.y1;
     const std::size_t render_width = render_x2 - render_x1, render_height = render_y2 - render_y1;
     std::vector<cl_mem> temporary_buffers;
-    std::vector<cl_kernel> kernels;
-    auto make_temporary = [&](std::size_t bytes) {
-        cl_mem value = clCreateBuffer(context, CL_MEM_READ_WRITE, bytes, nullptr, &status);
+    std::size_t work_slot = 0;
+    // Device-only work buffers are reused by allocation order; their contents are never
+    // assumed, matching freshly created buffers.
+    auto make_temporary = [&](std::size_t bytes) -> cl_mem {
+        if (work_slot == cache.buffers.size())
+            cache.buffers.emplace_back();
 
-        if (value)
-            temporary_buffers.push_back(value);
-        return value;
+        auto& slot = cache.buffers[work_slot++];
+
+        if (!slot.buffer || slot.bytes < bytes) {
+            if (slot.buffer)
+                clReleaseMemObject(slot.buffer);
+            slot.buffer = clCreateBuffer(context, CL_MEM_READ_WRITE, bytes, nullptr, &status);
+            slot.bytes = slot.buffer ? bytes : 0;
+        }
+        return slot.buffer;
     };
 
     auto make_constant = [&](const void* value, std::size_t bytes) {
@@ -582,11 +815,16 @@ FilmvizDirectOpenCLProcessor::render(const FilmvizOfxRenderSettings& settings, v
         return result;
     };
 
-    auto make_kernel = [&](const char* name) {
-        cl_kernel value = clCreateKernel(impl_->resources->program, name, &status);
+    cl_program program = impl_->resources->program;
+    auto make_kernel = [&](const char* name) -> cl_kernel {
+        for (const auto& entry : cache.kernels)
+            if (entry.program == program && entry.name == name)
+                return entry.kernel;
+
+        cl_kernel value = clCreateKernel(program, name, &status);
 
         if (value)
-            kernels.push_back(value);
+            cache.kernels.push_back({ program, name, value });
         return value;
     };
 
@@ -595,6 +833,17 @@ FilmvizDirectOpenCLProcessor::render(const FilmvizOfxRenderSettings& settings, v
 
         if (status == CL_SUCCESS)
             status = clEnqueueNDRangeKernel(queue, kernel, 2, nullptr, global, nullptr, 0, nullptr, nullptr);
+    };
+    auto enqueue_slab = [&](cl_kernel kernel, std::size_t width, std::size_t height, std::size_t depth) {
+        const std::size_t global[3] = { width, height, depth };
+
+        if (status == CL_SUCCESS)
+            status = clEnqueueNDRangeKernel(queue, kernel, 3, nullptr, global, nullptr, 0, nullptr, nullptr);
+    };
+    auto set_args = [&](cl_kernel kernel, std::initializer_list<std::pair<cl_uint, const cl_mem*>> args) {
+        for (const auto& arg : args)
+            if (status == CL_SUCCESS)
+                status = clSetKernelArg(kernel, arg.first, sizeof(cl_mem), arg.second);
     };
     // Download and convert once; all spectral kernels consume AP0 from here.
     std::size_t input_bytes = 0;
@@ -606,40 +855,244 @@ FilmvizDirectOpenCLProcessor::render(const FilmvizOfxRenderSettings& settings, v
         return false;
     }
 
-    std::vector<float> input_pixels((input_bytes + sizeof(float) - 1) / sizeof(float));
+    // The host's source buffer is copied on the device into a host-mappable staging buffer,
+    // converted in place on the CPU and unmapped; the kernels then read the staging buffer.
+    if (!cache.input.buffer || cache.input.bytes < input_bytes) {
+        if (cache.input.buffer)
+            clReleaseMemObject(cache.input.buffer);
+        cache.input.buffer = clCreateBuffer(context, CL_MEM_READ_WRITE | CL_MEM_ALLOC_HOST_PTR, input_bytes, nullptr,
+                                            &status);
+        cache.input.bytes = cache.input.buffer ? input_bytes : 0;
+    }
+    if (status == CL_SUCCESS)
+        status = clEnqueueCopyBuffer(queue, source_buffer, cache.input.buffer, 0, 0, input_bytes, 0, nullptr, nullptr);
 
-    status = clEnqueueReadBuffer(queue, source_buffer, CL_TRUE, 0, input_bytes, input_pixels.data(), 0, nullptr,
-                                 nullptr);
+    void* mapped_input = status == CL_SUCCESS
+                             ? clEnqueueMapBuffer(queue, cache.input.buffer, CL_TRUE, CL_MAP_READ | CL_MAP_WRITE, 0,
+                                                  input_bytes, 0, nullptr, nullptr, &status)
+                             : nullptr;
 
-    if (status != CL_SUCCESS) {
+    if (status != CL_SUCCESS || !mapped_input) {
         error = opencl_error("OCIO input download", status);
         return false;
     }
 
+    std::string input_error;
+
     try {
-        impl_->input_transform->apply_rgba(input_pixels.data(), static_cast<int>(source_width),
-                                           static_cast<int>(source_height), source.row_bytes);
+        float* input_pixels = static_cast<float*>(mapped_input);
+
+        apply_row_bands(input_pixels, source_width, source_height, source.row_bytes,
+                        [&](float* rows, std::size_t width, std::size_t height) {
+                            impl_->input_transform->apply_rgba(rows, static_cast<int>(width), static_cast<int>(height),
+                                                               source.row_bytes);
+                        });
 
         LensModel::Workspace lens_workspace;
 
-        LensModel::apply_rgba(input_pixels.data(), static_cast<int>(source_width), static_cast<int>(source_height),
+        LensModel::apply_rgba(input_pixels, static_cast<int>(source_width), static_cast<int>(source_height),
                               source.row_bytes, settings.lens, lens_workspace);
     } catch (const std::exception& exception) {
-        error = exception.what();
-        return false;
+        input_error = exception.what();
     }
 
-    source_buffer = make_constant(input_pixels.data(), input_bytes);
-
+    status = clEnqueueUnmapMemObject(queue, cache.input.buffer, mapped_input, 0, nullptr, nullptr);
+    if (!input_error.empty()) {
+        error = input_error;
+        return false;
+    }
     if (status != CL_SUCCESS) {
         error = opencl_error("OCIO input upload", status);
         return false;
     }
+    source_buffer = cache.input.buffer;
 
+    // Split cache: (re)build the per-stock tables on the GPU when their inputs change.
+    const bool split = settings.fast_playback && impl_->diagnostic_stage == 0 && impl_->resources->split_ready();
+    // Compile out the routes and grain passes this frame does not use (Metal function constants).
+    const unsigned grain_mask = settings.grain_enabled ? (settings.negative_grain > 0.0f ? 1u : 0u)
+                                                             | (settings.print_grain > 0.0f ? 2u : 0u)
+                                                       : 0u;
+    cl_program variant = impl_->resources->variant(split, grain_mask, params.reserved_header[1],
+                                                   params.reserved_header[2], split || use_halation);
+
+    program = variant ? variant : split ? impl_->resources->split_program : impl_->resources->program;
+    OpenCLSplitTables& tables = impl_->split;
+    cl_mem split_buffer = nullptr;
+
+    if (split) {
+        if (tables.context != context) {
+            tables.reset();
+            tables.context = context;
+        }
+
+        FilmvizSplitCacheParams& sp = tables.params;
+        const auto& data = impl_->resources->data;
+        auto& buffers = impl_->resources->buffers;
+        auto allocate = [&](cl_mem& buffer, std::size_t& capacity, std::size_t bytes) {
+            if (buffer && capacity >= bytes)
+                return true;
+            if (buffer)
+                clReleaseMemObject(buffer);
+            buffer = clCreateBuffer(context, CL_MEM_READ_WRITE, bytes, nullptr, &status);
+            capacity = buffer ? bytes : 0;
+            return buffer != nullptr;
+        };
+        cl_mem build_params = make_constant(&params, sizeof(params));
+        // Tables are built in slabs of rows (2D) or slices (3D), each flushed separately, so no
+        // single GPU submission runs long. print_info.y carries the slab's first row/slice; a
+        // nonzero iteration_chunk also runs the print solve in resumable passes (print_info.z/w).
+        // A 2D build (cube false) enqueues width x rows; width 0 means a square size x size table.
+        auto build_slabs = [&](cl_kernel kernel, cl_uint split_arg, std::size_t size, std::size_t width, bool cube,
+                               std::size_t slab, std::size_t iteration_chunk) {
+            const std::size_t iterations = iteration_chunk ? kFilmvizSplitPrintIterations : 1;
+            const std::size_t chunk = iteration_chunk ? iteration_chunk : 1;
+            for (std::size_t start = 0; start < size && status == CL_SUCCESS; start += slab)
+            for (std::size_t iteration = 0; iteration < iterations && status == CL_SUCCESS; iteration += chunk) {
+                const std::size_t count = std::min(slab, size - start);
+                sp.print_info[1] = static_cast<std::uint32_t>(start);
+                sp.print_info[2] = iteration_chunk ? static_cast<std::uint32_t>(iteration) : 0u;
+                sp.print_info[3]
+                    = iteration_chunk ? static_cast<std::uint32_t>(std::min(iteration + chunk, iterations)) : 0u;
+
+                cl_mem slab_params = make_constant(&sp, sizeof(sp));
+
+                if (status == CL_SUCCESS)
+                    status = clSetKernelArg(kernel, split_arg, sizeof(cl_mem), &slab_params);
+                if (cube)
+                    enqueue_slab(kernel, size, size, count);
+                else
+                    enqueue(kernel, width ? width : size, count);
+                if (status == CL_SUCCESS)
+                    status = clFlush(queue);
+            }
+            sp.print_info[1] = sp.print_info[2] = sp.print_info[3] = 0;
+        };
+        std::uint32_t glass_bits = 0;
+
+        std::memcpy(&glass_bits, &params.reserved_response[0], sizeof(glass_bits));
+
+        const std::string negative_key = impl_->profile_key + "|glass=" + std::to_string(glass_bits);
+
+        if (negative_key != tables.negative_key) {
+            const std::size_t n = kFilmvizSplitNegativeSize;
+
+            tables.negative_key.clear();
+            filmviz_split_negative_domain(sp);
+            if (!allocate(tables.negative, tables.negative_bytes, n * n * 3u * sizeof(float))) {
+                error = "could not allocate Filmviz split-cache negative table";
+                return false;
+            }
+
+            cl_kernel build = make_kernel("filmviz_split_build_negative");
+
+            set_args(build, { { 0, &tables.negative },
+                              { 1, &buffers[0] },
+                              { 2, &buffers[7] },
+                              { 3, &buffers[8] },
+                              { 4, &buffers[9] },
+                              { 5, &build_params } });
+            build_slabs(build, 6, n, 0, false, kFilmvizSplitNegativeSlab, 0);
+            if (status == CL_SUCCESS)
+                tables.negative_key = negative_key;
+        }
+
+        // Density calibration is only used by colour negatives; its cube spans the negative
+        // characteristic curves after push/pull contrast about the reference density.
+        const bool calibrated = !impl_->negative_profile->monochrome;
+        const std::string calibration_key
+            = calibrated ? impl_->profile_key + "|push=" + std::to_string(settings.push_pull_stops) : "none";
+
+        if (calibration_key != tables.calibration_key) {
+            tables.calibration_key.clear();
+            sp.calibration_size = 0;
+            if (calibrated) {
+                const std::size_t n = kFilmvizSplitCalibrationSize;
+
+                filmviz_split_calibration_domain(data, settings.push_pull_stops, sp);
+                if (!allocate(tables.calibration, tables.calibration_bytes, n * n * n * 3u * sizeof(float))) {
+                    error = "could not allocate Filmviz split-cache calibration table";
+                    return false;
+                }
+
+                cl_kernel build = make_kernel("filmviz_split_build_calibration");
+
+                set_args(build,
+                         { { 0, &tables.calibration }, { 1, &buffers[1] }, { 2, &buffers[2] }, { 3, &build_params } });
+                build_slabs(build, 4, n * n, n, false, kFilmvizSplitCalibrationSlab, 0);
+            }
+            if (status == CL_SUCCESS)
+                tables.calibration_key = calibration_key;
+        }
+
+        // Status-A print coordinate calibration (2393/5386) depends only on the print stock; its cube
+        // spans the three print characteristic curves. Reversal stocks keep their grain-pass solve exact.
+        const bool print_coordinates = data.print_coordinate_count > 0 && settings.print_profile != "none"
+                                       && !impl_->negative_profile->reversal;
+        const std::string print_key = print_coordinates ? impl_->profile_key : "none";
+
+        if (print_key != tables.print_key) {
+            tables.print_key.clear();
+            sp.print_info[0] = 0;
+            if (print_coordinates) {
+                const std::size_t n = kFilmvizSplitPrintSize;
+
+                filmviz_split_print_domain(data, sp);
+                if (!allocate(tables.print, tables.print_bytes, n * n * n * 3u * sizeof(float))
+                    || !allocate(tables.print_state, tables.print_state_bytes, n * n * n * 4u * sizeof(float))) {
+                    error = "could not allocate Filmviz split-cache print table";
+                    return false;
+                }
+
+                cl_kernel build = make_kernel("filmviz_split_build_print");
+
+                set_args(build, { { 0, &tables.print }, { 1, &buffers[4] }, { 2, &build_params },
+                                  { 4, &tables.print_state } });
+                build_slabs(build, 3, n, 0, true, kFilmvizSplitPrintSlab, kFilmvizSplitPrintIterationChunk);
+            }
+            if (status == CL_SUCCESS)
+                tables.print_key = print_key;
+        }
+
+        split_buffer = make_constant(&sp, sizeof(sp));
+        if (status != CL_SUCCESS) {
+            error = opencl_error("Filmviz split-cache tables", status);
+            return false;
+        }
+    }
+
+    // Tables are always bound for the split-cache kernels; unused ones are never read.
+    cl_mem split_calibration = tables.calibration ? tables.calibration : tables.negative;
+    cl_mem split_print = tables.print ? tables.print : tables.negative;
     cl_mem prepared = source_buffer, highlight = nullptr, near_a = nullptr, near_b = nullptr, far_a = nullptr,
            far_b = nullptr;
 
     FilmvizDirectSpatialParams spatial;
+
+    if (split && !use_halation) {
+        const std::size_t bytes = source_width * source_height * sizeof(float) * 4u;
+
+        prepared = make_temporary(bytes);
+        spatial.width = static_cast<std::uint32_t>(source_width);
+        spatial.height = static_cast<std::uint32_t>(source_height);
+
+        cl_mem params_buffer = make_constant(&params, sizeof(params));
+        cl_mem spatial_buffer = make_constant(&spatial, sizeof(spatial));
+        cl_kernel prepare = make_kernel("filmviz_prepare_exposure");
+
+        set_args(prepare, { { 0, &source_buffer },
+                            { 1, &prepared },
+                            { 2, &impl_->resources->buffers[0] },
+                            { 3, &impl_->resources->buffers[7] },
+                            { 4, &impl_->resources->buffers[8] },
+                            { 5, &impl_->resources->buffers[9] },
+                            { 6, &params_buffer },
+                            { 7, &spatial_buffer },
+                            { 8, &tables.negative },
+                            { 9, &split_buffer } });
+        enqueue(prepare, source_width, source_height);
+        params.reserved_header[0] = 2u;
+    }
 
     if (use_halation) {
         const std::size_t bytes = source_width * source_height * sizeof(float) * 4u;
@@ -676,6 +1129,8 @@ FilmvizDirectOpenCLProcessor::render(const FilmvizOfxRenderSettings& settings, v
             status = clSetKernelArg(prepare, 7, sizeof(params_buffer), &params_buffer);
         if (status == CL_SUCCESS)
             status = clSetKernelArg(prepare, 8, sizeof(spatial_buffer), &spatial_buffer);
+        if (split)
+            set_args(prepare, { { 9, &tables.negative }, { 10, &split_buffer } });
 
         enqueue(prepare, source_width, source_height);
         cl_kernel blur = make_kernel("filmviz_box_blur");
@@ -769,6 +1224,8 @@ FilmvizDirectOpenCLProcessor::render(const FilmvizOfxRenderSettings& settings, v
         status = clSetKernelArg(direct, 16, sizeof(negative_residual), &negative_residual);
     if (status == CL_SUCCESS)
         status = clSetKernelArg(direct, 17, sizeof(print_residual), &print_residual);
+    if (split)
+        set_args(direct, { { 18, &split_calibration }, { 19, &split_buffer }, { 20, &split_print } });
 
     enqueue(direct, render_width, render_height);
 
@@ -846,9 +1303,6 @@ FilmvizDirectOpenCLProcessor::render(const FilmvizOfxRenderSettings& settings, v
         enqueue(copy, render_width, render_height);
     }
 
-    for (cl_kernel value : kernels)
-        if (value)
-            clReleaseKernel(value);
     for (cl_mem value : temporary_buffers)
         if (value)
             clReleaseMemObject(value);
@@ -875,8 +1329,11 @@ FilmvizDirectOpenCLProcessor::render(const FilmvizOfxRenderSettings& settings, v
         }
 
         try {
-            impl_->output_transform->apply(pixels.data(), static_cast<int>(render_width),
-                                           static_cast<int>(render_height), 4, row_bytes);
+            apply_row_bands(pixels.data(), render_width, render_height, row_bytes,
+                            [&](float* rows, std::size_t width, std::size_t height) {
+                                impl_->output_transform->apply(rows, static_cast<int>(width), static_cast<int>(height),
+                                                               4, row_bytes);
+                            });
         } catch (const std::exception& exception) {
             error = exception.what();
             return false;

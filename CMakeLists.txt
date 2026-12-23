@@ -46,7 +46,6 @@ find_package(OpenColorIO 2.5 CONFIG REQUIRED)
 find_package(OpenCL QUIET)
 
 set(FILMVIZ_CORE_SOURCES
-    sources/color/cieobserver.cpp
     sources/color/colorimetry.cpp
     sources/color/colorprofilecatalog.cpp
     sources/color/colortransform.cpp
@@ -55,7 +54,6 @@ set(FILMVIZ_CORE_SOURCES
     sources/color/ocioconfig.cpp
     sources/color/outputtransform.cpp
     sources/color/prophotorgbtable.cpp
-    sources/color/spectralcolorimetry.cpp
     sources/color/spectralilluminant.cpp
     sources/color/spectralreconstructor.cpp
     sources/core/filmdirectdata.cpp
@@ -77,8 +75,6 @@ set(FILMVIZ_CORE_SOURCES
     sources/film/filmstock.cpp
     sources/film/monochromeprintmodel.cpp
     sources/film/negativeprofile.cpp
-    sources/film/printdyemodel.cpp
-    sources/film/printercalibration.cpp
     sources/film/printfilmprocessor.cpp
     sources/film/printfilmstock.cpp
     sources/film/printprofile.cpp
@@ -95,7 +91,6 @@ set(FILMVIZ_CORE_SOURCES
 
 set(FILMVIZ_CORE_HEADERS
     sources/color/adobergbtable.h
-    sources/color/cieobserver.h
     sources/color/colorimetry.h
     sources/color/colorprofilecatalog.h
     sources/color/colortransform.h
@@ -104,7 +99,6 @@ set(FILMVIZ_CORE_HEADERS
     sources/color/ocioconfig.h
     sources/color/outputtransform.h
     sources/color/prophotorgbtable.h
-    sources/color/spectralcolorimetry.h
     sources/color/spectralilluminant.h
     sources/color/spectralreconstructor.h
     sources/core/displayorder.h
@@ -132,9 +126,6 @@ set(FILMVIZ_CORE_HEADERS
     sources/film/monochromereversalmodel.h
     sources/film/monochromeprintmodel.h
     sources/film/negativeprofile.h
-    sources/film/printdyegrowthdata.h
-    sources/film/printdyemodel.h
-    sources/film/printercalibration.h
     sources/film/printfilmprocessor.h
     sources/film/printfilmstock.h
     sources/film/printprofile.h
@@ -257,6 +248,10 @@ if(BUILD_TESTING)
     add_executable(test_render_context tests/test_render_context.cpp)
     target_include_directories(test_render_context PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
     add_test(NAME test_render_context COMMAND test_render_context)
+    add_executable(test_render_quality tests/test_render_quality.cpp)
+    target_include_directories(test_render_quality PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(test_render_quality PRIVATE filmviz_core)
+    add_test(NAME test_render_quality COMMAND test_render_quality)
     find_package(Python3 COMPONENTS Interpreter QUIET)
     add_executable(test_shadow_reconstruction tests/test_shadow_reconstruction.cpp)
     target_link_libraries(test_shadow_reconstruction PRIVATE filmviz_core)
@@ -646,6 +641,22 @@ if(BUILD_TESTING AND TARGET filmviz_ofx_processing)
         target_link_libraries(test_metal_rgb2spec PRIVATE filmviz_core filmviz_ofx_processing "-framework Foundation" "-framework Metal")
         target_compile_options(test_metal_rgb2spec PRIVATE "$<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>")
         target_compile_definitions(test_metal_rgb2spec PRIVATE FILMVIZ_TEST_RESOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/resources")
+        add_executable(test_metal_fast_playback tests/test_metal_fast_playback.mm ofx/filmvizdirectmetalprocessor.mm)
+        target_include_directories(test_metal_fast_playback PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/ofx)
+        target_link_libraries(test_metal_fast_playback PRIVATE filmviz_core filmviz_ofx_processing "-framework Foundation" "-framework Metal")
+        target_compile_options(test_metal_fast_playback PRIVATE "$<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>")
+        target_compile_definitions(test_metal_fast_playback PRIVATE FILMVIZ_TEST_RESOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/resources")
+        add_test(NAME test_metal_fast_playback COMMAND test_metal_fast_playback)
+        set_tests_properties(test_metal_fast_playback PROPERTIES SKIP_RETURN_CODE 77 LABELS "integration;gpu;spectral")
+        add_executable(test_metal_exact_regression tests/test_metal_exact_regression.mm ofx/filmvizdirectmetalprocessor.mm)
+        target_include_directories(test_metal_exact_regression PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/ofx ${FILMVIZ_JSON_INCLUDE_DIR})
+        target_link_libraries(test_metal_exact_regression PRIVATE filmviz_core filmviz_ofx_processing "-framework Foundation" "-framework Metal")
+        target_compile_options(test_metal_exact_regression PRIVATE "$<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>")
+        target_compile_definitions(test_metal_exact_regression PRIVATE
+            FILMVIZ_TEST_RESOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/resources"
+            FILMVIZ_EXACT_BASELINE="${CMAKE_CURRENT_SOURCE_DIR}/tests/baselines/metal_exact.json")
+        add_test(NAME test_metal_exact_regression COMMAND test_metal_exact_regression)
+        set_tests_properties(test_metal_exact_regression PROPERTIES SKIP_RETURN_CODE 77 LABELS "integration;gpu;spectral")
         add_test(NAME test_metal_rgb2spec COMMAND test_metal_rgb2spec)
         set_tests_properties(test_metal_rgb2spec PROPERTIES SKIP_RETURN_CODE 77 LABELS "integration;gpu;spectral")
         add_test(NAME test_metal_ocio COMMAND test_metal_ocio)
@@ -654,6 +665,9 @@ if(BUILD_TESTING AND TARGET filmviz_ofx_processing)
         set_tests_properties(test_metal_direct PROPERTIES SKIP_RETURN_CODE 77)
         add_test(NAME test_negative_dye_basis_metal COMMAND test_metal_direct --diagnostic-negative-basis)
         set_tests_properties(test_negative_dye_basis_metal PROPERTIES SKIP_RETURN_CODE 77 LABELS "integration;gpu;diagnostic")
+        # GPU tests share one device; running them concurrently lets macOS discard long submissions.
+        set_tests_properties(test_metal_fast_playback test_metal_exact_regression test_metal_rgb2spec test_metal_ocio
+                             test_metal_direct test_negative_dye_basis_metal PROPERTIES RESOURCE_LOCK filmviz_gpu)
     endif()
 
     if(OpenCL_FOUND)
@@ -679,6 +693,34 @@ if(BUILD_TESTING AND TARGET filmviz_ofx_processing)
         set_tests_properties(test_opencl_direct PROPERTIES SKIP_RETURN_CODE 77)
         add_test(NAME test_negative_dye_basis_opencl COMMAND test_opencl_direct --diagnostic-negative-basis)
         set_tests_properties(test_negative_dye_basis_opencl PROPERTIES SKIP_RETURN_CODE 77 LABELS "integration;gpu;diagnostic")
+        add_executable(test_opencl_exact_regression tests/test_opencl_exact_regression.cpp ofx/filmvizdirectopenclprocessor.cpp)
+        target_include_directories(test_opencl_exact_regression PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}
+            ${CMAKE_CURRENT_SOURCE_DIR}/ofx
+            ${CMAKE_CURRENT_BINARY_DIR}/ofx
+            ${FILMVIZ_JSON_INCLUDE_DIR}
+        )
+        target_link_libraries(test_opencl_exact_regression PRIVATE filmviz_core filmviz_ofx_processing OpenCL::OpenCL)
+        target_compile_definitions(test_opencl_exact_regression PRIVATE
+            FILMVIZ_TEST_RESOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/resources"
+            FILMVIZ_OPENCL_EXACT_BASELINE="${CMAKE_CURRENT_SOURCE_DIR}/tests/baselines/opencl_exact.json"
+        )
+        add_test(NAME test_opencl_exact_regression COMMAND test_opencl_exact_regression)
+        set_tests_properties(test_opencl_exact_regression PROPERTIES SKIP_RETURN_CODE 77 LABELS "integration;gpu;spectral")
+        add_executable(test_opencl_fast_playback tests/test_opencl_fast_playback.cpp ofx/filmvizdirectopenclprocessor.cpp)
+        target_include_directories(test_opencl_fast_playback PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}
+            ${CMAKE_CURRENT_SOURCE_DIR}/ofx
+            ${CMAKE_CURRENT_BINARY_DIR}/ofx
+        )
+        target_link_libraries(test_opencl_fast_playback PRIVATE filmviz_core filmviz_ofx_processing OpenCL::OpenCL)
+        target_compile_definitions(test_opencl_fast_playback PRIVATE
+            FILMVIZ_TEST_RESOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/resources"
+        )
+        add_test(NAME test_opencl_fast_playback COMMAND test_opencl_fast_playback)
+        set_tests_properties(test_opencl_fast_playback PROPERTIES SKIP_RETURN_CODE 77 LABELS "integration;gpu;spectral")
+        set_tests_properties(test_opencl_direct test_negative_dye_basis_opencl test_opencl_exact_regression
+                             test_opencl_fast_playback PROPERTIES RESOURCE_LOCK filmviz_gpu)
     endif()
 endif()
 

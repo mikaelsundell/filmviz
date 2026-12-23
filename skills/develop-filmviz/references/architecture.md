@@ -31,7 +31,7 @@ spaces into linear ACES2065-1/AP0. CLI, Python and OFX share its colour-space
 catalog; ARRI LogC3 EI800 remains the default. OFX Metal uses OCIO-generated
 analytical MSL for individually verified, texture-free inputs, with CPU OCIO
 fallback for other inputs or enabled lens processing. OpenCL stages input
-through CPU OCIO. The selected config remains authoritative; no transform LUT
+through CPU OCIO in row bands on worker threads. The selected config remains authoritative; no transform LUT
 replaces it. See [OFX performance](../../../ofx/PERFORMANCE.md).
 
 ### `SpectralReconstructor`
@@ -370,6 +370,36 @@ The spectrum is viewed directly; negative Status-M calibration, empirical
 negative colour response and an extra print stage are absent. Optional grain
 noise remains in Status-A measurement coordinates. See the
 100D evidence and limitations.
+
+### Split-cache rendering
+
+The OFX plug-in on Metal and OpenCL always renders with split-cache tables
+(`FilmvizOfxRenderSettings::fast_playback`, set by the plug-in; there is no
+control). Stages that no live control affects are read from per-stock GPU
+tables: negative exposure from AP0 (degree-1 homogeneous for positive
+luminance, so a 2D chromaticity table times the RGB sum), `calibrate_density`
+(a Status-M density cube spanning the curves after push/pull) and, for 2393/5386,
+`calibrate_print` (a Status-A cube spanning the print curves). Tables are built
+by the exact kernel code in short slabs (`print_info.y` carries the first
+row/slice; slab sizes are in `filmvizsplitcache.h`) so that no single GPU
+submission runs long enough for macOS to discard it; pixels near the AP0 gamut edge, near black or outside
+the tables use the exact path.
+
+The exact path stays the reference signal: the CPU pipeline, Python preview,
+LUT export and benchmark use it, and `test_metal_exact_regression` and
+`test_opencl_exact_regression` pin its output against
+`tests/baselines/metal_exact.json` and `tests/baselines/opencl_exact.json`. The
+split-cache kernels live in the shared kernel source behind
+`FILMVIZ_SPLIT_CACHE`, compiled only into a second Metal library and a second
+OpenCL program, so the exact library and program preprocess to the unchanged
+exact kernels. OpenCL also compiles program variants with the
+`FILMVIZ_VARIANT_*` switches standing in for Metal's function constants; they
+remove unused routes without changing arithmetic, and the exact regression test
+confirms that. Keep new split-cache code inside those blocks, write it for both
+languages through the `FILMVIZ_SPLIT_*` macros, and keep exact output
+bit-identical. Host-side table parameters and domains are shared in
+`ofx/filmvizsplitcache.h`. Bounds and measurements are in `ofx/PERFORMANCE.md`,
+`tests/test_metal_fast_playback.mm` and `tests/test_opencl_fast_playback.cpp`.
 
 ### Own-C/M/Y negative approximation policy
 

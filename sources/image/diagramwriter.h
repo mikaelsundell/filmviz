@@ -13,10 +13,8 @@
 #include "filmdyemodel.h"
 #include "filmprocessor.h"
 #include "filmstock.h"
-#include "printdyemodel.h"
 #include "printfilmprocessor.h"
 #include "printfilmstock.h"
-#include "printviewer.h"
 
 #include <array>
 #include <string>
@@ -145,23 +143,4 @@ public:
     static bool write_print_stock_source_diagnostics(const std::string& output_image_filename,
                                                      const PrintFilmStock& stock);
 
-    /**
-     * @brief Diagnostics for the first active Kodak Vision 2383/3383 print pipeline:
-     * negative transmission -> printer light -> print exposure/development
-     * -> measured 2383 C/M/Y spectral dye model.
-     */
-    static bool
-    write_print_pipeline_diagnostics(const std::string& output_image_filename, const FilmStock& negative_stock,
-                                     const FilmDyeModel& negative_dye_model, const PrintFilmStock& print_stock,
-                                     const PrintFilmProcessor& print_processor, const PrintDyeModel& print_dye_model);
-
-    /**
-     * @brief viewing integration diagnostic output-side viewing diagnostics: viewing SPD plus the
-     * viewed neutral ladder in xy and linear ACES2065-1/AP0.
-     */
-    static bool write_print_viewer_diagnostics(const std::string& output_image_filename,
-                                               const FilmStock& negative_stock, const FilmDyeModel& negative_dye_model,
-                                               const PrintFilmStock& print_stock,
-                                               const PrintFilmProcessor& print_processor,
-                                               const PrintDyeModel& print_dye_model, const PrintViewer& print_viewer);
 };

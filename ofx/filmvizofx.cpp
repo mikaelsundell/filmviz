@@ -17,6 +17,7 @@
 #include "filmvizofxprocessor.h"
 #include "filmvizopenurl.h"
 #include "filmvizrendercontext.h"
+#include "filmvizrenderquality.h"
 #include "filmvizsavedialog.h"
 #include "negativeprofile.h"
 #include "ofxCore.h"
@@ -95,6 +96,7 @@ constexpr const char* kParamNegativeMtf = "negativeMtf";
 constexpr const char* kParamPrintMtf = "printMtf";
 constexpr const char* kParamEnableGrain = "enableGrain";
 constexpr const char* kParamGrainOnRender = "grainOnRender";
+constexpr const char* kParamRenderQuality = "renderQuality";
 constexpr const char* kParamNegativeGrain = "negativeGrain";
 constexpr const char* kParamPrintGrain = "printGrain";
 constexpr const char* kParamGrainSize = "grainSize";
@@ -215,6 +217,7 @@ struct InstanceData {
     OfxParamHandle grainTonalEnabled = nullptr;
     OfxParamHandle responseEnabled = nullptr;
     OfxParamHandle fullQualityEffects = nullptr;
+    OfxParamHandle render_quality = nullptr;
     OfxParamHandle grain_enabled = nullptr;
     OfxParamHandle grain_on_render = nullptr;
     OfxParamHandle negative_grain = nullptr;
@@ -895,7 +898,13 @@ read_settings(InstanceData& instance, double time, FilmvizOfxRenderSettings& set
     if (gParameterSuite->paramGetValueAtTime(instance.grainTonalEnabled, time, &tonal) != kOfxStatOK
         || gParameterSuite->paramGetValueAtTime(instance.responseEnabled, time, &response_enabled) != kOfxStatOK)
         return false;
-    settings.grain_tonal_enabled = tonal != 0;
+    // Tonal grain shaping is always on; the hidden switch is still read so saved projects load,
+    // but a stored "off" no longer gives flat grain (approved behaviour change).
+    (void)tonal;
+    settings.grain_tonal_enabled = true;
+    // The plug-in always renders through the GPU-built split-cache tables (Metal and OpenCL); the exact
+    // per-pixel path remains the reference (CPU pipeline, tests, benchmark, Python preview).
+    settings.fast_playback = true;
 
     if (!response_enabled)
         settings.color_response.response_amount = 0.0f;
@@ -999,6 +1008,7 @@ create_instance(OfxImageEffectHandle effect)
                     && fetch_param(parameter_set, "grainTonalEnabled", instance->grainTonalEnabled)
                     && fetch_param(parameter_set, "responseEnabled", instance->responseEnabled)
                     && fetch_param(parameter_set, "fullQualityEffects", instance->fullQualityEffects)
+                    && fetch_param(parameter_set, kParamRenderQuality, instance->render_quality)
                     && fetch_param(parameter_set, kParamEnableGrain, instance->grain_enabled)
                     && fetch_param(parameter_set, kParamGrainOnRender, instance->grain_on_render)
                     && fetch_param(parameter_set, kParamNegativeGrain, instance->negative_grain)
@@ -1119,12 +1129,85 @@ fetch_suites()
     return gEffectSuite && gPropertySuite && gParameterSuite;
 }
 
+/**
+ * Diagnostic only: lists which OFX properties the host set in an action's inArgs (or the host
+ * descriptor), with their values. Missing properties are omitted, so the log shows exactly what
+ * the host provides. It never affects rendering.
+ */
+std::string
+describe_properties(OfxPropertySetHandle properties)
+{
+    if (!gPropertySuite || !properties)
+        return "{}";
+    enum class Kind { Int, Double, String, Pointer };
+    static const std::pair<const char*, Kind> names[] = {
+        { kOfxPropTime, Kind::Double },
+        { kOfxImageEffectPropFieldToRender, Kind::String },
+        { kOfxImageEffectPropRenderWindow, Kind::Int },
+        { kOfxImageEffectPropRenderScale, Kind::Double },
+        { kOfxImageEffectPropFrameRange, Kind::Double },
+        { kOfxImageEffectPropFrameStep, Kind::Double },
+        { kOfxPropIsInteractive, Kind::Int },
+        { kOfxImageEffectPropSequentialRenderStatus, Kind::Int },
+        { kOfxImageEffectPropInteractiveRenderStatus, Kind::Int },
+        { kOfxImageEffectPropRenderQualityDraft, Kind::Int },
+        { kOfxImageEffectPropThumbnailRender, Kind::Int },
+        { kOfxImageEffectPropNoSpatialAwareness, Kind::String },
+        { kOfxImageEffectPropOpenGLEnabled, Kind::Int },
+        { kOfxImageEffectPropCudaEnabled, Kind::Int },
+        { kOfxImageEffectPropCudaRenderSupported, Kind::String },
+        { kOfxImageEffectPropMetalEnabled, Kind::Int },
+        { kOfxImageEffectPropOpenCLEnabled, Kind::Int },
+        { kOfxPropName, Kind::String },
+        { kOfxPropVersionLabel, Kind::String },
+        { kOfxImageEffectHostPropIsBackground, Kind::Int },
+    };
+    std::ostringstream out;
+    out << '{';
+    bool first = true;
+    for (const auto& [name, kind] : names) {
+        int dimension = 0;
+        if (gPropertySuite->propGetDimension(properties, name, &dimension) != kOfxStatOK || dimension <= 0)
+            continue;
+        out << (first ? "" : " ") << name << '=';
+        first = false;
+        for (int i = 0; i < std::min(dimension, 4); ++i) {
+            if (i)
+                out << ',';
+            if (kind == Kind::Int) {
+                int value = 0;
+                if (gPropertySuite->propGetInt(properties, name, i, &value) == kOfxStatOK)
+                    out << value;
+                else
+                    out << '?';
+            }
+            else if (kind == Kind::Double) {
+                double value = 0;
+                if (gPropertySuite->propGetDouble(properties, name, i, &value) == kOfxStatOK)
+                    out << value;
+                else
+                    out << '?';
+            }
+            else {
+                char* value = nullptr;
+                if (gPropertySuite->propGetString(properties, name, i, &value) == kOfxStatOK && value)
+                    out << value;
+                else
+                    out << '?';
+            }
+        }
+    }
+    out << '}';
+    return out.str();
+}
+
 OfxStatus
 describe(OfxImageEffectHandle effect)
 {
     if (!fetch_suites()) {
         return kOfxStatErrMissingHostFeature;
     }
+    FilmvizOfxLog::write("host_properties", describe_properties(gHost ? gHost->host : nullptr));
 
     OfxPropertySetHandle properties = nullptr;
 
@@ -1170,6 +1253,11 @@ describe(OfxImageEffectHandle effect)
     gPropertySuite->propSetInt(properties, kOfxImageEffectPropSupportsMultipleClipDepths, 0, 0);
 
     gPropertySuite->propSetInt(properties, kOfxImageEffectPropSupportsTiles, 0, 0);
+
+    // OFX 1.5.1: the film colour transform is valid without spatial effects, so a host that bakes
+    // LUTs may include this effect; it then sets kOfxImageEffectPropNoSpatialAwareness in the render
+    // arguments and Filmviz renders as Quality = Preview. Hosts without 1.5.1 ignore the property.
+    gPropertySuite->propSetString(properties, kOfxImageEffectPropNoSpatialAwareness, 0, "true");
 
     return kOfxStatOK;
 }
@@ -1238,6 +1326,13 @@ define_boolean_parameter(OfxParamSetHandle parameter_set, const char* name, cons
             "a non-interactive frame and full quality. This is not a Deliver-only detector: viewer/cache "
             "renders may qualify. Missing hints keep automatic grain off. Enable Grain remains manual.");
 
+    // Resolve 19 reports identical hints for viewer and Deliver frames, so these host-hint options
+    // cannot work there. They stay defined, and keep working, so saved projects load unchanged;
+    // the Quality choice replaces them in the interface.
+    if (std::strcmp(name, kParamGrainOnRender) == 0 || std::strcmp(name, "fullQualityEffects") == 0
+        || std::strcmp(name, "grainTonalEnabled") == 0)
+        gPropertySuite->propSetInt(properties, kOfxParamPropSecret, 0, 1);
+
     if (std::strcmp(name, "fullQualityEffects") == 0)
         gPropertySuite->propSetString(properties, kOfxParamPropHint, 0,
                                       "Enable grain and halation at their stored strengths for non-draft renders. "
@@ -1266,7 +1361,15 @@ define_choice_parameter(OfxParamSetHandle parameter_set, const char* name, const
         gPropertySuite->propSetString(properties, kOfxParamPropChoiceOption, i, options[i]);
     }
 
-    if (std::strcmp(name, kParamInputProfile) == 0 || std::strcmp(name, kParamOutputProfile) == 0
+    if (std::strcmp(name, kParamRenderQuality) == 0) {
+        gPropertySuite->propSetInt(properties, kOfxParamPropAnimates, 0, 0);
+        gPropertySuite->propSetString(properties, kOfxParamPropHint, 0,
+                                      "Full renders every enabled effect, identically in the viewer and in Deliver. "
+                                      "Preview shows film colour only and skips grain, halation, MTF and spatial "
+                                      "optical effects for fast interaction. The host cannot tell a final render "
+                                      "from the viewer: switch back to Full before delivering.");
+    }
+    else if (std::strcmp(name, kParamInputProfile) == 0 || std::strcmp(name, kParamOutputProfile) == 0
         || std::strcmp(name, kParamNegativeProfile) == 0 || std::strcmp(name, kParamPrintProfile) == 0) {
         gPropertySuite->propSetInt(properties, kOfxParamPropSecret, 0, 1);
     }
@@ -1585,7 +1688,11 @@ describe_in_context(OfxImageEffectHandle effect)
     for (const auto& output : outputs)
         output_profiles.push_back(output.c_str());
 
-    if (!define_group_parameter(parameter_set, kGroupSetup, "Pipeline", true)
+    static const char* const quality_options[] = { "Full", "Preview (colour only, fast)" };
+
+    if (!define_choice_parameter(parameter_set, kParamRenderQuality, "Quality", quality_options, 2,
+                                 static_cast<int>(FilmvizRenderQuality::Full))
+        || !define_group_parameter(parameter_set, kGroupSetup, "Pipeline", true)
         || !define_group_parameter(parameter_set, kGroupSpatial, "Format MTF", false)
         || !define_group_parameter(parameter_set, kGroupNegative, "Negative", true)
         || !define_group_parameter(parameter_set, kGroupPrint, "Print", true)
@@ -1861,6 +1968,19 @@ render(OfxImageEffectHandle effect, OfxPropertySetHandle in_args)
         settings.halation_enabled = true;
     }
 
+    // Applied last so Preview also overrides the legacy host-hint options above.
+    int render_quality = static_cast<int>(FilmvizRenderQuality::Full);
+    gParameterSuite->paramGetValueAtTime(instance->render_quality, time, &render_quality);
+    // A host LUT bake (OFX 1.5.1 no-spatial-awareness render) must get colour only.
+    char* no_spatial = nullptr;
+    const bool lut_bake = gPropertySuite->propGetString(in_args, kOfxImageEffectPropNoSpatialAwareness, 0, &no_spatial)
+                              == kOfxStatOK
+                          && no_spatial && std::strcmp(no_spatial, "true") == 0;
+    const auto quality = render_quality == static_cast<int>(FilmvizRenderQuality::Preview) || lut_bake
+                             ? FilmvizRenderQuality::Preview
+                             : FilmvizRenderQuality::Full;
+    filmviz_apply_render_quality(quality, settings);
+
     std::ostringstream render_details;
 
     render_details << "node=" << instance << " time=" << time << " negative=" << settings.negative_profile
@@ -1872,7 +1992,10 @@ render(OfxImageEffectHandle effect, OfxPropertySetHandle in_args)
                    << " sequence_interactive_hint=" << context.sequence_interactive
                    << " sequential_hint=" << context.sequential << " grain_on_render=" << grain_on_render
                    << " grain=" << (settings.grain_enabled ? 1 : 0)
-                   << " halation=" << (settings.halation_enabled ? 1 : 0);
+                   << " halation=" << (settings.halation_enabled ? 1 : 0)
+                   << " fast_playback=" << (settings.fast_playback ? 1 : 0)
+                   << " quality=" << (quality == FilmvizRenderQuality::Preview ? "preview" : "full")
+                   << " in_args=" << describe_properties(in_args);
 
     FilmvizOfxLog::Scope render_scope("render", render_details.str());
     FilmvizOfxLog::memory("memory_render_begin", render_details.str());
@@ -2088,6 +2211,7 @@ try {
         auto* instance = instance_data(effect);
         if (!instance)
             return kOfxStatFailed;
+        FilmvizOfxLog::write("begin_sequence", describe_properties(in_args));
         int interactive = -1;
         if (gPropertySuite->propGetInt(in_args, kOfxPropIsInteractive, 0, &interactive) != kOfxStatOK
             || (interactive != 0 && interactive != 1))

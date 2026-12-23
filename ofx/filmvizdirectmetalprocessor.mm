@@ -2,6 +2,7 @@
 // Copyright (c) 2025 - present Mikael Sundell
 // https://github.com/mikaelsundell/filmviz
 
+#include <atomic>
 #include "inputtransform.h"
 #include "ocioconfig.h"
 #include "outputtransform.h"
@@ -12,6 +13,7 @@
 #include "filmvizofxlog.h"
 
 #include "filmvizdirectparams.h"
+#include "filmvizsplitcache.h"
 
 #include "filmdirectdata.h"
 #include "filmpipeline.h"
@@ -59,6 +61,14 @@ constant bool filmviz_prepared_exposure [[function_constant(3)]];
 #define FILMVIZ_PRINT_GRAIN(p) ((filmviz_grain_mask&2u)!=0u)
 #define FILMVIZ_NEGATIVE_ROUTE(p) filmviz_negative_route
 #define FILMVIZ_PRINT_ROUTE(p) filmviz_print_route
+#elif defined(FILMVIZ_VARIANT_GRAIN)
+// OpenCL variants: the host compiles the same switches as Metal's function constants.
+#define FILMVIZ_GRAIN(p) (FILMVIZ_VARIANT_GRAIN!=0u)
+#define FILMVIZ_NEGATIVE_GRAIN(p) ((FILMVIZ_VARIANT_GRAIN&1u)!=0u)
+#define FILMVIZ_PRINT_GRAIN(p) ((FILMVIZ_VARIANT_GRAIN&2u)!=0u)
+#define FILMVIZ_PREPARED(p) (FILMVIZ_VARIANT_PREPARED!=0u)
+#define FILMVIZ_NEGATIVE_ROUTE(p) FILMVIZ_VARIANT_NEGATIVE_ROUTE
+#define FILMVIZ_PRINT_ROUTE(p) FILMVIZ_VARIANT_PRINT_ROUTE
 #else
 #define FILMVIZ_GRAIN(p) (p.grain_enabled!=0u&&(p.negative_grain>0.0f||p.print_grain>0.0f))
 #define FILMVIZ_NEGATIVE_GRAIN(p) (p.grain_enabled!=0u&&p.negative_grain>0.0f)
@@ -431,6 +441,169 @@ inline float3 calibrate_density(float3 target, constant DirectParams& p,
     return input;
 }
 
+#ifdef FILMVIZ_SPLIT_CACHE
+// Split cache (OFX render), compiled only into a second Metal library or OpenCL program with
+// FILMVIZ_SPLIT_CACHE defined; the exact library and program preprocess to the unchanged exact
+// kernels. The code below is written for both languages: tables are packed float triples
+// (FILMVIZ_SPLIT_LOAD/STORE), vector conversions use FILMVIZ_SPLIT_* casts and kernels take their
+// grid position through FILMVIZ_SPLIT_GID*.
+//
+// Negative exposure is degree-1 homogeneous in AP0 for positive luminance: reconstruction is
+// normalised by luminance and the integrated spectrum is scaled back. It is therefore
+// s * H(u,v), with s=r+g+b, u=r/s and v=b/s, tabulated once per negative stock as log10 H on a
+// uniform u/v grid. Pixels outside that grid, with luminance at or below luminance_floor*s, or
+// within edge_band*s of an AP0 channel crossing zero (where reconstruction changes too sharply
+// for interpolation) use the exact path. calibrate_density depends only on the stock and the
+// three Status-M densities; it is tabulated on a uniform density cube spanning the negative
+// curves after push/pull, with exact fallback outside the cube. calibrate_print (Status-A print
+// coordinates, 2393/5386) depends only on the print stock and the three print densities; it is
+// tabulated the same way on a cube spanning the print curves.
+#ifdef __METAL_VERSION__
+#define FILMVIZ_SPLIT_TABLE packed_float3
+#define FILMVIZ_SPLIT_LOAD(t,i) float3((t)[i])
+#define FILMVIZ_SPLIT_STORE(t,i,v) (t)[i]=packed_float3(v)
+#define FILMVIZ_SPLIT_UINT2(v) uint2(v)
+#define FILMVIZ_SPLIT_UINT3(v) uint3(v)
+#define FILMVIZ_SPLIT_UINT3_SPLAT(v) uint3(v)
+#define FILMVIZ_SPLIT_FLOAT2(v) float2(v)
+#define FILMVIZ_SPLIT_FLOAT3(v) float3(v)
+#define FILMVIZ_SPLIT_GID2 , uint2 split_gid [[thread_position_in_grid]]
+#define FILMVIZ_SPLIT_GID3 , uint3 split_gid [[thread_position_in_grid]]
+#define FILMVIZ_SPLIT_GID2_INIT uint2 gid=split_gid;
+#define FILMVIZ_SPLIT_GID3_INIT uint3 gid=split_gid;
+#else
+#define FILMVIZ_SPLIT_TABLE float
+#define FILMVIZ_SPLIT_LOAD(t,i) vload3((i),(t))
+#define FILMVIZ_SPLIT_STORE(t,i,v) vstore3((v),(i),(t))
+#define FILMVIZ_SPLIT_UINT2(v) convert_uint2(v)
+#define FILMVIZ_SPLIT_UINT3(v) convert_uint3(v)
+#define FILMVIZ_SPLIT_UINT3_SPLAT(v) ((uint3)(v))
+#define FILMVIZ_SPLIT_FLOAT2(v) convert_float2(v)
+#define FILMVIZ_SPLIT_FLOAT3(v) convert_float3(v)
+#define FILMVIZ_SPLIT_GID2
+#define FILMVIZ_SPLIT_GID3
+#define FILMVIZ_SPLIT_GID2_INIT uint2 gid=(uint2)(get_global_id(0),get_global_id(1));
+#define FILMVIZ_SPLIT_GID3_INIT uint3 gid=(uint3)(get_global_id(0),get_global_id(1),get_global_id(2));
+#endif
+
+typedef struct SplitCacheParams
+{
+    float4 chromaticity;
+    float4 density_minimum;
+    float4 density_maximum;
+    uint negative_size; uint calibration_size; float edge_band; float luminance_floor;
+    float4 print_minimum;
+    float4 print_maximum;
+    uint4 print_info; // x: print table size; y: first row/slice of a table-build slab
+} SplitCacheParams;
+
+// Returns the tabulated exposure in xyz with w = 1, or w = 0 when the exact path must be used.
+inline float4 split_negative_exposure(device const FILMVIZ_SPLIT_TABLE* table, constant SplitCacheParams& split,
+    float3 ap0)
+{
+    if(split.negative_size<2u) return float4(0.0f);
+    float sum=ap0.x+ap0.y+ap0.z;
+    if(!(sum>0.0f)||!isfinite(sum)) return float4(0.0f);
+    float luminance=dot(float3(0.34396645f,0.72816610f,-0.07213255f),ap0);
+    if(!(luminance>split.luminance_floor*sum)) return float4(0.0f);
+    if(min(min(ap0.x,ap0.y),ap0.z)<split.edge_band*sum) return float4(0.0f);
+    float2 q=(float2(ap0.x,ap0.z)/sum-split.chromaticity.xy)/(split.chromaticity.zw-split.chromaticity.xy);
+    if(any(q<0.0f)||any(q>1.0f)) return float4(0.0f);
+    uint n=split.negative_size;
+    q*=float(n-1);
+    uint2 i=min(FILMVIZ_SPLIT_UINT2(floor(q)),uint2(n-2)); float2 f=q-FILMVIZ_SPLIT_FLOAT2(i);
+    float3 a=FILMVIZ_SPLIT_LOAD(table,i.y*n+i.x), b=FILMVIZ_SPLIT_LOAD(table,i.y*n+i.x+1);
+    float3 c=FILMVIZ_SPLIT_LOAD(table,(i.y+1)*n+i.x), d=FILMVIZ_SPLIT_LOAD(table,(i.y+1)*n+i.x+1);
+    return float4(sum*pow(float3(10.0f),mix(mix(a,b,f.x),mix(c,d,f.x),f.y)),1.0f);
+}
+
+inline float3 split_tetrahedral(device const FILMVIZ_SPLIT_TABLE* table, uint n, float3 q)
+{
+    q*=float(n-1);
+    uint3 i=min(FILMVIZ_SPLIT_UINT3(floor(q)),FILMVIZ_SPLIT_UINT3_SPLAT(n-2)); float3 f=q-FILMVIZ_SPLIT_FLOAT3(i);
+    #define FILMVIZ_SPLIT_AT(a,b,c) FILMVIZ_SPLIT_LOAD(table,((i.z+(c))*n+(i.y+(b)))*n+(i.x+(a)))
+    float3 c000=FILMVIZ_SPLIT_AT(0,0,0), c111=FILMVIZ_SPLIT_AT(1,1,1);
+    float3 result;
+    if(f.x>=f.y&&f.y>=f.z) result=c000+f.x*(FILMVIZ_SPLIT_AT(1,0,0)-c000)+f.y*(FILMVIZ_SPLIT_AT(1,1,0)-FILMVIZ_SPLIT_AT(1,0,0))+f.z*(c111-FILMVIZ_SPLIT_AT(1,1,0));
+    else if(f.x>=f.z&&f.z>f.y) result=c000+f.x*(FILMVIZ_SPLIT_AT(1,0,0)-c000)+f.z*(FILMVIZ_SPLIT_AT(1,0,1)-FILMVIZ_SPLIT_AT(1,0,0))+f.y*(c111-FILMVIZ_SPLIT_AT(1,0,1));
+    else if(f.z>f.x&&f.x>=f.y) result=c000+f.z*(FILMVIZ_SPLIT_AT(0,0,1)-c000)+f.x*(FILMVIZ_SPLIT_AT(1,0,1)-FILMVIZ_SPLIT_AT(0,0,1))+f.y*(c111-FILMVIZ_SPLIT_AT(1,0,1));
+    else if(f.y>f.x&&f.x>=f.z) result=c000+f.y*(FILMVIZ_SPLIT_AT(0,1,0)-c000)+f.x*(FILMVIZ_SPLIT_AT(1,1,0)-FILMVIZ_SPLIT_AT(0,1,0))+f.z*(c111-FILMVIZ_SPLIT_AT(1,1,0));
+    else if(f.y>=f.z&&f.z>f.x) result=c000+f.y*(FILMVIZ_SPLIT_AT(0,1,0)-c000)+f.z*(FILMVIZ_SPLIT_AT(0,1,1)-FILMVIZ_SPLIT_AT(0,1,0))+f.x*(c111-FILMVIZ_SPLIT_AT(0,1,1));
+    else result=c000+f.z*(FILMVIZ_SPLIT_AT(0,0,1)-c000)+f.y*(FILMVIZ_SPLIT_AT(0,1,1)-FILMVIZ_SPLIT_AT(0,0,1))+f.x*(c111-FILMVIZ_SPLIT_AT(0,1,1));
+    #undef FILMVIZ_SPLIT_AT
+    return result;
+}
+
+inline float3 split_calibrate(float3 target, constant DirectParams& p,
+    device const float4* density_data, device const float4* status_data,
+    device const FILMVIZ_SPLIT_TABLE* table, constant SplitCacheParams& split)
+{
+    float3 q=(target-split.density_minimum.xyz)/(split.density_maximum.xyz-split.density_minimum.xyz);
+    if(split.calibration_size<2u||!(all(q>=0.0f)&&all(q<=1.0f))) return calibrate_density(target,p,density_data,status_data);
+    return split_tetrahedral(table,split.calibration_size,q);
+}
+
+// Table builders: same reconstruction/integration as filmviz_prepare_exposure (without flash,
+// which is added per pixel) and the exact calibrate_density, evaluated at the grid nodes.
+kernel void filmviz_split_build_negative(
+    device FILMVIZ_SPLIT_TABLE* table [[buffer(0)]],
+    device const float4* negative_exposure_data [[buffer(1)]],
+    device const float* rgb_scale [[buffer(2)]],
+    device const float* rgb_data [[buffer(3)]],
+    device const float* rgb_forward [[buffer(4)]],
+    constant DirectParams& p [[buffer(5)]],
+    constant SplitCacheParams& split [[buffer(6)]]
+    FILMVIZ_SPLIT_GID2)
+{
+    FILMVIZ_SPLIT_GID2_INIT
+    gid.y+=split.print_info.y;
+    uint n=split.negative_size;
+    if(gid.x>=n||gid.y>=n) return;
+    float2 uv=mix(split.chromaticity.xy,split.chromaticity.zw,FILMVIZ_SPLIT_FLOAT2(gid)/float(n-1));
+    float3 ap0=float3(uv.x,1.0f-uv.x-uv.y,uv.y);
+    float luminance=dot(float3(0.34396645f,0.72816610f,-0.07213255f),ap0);
+    float scene_scale=rgb2spec_scene_scale(ap0,luminance);
+    float3 reconstruction=ap0/scene_scale;
+    float spectrum_scale=max(1.0f,max(max(reconstruction.x,reconstruction.y),reconstruction.z));
+    float3 coeff=rgb2spec_fetch(rgb_scale,rgb_data,p.rgb2spec_resolution,reconstruction/spectrum_scale);
+    float3 rgb_target=clamp(reconstruction/spectrum_scale,0.0f,1.0f);
+    if(!(rgb_target.x==rgb_target.y&&rgb_target.y==rgb_target.z))
+        coeff=rgb2spec_optimize(coeff,rgb_target,rgb_forward,p.rgb2spec_forward_count);
+    spectrum_scale*=scene_scale;
+    float3 exposure=float3(0.0f);
+    for(uint i=0;i<p.spectral_count;++i) {
+        float4 s=negative_exposure_data[i];
+        exposure+=s.yzw*(spectrum_scale*spectrum(coeff,s.x)
+            * exp2(p.reserved_response[0]*(s.x-560.0f)/320.0f));
+    }
+    FILMVIZ_SPLIT_STORE(table,gid.y*n+gid.x,log10(max(exposure,float3(1e-30f))));
+}
+
+kernel void filmviz_split_build_calibration(
+    device FILMVIZ_SPLIT_TABLE* table [[buffer(0)]],
+    device const float4* negative_density_data [[buffer(1)]],
+    device const float4* status_m_data [[buffer(2)]],
+    constant DirectParams& p [[buffer(3)]],
+    constant SplitCacheParams& split [[buffer(4)]]
+    FILMVIZ_SPLIT_GID3)
+{
+    FILMVIZ_SPLIT_GID3_INIT
+    // Built as a 2D grid over the cube's n*n rows (print_info.y is the slab's first row), so a
+    // submission can hold less than one slice.
+    uint n=split.calibration_size;
+    uint row=gid.y+split.print_info.y;
+    gid.y=row%n;gid.z=row/n;
+    if(gid.x>=n||gid.y>=n||gid.z>=n) return;
+    float3 density=mix(split.density_minimum.xyz,split.density_maximum.xyz,FILMVIZ_SPLIT_FLOAT3(gid)/float(n-1));
+    FILMVIZ_SPLIT_STORE(table,(gid.z*n+gid.y)*n+gid.x,calibrate_density(density,p,negative_density_data,status_m_data));
+}
+
+// Inside filmviz_direct, density calibration reads the table bound at buffer 18 (print
+// coordinate calibration, defined after calibrate_print, reads buffer 20).
+#define calibrate_density(target,params,density,status) \
+    split_calibrate(target,params,density,status,split_calibration_table,split)
+#endif
+
 inline float3 measure_print(float3 amount, constant DirectParams& p,
     device const float4* data, thread float J[3][3])
 {
@@ -448,17 +621,28 @@ inline float3 measure_print(float3 amount, constant DirectParams& p,
     return -log10(max(sums/max(denominator,float3(1e-20f)),float3(1e-20f)));
 }
 
-inline float3 calibrate_print(float3 target, constant DirectParams& p,
-    device const float4* density_data)
+// The Status-A print coordinate solve is split into a start and single iterations so the
+// split-cache table build can run it in resumable passes (each GPU submission stays short)
+// while calibrate_print executes exactly the same operations in one call.
+inline bool print_solve_start(float3 desired, constant DirectParams& p,
+    device const float4* density_data, thread float3* solution)
 {
-    float3 desired=target;
     device const float4* rows=density_data+p.spectral_count;
     float A0[3][3]={{rows[0].x,rows[0].y,rows[0].z},{rows[1].x,rows[1].y,rows[1].z},{rows[2].x,rows[2].y,rows[2].z}};
     float3 delta;
-    if(!solve3(A0,desired,delta))return float3(0.0f);
+    if(!solve3(A0,desired,delta))return false;
+    *solution=max(delta,float3(0.0f));
+    return true;
+}
+
+// One bounded Gauss-Newton iteration; returns false once the solve has converged or stalled.
+// Every early return leaves the coordinate unchanged; only an accepted step writes it back.
+inline bool print_solve_step(float3 desired, constant DirectParams& p,
+    device const float4* density_data, thread float3* solution)
+{
     float3 floor=float3(0.0f);
-    float3 input=max(delta,floor);
-    for(int iteration=0;iteration<64;++iteration) {
+    float3 input=*solution;
+    {
         float J[3][3];
         float3 measured=measure_print(input,p,density_data,J);
         float3 residual=desired-measured;
@@ -469,7 +653,7 @@ inline float3 calibrate_print(float3 target, constant DirectParams& p,
         }
         float3 projected=rhs;
         for(int c=0;c<3;++c) if(input[c]==floor[c]&&rhs[c]<0.0f) projected[c]=0.0f;
-        if(max(max(abs(projected.x),abs(projected.y)),abs(projected.z))<2e-6f) break;
+        if(max(max(abs(projected.x),abs(projected.y)),abs(projected.z))<2e-6f) return false;
         for(int c=0;c<3;++c) normal[c][c]+=1e-5f;
         float3 update=float3(0.0f);float best=0.0f;
         for(int free_mask=0;free_mask<8;++free_mask) {
@@ -490,7 +674,7 @@ inline float3 calibrate_print(float3 target, constant DirectParams& p,
             for(int r=0;r<3;++r) for(int c=0;c<3;++c) cost+=0.5f*step[r]*normal[r][c]*step[c];
             if(cost<best) {best=cost;update=step;}
         }
-        if(best>=0.0f) break;
+        if(best>=0.0f) return false;
         float scale=min(1.0f,0.5f/max(1e-20f,max(max(abs(update.x),abs(update.y)),abs(update.z))));
         bool accepted=false;
         for(int line=0;line<8;++line) {
@@ -499,10 +683,68 @@ inline float3 calibrate_print(float3 target, constant DirectParams& p,
             if(dot(candidate_residual,candidate_residual)<dot(residual,residual)) {input=candidate;accepted=true;break;}
             scale*=0.5f;
         }
-        if(!accepted) break;
+        if(!accepted) return false;
     }
+    *solution=input;
+    return true;
+}
+
+inline float3 calibrate_print(float3 target, constant DirectParams& p,
+    device const float4* density_data)
+{
+    float3 input;
+    if(!print_solve_start(target,p,density_data,&input))return float3(0.0f);
+    for(int iteration=0;iteration<64;++iteration)
+        if(!print_solve_step(target,p,density_data,&input)) break;
     return input;
 }
+
+
+#ifdef FILMVIZ_SPLIT_CACHE
+inline float3 split_calibrate_print(float3 target, constant DirectParams& p,
+    device const float4* density_data, device const FILMVIZ_SPLIT_TABLE* table, constant SplitCacheParams& split)
+{
+    float3 q=(target-split.print_minimum.xyz)/(split.print_maximum.xyz-split.print_minimum.xyz);
+    if(split.print_info.x<2u||!(all(q>=0.0f)&&all(q<=1.0f))) return calibrate_print(target,p,density_data);
+    return split_tetrahedral(table,split.print_info.x,q);
+}
+
+// Resumable print coordinate solve: each submission runs iterations [print_info.z, print_info.w)
+// for one slab and keeps each cell's coordinate in state (w: 0 running, 1 finished). The last
+// pass (w == 64) stores the table, so the result equals calibrate_print for every cell.
+kernel void filmviz_split_build_print(
+    device FILMVIZ_SPLIT_TABLE* table [[buffer(0)]],
+    device const float4* print_density_data [[buffer(1)]],
+    constant DirectParams& p [[buffer(2)]],
+    constant SplitCacheParams& split [[buffer(3)]],
+    device float4* state [[buffer(4)]]
+    FILMVIZ_SPLIT_GID3)
+{
+    FILMVIZ_SPLIT_GID3_INIT
+    gid.z+=split.print_info.y;
+    uint n=split.print_info.x;
+    if(gid.x>=n||gid.y>=n||gid.z>=n) return;
+    uint index=(gid.z*n+gid.y)*n+gid.x;
+    float3 density=mix(split.print_minimum.xyz,split.print_maximum.xyz,FILMVIZ_SPLIT_FLOAT3(gid)/float(n-1));
+    float3 input;
+    bool running;
+    if(split.print_info.z==0u) {
+        running=print_solve_start(density,p,print_density_data,&input);
+        if(!running) input=float3(0.0f);
+    } else {
+        float4 saved=state[index];
+        input=saved.xyz;
+        running=saved.w==0.0f;
+    }
+    for(uint iteration=split.print_info.z;running&&iteration<split.print_info.w;++iteration)
+        running=print_solve_step(density,p,print_density_data,&input);
+    if(split.print_info.w>=64u) FILMVIZ_SPLIT_STORE(table,index,input);
+    else state[index]=float4(input,running?0.0f:1.0f);
+}
+
+#define calibrate_print(target,params,data) \
+    split_calibrate_print(target,params,data,split_print_table,split)
+#endif
 
 inline float smooth_step(float a,float b,float x) { float t=clamp((x-a)/(b-a),0.0f,1.0f); return t*t*(3.0f-2.0f*t); }
 
@@ -670,7 +912,13 @@ kernel void filmviz_direct(
     constant DirectParams& p [[buffer(14)]],
     device const float4* prepared_exposure [[buffer(15)]],
     device float4* negative_residual [[buffer(16)]],
-    device float4* print_residual [[buffer(17)]], uint2 gid [[thread_position_in_grid]])
+    device float4* print_residual [[buffer(17)]]
+#ifdef FILMVIZ_SPLIT_CACHE
+    , device const FILMVIZ_SPLIT_TABLE* split_calibration_table [[buffer(18)]]
+    , constant SplitCacheParams& split [[buffer(19)]]
+    , device const FILMVIZ_SPLIT_TABLE* split_print_table [[buffer(20)]]
+#endif
+    , uint2 gid [[thread_position_in_grid]])
 {
     int x=p.render_x1+int(gid.x), y=p.render_y1+int(gid.y);
     if(x>=p.render_x2||y>=p.render_y2) return;
@@ -885,13 +1133,28 @@ kernel void filmviz_prepare_exposure(
     device const float* rgb_data [[buffer(5)]],
     device const float* rgb_forward [[buffer(6)]],
     constant DirectParams& p [[buffer(7)]],
-    constant SpatialParams& spatial [[buffer(8)]],
+    constant SpatialParams& spatial [[buffer(8)]]
+#ifdef FILMVIZ_SPLIT_CACHE
+    , device const FILMVIZ_SPLIT_TABLE* split_negative_table [[buffer(9)]]
+    , constant SplitCacheParams& split [[buffer(10)]]
+#endif
+    ,
     uint2 gid [[thread_position_in_grid]])
 {
     if(gid.x>=spatial.width||gid.y>=spatial.height) return;
     int x=p.source_x1+int(gid.x), y=p.source_y1+int(gid.y);
     float4 src=read_pixel(source,p.source_row_bytes,x,y,p.source_x1,p.source_y1);
     float3 ap0=p.input_profile==1u?src.xyz:filmviz_ocio_input(src).xyz;
+#ifdef FILMVIZ_SPLIT_CACHE
+    {
+        float4 cached=split_negative_exposure(split_negative_table,split,ap0);
+        if(cached.w>0.0f) {
+            float3 flash=p.reference_negative_exposure.xyz*(p.middle_gray/0.18f);
+            exposure_output[gid.y*spatial.width+gid.x]=float4(cached.xyz+flash*(p.negative_flash_percent*0.01f),src.w);
+            return;
+        }
+    }
+#endif
     float exposure_scale=exp2(p.exposure_stops);
     // Match the normal path: reconstruct unexposed AP0, then scale exposure once.
     float luminance=dot(float3(0.34396645f,0.72816610f,-0.07213255f),ap0);
@@ -923,13 +1186,38 @@ kernel void filmviz_prepare_halation(
     device const float* rgb_data [[buffer(5)]],
     device const float* rgb_forward [[buffer(6)]],
     constant DirectParams& p [[buffer(7)]],
-    constant SpatialParams& spatial [[buffer(8)]],
+    constant SpatialParams& spatial [[buffer(8)]]
+#ifdef FILMVIZ_SPLIT_CACHE
+    , device const FILMVIZ_SPLIT_TABLE* split_negative_table [[buffer(9)]]
+    , constant SplitCacheParams& split [[buffer(10)]]
+#endif
+    ,
     uint2 gid [[thread_position_in_grid]])
 {
     if(gid.x>=spatial.width||gid.y>=spatial.height) return;
     int x=p.source_x1+int(gid.x), y=p.source_y1+int(gid.y);
     float4 src=read_pixel(source,p.source_row_bytes,x,y,p.source_x1,p.source_y1);
     float3 ap0=p.input_profile==1u?src.xyz:filmviz_ocio_input(src).xyz;
+#ifdef FILMVIZ_SPLIT_CACHE
+    {
+        float4 cached=split_negative_exposure(split_negative_table,split,ap0);
+        if(cached.w>0.0f) {
+            float scale=exp2(p.exposure_stops);
+            float3 flash=p.reference_negative_exposure.xyz*(p.middle_gray/0.18f);
+            float3 tabled=(cached.xyz+flash*(p.negative_flash_percent*0.01f))*scale;
+            float masked=max(0.0f,dot(float3(0.34396645f,0.72816610f,-0.07213255f),ap0)*scale), mask=1.0f;
+            if(spatial.threshold>1e-8f) {
+                float onset=0.5f*spatial.threshold;
+                if(masked<=onset) mask=0.0f;
+                else { float t=clamp((masked-onset)/max(spatial.threshold-onset,1e-8f),0.0f,1.0f); mask=t*t*(3.0f-2.0f*t); }
+            }
+            uint slot=gid.y*spatial.width+gid.x;
+            exposure_output[slot]=float4(tabled,src.w);
+            highlight_output[slot]=float4(max(tabled,0.0f)*mask,src.w);
+            return;
+        }
+    }
+#endif
     float exposure_scale=exp2(p.exposure_stops);
     // Match the normal path: reconstruct unexposed AP0, then scale exposure once.
     float luminance=dot(float3(0.34396645f,0.72816610f,-0.07213255f),ap0);
@@ -1075,6 +1363,8 @@ encode_2d(id<MTLCommandBuffer> command, id<MTLComputePipelineState> pipeline, NS
     return true;
 }
 
+using SplitCacheParams = FilmvizSplitCacheParams;
+
 struct DirectResources {
     id<MTLBuffer> negative_exposure = nil;
     id<MTLBuffer> negative_density = nil;
@@ -1172,6 +1462,28 @@ struct FilmvizDirectMetalProcessor::Impl {
     std::string spatial_profile_key;
     std::string profile_key;
     std::shared_ptr<DirectResources> shared_resources;
+    // Split cache (fast_playback): a second library compiled from the same source with
+    // FILMVIZ_SPLIT_CACHE defined, so the exact library is never affected.
+    std::string shader_source;
+    id<MTLLibrary> split_library = nil;
+    bool split_library_failed = false;
+    bool split_ready = false;
+    id<MTLComputePipelineState> split_pipeline = nil;
+    id<MTLComputePipelineState> split_prepare_exposure = nil;
+    id<MTLComputePipelineState> split_prepare_halation = nil;
+    id<MTLComputePipelineState> split_build_negative = nil;
+    id<MTLComputePipelineState> split_build_calibration = nil;
+    id<MTLComputePipelineState> split_build_print = nil;
+    id<MTLBuffer> split_negative_table = nil;
+    id<MTLBuffer> split_calibration_table = nil;
+    id<MTLBuffer> split_print_table = nil;
+    // Per-cell coordinate and running flag of the resumable print solve during a table build.
+    id<MTLBuffer> split_print_state = nil;
+    std::string split_negative_key, split_calibration_key, split_print_key;
+    // Set from a table-build slab's completion handler when the GPU rejected it; the next render
+    // then rebuilds every table instead of sampling a partially written one.
+    std::shared_ptr<std::atomic<bool>> split_build_failed = std::make_shared<std::atomic<bool>>(false);
+    SplitCacheParams split_params;
 };
 
 FilmvizDirectMetalProcessor::FilmvizDirectMetalProcessor()
@@ -1359,6 +1671,10 @@ FilmvizDirectMetalProcessor::configure(const FilmvizOfxRenderSettings& settings,
                                                       options:options
                                                         error:&library_error];
             }
+            impl_->shader_source = impl_->gpu_input ? shader_source : std::string(kDirectMetalSource);
+            impl_->split_library = nil;
+            impl_->split_library_failed = false;
+            impl_->split_negative_key.clear();
             impl_->compiled_input_key = impl_->input_key;
             impl_->variants.clear();
             impl_->variant_key.clear();
@@ -1429,6 +1745,63 @@ FilmvizDirectMetalProcessor::configure(const FilmvizOfxRenderSettings& settings,
             if (!impl_->pipeline || !impl_->diagnostic_pipeline || !impl_->copy_dense)
                 return false;
             impl_->variant_key = variant;
+        }
+        impl_->split_ready = false;
+        if (settings.fast_playback && impl_->diagnostic_stage == 0) {
+            if (!impl_->split_library && !impl_->split_library_failed) {
+                std::string split_source = impl_->shader_source;
+                const std::string marker = "using namespace metal;";
+                split_source.insert(split_source.find(marker) + marker.size(), "\n#define FILMVIZ_SPLIT_CACHE 1\n");
+                NSError* split_error = nil;
+                impl_->split_library = [device newLibraryWithSource:[NSString stringWithUTF8String:split_source.c_str()]
+                                                            options:[[MTLCompileOptions alloc] init]
+                                                              error:&split_error];
+                if (!impl_->split_library) {
+                    impl_->split_library_failed = true;
+                    FilmvizOfxLog::write("fast_playback_unavailable",
+                                         split_error ? split_error.localizedDescription.UTF8String : "compile failed");
+                }
+                impl_->split_build_negative = nil;
+                impl_->split_build_calibration = nil;
+                impl_->split_build_print = nil;
+            }
+            if (impl_->split_library) {
+                MTLFunctionConstantValues* values = [[MTLFunctionConstantValues alloc] init];
+                [values setConstantValue:&grain_mask type:MTLDataTypeUInt atIndex:0];
+                [values setConstantValue:&negative_route type:MTLDataTypeUInt atIndex:1];
+                [values setConstantValue:&print_route type:MTLDataTypeUInt atIndex:2];
+                const bool prepared = true;
+                [values setConstantValue:&prepared type:MTLDataTypeBool atIndex:3];
+                const auto split_pipeline = [&](NSString* name, bool constants) -> id<MTLComputePipelineState> {
+                    const std::string key = std::string("split:") + (constants ? variant : std::string()) + ':'
+                                            + name.UTF8String;
+                    const auto found = impl_->variants.find(key);
+                    if (found != impl_->variants.end())
+                        return found->second;
+                    NSError* failure = nil;
+                    id<MTLFunction> function = constants ? [impl_->split_library newFunctionWithName:name
+                                                                                      constantValues:values
+                                                                                               error:&failure]
+                                                         : [impl_->split_library newFunctionWithName:name];
+                    id<MTLComputePipelineState> pipeline
+                        = function ? [device newComputePipelineStateWithFunction:function error:&failure] : nil;
+                    if (pipeline)
+                        impl_->variants.emplace(key, pipeline);
+                    else
+                        FilmvizOfxLog::write("fast_playback_unavailable",
+                                             failure ? failure.localizedDescription.UTF8String : name.UTF8String);
+                    return pipeline;
+                };
+                impl_->split_pipeline = split_pipeline(@"filmviz_direct", true);
+                impl_->split_prepare_exposure = split_pipeline(@"filmviz_prepare_exposure", false);
+                impl_->split_prepare_halation = split_pipeline(@"filmviz_prepare_halation", false);
+                impl_->split_build_negative = split_pipeline(@"filmviz_split_build_negative", false);
+                impl_->split_build_calibration = split_pipeline(@"filmviz_split_build_calibration", false);
+                impl_->split_build_print = split_pipeline(@"filmviz_split_build_print", false);
+                impl_->split_ready = impl_->split_pipeline && impl_->split_prepare_exposure
+                                     && impl_->split_prepare_halation && impl_->split_build_negative
+                                     && impl_->split_build_calibration && impl_->split_build_print;
+            }
         }
         const auto fingerprint = RuntimeProfiles::fingerprint(resources_directory, settings.negative_profile,
                                                               settings.print_profile);
@@ -1754,6 +2127,177 @@ FilmvizDirectMetalProcessor::render(const FilmvizOfxRenderSettings& settings, vo
         }
         id<MTLCommandBuffer> command = [queue commandBuffer];
         const MTLResourceOptions temporary_options = MTLResourceStorageModePrivate;
+        // Split cache: (re)build the per-stock tables on the GPU when their inputs change.
+        const bool split = settings.fast_playback && impl_->split_ready && impl_->diagnostic_stage == 0;
+        if (split) {
+            SplitCacheParams& sp = impl_->split_params;
+            if (impl_->split_build_failed->exchange(false)) {
+                impl_->split_negative_key.clear();
+                impl_->split_calibration_key.clear();
+                impl_->split_print_key.clear();
+            }
+            const auto build_failed = impl_->split_build_failed;
+            // Tables are built in slabs of rows (2D) or slices (3D), each committed in its own command
+            // buffer ahead of the render, so no single GPU submission runs long enough for macOS to
+            // discard it for impacting interactivity. print_info.y carries the slab's first row/slice.
+            // A nonzero iteration_chunk also splits each slab of the print coordinate solve into
+            // resumable passes of that many iterations (print_info.z/w), with per-cell state kept
+            // in impl_->split_print_state between submissions.
+            static const bool log_table_timing = std::getenv("FILMVIZ_OFX_TABLE_TIMING") != nullptr;
+            // A 2D build (cube false) dispatches width x rows; width 0 means a square size x size table.
+            const auto build_slabs = [&](id<MTLComputePipelineState> pipeline, NSUInteger size, NSUInteger width,
+                                         bool cube, NSUInteger slab, NSUInteger iteration_chunk,
+                                         const std::function<void(id<MTLComputeCommandEncoder>)>& bind) {
+                const NSUInteger iterations = iteration_chunk ? kFilmvizSplitPrintIterations : 1;
+                const NSUInteger chunk = iteration_chunk ? iteration_chunk : 1;
+                for (NSUInteger start = 0; start < size; start += slab)
+                for (NSUInteger iteration = 0; iteration < iterations; iteration += chunk) {
+                    id<MTLCommandBuffer> slab_command = [queue commandBuffer];
+                    id<MTLComputeCommandEncoder> encoder = slab_command ? [slab_command computeCommandEncoder] : nil;
+                    if (!encoder)
+                        return false;
+                    const NSUInteger count = std::min(slab, size - start);
+                    sp.print_info[1] = static_cast<std::uint32_t>(start);
+                    sp.print_info[2] = iteration_chunk ? static_cast<std::uint32_t>(iteration) : 0u;
+                    sp.print_info[3]
+                        = iteration_chunk ? static_cast<std::uint32_t>(std::min(iteration + chunk, iterations)) : 0u;
+                    [encoder setComputePipelineState:pipeline];
+                    bind(encoder);
+                    if (cube)
+                        [encoder dispatchThreads:MTLSizeMake(size, size, count)
+                            threadsPerThreadgroup:MTLSizeMake(8, 8, 4)];
+                    else
+                        [encoder dispatchThreads:MTLSizeMake(width ? width : size, count, 1)
+                            threadsPerThreadgroup:threadgroup_size(pipeline)];
+                    [encoder endEncoding];
+                    const std::string table = pipeline == impl_->split_build_print         ? "print"
+                                              : pipeline == impl_->split_build_calibration ? "calibration"
+                                                                                           : "negative";
+                    const NSUInteger first = start;
+                    const NSUInteger pass = iteration;
+                    [slab_command addCompletedHandler:^(id<MTLCommandBuffer> finished) {
+                        if (finished.status != MTLCommandBufferStatusError) {
+                            if (log_table_timing)
+                                FilmvizOfxLog::write("metal_table_timing",
+                                                     "table=" + table + " slab_start=" + std::to_string(first)
+                                                         + " iteration=" + std::to_string(pass) + " gpu_ms="
+                                                         + std::to_string((finished.GPUEndTime - finished.GPUStartTime)
+                                                                          * 1000.0));
+                            return;
+                        }
+                        build_failed->store(true);
+                        NSError* gpu_error = finished.error;
+                        FilmvizOfxLog::write("metal_table_error",
+                                             "table=" + table + " slab_start=" + std::to_string(first)
+                                                 + " gpu_ms="
+                                                 + std::to_string((finished.GPUEndTime - finished.GPUStartTime) * 1000.0)
+                                                 + " code=" + std::to_string(gpu_error ? gpu_error.code : 0)
+                                                 + " message="
+                                                 + (gpu_error ? gpu_error.localizedDescription.UTF8String : "none"));
+                    }];
+                    [slab_command commit];
+                }
+                sp.print_info[1] = sp.print_info[2] = sp.print_info[3] = 0;
+                return true;
+            };
+            std::uint32_t glass_bits = 0;
+            std::memcpy(&glass_bits, &p.reserved_response[0], sizeof(glass_bits));
+            const std::string negative_key = impl_->profile_key + "|glass=" + std::to_string(glass_bits);
+            if (negative_key != impl_->split_negative_key) {
+                const NSUInteger bytes = NSUInteger(kFilmvizSplitNegativeSize) * kFilmvizSplitNegativeSize * 3u * sizeof(float);
+                if (!impl_->split_negative_table || impl_->split_negative_table.length < bytes)
+                    impl_->split_negative_table = [device newBufferWithLength:bytes options:temporary_options];
+                if (!impl_->split_negative_table) {
+                    error = "could not allocate Filmviz split-cache negative table";
+                    return false;
+                }
+                filmviz_split_negative_domain(sp);
+                if (!build_slabs(impl_->split_build_negative, kFilmvizSplitNegativeSize, 0, false,
+                                 kFilmvizSplitNegativeSlab, 0, [&](id<MTLComputeCommandEncoder> e) {
+                                     [e setBuffer:impl_->split_negative_table offset:0 atIndex:0];
+                                     [e setBuffer:impl_->negative_exposure offset:0 atIndex:1];
+                                     [e setBuffer:impl_->rgb_scale offset:0 atIndex:2];
+                                     [e setBuffer:impl_->rgb_data offset:0 atIndex:3];
+                                     [e setBuffer:impl_->rgb_forward offset:0 atIndex:4];
+                                     [e setBytes:&p length:sizeof(p) atIndex:5];
+                                     [e setBytes:&sp length:sizeof(sp) atIndex:6];
+                                 })) {
+                    error = "could not encode Filmviz split-cache negative table";
+                    return false;
+                }
+                impl_->split_negative_key = negative_key;
+            }
+            // Density calibration is only used by colour negatives; its cube spans the negative
+            // characteristic curves after push/pull contrast about the reference density.
+            const bool calibrated = !impl_->negative_profile->monochrome;
+            const std::string calibration_key
+                = calibrated ? impl_->profile_key + "|push=" + std::to_string(settings.push_pull_stops) : "none";
+            if (calibration_key != impl_->split_calibration_key) {
+                sp.calibration_size = 0;
+                if (calibrated) {
+                    filmviz_split_calibration_domain(impl_->data, settings.push_pull_stops, sp);
+                    const NSUInteger bytes = NSUInteger(kFilmvizSplitCalibrationSize) * kFilmvizSplitCalibrationSize
+                                             * kFilmvizSplitCalibrationSize * 3u * sizeof(float);
+                    if (!impl_->split_calibration_table || impl_->split_calibration_table.length < bytes)
+                        impl_->split_calibration_table = [device newBufferWithLength:bytes options:temporary_options];
+                    if (!impl_->split_calibration_table) {
+                        error = "could not allocate Filmviz split-cache calibration table";
+                        return false;
+                    }
+                    if (!build_slabs(impl_->split_build_calibration,
+                                     NSUInteger(kFilmvizSplitCalibrationSize) * kFilmvizSplitCalibrationSize,
+                                     kFilmvizSplitCalibrationSize, false,
+                                     kFilmvizSplitCalibrationSlab, 0, [&](id<MTLComputeCommandEncoder> e) {
+                                         [e setBuffer:impl_->split_calibration_table offset:0 atIndex:0];
+                                         [e setBuffer:impl_->negative_density offset:0 atIndex:1];
+                                         [e setBuffer:impl_->status_m offset:0 atIndex:2];
+                                         [e setBytes:&p length:sizeof(p) atIndex:3];
+                                         [e setBytes:&sp length:sizeof(sp) atIndex:4];
+                                     })) {
+                        error = "could not encode Filmviz split-cache calibration table";
+                        return false;
+                    }
+                }
+                impl_->split_calibration_key = calibration_key;
+            }
+            // Status-A print coordinate calibration (2393/5386) depends only on the print stock;
+            // its cube spans the three print characteristic curves. Reversal stocks reuse the
+            // coordinate solve only for grain and keep it exact.
+            const bool print_coordinates = impl_->data.print_coordinate_count > 0 && settings.print_profile != "none"
+                                           && !impl_->negative_profile->reversal;
+            const std::string print_key = print_coordinates ? impl_->profile_key : "none";
+            if (print_key != impl_->split_print_key) {
+                sp.print_info[0] = 0;
+                if (print_coordinates) {
+                    filmviz_split_print_domain(impl_->data, sp);
+                    const NSUInteger bytes = NSUInteger(kFilmvizSplitPrintSize) * kFilmvizSplitPrintSize * kFilmvizSplitPrintSize * 3u
+                                             * sizeof(float);
+                    if (!impl_->split_print_table || impl_->split_print_table.length < bytes)
+                        impl_->split_print_table = [device newBufferWithLength:bytes options:temporary_options];
+                    const NSUInteger state_bytes = NSUInteger(kFilmvizSplitPrintSize) * kFilmvizSplitPrintSize
+                                                   * kFilmvizSplitPrintSize * 4u * sizeof(float);
+                    if (!impl_->split_print_state || impl_->split_print_state.length < state_bytes)
+                        impl_->split_print_state = [device newBufferWithLength:state_bytes options:temporary_options];
+                    if (!impl_->split_print_table || !impl_->split_print_state
+                        || !build_slabs(impl_->split_build_print, kFilmvizSplitPrintSize, 0, true, kFilmvizSplitPrintSlab,
+                                        kFilmvizSplitPrintIterationChunk, [&](id<MTLComputeCommandEncoder> e) {
+                                            [e setBuffer:impl_->split_print_table offset:0 atIndex:0];
+                                            [e setBuffer:impl_->print_density offset:0 atIndex:1];
+                                            [e setBytes:&p length:sizeof(p) atIndex:2];
+                                            [e setBytes:&sp length:sizeof(sp) atIndex:3];
+                                            [e setBuffer:impl_->split_print_state offset:0 atIndex:4];
+                                        })) {
+                        error = "could not build Filmviz split-cache print table";
+                        return false;
+                    }
+                }
+                impl_->split_print_key = print_key;
+            }
+        }
+        // Tables are always bound for the split-cache pipelines; unused ones are never read.
+        id<MTLBuffer> split_calibration = impl_->split_calibration_table ? impl_->split_calibration_table
+                                                                         : impl_->split_negative_table;
+        id<MTLBuffer> split_print = impl_->split_print_table ? impl_->split_print_table : impl_->split_negative_table;
         const auto scratch = [&](id<MTLBuffer> __strong& buffer, NSUInteger bytes,
                                  MTLResourceOptions options) -> id<MTLBuffer> {
             if (!buffer || buffer.length < bytes)
@@ -1773,8 +2317,8 @@ FilmvizDirectMetalProcessor::render(const FilmvizOfxRenderSettings& settings, vo
             }
             spatial.width = source_width;
             spatial.height = source_height;
-            if (!encode_2d(command, impl_->prepare_exposure, source_width, source_height,
-                           [&](id<MTLComputeCommandEncoder> e) {
+            if (!encode_2d(command, split ? impl_->split_prepare_exposure : impl_->prepare_exposure, source_width,
+                           source_height, [&](id<MTLComputeCommandEncoder> e) {
                                [e setBuffer:converted offset:0 atIndex:0];
                                [e setBuffer:prepared offset:0 atIndex:1];
                                [e setBuffer:impl_->negative_exposure offset:0 atIndex:3];
@@ -1783,6 +2327,10 @@ FilmvizDirectMetalProcessor::render(const FilmvizOfxRenderSettings& settings, vo
                                [e setBuffer:impl_->rgb_forward offset:0 atIndex:6];
                                [e setBytes:&p length:sizeof(p) atIndex:7];
                                [e setBytes:&spatial length:sizeof(spatial) atIndex:8];
+                               if (split) {
+                                   [e setBuffer:impl_->split_negative_table offset:0 atIndex:9];
+                                   [e setBytes:&impl_->split_params length:sizeof(SplitCacheParams) atIndex:10];
+                               }
                            })) {
                 error = "could not prepare exposure";
                 return false;
@@ -1805,8 +2353,8 @@ FilmvizDirectMetalProcessor::render(const FilmvizOfxRenderSettings& settings, vo
             spatial.height = source_height;
             spatial.strength = settings.halation_strength;
             spatial.threshold = settings.halation_threshold;
-            if (!encode_2d(command, impl_->prepare_halation, source_width, source_height,
-                           [&](id<MTLComputeCommandEncoder> e) {
+            if (!encode_2d(command, split ? impl_->split_prepare_halation : impl_->prepare_halation, source_width,
+                           source_height, [&](id<MTLComputeCommandEncoder> e) {
                                [e setBuffer:converted offset:0 atIndex:0];
                                [e setBuffer:prepared offset:0 atIndex:1];
                                [e setBuffer:highlight offset:0 atIndex:2];
@@ -1816,6 +2364,10 @@ FilmvizDirectMetalProcessor::render(const FilmvizOfxRenderSettings& settings, vo
                                [e setBuffer:impl_->rgb_forward offset:0 atIndex:6];
                                [e setBytes:&p length:sizeof(p) atIndex:7];
                                [e setBytes:&spatial length:sizeof(spatial) atIndex:8];
+                               if (split) {
+                                   [e setBuffer:impl_->split_negative_table offset:0 atIndex:9];
+                                   [e setBytes:&impl_->split_params length:sizeof(SplitCacheParams) atIndex:10];
+                               }
                            })) {
                 error = "could not encode Filmviz Metal halation preparation";
                 return false;
@@ -1899,7 +2451,9 @@ FilmvizDirectMetalProcessor::render(const FilmvizOfxRenderSettings& settings, vo
             direct_p.destination_y2 = render_y2;
             direct_p.destination_row_bytes = static_cast<std::uint32_t>(dense_row_bytes);
         }
-        if (!encode_2d(command, impl_->diagnostic_stage == 0 ? impl_->pipeline : impl_->diagnostic_pipeline,
+        if (!encode_2d(command,
+                       impl_->diagnostic_stage != 0 ? impl_->diagnostic_pipeline
+                                                    : (split ? impl_->split_pipeline : impl_->pipeline),
                        render_width, render_height, [&](id<MTLComputeCommandEncoder> e) {
                            [e setBuffer:converted offset:0 atIndex:0];
                            [e setBuffer:direct_destination offset:0 atIndex:1];
@@ -1919,6 +2473,11 @@ FilmvizDirectMetalProcessor::render(const FilmvizOfxRenderSettings& settings, vo
                            [e setBuffer:prepared offset:0 atIndex:15];
                            [e setBuffer:negative_residual offset:0 atIndex:16];
                            [e setBuffer:print_residual offset:0 atIndex:17];
+                           if (split) {
+                               [e setBuffer:split_calibration offset:0 atIndex:18];
+                               [e setBytes:&impl_->split_params length:sizeof(SplitCacheParams) atIndex:19];
+                               [e setBuffer:split_print offset:0 atIndex:20];
+                           }
                        })) {
             error = "could not encode Filmviz direct Metal render";
             return false;
@@ -2058,6 +2617,14 @@ FilmvizDirectMetalProcessor::render(const FilmvizOfxRenderSettings& settings, vo
         [final_command addCompletedHandler:^(id<MTLCommandBuffer> finished) {
             const std::lock_guard<std::mutex> lock(completion->mutex);
             completion->failed = finished.status == MTLCommandBufferStatusError;
+            if (completion->failed) {
+                // Record Metal's reason; the next render reports the failure to the host.
+                NSError* gpu_error = finished.error;
+                FilmvizOfxLog::write("metal_command_error",
+                                     std::string("code=") + std::to_string(gpu_error ? gpu_error.code : 0)
+                                         + " domain=" + (gpu_error ? gpu_error.domain.UTF8String : "none")
+                                         + " message=" + (gpu_error ? gpu_error.localizedDescription.UTF8String : "none"));
+            }
             completion->done = true;
             completion->ready.notify_all();
         }];

@@ -3,7 +3,10 @@
 Filmviz evaluates the spectral model directly per pixel. The Metal improvements
 below preserve the profile curves, spectral samples, FP32 storage/arithmetic,
 solver iteration limits and existing backend tolerances. There is no colour LUT
-or reduced-quality playback mode in this path.
+in this path. The OFX plug-in on Metal and OpenCL additionally reads
+control-independent stages from [split-cache tables](#split-cache-rendering); the
+exact path described here remains the reference and is pinned by
+`test_metal_exact_regression` and `test_opencl_exact_regression`.
 
 The timing and bit-identical snapshot comparisons below describe the spectral
 optimization revision before the subsequent shadow exposure-separation fix.
@@ -189,8 +192,10 @@ input staging for diagnosis; the baseline wrapper rejects that override.
 
 ## Grain controls and Resolve verification
 
-**Enable Grain** remains the manual preview/playback/render switch. The new
-**Follow host render hints (experimental)** option, default off, adds grain at
+**Enable Grain** remains the manual preview/playback/render switch, and the
+**Quality** choice (Full or Preview) is the supported way to skip grain and the
+other spatial effects while grading. The hidden, older
+**Follow host render hints** option, default off, adds grain at
 stored strengths only when BeginSequenceRender explicitly reports a
 non-interactive sequence and the frame explicitly reports both non-interactive
 and non-draft rendering. Missing hints do not enable it. Resolve viewer renders
@@ -201,6 +206,36 @@ cache renders; sequential frame order and non-draft quality alone cannot identif
 export. The log records raw hints and a conservative context label. Resolve's
 actual flag behavior must be checked before relying on automatic grain for
 delivery. The older non-draft override remains for existing projects.
+
+Resolve Studio 19.0.2 on macOS was checked with the log's `in_args` and
+`begin_sequence` diagnostics, which list every OFX property the host sets.
+During a live slider drag, viewer updates and a Deliver render, every render
+reported `OfxPropIsInteractive=0` at sequence start and no
+`InteractiveRenderStatus`, `SequentialRenderStatus`, `RenderQualityDraft` or
+`ThumbnailRender` property. Small thumbnail renders arrive at render scale
+0.15 and 0.048 without the thumbnail flag. The automatic option therefore
+never adds grain in this Resolve version; both older options are hidden from
+the panel in favour of Quality.
+
+Per-effect cost at Full quality, Metal, Verita 200D → 2383, ARRI Jonas frame,
+Apple M1 iMac (`filmviz_metal_benchmark --fast-playback` with `--grain`,
+`--halation 0.5`, `--mtf 1`, `--lens-blur 8`, `--lens-bloom 0.5`,
+`--lens-vignette 0.5`):
+
+| Frame | 1080p ms | 4K ms |
+| --- | ---: | ---: |
+| Film colour only (Preview) | 19 | 73 |
+| + grain | 89 | 314 |
+| + halation | 37 | 144 |
+| + negative and print MTF | 33 | 116 |
+| + vignette | 89 | 363 |
+| + highlight glow | 106 | 419 |
+| + focus falloff | 296 | 1186 |
+| grain + halation + MTF + glow | 230 | 821 |
+
+Optical effects run on the CPU (`LensModel::apply_rgba`), so enabling any of
+them also moves the frame through CPU memory; grain re-runs the exact density
+calibration per pixel.
 
 For host validation:
 
@@ -234,3 +269,169 @@ An 800 MiB–1 GiB commercial bundle would need inspection before attributing it
 size or throughput to cached colour transforms. No competitor bundle was supplied.
 A sampled colour cache would require a separately measured error budget; it is
 not part of the direct spectral improvements above.
+
+## Split-cache rendering
+
+The OFX plug-in on Metal and OpenCL always renders with split-cache tables
+(`FilmvizOfxRenderSettings::fast_playback`, set by the plug-in; the default
+`false` is the exact path). They replace control-independent stages and leave
+every live control exact. Measured on an Apple M1 iMac (8-core GPU), Release
+build, AWG3/LogC3 EI800 ARRI reference frames sampled to 1920 x 1080,
+Rec.709/Gamma 2.4 output, against exact rendering of the same build:
+
+| Stock / frame (1080p) | Exact | Split cache | Worst difference | 99.9% within |
+| --- | ---: | ---: | ---: | ---: |
+| Verita 200D / 2383, Jonas | 82.6 ms | 18.9 ms | 0.0018 | 0.0009 |
+| Verita 200D / 2383, Mikael | 102 ms | 19.1 ms | 0.0016 | 0.0009 |
+| Verita 200D / 2383, Horse | 87.3 ms | 28.2 ms | 0.0016 | 0.0010 |
+| Vision 200T 5274 / 2383, Jonas | 82.8 ms | 19.7 ms | 0.0003 | <0.0001 |
+| EXR 50D 5245 / 2383, Horse | 83.8 ms | 28.3 ms | 0.0005 | 0.0002 |
+| Verita 200D / 2393, Jonas | 1160 ms | 20.5 ms | 0.0019 | 0.0012 |
+| Verita 200D / 2393, Horse | 1303 ms | 29.8 ms | 0.0018 | 0.0010 |
+| Verita 200D / 5386, Jonas | 655 ms | 20.3 ms | 0.0019 | 0.0011 |
+| Verita 200D, no print, Jonas | 68.8 ms | 4.8 ms | 0.0051 (0.2% relative) | 0.0003 |
+| Ektachrome 5285, no print, Jonas | 45.8 ms | 9.0 ms | 0.0003 | <0.0001 |
+| Double-X 5222 / 2302, Jonas | 41.5 ms | 4.5 ms | 0.0002 | <0.0001 |
+
+At 3840 x 2160, Verita 200D / 2383 measures 70.2 ms (Jonas) and 102 ms (Horse)
+against 323.5 ms and 333.5 ms exact. Exposure of -2 and +2 stops, push/pull,
+grain and halation stay within the same bounds. Printer light master -8 reaches
+0.0036 (99.9% within 0.0027) on 2383 and 2393 alike: the bright print amplifies
+the negative-side table error. Unprinted negatives at +2 stops reach 0.061 on
+values far above display white (0.6% relative). Horse is slower because about 4%
+of its pixels lie outside the AP0 gamut and use the exact path.
+
+Tables are built the first time a node renders and when their inputs change.
+macOS discards a Metal submission that runs long while the GPU is busy elsewhere
+("impacting interactivity"), and a hung build can take the host's own GPU work
+down with it. Builds are therefore split into many short submissions: the
+negative table in 32-row slabs, the calibration cube in 64-row bands (half a
+slice), and the print cube in 13-slice slabs, each run as 64 resumable passes of
+one solver iteration with the per-cell state kept in a buffer between passes.
+The print table is bit-identical to one uninterrupted solve per cell (checked on
+2383, 2393 and 5386 frames, exact and split-cache). Measured on the Apple M1
+while DaVinci Resolve was rendering on the same GPU, no table submission
+exceeded 66 ms (print 52 ms, calibration 66 ms, negative 21 ms); before this
+change print slabs reached 241-911 ms and were discarded.
+
+Set `FILMVIZ_OFX_TABLE_TIMING=1` to log every table submission's GPU time
+(`metal_table_timing`). Failed submissions are always logged as
+`metal_table_error`, and the next render rebuilds the tables.
+
+Cold first frame after selecting the stock pair, Verita 200D, 1080p Jonas,
+Metal on an idle Apple M1 GPU (program, tables and first render; median of three):
+
+| Print | Cold first frame | Before short submissions | Warm frame |
+| --- | ---: | ---: | ---: |
+| 2383 | 0.85 s | 0.4 s | 19.7 ms |
+| 5386 | 1.9 s | 1.4 s | 20.7 ms |
+| 2393 | 2.7 s | 2.7 s | 20.4 ms |
+
+On the idle GPU no table submission exceeded 33 ms. The extra first-frame time
+is submission overhead, mostly the 261 calibration bands; warm frames are
+unchanged. With Resolve rendering on the same GPU the builds took 1.3 s (2383),
+2.4-2.8 s (5386) and 4.0 s (2393).
+
+The GPU tests share a CTest `RESOURCE_LOCK` (`filmviz_gpu`) and run one at a
+time. Run concurrently on one GPU, long exact OpenCL renders (2393 with grain
+takes several seconds in a single dispatch) were discarded without an error
+and returned wrong pixels.
+
+How the tables are built and why they are accurate:
+
+- Negative exposure is degree-1 homogeneous in AP0 for positive luminance:
+  reconstruction is normalised by luminance and the integrated spectrum is
+  scaled back. It is tabulated as log10 of the exposure at unit RGB sum over
+  u = r/s, v = b/s in [-0.25, 1.25] (2048 x 2048, bilinear). A 129-cube indexed
+  by LogC input measured errors up to 0.25 because it spent resolution on
+  intensity and could not follow the reconstruction's sharp changes.
+- Pixels within 1% of an AP0 channel crossing zero, with luminance at or below
+  1% of the sum, or outside the chromaticity range use the exact path.
+- `calibrate_density` depends only on the negative stock and the three Status-M
+  densities. It is tabulated on a 129-cube spanning the negative curves after
+  push/pull contrast (5% padding), with tetrahedral interpolation and exact
+  fallback outside the cube.
+- `calibrate_print` (2393/5386) depends only on the print stock and the three
+  Status-A densities. Each solve integrates the print's own quadrature (2528
+  samples for 2393, 1312 for 5386, against 65 spectral samples on the negative
+  side), which is why exact rendering of these prints is slow. It is tabulated
+  on a 65-cube spanning the print curves (5% padding); 129 and 193 measured the
+  same error, 33 did not. Reversal stocks keep their grain-pass coordinate solve
+  exact.
+- The tables are computed on the GPU by the same reconstruction and solver code.
+
+The exact library is compiled from the unchanged kernel source; the split-cache
+kernels exist only in a second library compiled with `FILMVIZ_SPLIT_CACHE`
+defined. Exact output was verified bit-identical to the preceding revision on
+59 workloads (synthetic and reference frames, all stock routes, grain, 2393).
+
+### OpenCL
+
+OpenCL compiles the same split-cache kernel code into a second program
+(`-DFILMVIZ_SPLIT_CACHE`) on first use and builds the same tables with the same
+parameters (`ofx/filmvizsplitcache.h`). Exact OpenCL output was verified
+bit-identical before and after the port on the 13 `test_opencl_exact_regression`
+workloads, and the 42 `test_opencl_fast_playback` cases measure the same error as
+Metal (worst 0.0019 at standard printer lights, 0.0036 at printer light master
+-8).
+
+OpenCL host overhead was reduced without changing any pixel (exact output
+bit-identical on all 13 baseline workloads; the 42 split-cache cases print the
+same errors):
+
+- **Specialised programs.** Like Metal's function constants, the grain mask,
+  negative and print routes and prepared exposure are compiled into a program
+  variant (`FILMVIZ_VARIANT_*`), so unused routes and grain passes are removed.
+  Variants are compiled on first use and cached with the stock pair.
+- **Reused kernels and buffers.** Kernels are created once per program and
+  device work buffers are reused across frames. Each frame waits on the
+  previous frame's completion marker before reusing them.
+- **Cheaper input staging.** The source frame is copied on the device into a
+  host-mappable buffer, converted in place and unmapped, instead of a download,
+  a host vector and a fresh upload. The CPU OCIO input and output transforms
+  run in row bands on worker threads (`FilmvizThreading`); the lens model stays
+  single-threaded.
+
+Measured with Apple's OpenCL on the same Apple M1 iMac, 1920 x 1080 Jonas frame,
+warm median of five frames including the CPU input transform:
+
+| Stock (1080p, Jonas) | Exact before | Exact now | Split before | Split now |
+| --- | ---: | ---: | ---: | ---: |
+| Verita 200D / 2383 | 309 ms | 248 ms | 103 ms | 76 ms |
+| Verita 200D / 2393 | 2791 ms | 2242 ms | 118 ms | 78 ms |
+| Verita 200D, no print | 239 ms | 181 ms | 32 ms | 15 ms |
+| Ektachrome 5285, no print | 178 ms | 133 ms | 44 ms | 25 ms |
+| Double-X 5222 / 2302 | 166 ms | 123 ms | 32 ms | 13 ms |
+
+Apple's OpenCL translates kernels to Metal and remains slower than the native
+Metal backend (about 18 ms for 2383); its print kernel accounts for most of the
+remaining time. These numbers show the relative gain, not Windows GPU
+performance, which has not been measured. The first frame after a stock or
+grain change adds program compilation (about 0.6-1 s per variant here) and, on
+a stock change, table building. `-cl-fast-relaxed-math` was measured and not
+adopted: it saved about 14% but changes output and slowed the first 2393 frame
+to 25 s.
+
+Two tests guard the two paths:
+
+- `test_metal_exact_regression` renders 13 exact workloads (2383, 2393, 5386,
+  2302, no print, reversal, grain, exposure) on the reference frames and
+  compares them with `tests/baselines/metal_exact.json`: bit-identical on the
+  GPU that saved the baseline, block means within 2e-5 on other GPUs. Normal runs
+  never write it; after reviewing an intended change to the exact model:
+
+  ```bash
+  build.release/bin/test_metal_exact_regression --save
+  ```
+
+- `test_metal_fast_playback` checks the split-cache error bounds, that the split
+  cache engages, and that exact rendering is unchanged after it was used.
+- `test_opencl_exact_regression` and `test_opencl_fast_playback` do the same for
+  OpenCL against `tests/baselines/opencl_exact.json`
+  (`build.release/bin/test_opencl_exact_regression --save` after review).
+
+Compare speed and difference with:
+
+```bash
+build.release/bin/filmviz_metal_benchmark --input-image resources/references/images/ARRI_jonas.dpx --fast-playback
+```

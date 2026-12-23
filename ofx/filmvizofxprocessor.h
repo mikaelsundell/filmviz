@@ -96,6 +96,16 @@ struct FilmvizOfxRenderSettings {
     LensModel::Settings lens;
 
     /**
+     * Split-cache rendering (Metal and OpenCL): negative exposure, density calibration and
+     * Status-A print coordinate calibration are read from per-stock tables built on the GPU from
+     * the exact model, with exact fallback where interpolation is unreliable. Output is close to,
+     * but not identical with, exact rendering. The OFX plug-in always enables it; the default
+     * (false) is the exact reference path used by tests, the benchmark and the Python preview.
+     * The CPU pipeline ignores it.
+     */
+    bool fast_playback = false;
+
+    /**
      * @brief Compares all state contributing to the render/cache identity.
      */
     bool operator==(const FilmvizOfxRenderSettings& other) const;

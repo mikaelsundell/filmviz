@@ -21,7 +21,9 @@ The source-data validation established the current Verita digitization:
   G 395..600 / 550 nm, R 500..675 / 650 nm;
 - sensitometric mapping: `curve_low` -> R, `curve_mid` -> G,
   `curve_high` -> B;
-- stop/logE axis: `logE = -0.515 + 0.3 * stops` in the digitized Kodak graph;
+- stop/logE axis: `logE = -0.515 + 0.3 * stops` in the digitized Kodak graph
+  (historical CSV; current relative-stop stocks convert with exactly log10 2 per
+  stop, while the Vision3 50D policy keeps this 0.3 mapping);
 - FilmProcessor reproduces the raw 0-stop density row to about 1e-8;
 - 10 nm spectral D-min/midscale source -> 5 nm working interpolation error is
   about 3.5e-7 RMS.
@@ -726,14 +728,15 @@ This changes discovery and provenance, not the spectral model or source data.
 
 The expanded native adapter uses measured source exposure marks where available,
 relative stop coordinates where explicitly supplied, and an explicitly declared
-source-midscale normalization for six gross-spectrum negatives. The latter is
+source-midscale normalization for seven gross-spectrum negatives (EXR 500T,
+Fuji F-125, F-250, F-400, F-500, Reala 500D and Fuji 64D). The latter is
 not a manufacturer speed/normal-exposure calibration. Independent Status-M
 remeasurement and native-spectrum reconstruction regressions verify the reference;
 no CSV fitting or arbitrary exposure offsets are used. Missing/contradictory
 measurements remain blocked. See the rendering audit
 for exact evidence, limits and reproduction commands. Monochrome reversal has a
-separate positive transmittance path; real stocks remain blocked pending their
-scene exposure reference. Colour reversal is not routed through Status-M.
+separate positive transmittance path; Plus-X 7265, Tri-X 7266 and Plus-X 7276
+render through it with their own source-neutral references. Colour reversal is not routed through Status-M.
 
 
 ## Native 2393 / 5386 print coordinate port (December 2026)
@@ -951,10 +954,11 @@ one development; it cannot silently choose an ambiguous group. See
 5284 and
 VISION2 source qualifications.
 5246 grain now follows twelve unique physical marks and six distinct labelled
-paths; all non-grain arrays stay unchanged. 5274 remains diagnostic and5289
-inspection-only; neither acquires an invented minimum. 5205/5229 grain gaps and
-5260 source contradictions remain explicit. Rendering support42/44 stocks,
-52/57 variants does not mean manufacturer calibration or source approval.
+paths; all non-grain arrays stay unchanged. At this stage 5274 remained diagnostic and 5289
+inspection-only; neither acquired an invented minimum (both now render; see
+below). 5205/5229 grain gaps and 5260 source contradictions remain explicit.
+Rendering support at this stage (42/44 stocks, 52/57 variants; now 44/44 and
+54/57) does not mean manufacturer calibration or source approval.
 
 ## Accepted limited approximation: VISION 5274 and 5289
 

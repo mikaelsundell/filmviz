@@ -4,7 +4,6 @@
 
 #include "filmpipeline.h"
 #include "printdensitycoordinates.h"
-#include "printdyemodel.h"
 #include "runtimeprofiles.h"
 #include "test_common.h"
 #include <fstream>
@@ -62,13 +61,10 @@ main(int argc, char** argv)
                               "legacy amplitudes cannot leak into native coordinates");
 
         PrintFilmStock native_stock(stock);
-        PrintDyeModel legacy;
 
         passed &= test::check(native_stock.load_profile(FILMVIZ_TEST_RESOURCE_DIR, stock)
                                   && native_stock.uses_native_status_a_coordinates(),
                               "catalogue stock retains its own coordinate policy");
-        passed &= test::check(!legacy.build(native_stock),
-                              "legacy 2383 diagnostic cannot borrow calibration for this stock");
 
         PrintDensityCoordinates model;
 

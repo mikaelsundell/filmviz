@@ -280,7 +280,7 @@ FilmvizOfxRenderSettings::operator==(const FilmvizOfxRenderSettings& other) cons
            && lens.glass_tone == other.lens.glass_tone && lens.bloom_strength == other.lens.bloom_strength
            && lens.bloom_radius == other.lens.bloom_radius && lens.highlight_threshold == other.lens.highlight_threshold
            && lens.flare_strength == other.lens.flare_strength && lens.flare_length == other.lens.flare_length
-           && lens.ghost_strength == other.lens.ghost_strength;
+           && lens.ghost_strength == other.lens.ghost_strength && fast_playback == other.fast_playback;
 }
 
 FilmvizOfxProcessor::FilmvizOfxProcessor() = default;

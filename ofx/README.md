@@ -23,7 +23,8 @@ error. CPU remains available in the standalone validation tools.
 
 ## Direct GPU behavior
 
-Direct GPU rendering does not use a preview-LUT path. Measured profile and rgb2spec
+Direct GPU rendering does not use a preview-LUT path. Control-independent stages
+read [split-cache tables](#split-cache-rendering). Measured profile and rgb2spec
 tables are uploaded once per profile/device and shared across nodes; flash,
 push/pull, Color Separation, Color Depth, bleach bypass, printer lights, middle
 gray, input/output selection, grain and halation remain live kernel parameters.
@@ -39,10 +40,49 @@ Metal specializes kernels for the active stock routes and grain stages, and
 prepares spectral exposure in a separate pass to reduce kernel pressure. The
 spectral sample counts, FP32 arithmetic and solver limits are unchanged.
 Verified analytical OCIO inputs run on Metal; other inputs and enabled lens
-processing retain CPU staging. OpenCL retains CPU input staging.
+processing retain CPU staging. OpenCL retains CPU input staging, through a
+host-mappable device buffer with the OCIO transform run in row bands on worker
+threads, and compiles route- and grain-specialised program variants as Metal
+does with function constants.
 
 See [performance measurements and the completed-frame benchmark](PERFORMANCE.md)
 for the tested workload, numerical differences and Resolve verification steps.
+
+## Split-cache rendering
+
+On Metal and OpenCL the plug-in always renders through split-cache tables; there
+is no control for it. The most expensive per-pixel stages, which no live control
+affects, are read from tables built on the GPU from the exact model:
+
+- Spectral reconstruction and negative exposure integration, as a 2048 x 2048
+  chromaticity table per negative stock and lens glass tone (exposure is
+  proportional to AP0 intensity, so only chromaticity needs tabulating).
+- Density calibration (`calibrate_density`), as a 129-cube Status-M table per
+  negative stock and push/pull setting.
+- Status-A print coordinate calibration (`calibrate_print`) for Kodak 2393 and
+  5386, as a 65-cube table per print stock.
+
+Everything else stays exact and live: input transform, exposure, flash,
+push/pull, Color Separation/Depth, bleach bypass, printer lights, print stock,
+viewing, grain, halation and MTF. Pixels near the AP0 gamut edge, near-black
+pixels and densities outside the tables use the exact path. Tables are built
+the first time a node renders and again when the negative stock, lens glass
+tone, push/pull or print stock changes: the first frame takes about 0.85 s with
+Metal on an Apple M1 for 2383, 1.9 s for 5386 and 2.7 s for 2393. They are
+submitted to the GPU as many short submissions (the print solve in resumable
+passes) so that macOS does not discard a long build while the GPU is busy; see
+[PERFORMANCE.md](PERFORMANCE.md). OpenCL also compiles its split-cache program
+on first use.
+
+The output is close to, but not identical with, the exact per-pixel model. On
+ARRI LogC3 reference frames the measured worst display-output difference is
+0.0024 for printed stocks at standard printer lights (99.9% of pixels within
+0.0013), 0.0036 at printer light master -8, and about 0.6% of the value for
+unprinted negatives above display white. OpenCL uses the same tables and kernel
+code and measures the same bounds. The exact path remains the reference for the
+CPU pipeline, the Python preview, LUT export and the benchmark;
+`test_metal_exact_regression` and `test_opencl_exact_regression` pin its Metal
+and OpenCL output.
 
 ## Standalone CPU reference caches
 
@@ -109,7 +149,8 @@ with:
 Direct Metal and OpenCL nodes separately share immutable measured spectral,
 sensitometric, dye, viewer, granularity and rgb2spec buffers. These resources
 are keyed by API context/device and stock selection, so creative control changes
-require no LUT build or GPU re-upload.
+require no LUT build or GPU re-upload. Changing the negative stock, lens glass
+tone, push/pull or print stock rebuilds that node's split-cache tables.
 
 Both direct backends accelerate the complete spectral colour path,
 negative/print grain, negative-stage halation and measured negative/print MTF.
@@ -194,10 +235,16 @@ that device. The device count is sampled before configuration, after
 configuration, after command submission, and after releasing host images.
 Keep the normal log enabled (`FILMVIZ_OFX_LOG` must not be `0`).
 
+Set `FILMVIZ_OFX_TABLE_TIMING=1` to log the GPU time of every split-cache table
+submission (`metal_table_timing`). Rejected table submissions are always logged
+as `metal_table_error` with Metal's reason.
+
 ## Controls
 
 Resolve presents the controls in collapsible groups. Format MTF appears
-immediately after Pipeline, above Negative:
+immediately after Pipeline, above Negative. **Quality** sits above every group:
+
+- Quality: Full (default) or Preview (colour only, fast)
 
 Pipeline:
 
@@ -232,8 +279,7 @@ Color Response:
 
 Grain:
 
-- Enable grain (manual preview/playback and render)
-- Follow host render hints (experimental; optional, defaults off)
+- Enable grain
 - Negative grain
 - Print grain
 - Grain scale
@@ -455,11 +501,18 @@ Resolve after installation.
 ## Current limitations
 
 - Float RGBA input/output only.
+- Metal and OpenCL render through split-cache tables (close to, not identical
+  with, the exact model).
 - Metal is available on macOS and OpenCL is available when found at build time.
 - CUDA is not yet supported; Windows Resolve must supply an OpenCL queue.
 - The production OFX plug-in has no CPU fallback.
 - Full-frame rendering is requested because halation and MTF are spatial.
 - No custom-drawn OFX UI; Resolve renders the standard parameter controls.
+- Three inspection-only negative variants (Double-X and Plus-X 5231 at
+  recommended control gamma, Plus-X Reversal 7276 with negative processing)
+  have no renderer policy. The Stock/Development menus skip them, but a stored
+  profile set to one by scripting fails to render. See the main README's
+  "Inspection-only variants" note; this is an open follow-up.
 - Metal halation uses Metal Performance Shaders Gaussian blur while the CPU
   reference uses Filmviz's CPU spatial approximation, so pixel-level blur can
   differ slightly even though the film-stage model and scatter parameters match.
@@ -467,27 +520,37 @@ Resolve after installation.
 ## Look controls and A/B workflow
 
 Color Response exposes its enable switch, amount, chroma compression/knee,
-density center/width, and warm protection/hue controls. Grain exposes tonal
-shaping and shadow, midtone and highlight gains. These use the same settings
+density center/width, and warm protection/hue controls. Grain always applies tonal
+shaping (less grain in highlights), adjusted by the shadow, midtone and
+highlight gains; Enable Grain is its only switch. Earlier builds had an
+**Enable tonal grain shaping** checkbox; it is now hidden and ignored, so a
+saved node that had it off renders with tonal shaping. These use the same settings
 as the Python application and preserve the measured stock profiles.
 
 **Enable Grain** and **Enable Halation** provide manual A/B control without
-changing the stored strengths. **Follow host render hints (experimental)** can also enable grain at its stored
-strengths when the host explicitly reports a non-interactive sequence, a
-non-interactive frame and full quality. All three hints must be present.
-The manual switch always enables preview/playback grain. Unknown host hints do
-not activate the automatic option; cache renders may qualify, so this is not a
-Deliver-only detector. The performance log records the observed hints.
+changing the stored strengths.
 
-Under Format MTF, the older **Enable both in full-quality renders** optionally
-overrides both switches for non-draft renders.
-It defaults off. Set nonzero effect strengths before using the override.
+**Quality** chooses between the complete render and a fast preview:
 
-OFX's draft-quality flag is not a final-export detector: full-quality viewer
-updates can also enable both effects, and hosts omitting the flag count as full
-quality. Use manual checkboxes when the host does not distinguish draft viewer
-work from output rendering. Verify the host behavior before relying on the
-optional override for delivery.
+- **Full** (default) renders every enabled effect, identically in the viewer,
+  during playback and in Deliver.
+- **Preview** shows film colour only. Grain, halation, negative/print MTF and
+  the spatial optical effects (focus falloff, swirl, oval, distortion,
+  fringing, vignette, glow, flare and ghosts) are skipped; their switches and
+  strengths are kept. Spectral tint stays, because it changes film colour.
+  At 1080p on an Apple M1 iMac a Preview frame costs about 19 ms, against
+  about 89 ms with grain and 230 ms with grain, halation, MTF and glow.
+
+The host cannot tell a final render from the viewer, so Preview also applies to
+Deliver: **switch back to Full before delivering.** Resolve 19.0.2 was checked
+with the performance log's `in_args` diagnostics: a live slider drag, viewer
+frames and Deliver renders all report `OfxPropIsInteractive=0` and omit the
+OFX interactive, sequential, draft-quality and thumbnail hints.
+
+Two older host-hint options are hidden from the panel because Resolve never
+reports the hints they rely on: **Follow host render hints** and **Enable both
+in full-quality renders**. They remain defined, and keep working, so saved
+projects that enabled them load and render unchanged. Preview overrides them.
 
 Parameters are saved with the host project and can be captured using the host's
 preset facilities where available. Python app presets remain separate.
@@ -502,6 +565,14 @@ may temporarily block the host UI. Existing files are not overwritten.
 The LUT samples this node's current-frame color settings through the CPU
 spectral pipeline, including selected input/output transforms and Color
 Response. It does not include other nodes or the host's color management.
+
+Resolve's own **Generate LUT** on a clip does not include Filmviz in Resolve
+Studio 19.0.2: the host never calls the plug-in while baking, so the LUT holds
+only Resolve's built-in tools. Use **Export LUT** in the Filmviz panel, or the
+`filmviz` command line, for the film colour transform. Filmviz also declares
+OpenFX 1.5.1 support for renders without spatial awareness, so a host that
+implements it can include Filmviz in its own LUT bake; those renders use the
+Preview path (colour only).
 Grain, halation and negative/print MTF are spatial effects and are excluded.
 The input domain is 0..1 per channel; linear HDR inputs outside that range
 cannot be represented by this export. A sampled LUT approximates the direct

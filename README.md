@@ -230,6 +230,25 @@ Use `filmviz --profiles` to list stock identifiers, variants, renderer readiness
 and limitations. Python and OFX use the same inventory. Reversal and monochrome
 stocks follow their supported material-specific paths.
 
+### Inspection-only variants (open follow-up)
+
+Three packaged process variants are listed for inspection but cannot render,
+because no renderer policy exists for them:
+
+| Variant | Identifier | Reason given by the inventory |
+| --- | --- | --- |
+| Eastman Double-X 5222/7222, D-96 at recommended control gamma | `double-x-5222@recommended_control` | No characteristic curves in this measurement/control variant |
+| Eastman Plus-X Negative 5231/7231, D-96 at recommended control gamma | `plus-x-5231@recommended_control` | No characteristic curves in this measurement/control variant |
+| Eastman Plus-X Reversal 7276, conventional negative processing | `plus-x-reversal-7276@negative_processing` | Needs its own source-verified renderer policy; the reversal engines do not establish its exposure or spectral model |
+
+The Python app and the OFX Stock/Development menus skip them, so they cannot be
+chosen there. The OFX plug-in's hidden stored profile list still contains them:
+a node whose stored profile is set to one directly (for example by scripting a
+Fusion comp) fails to render with "Selected profile has no renderer policy".
+Resolving them is open work: either supply the missing curves and a verified
+policy in the profile packages, or leave the variants out of the runtime
+inventory.
+
 Eastman Double-X 5222/7222 includes measured D-96 4-, 5-, 6.5-, 9- and 12-minute
 variants. Its single Status-M blue record supports a direct positive view or
 compatible Kodak 2302 D-97 monochrome printing, bypassing colour dye synthesis.
@@ -500,8 +519,8 @@ linear ACES2065-1 / AP0
         |
         v
 exposure-separated rgb2spec reconstruction
-(AP0/D60 luminance above Y=0.18 is reconstructed at Y=0.18,
-then exposure is restored by spectral rescaling; scene values may exceed 1)
+(every pixel with positive AP0/D60 luminance is reconstructed at Y=0.18,
+then its exposure is restored by spectral rescaling; scene values may exceed 1)
         |
         v
 CIE D60 scene illumination
@@ -527,7 +546,9 @@ negative transmittance
 3200 K printer exposure
         |
         v
-Kodak Vision 2383/3383 development + dye synthesis
+print development + dye synthesis
+(2383: Status-A density x fixed C/M/Y amplitudes;
+ 2393/5386: solved native Status-A dye coordinates)
         |
         v
 D55 print viewing / CIE 1931
@@ -538,6 +559,11 @@ Bradford D55 -> D60
         v
 linear ACES2065-1 / AP0
 ```
+
+The diagram shows the default colour stocks (Verita 200D negative, 2383 print).
+Other colour negatives use their own curves and calibration in the same stages;
+colour reversal and monochrome stocks follow their own paths, described in
+[architecture.md](skills/develop-filmviz/references/architecture.md).
 
 The important production change established by measurement validation is the explicit
 `FilmDensityCalibration` stage. Kodak sensitometric Status-M densities are not

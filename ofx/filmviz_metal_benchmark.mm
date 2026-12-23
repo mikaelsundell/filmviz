@@ -25,20 +25,27 @@ main(int argc, char** argv)
     @autoreleasepool {
         int width = 1920, height = 1080, runs = 5, warmup = 2, stage = 0;
         std::string resources = "resources", input, snapshot, input_snapshot, report, reference;
-        bool grain = false;
+        bool grain = false, fast_playback = false;
         std::string negative = "verita-200d", printing = "kodak-2383", probes;
-        float exposure = 0;
+        float exposure = 0, halation = 0, mtf = 0, lens_blur = 0, lens_bloom = 0, lens_vignette = 0;
         for (int i = 1; i < argc; ++i) {
             const std::string arg = argv[i];
             if (arg == "--help") {
                 std::cout << "filmviz_metal_benchmark [--width N --height N --runs N --warmup N] [--grain]\n"
                              "  [--resources DIR --input-image FILE --report JSON --snapshot RGBA]\n"
                              "  [--negative STOCK --print STOCK --exposure EV --cpu-probes XY_JSON]\n"
-                             "  [--input-snapshot RGBA --reference RGBA] (strict 1e-5 difference gate) [--stage 0..6]\n";
+                             "  [--input-snapshot RGBA --reference RGBA] (strict 1e-5 difference gate) [--stage 0..6]\n"
+                             "  [--fast-playback] (split-cache tables as used by the OFX plug-in; not exact)\n"
+                             "  [--halation STRENGTH --mtf AMOUNT] (negative and print MTF)\n"
+                             "  [--lens-blur PX --lens-bloom STRENGTH --lens-vignette STOPS] (enable optical effects)\n";
                 return 0;
             }
             if (arg == "--grain") {
                 grain = true;
+                continue;
+            }
+            if (arg == "--fast-playback") {
+                fast_playback = true;
                 continue;
             }
             if (i + 1 == argc) {
@@ -76,6 +83,16 @@ main(int argc, char** argv)
                 reference = value;
             else if (arg == "--report")
                 report = value;
+            else if (arg == "--halation")
+                halation = std::stof(value);
+            else if (arg == "--mtf")
+                mtf = std::stof(value);
+            else if (arg == "--lens-blur")
+                lens_blur = std::stof(value);
+            else if (arg == "--lens-bloom")
+                lens_bloom = std::stof(value);
+            else if (arg == "--lens-vignette")
+                lens_vignette = std::stof(value);
             else {
                 std::cerr << "Unknown option " << arg << '\n';
                 return 2;
@@ -145,6 +162,14 @@ main(int argc, char** argv)
         settings.grain_enabled = grain;
         settings.negative_grain = grain ? 1.0f : 0.0f;
         settings.print_grain = grain ? 1.0f : 0.0f;
+        settings.fast_playback = fast_playback;
+        settings.halation_enabled = halation > 0.0f;
+        settings.halation_strength = halation;
+        settings.negative_mtf_amount = settings.print_mtf_amount = mtf;
+        settings.lens.enabled = lens_blur > 0.0f || lens_bloom > 0.0f || lens_vignette > 0.0f;
+        settings.lens.edge_softness = lens_blur;
+        settings.lens.bloom_strength = lens_bloom;
+        settings.lens.vignette_stops = lens_vignette;
         FilmvizDirectMetalProcessor processor;
         processor.set_diagnostic_stage(stage);
         std::string error;

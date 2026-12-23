@@ -29,8 +29,8 @@
  * through FilmDensityCalibration before calling synthesize_density(). The
  * calibration solves the Status-M -> spectral-basis coordinate relationship.
  *
- * Legacy tests may still call this class directly in order to reproduce and
- * compare earlier stages of the investigation.
+ * Diagnostics, examples and tests may call this class directly to inspect the
+ * uncalibrated dye synthesis.
  */
 class FilmDyeModel {
 public:
