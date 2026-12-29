@@ -22,13 +22,13 @@ Filmviz's native renderer.
 
 ## Current Filmviz adapter
 
-The current experimental pack contains 42 styles plus ICC sidecars. Each style
-selects its generated ICC profile rather than encoding a set of native curve and
-colour-editor adjustments. Device coordinates assume encoded Adobe RGB (1998),
-not camera sensor RGB. This can affect the camera-profile stage, so the pack
-must not be described as a universal RAW look or as equivalent to Adobe creative
-profiles. Its LittleCMS numerical tests do not establish Capture One behavior.
-See the [catalogue guide](../../../catalogue/README.md).
+Each Filmviz style selects its paired ICC and applies a shared 0.92 RGB scale.
+The ICC maps Capture One device RGB back to encoded Adobe RGB before looking up
+the Filmviz result. The style pack targets rendered Adobe RGB (1998) TIFFs.
+VISION3 50D, Fuji F-64D and Fuji Reala 500D through Kodak 2383 were checked in
+Capture One 16.9.3.21 in the viewer and in normal TIFF exports. RAW inputs and
+the remaining looks are outside that host validation.
+See the [catalogue guide](../../../catalogue/README.md#capture-one).
 
 A native-controls exporter is a separate useful approach: it can leave the
 camera's existing ICC selection untouched, remain small and expose editable
@@ -39,7 +39,7 @@ Capture One's curve interpolation, colour-editor behavior and processing order
 require real host renders for verification. Do not copy reference coefficients
 or adjust measured film calibration to make a host preset appear to match.
 
-The reference packs use a `Styles/` top-level folder; the experimental ICC pack
+The reference packs use a `Styles/` top-level folder; the Filmviz ICC pack
 currently groups styles under `Filmviz/`. The directory difference is worth
 checking in host import tests, but these files alone do not prove one layout is
 required or that ICC sidecar import works.

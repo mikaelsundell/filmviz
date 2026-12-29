@@ -19,7 +19,7 @@ There is no plug-in-local backend control. Filmviz follows Resolve's configured
 GPU processing mode:
 
 - **Metal** evaluates rgb2spec, negative exposure/development,
-  Status-M closure, colour response, 2383 exposure/development and D55 viewing
+  Status-M closure, colour response, print exposure/development and D55 viewing
   in Metal without a colour-transform LUT.
 - **OpenCL** evaluates the same direct spectral kernel through the
   OpenFX host command queue. It is available when OpenCL was found at build
@@ -59,39 +59,29 @@ for the tested workload, numerical differences and Resolve verification steps.
 
 ## Split-cache rendering
 
-On Metal and OpenCL the plug-in always renders through split-cache tables; there
-is no control for it. The most expensive per-pixel stages, which no live control
-affects, are read from tables built on the GPU from the exact model:
+The Metal and OpenCL viewing paths use split-cache tables built on the GPU
+from the exact model. ADX10 and ADX16 use the direct spectral negative scan.
 
 - Spectral reconstruction and negative exposure integration, as a 2048 x 2048
   chromaticity table per negative stock and lens glass tone (exposure is
   proportional to AP0 intensity, so only chromaticity needs tabulating).
 - Density calibration (`calibrate_density`), as a 129-cube Status-M table per
   negative stock and push/pull setting.
-- Status-A print coordinate calibration (`calibrate_print`) for Kodak 2393 and
-  5386, as a 65-cube table per print stock.
+- Status-A print coordinate calibration (`calibrate_print`), as a 65-cube
+  table for Kodak 2383, Kodak 2393 or Eastman EXR 5386.
 
 Everything else stays exact and live: input transform, exposure, flash,
 push/pull, Color Separation/Depth, bleach bypass, printer lights, print stock,
 viewing, grain, halation and MTF. Pixels near the AP0 gamut edge, near-black
 pixels and densities outside the tables use the exact path. Tables are built
-the first time a node renders and again when the negative stock, lens glass
-tone, push/pull or print stock changes: the first frame takes about 0.85 s with
-Metal on an Apple M1 for 2383, 1.9 s for 5386 and 2.7 s for 2393. They are
-submitted to the GPU as many short submissions (the print solve in resumable
-passes) so that macOS does not discard a long build while the GPU is busy; see
-[PERFORMANCE.md](PERFORMANCE.md). OpenCL also compiles its split-cache program
-on first use.
+on first use and again when the relevant stock, lens glass tone or push/pull
+changes. Short GPU submissions and resumable print solves keep table builds
+responsive. OpenCL also compiles its split-cache program on first use.
 
-The output is close to, but not identical with, the exact per-pixel model. On
-ARRI LogC3 reference frames the measured worst display-output difference is
-0.0024 for printed stocks at standard printer lights (99.9% of pixels within
-0.0013), 0.0036 at printer light master -8, and about 0.6% of the value for
-unprinted negatives above display white. OpenCL uses the same tables and kernel
-code and measures the same bounds. The exact path remains the reference for the
-CPU pipeline, the Python preview, LUT export and the benchmark;
-`test_metal_exact_regression` and `test_opencl_exact_regression` pin its Metal
-and OpenCL output.
+The split cache approximates the exact per-pixel model. The exact regression
+and fast-playback tests cover the Metal and OpenCL paths. The historical Apple M1
+measurements predate the current 2383 calibration and inventory. See
+[performance results and test tolerances](PERFORMANCE.md).
 
 ## Standalone CPU reference caches
 
@@ -191,10 +181,9 @@ The cross-platform OpenCL equivalent writes `_cpu.exr`, `_opencl.exr`, and
 filmviz_opencl_compare input.exr comparison/output /path/to/resources
 ```
 
-OpenCL is detected with CMake's `FindOpenCL`. When it is unavailable the OFX
-plug-in still builds with CPU support (and Metal support on macOS). A Windows
-GPU build needs the vendor OpenCL runtime and development import library/header
-available to CMake.
+OpenCL is detected with CMake’s `FindOpenCL`. macOS can use Metal alone. A
+Windows build needs the vendor OpenCL runtime, headers and import library for
+rendering. The CPU reference runs in standalone tools.
 
 ## Timeline/performance logging
 
@@ -258,7 +247,7 @@ immediately after Pipeline, above Negative. **Quality** sits above every group:
 
 Pipeline:
 
-- Input and output profiles
+- Input and output colour spaces and transfer functions, including ADX10 and ADX16
 
 Format MTF:
 
@@ -269,14 +258,13 @@ Format MTF:
 
 Negative:
 
-- Stock: Kodak Verita 200D 5206/7206, Kodak Vision3 50D 5203/7203,
-  or Eastman EXR 50D 5245/7245
+- Stock and development from the shared runtime inventory
 - Exposure, flash and push/pull
 - Bleach bypass
 
 Print:
 
-- Stock: Kodak Vision 2383/3383
+- Compatible print stock and development from the shared runtime inventory
 - Flash and bleach bypass
 - Printer R/G/B lights, neutral at 25/25/25
 - Printer master timing
@@ -348,12 +336,10 @@ negative values provide a controlled lift. Both are live parameters in Metal
 Direct. Fixed warm shaping
 retains more of the warm mid-density dye-coordinate branch and gently guides
 near-warm trajectories toward yellow/orange rather than magenta.
-The OFX production transform is fixed at 33^3 and the calibrated Kodak Vision
-2383/3383
-printer illuminant approximation is fixed at 3200 K. These are profile and
-quality constants rather than creative controls. The standalone cache
-pregenerator retains a LUT-size argument for development diagnostics, while
-bundled production caches are always generated at 33^3.
+The default printer illuminant is a 3200 K blackbody approximation. The
+standalone reference cache uses a 33³ LUT by default and retains a LUT-size
+argument for development diagnostics. The build generates the bundled CPU
+reference caches at 33³.
 
 ## OpenFX SDK
 
@@ -473,6 +459,7 @@ Filmviz.ofx.bundle/
       filmviz/
         profiles/
         colorimetry/
+        densitometry/
         spectral/
         cache/
           ofx/
@@ -483,8 +470,8 @@ Filmviz.ofx.bundle/
 Runtime dependencies are copied into `Contents/Libraries`, rewritten to
 bundle-relative load paths, stripped of absolute build-machine `LC_RPATH`
 entries, and signed during macOS packaging. Only production runtime resources
-are bundled; reference images, charts, documents and supplementary APD material
-remain outside the plug-in. For local experiments the
+are bundled; reference images, charts and documents remain outside the plug-in. Academy
+Printing Density tables are included under `densitometry/`. For local experiments the
 profile/resource root can be overridden with:
 
 ```bash
@@ -511,8 +498,8 @@ Resolve after installation.
 ## Current limitations
 
 - Float RGBA input/output only.
-- Metal and OpenCL render through split-cache tables (close to, not identical
-  with, the exact model).
+- Metal and OpenCL use split-cache tables for viewing. ADX uses the direct
+  spectral negative scan.
 - Metal is available on macOS and OpenCL is available when found at build time.
 - CUDA is not yet supported; Windows Resolve must supply an OpenCL queue.
 - The production OFX plug-in has no CPU fallback.

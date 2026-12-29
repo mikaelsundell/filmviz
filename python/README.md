@@ -117,7 +117,7 @@ loaded into the same process.
 For an automated startup check that constructs the complete window without
 entering the event loop, set `FILMVIZ_APP_SMOKE_TEST=1`.
 
-### Color Response tuning
+## Color Response tuning
 
 The Color Response tab exposes response amount, chroma compression, chroma knee,
 color depth, density center/width, warm protection, warm hue center/width and
@@ -148,8 +148,6 @@ use cached local density-response derivatives. Preview and export therefore
 share the model but can differ for strong grain or near clipped colors. Grain
 response LUT preparation is more expensive. The stage MTF no longer blurs both
 grain components as one finished image. No additional strength boost is applied.
-# Tonal grain rendering controls
-
 ## Optical Effects preview
 
 The Optical Effects tab adds an opt-in scene-linear stage to realtime Metal preview.
@@ -182,9 +180,8 @@ an existing name; Load restores it; Delete confirms removal. Names are sorted
 alphabetically and presets persist across app restarts.
 
 Presets include input/output color profiles, film stocks, color response,
-exposure and printer controls, film format, grain, MTF, halation, experimental
-lens controls and effect
-bypasses. They retain slider values even for bypassed effects. They exclude
+exposure and printer controls, film format, grain, MTF, halation, Optical
+Effects and effect bypasses. They retain slider values even for bypassed effects. They exclude
 file/resource paths, runtime edits to measured profile curves, performance
 settings and preview state. Loading validates available profiles before
 applying the look; with live preview off, convert again to see the result.
@@ -194,6 +191,8 @@ for A/B comparison in conversion and live preview. Bypass sends zero effect
 strength without altering the displayed values, so re-enabling restores the
 chosen settings. Both switches default to enabled; image reset restores them.
 With live preview off, convert again to see the selected state.
+
+## Tonal grain controls
 
 The image controls expose **Enable tonal grain shaping**, **Shadow grain**,
 **Midtone grain**, and **Highlight grain**. These are empirical rendering

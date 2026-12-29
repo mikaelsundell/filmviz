@@ -30,7 +30,7 @@ OpenColorIO performs the requested color conversion. Using an ACES color space d
 
 RGB gives three values; a spectrum describes light at many wavelengths. Many different spectra produce the same RGB. Filmviz cannot recover a unique original spectrum from a photograph.
 
-`SpectralReconstructor` uses an rgb2spec table to choose an approximate spectral factor. The pipeline combines this with D60 scene illumination. It separates exposure from spectral shape: above the D60 luminance reference of 0.18, it reconstructs the normalized color at that reference and scales the spectrum back up afterward. This avoids forcing bright colors into a bounded-reflectance interpretation simply because the scene is bright.
+`SpectralReconstructor` uses an rgb2spec table to choose an approximate spectral factor. The pipeline combines this with D60 scene illumination. It separates exposure from spectral shape: for positive D60 luminance, it reconstructs at 0.18 and scales the spectrum back to the original light level. This avoids forcing bright colors into a bounded-reflectance interpretation simply because the scene is bright.
 
 This is a reconstruction assumption, not a measurement of the scene's original spectrum. Different real-world spectra with the same RGB can expose real film differently, a limitation no three-channel input can remove by itself.
 
@@ -38,7 +38,7 @@ This is a reconstruction assumption, not a measurement of the scene's original s
 
 `FilmProcessor` weights the illuminated spectrum by the selected stock's spectral sensitivity curves. Each sensitive record responds differently to wavelengths. Integrating those responses produces record exposures.
 
-Those exposures are placed on a log-exposure axis and evaluated against the stock's characteristic curves. The curves describe the toe, rising region, and shoulder of developed density. Filmviz uses explicit stock exposure anchors and renderer policies to connect scene exposure to the measured curve coordinates; the source chart alone does not supply every scene-to-film calibration decision.
+Those exposures are placed on a log-exposure axis and evaluated against the stock's characteristic curves. The curves describe the toe, rising region, and shoulder of developed density. Filmviz computes a separate reference exposure for each record by running neutral linear AP0 (0.18, 0.18, 0.18) through the same reconstruction and stock sensitivities. The log ratio of scene exposure to that reference places the signal on the published grey-relative curve. At 0 EV and with flash off the neutral reference lands at zero. One stop adds log10(2). Beyond the sampled domain the curve holds its nearest endpoint.
 
 For the ordinary color-negative path, these developed red, green, and blue densities are Status-M measurement coordinates. They describe what a specified densitometer would read. They are not three independent quantities of cyan, magenta, and yellow dye.
 
@@ -79,6 +79,20 @@ The returned AP0 describes the already-rendered viewed film result. `OutputTrans
 Filmviz does not add an ACES RRT/ODT by default. A host may apply its intended ACES Output Transform separately. Output color-space conversion and a full display-rendering transform are different operations.
 
 ## Alternative photographic branches
+
+### ADX colour negative output
+
+After negative dye synthesis, Filmviz can measure the negative transmittance
+against the modeled film base using the official SMPTE Academy Printing Density
+response tables. ADX10 or ADX16 encodes those density readings for a downstream
+ADX transform. The route bypasses printing, viewing, grain, halation and MTF.
+
+### Colour negative without a print
+
+The no-print preview uses developed Status-M density relative to the camera
+grey reference to make a positive diagnostic image. At default settings the
+formula is `0.18 × 10^(D − Dref)` per record. The result is a density view.
+
 
 ### Color reversal
 

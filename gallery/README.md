@@ -18,8 +18,11 @@ Pass `--filmviz` for a custom or multi-configuration build layout.
 
 The default output is ignored `working/stock-families/`; after generation open
 its `index.html`. The generator discovers stocks from the installed `.fvprofile`
-inventory and uses the same stock selectors as the application. It has no
-source-checkout dependency and does not modify profile data or calibration.
+inventory and uses the same stock selectors as the application. The default
+review renders one development per stock at 0 EV, with shared settings and
+spatial effects disabled. Add `--exposures -3 -2 -1 0 1 2 3` for a bracket in
+a separate output directory. Review inputs are resized in linear AWG3 before
+processing. The gallery leaves the installed profiles intact.
 
 [Review conditions](../skills/import-film-profiles/references/stock-family-gallery.md)
 describe the input encodings, family grouping and preview limitations. Source

@@ -21,30 +21,46 @@ No individual grading or spatial effects. Reference imagery
 © ARRI and/or its respective rights holders; these are Filmviz previews, not
 photographs made on the simulated film stocks.*
 
-**[LUT pack](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.0/filmviz-0.2.0-luts.zip)** · **[XMP pack](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.0/filmviz-0.2.0-xmp.zip)** · **[Capture One pack — experimental](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.0/filmviz-0.2.0-captureone.costylepack)**
+### How Filmviz works
 
-**Technical walkthrough:** [Read the PDF](docs/presentations/filmviz-technical-walkthrough.pdf)
-· [Download the editable PowerPoint](docs/presentations/filmviz-technical-walkthrough.pptx?raw=true)
+1. **Expose the camera film.** Filmviz decodes the input to linear ACES AP0 and
+   estimates a spectrum. Each film record responds to a different band of light.
+   At 0 EV with flash off, neutral linear AP0 **(0.18, 0.18, 0.18)** maps to the camera profile’s
+   published **zero exposure**.
+2. **Develop the negative.** The stock’s curves give the density a laboratory
+   densitometer would read. Filmviz uses the stock’s spectral dye model to find
+   which wavelengths the developed negative blocks. More density means less
+   light gets through.
+3. **Make and view a print.** Printer light passes through the negative and
+   exposes a second film. The print has its own grey aim and dye response.
+   Filmviz views it under D55 and encodes the result for the chosen output.
+4. **Choose a different route when needed.** Reversal develops directly to a
+   positive. Black-and-white uses a single record. ADX10/ADX16 measures the
+   simulated colour negative before printing, for use with a matching ADX
+   transform downstream.
 
-The 19-slide walkthrough explains the mathematics and processing stages.
-See [build and launch](#developer-entry-points) to get started, or
-[basic use](#basic-use) for command-line examples.
+**Technical presentations**
+
+| Presentation | PDF | Editable PowerPoint |
+| --- | --- | --- |
+| Technical walkthrough | [Download PDF](docs/presentations/01-filmviz-technical-walkthrough.pdf?raw=true) | [Download PowerPoint](docs/presentations/01-filmviz-technical-walkthrough.pptx?raw=true) |
+| Stocks, data and the OFX fast path | [Download PDF](docs/presentations/02-filmviz-stocks-and-ofx-performance.pdf?raw=true) | [Download PowerPoint](docs/presentations/02-filmviz-stocks-and-ofx-performance.pptx?raw=true) |
+| How film stocks differ | [Download PDF](docs/presentations/03-filmviz-stock-data-and-math.pdf?raw=true) | [Download PowerPoint](docs/presentations/03-filmviz-stock-data-and-math.pptx?raw=true) |
 
 ## Contents
 
-- [Previews and downloads](#previews-and-downloads)
-  - [Download packages](#download-packages)
-  - [Supported stocks](#supported-stocks)
 - [Overview](#overview)
   - [Project status](#project-status)
   - [Main functionality](#main-functionality)
+- [Previews and downloads](#previews-and-downloads)
+  - [Download packages](#download-packages)
+  - [Supported stocks](#supported-stocks)
 - [Using Filmviz](#using-filmviz)
   - [Resources](#resources)
   - [Basic use](#basic-use)
     - [OCIO input and output transforms](#ocio-input-and-output-transforms)
   - [OpenFX plug-in](#openfx-plug-in)
   - [Python API and application](#python-api-and-application)
-  - [Download catalogue](#download-catalogue)
   - [Visual stock review](#visual-stock-review)
 - [Pipeline and mathematics](#pipeline-and-mathematics)
   - [Production pipeline](#production-pipeline)
@@ -53,70 +69,124 @@ See [build and launch](#developer-entry-points) to get started, or
   - [Build](#build)
   - [Examples](#examples)
   - [Source layout](#source-layout)
-  - [AI-assisted development](#ai-assisted-development)
-  - [Commit messages](#commit-messages)
 - [Copyright, third-party software and trademarks](#copyright-third-party-software-and-trademarks)
+
+## Overview
+
+### Project status
+
+Filmviz is a research, learning and educational project. It is not a
+production-certified film-stock emulation or colour-management product, and
+its output should be evaluated accordingly. Interfaces, profiles and results
+may change while the model is refined.
+
+The project is updated from time to time as new measurements, validation work
+and implementation improvements are completed. There is no fixed release
+schedule.
+
+### Main functionality
+
+- **C++ spectral core and command-line application** — processes individual
+  values and images, generates `.cube` LUTs, exposes film controls and supports
+  linear ACES2065-1, direct Rec.709/Gamma 2.4 preview output and ADX10/ADX16
+  colour-negative density output.
+- **OpenFX plug-in for DaVinci Resolve** — provides interactive direct spectral
+  processing with live negative, print, printer-light, grain, halation and MTF
+  controls and [ADX negative output](ofx/README.md#adx-negative-output). It
+  follows Resolve's GPU mode, using Metal on macOS and OpenCL when available.
+- **Python API** — a pybind11 module for profile discovery, LUT generation,
+  image processing, pixel probes, preview loading, thread control and direct
+  Metal preview rendering on macOS.
+- **Python desktop application** — a PySide6 interface for processing images
+  and LUTs, inspecting native profile data, comparing images,
+  probing pixels and viewing diagnostic scopes. Its optional realtime Metal
+  mode regenerates the preview as controls or profile curves change.
+- **Pack generation** — Resolve LUTs, Adobe creative profiles and Capture One
+  styles generated from installed packages, with explicit colour spaces, settings
+  and checksums.
+- **Validation tools and regression tests** — CPU/Metal/OpenCL comparison
+  utilities, profile diagrams and deterministic tests for the measured model.
+
+The current pipeline is derived from documented Status-M validation work and
+is shared by reusable C++ classes, the command-line application, Python tools
+and the OpenFX plug-in.
+
+The current **CLI/API colour-negative baseline**, using the shipped runtime
+inventory, is shown below. Choose other stocks and developments from the
+shared inventory.
+
+| Stage | Current baseline |
+| --- | --- |
+| Input encoding | ARRI Wide Gamut 3 / LogC3 EI800; selectable through OCIO |
+| Working coordinates | Scene-linear ACES2065-1 / AP0, D60 |
+| Camera negative | Inventory default: Kodak Verita 200D 5206/7206 (`verita-200d`) |
+| Negative densitometry | ISO Status-M, calibrated into spectral dye coordinates |
+| Print | Inventory default: Kodak Vision 2383/3383 (`kodak-2383`) |
+| Scene exposure | 0 EV; reference middle gray 0.18 in linear AP0 |
+| Printer illuminant | 3200 K blackbody approximation |
+| Printer lights | R/G/B 25/25/25; master offset 0 |
+| Print viewing | D55, chromatically adapted to ACES D60 |
+| Native linear result | ACES2065-1 / AP0 |
+| Filmviz preview | Rec.709 / Gamma 2.4 with preview gamut handling; no ACES RRT/ODT |
+
+CLI output defaults to `ap0-linear`; Python's desktop app and OFX default to
+`rec709-gamma24`. Linear AP0 rendering preserves out-of-range values before
+file encoding. `ap0-linear` is written as half float in OpenEXR
+and 32-bit float in TIFF and PFM, so unprinted negatives and reversals keep
+values above 1 and print shadows keep full precision; formats without float
+(PNG, PPM) are written as 16-bit integers. Display-encoded outputs are written
+as 16-bit integers, limited to their 0..1 code range when written. Saved host settings and presets can override interface defaults.
+Stock defaults come from the persistent stock selectors, not alphabetical menu order.
+Filmviz reads the published characteristic curves with grey at zero. Scene
+middle grey (AP0 0.18) uses the camera profile's zero coordinate. The print
+profile's zero coordinate is its printer grey aim. The producer's installed
+guide records the alignment methods and their evidence.
+[Profile guide](resources/profiles/native/SKILL.md)
+
+The current pack recipe uses the [default stock pairings](#supported-stocks).
+
+Use `filmviz --profiles` to list stock identifiers, variants, renderer readiness
+and limitations. Python and OFX use the same inventory. Reversal and monochrome
+stocks follow their supported material-specific paths.
+
+Monochrome negatives such as Eastman Double-X 5222/7222 (D-96 4, 5, 6.5, 9 and
+12 minutes) include their measured development variants. The single record
+supports a direct positive view or compatible Kodak 2302 D-97 monochrome
+printing, bypassing colour dye synthesis.
+Blue/master printer timing and print flash affect the monochrome print branch.
+
+The active regression suite lives under `tests/`. Concise examples under
+`examples/` demonstrate the production API and Status-M calibration without
+depending on obsolete profile JSON files.
 
 ## Previews and downloads
 
-Filmviz aims to capture authentic film character through measured data and a
-spectral model. The project is evolving and being optimized with precision and
-image-quality checks kept in place.
-
 ### Download packages
 
-The 0.2.0 packs contain **42 default looks covering the 44 stocks of that
-release**; the current inventory is listed below.
-Colour negatives default to **Kodak 2383**, B&W negatives to **Kodak 2302**;
-reversals use no print. Filenames and manifests identify every pairing.
-
-These packs are a **subset of Filmviz's processing capabilities**: fixed pointwise
-colour and tone transforms. The **OFX plug-in provides the full pipeline**, with
-adjustable controls, grain and spatial effects. Precompiled OFX bundles for
-**Windows and macOS are coming soon**.
+The links below point to the 0.2.0 release. The public endpoints returned
+HTTP 403 on the latest check. The current checkout can generate **52 looks
+covering 54 installed stocks**. See the [package guide](catalogue/README.md)
+for local generation, installation and host validation.
 
 | Package | Input and output | Download |
 | --- | --- | --- |
-| LUTs — all stocks | AWG3 / LogC3 EI800 → Rec.709/Gamma 2.4 or linear AP0; 33³ | [LUT ZIP](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.0/filmviz-0.2.0-luts.zip) |
-| Adobe creative profiles — all stocks | Adobe RGB RGBTable, D65; 32³; Camera Raw / Lightroom | [XMP ZIP](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.0/filmviz-0.2.0-xmp.zip) |
-| Capture One styles — all stocks | Experimental Adobe RGB input ICC profiles with style sidecars; host testing pending | [COSTYLEPACK](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.0/filmviz-0.2.0-captureone.costylepack) |
+| LUT pack | AWG3 / LogC3 EI800 → Rec.709/Gamma 2.4 or linear AP0; 33³ | [LUT ZIP](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.0/filmviz-0.2.0-luts.zip) |
+| XMP pack | Adobe RGB RGBTable, D65; 32³; Camera Raw / Lightroom | [XMP ZIP](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.0/filmviz-0.2.0-xmp.zip) |
+| Capture One styles | Paired ICCs and styles for rendered Adobe RGB (1998) TIFFs | [COSTYLEPACK](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.0/filmviz-0.2.0-captureone.costylepack) |
 
-**LUTs:** Supply AWG3/LogC3 EI800, use tetrahedral interpolation, and avoid a
-second input conversion. Rec.709 files contain the direct preview without an
-ACES RRT/ODT; AP0 files require a separate viewing transform. LogC3 remains the
-input for this release. An ACES workflow must convert explicitly to the stated
-input and interpret the output; linear ACES is not interchangeable with LogC3.
-
-**Adobe:** Import the XMP ZIP using the profile/preset import command. Profiles
-use **Filmviz / Adobe RGB**, with a B&W subgroup. Adobe RGB describes the table,
-not a requirement to convert each photo beforehand. These are creative looks,
-not RAW camera calibrations. Exposure applied in scene-linear space before the
-look follows native Filmviz exposure; Adobe's Exposure slider and RAW base
-processing are separate and must not be assumed equivalent.
-
-**Capture One:** The pack includes ICC/style pairs sampled independently from
-the native pipeline. Its assumed device input is **encoded Adobe RGB (1998)**,
-not arbitrary RAW camera RGB. Begin testing with a rendered Adobe RGB TIFF and a
-linear response. Separate ICC installation may be required. Import, tone-curve
-placement and rendered results are **unverified in Capture One**; this is not a
-universal RAW camera profile.
-
-Settings: 0 EV, flash/push-pull/bleach 0, Color Separation 0, Color Depth 1,
-printer lights 25/25/25, 3200 K and middle gray 0.18. Grain, halation and MTF are
-excluded. Finite grids and bounded ICC/XMP formats introduce interpolation and
-gamut limits. Stock calibration is unchanged.
+Each look fixes the stock, development, print pairing and controls. Use the
+[OpenFX plug-in](#openfx-plug-in) for interactive controls, grain and spatial effects.
 
 ### Supported stocks
 
-Stock availability does not imply identical measurement coverage; the runtime
-inventory retains each stock's qualifications. Packs select default developments;
-OFX exposes supported developments and controls dynamically.
+The current inventory contains 54 stocks and 64 selectable developments.
+The table shows the default development and pairing used by the current pack recipe.
 
-| Family | Stock | Pack development | Default print / use |
+| Family | Stock | Default development | Default print / use |
 | --- | --- | --- | --- |
 | B&W negative | Eastman Double-X 5222 7222 | D-96, 6.5 min | Kodak Black and White Print Film 2302 3302 |
 | B&W negative | Eastman Plus-X Negative Film 5231 7231 | D-96, 5 min | Kodak Black and White Print Film 2302 3302 |
-| B&W print | Kodak Black and White Print Film 2302 3302 | Standard | Print stock |
+| B&W print | Kodak Black and White Print Film 2302 3302 | D-97, 5 min | Print stock |
 | B&W reversal | Eastman Plus-X Reversal Film 7276 | Standard | None (positive reversal) |
 | B&W reversal | Eastman Tri-X Reversal Film 7266 | Standard | None (positive reversal) |
 | B&W reversal | Kodak Plus-X Reversal Film 7265 | Standard | None (positive reversal) |
@@ -130,6 +200,7 @@ OFX exposes supported developments and controls dynamically.
 | Colour negative | Fuji Eterna 400 8583 8683 | Standard | Kodak Vision Print 2383 3383 |
 | Colour negative | Fuji Eterna 500 8573 8673 | Standard | Kodak Vision Print 2383 3383 |
 | Colour negative | Fuji Eterna Vivid 160 8543 8643 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Fuji Eterna Vivid 250D 8546 8646 | Standard | Kodak Vision Print 2383 3383 |
 | Colour negative | Fuji Eterna Vivid 500 8547 8647 | Standard | Kodak Vision Print 2383 3383 |
 | Colour negative | Fuji F-125 8532 8632 | Standard | Kodak Vision Print 2383 3383 |
 | Colour negative | Fuji F-250 8552 8652 | Standard | Kodak Vision Print 2383 3383 |
@@ -160,6 +231,7 @@ OFX exposes supported developments and controls dynamically.
 | Colour print | Kodak Vision Print 2383 3383 | Standard | Print stock |
 | Colour print | Kodak Vision Print 2393 3393 | Standard | Print stock |
 | Colour reversal | Kodak Ektachrome 100D Color Reversal Film 5285 7285 | Standard | None (positive reversal) |
+| Colour reversal | Kodak Ektachrome 100D Color Reversal Film 5294 7294 | Standard | None (positive reversal) |
 | Colour reversal | Kodak Ektachrome 160D Color Reversal Film 5239 7239 | Standard | None (positive reversal) |
 | Colour reversal | Kodak Ektachrome 400D Color Reversal Film 2253 7251 | Standard | None (positive reversal) |
 | Colour reversal | Kodak Ektachrome 64T Color Reversal Film 7280 | Standard | None (positive reversal) |
@@ -167,105 +239,12 @@ OFX exposes supported developments and controls dynamically.
 | Colour reversal | Kodak Kodachrome 25D Professional Film Reversal Film PKM | Standard | None (positive reversal) |
 | Colour reversal | Kodak Kodachrome 64D Professional Film Reversal Film PKR | Standard | None (positive reversal) |
 
-## Overview
-
-### Project status
-
-Filmviz is a research, learning and educational project. It is not a
-production-certified film-stock emulation or colour-management product, and
-its output should be evaluated accordingly. Interfaces, profiles and results
-may change while the model is refined.
-
-The project is updated from time to time as new measurements, validation work
-and implementation improvements are completed. There is no fixed release
-schedule.
-
-Filmviz grew from a few late-night experiments into a useful working tool.
-Codex has been used as an AI development collaborator for implementation,
-investigation and documentation. The model itself is based on established
-colour-science mathematics, published references and measured film data rather
-than AI-generated colour recipes.
-
-### Main functionality
-
-- **C++ spectral core and command-line application** — processes individual
-  values and images, generates `.cube` LUTs, exposes film controls and supports
-  linear ACES2065-1 or direct Rec.709/Gamma 2.4 preview output.
-- **OpenFX plug-in for DaVinci Resolve** — provides interactive direct spectral
-  processing with live negative, print, printer-light, grain, halation and MTF
-  controls. It follows Resolve's GPU mode, using Metal on macOS and OpenCL when
-  available. CUDA is not currently supported.
-- **Python API** — a pybind11 module for profile discovery, LUT generation,
-  image processing, pixel probes, preview loading, thread control and direct
-  Metal preview rendering on macOS.
-- **Python desktop application** — a PySide6 interface for processing images
-  and LUTs, inspecting native profile data, comparing images,
-  probing pixels and viewing diagnostic scopes. Its optional realtime Metal
-  mode regenerates the preview as controls or profile curves change.
-- **LUT and XMP generation** — reproducible Adobe creative profiles and Resolve
-  LUT catalogues generated locally from installed packages, with explicit
-  input/output colour spaces, settings and file checksums.
-- **Validation tools and regression tests** — CPU/Metal/OpenCL comparison
-  utilities, profile diagrams and deterministic tests for the measured model.
-
-The current pipeline is derived from documented Status-M validation work and
-is shared by reusable C++ classes, the command-line application, Python tools
-and the OpenFX plug-in.
-
-The current **CLI/API colour-negative baseline**, using the shipped runtime
-inventory, is shown below. Stocks and developments are selectable; this is not
-a fixed Verita-only pipeline or the pairing used by every download.
-
-| Stage | Current baseline |
-| --- | --- |
-| Input encoding | ARRI Wide Gamut 3 / LogC3 EI800; selectable through OCIO |
-| Working coordinates | Scene-linear ACES2065-1 / AP0, D60 |
-| Camera negative | Inventory default: Kodak Verita 200D 5206/7206 (`verita-200d`) |
-| Negative densitometry | ISO Status-M, calibrated into spectral dye coordinates |
-| Print | Inventory default: Kodak Vision 2383/3383 (`kodak-2383`) |
-| Scene exposure | 0 EV; reference middle gray 0.18 in linear AP0 |
-| Printer illuminant | 3200 K blackbody approximation |
-| Printer lights | R/G/B 25/25/25; master offset 0 |
-| Print viewing | D55, chromatically adapted to ACES D60 |
-| Native linear result | ACES2065-1 / AP0 |
-| Filmviz preview | Rec.709 / Gamma 2.4 with preview gamut handling; no ACES RRT/ODT |
-
-CLI output defaults to `ap0-linear`; Python's desktop app and OFX default to
-`rec709-gamma24`. Rendering stays floating point until the file is written and
-nothing is clamped on the way. `ap0-linear` is written as half float in OpenEXR
-and 32-bit float in TIFF and PFM, so unprinted negatives and reversals keep
-values above 1 and print shadows keep full precision; formats without float
-(PNG, PPM) are written as 16-bit integers. Display-encoded outputs are written
-as 16-bit integers, limited to their 0..1 code range when written. Saved host settings and presets can override interface defaults.
-Stock defaults come from the persistent stock selectors, not alphabetical menu order.
-Filmviz reads the published characteristic curves with grey at zero. Scene
-middle grey (AP0 0.18) uses the camera profile's zero coordinate. The print
-profile's zero coordinate is its printer grey aim. The producer's installed
-guide records the alignment methods and their evidence.
-[Profile guide](resources/profiles/native/SKILL.md)
-
-Download packs use the per-stock pairings listed [above](#supported-stocks).
-
-Use `filmviz --profiles` to list stock identifiers, variants, renderer readiness
-and limitations. Python and OFX use the same inventory. Reversal and monochrome
-stocks follow their supported material-specific paths.
-
-Monochrome negatives such as Eastman Double-X 5222/7222 (D-96 4, 5, 6.5, 9 and
-12 minutes) include their measured development variants. The single record
-supports a direct positive view or compatible Kodak 2302 D-97 monochrome
-printing, bypassing colour dye synthesis.
-Blue/master printer timing and print flash affect the monochrome print branch.
-
-The active regression suite lives under `tests/`. Concise examples under
-`examples/` demonstrate the production API and Status-M calibration without
-depending on obsolete profile JSON files.
-
 ## Using Filmviz
 
 ### Resources
 
 Filmviz consumes versioned `.fvprofile` packages from `resources/profiles/native/`.
-The shipped catalogue provides 52 stocks with 62 developments, all of which
+The shipped catalogue provides 54 stocks with 64 developments, all of which
 render. Some packages also hold measurement-only conditions (for example
 sensitivity, MTF and grain measured at a recommended control development); they
 are not listed as developments, and the stock's developments use their data.
@@ -436,10 +415,9 @@ DLLs beside the plug-in binary and requires CMake 3.21+. `--ofx-install-dir`
 overrides the installation destination. Building never deploys implicitly.
 Developer-ID signing/notarization remains an explicit separate release workflow.
 
-The OpenFX plug-in exposes the direct spectral Filmviz pipeline in DaVinci
-Resolve. Creative controls remain interactive because measured profile data is
-cached on the GPU while per-frame parameters are evaluated directly; the colour
-transform is not approximated with a preview LUT.
+The OpenFX plug-in uses GPU split-cache tables for viewing, with exact evaluation
+outside the table domains. ADX uses the direct spectral negative scan.
+Per-frame controls and enabled spatial effects run alongside the cached stages.
 
 Filmviz follows the GPU API supplied by Resolve. Metal is preferred on macOS,
 with OpenCL available where supported. OpenCL is currently the Windows backend;
@@ -467,50 +445,19 @@ or runtime profile curves change.
 Build its target and use the generated environment-aware launcher:
 
 ```bash
-cmake --build build --config Debug --target python_filmviz_app
-./build/bin/python_filmviz_app.sh
+cmake --build build.debug --config Debug --target python_filmviz_app
+./filmviz_app.sh debug
 ```
 
-For a multi-config build, the corresponding launcher is under the selected
-configuration directory, such as `build/Debug/python_filmviz_app.sh`.
-
-The launcher uses the Python executable, dependency prefix, module path and
-macOS Qt framework suffix selected during CMake configuration. The worker-count
-field controls the same global C++ thread setting as `filmviz --threads`.
-
-### Download catalogue
-
-Use the [starter download tables](#previews-and-downloads) for individual files
-and complete LogC3 LUT / Adobe RGB XMP ZIPs. The repository stores recipes
-and generation scripts; generated files remain outside Git.
-
-```sh
-./scripts/filmviz_packs.sh --filmviz ./build.release/bin/filmviz
-```
-
-Windows uses `scripts\filmviz_packs.bat`. The output includes LUT, Adobe RGB XMP
-and experimental Capture One packages. The `upload/` folder contains exactly
-those three packages, `manifest.json` and `SHA256SUMS`. Individual assets stay
-in local `catalogue/`. Upload the five files to the versioned `/0.2.0/` prefix.
-No gallery is generated and nothing is uploaded automatically. See the [catalogue guide](catalogue/README.md) for
-formats, input/output spaces, host checks and the older basic-v1 recipe.
+The launcher selects the Python interpreter and dependencies for that build.
+See the [Python application guide](python/README.md) for Windows, custom build
+directories and ADX export.
 
 ### Visual stock review
 
-Generate a local gallery of all stocks, grouped by family, with Jonas,
-a colour chart and a neutral step chart:
-
-```sh
-./scripts/filmviz_gallery.sh --output working/stock-families
-```
-
-After generation, open `working/stock-families/index.html` for family filters and
-A/B comparisons. On Windows use `scripts\filmviz_gallery.bat`. Gallery output is
-local and ignored; only its generation script and guide are versioned.
-The first pass uses one default variant per stock at 0 EV, with shared settings
-and spatial effects disabled. Each card shows its negative/print pairing and
-qualifications. [Review conditions and exposure brackets](skills/import-film-profiles/references/stock-family-gallery.md)
-explain the AWG3/LogC3 inputs, 1440-pixel review resolution and display encoding.
+The local stock-family gallery supports filters, A/B comparisons and exposure
+brackets on Jonas, a colour chart and a neutral step chart.
+See the [gallery guide](gallery/README.md) for generation and review settings.
 
 ## Pipeline and mathematics
 
@@ -793,7 +740,8 @@ another aperture or crop. MTF is image-only and cannot be stored in a `.cube`.
 process-wide worker limit shared by LUT sampling and image-row conversion.
 
 The examples use the current C++ API and imported native profile packages. They
-do not need the profile source repository or JSON files at runtime. See [examples/](examples/).
+use the installed runtime packages. The [Python Double-X example](examples/ortho-color.md)
+shows a green-and-blue monochrome pass with a small colour blend and film grain.
 
 ### Source layout
 
@@ -807,7 +755,7 @@ do not need the profile source repository or JSON files at runtime. See [example
 - `tests/`, `examples/` — deterministic regressions and API examples
 - `regression_set/` — committed regression references
 - `resources/` — runtime data and references
-- `docs/presentations/` — technical walkthrough in PDF and editable PowerPoint formats
+- `docs/presentations/` — three technical presentations in PDF and editable PowerPoint formats
 - `gallery/` — local gallery generation guide
 - `working/` — ignored, disposable local renders, traces, copied resources and experiments
 - `catalogue/` — generation recipes and guides; `downloads/` holds ignored local output
@@ -819,27 +767,7 @@ See [AGENTS.md](AGENTS.md) for the skill index. The development skill includes
 [calibration history](skills/develop-filmviz/references/calibration.md) and
 [build/test guidance](skills/develop-filmviz/references/development.md).
 
-### AI-assisted development
-
-Filmviz is developed with the help of AI coding agents, mainly Anthropic's
-Claude (Claude Code). [AGENTS.md](AGENTS.md) and the `skills/` workflows are the
-instructions agents follow: repository boundaries, the colour and spectral rules
-to preserve, file banners and the build, test and validation steps. Agents
-propose and implement changes; the maintainer reviews, tests and commits them.
-Agent work must keep measured values, backend tolerances and the regression
-baselines intact, and any behaviour change needs the maintainer's approval
-first. This note replaces per-commit attribution: commit messages carry no
-co-author trailers for agents.
-
-### Commit messages
-
-Commits use [Conventional Commits](https://www.conventionalcommits.org/)
-prefixes: `feat:` new behaviour or capability, `fix:` a bug fix, `perf:` a speed
-change with unchanged output, `docs:` documentation only, `test:` tests and
-baselines only, `refactor:` code changes without behaviour change, `build:` the
-build system and packaging, `chore:` maintenance. The subject is a short
-imperative summary; a bullet list follows when a change has several parts.
-Prefer several focused commits over one large commit when the parts stand alone.
+Filmviz development includes AI-assisted contributions.
 
 ## Copyright, third-party software and trademarks
 

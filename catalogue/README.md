@@ -6,10 +6,9 @@ LUTs, XMPs, ICCs, style packs and ZIPs stay under ignored `working/`.
 
 ## Packages and stock selection
 
-The complete [`showcase-v1.json`](showcase-v1.json) recipe discovers all 44 stocks
-from the runtime inventory. It creates 42 fixed looks covering those stocks:
-one default development for each of 40 camera stocks plus additional colour-print
-pairings. Colour negatives use Kodak 2383; B&W negatives use Kodak 2302. Reversals
+The [`showcase-v1.json`](showcase-v1.json) recipe reads the installed runtime
+inventory. With the current 54 stocks, it generates 52 fixed looks: one per
+camera stock plus two additional colour-print pairings. Colour negatives use Kodak 2383; B&W negatives use Kodak 2302. Reversals
 use no additional print. Additional 5386/2393 print examples use Verita 200D.
 Default developments follow persistent stock-selector order. Measurement-only
 conditions without characteristic curves are not developments and are not listed.
@@ -18,10 +17,11 @@ conditions without characteristic curves are not developments and are not listed
 | --- | --- |
 | `filmviz-<version>-luts.zip` | 33³ AWG3/LogC3 EI800 input; separate Rec.709/Gamma 2.4 and linear AP0 outputs |
 | `filmviz-<version>-xmp.zip` | Adobe RGB primaries, D65, Adobe RGBTable gamma-2.2 toe; 32³ uint16 nodes |
-| `filmviz-<version>-captureone.costylepack` | Experimental ICC/style pairs for Adobe RGB (1998) TIFF input |
+| `filmviz-<version>-captureone.costylepack` | ICC/style pairs for Adobe RGB (1998) TIFF input |
 
-Version comes from CMake. Filenames include camera stock, print pairing or
-`no-print`, and transform domain. The full stock list is in the main README.
+The package version comes from CMake. Filenames identify the camera stock,
+print pairing or `no-print`, and transform domain. The [main README](../README.md#download-packages)
+lists the hosted release links and the current stock inventory.
 These are fixed pointwise subsets of OFX functionality, without grain, halation,
 MTF or spatial effects. No stock calibration, exposure reference or backend
 tolerance is changed. All settings and qualifications remain in the manifest.
@@ -62,7 +62,8 @@ for these objects through your existing hosting setup.
 `SHA256SUMS` contains exactly four entries: the three packages and `manifest.json`.
 It excludes itself. The manifest's file lists describe contents inside packages;
 those assets are not individual hosted downloads. Verify uploaded files against
-this checksum list. Check the five public URLs after upload:
+this checksum list. Check the five public URLs after upload. The checker reads the manifest from
+the local upload folder. Use the same `--output` if you generated elsewhere.
 
 ```sh
 ./scripts/filmviz_packs.sh --check-links
@@ -108,11 +109,11 @@ and/or their respective rights holders. They are Filmviz previews, not film scan
 
 ## Native output and exposure
 
-The release recipe selects the direct native Rec.709 preview before XMP output
-encoding and uses the documented Adobe RGBTable gamma-2.2 toe at both sampling
-endpoints. This corrects export coordinates/output policy; it does not grade or
-recalibrate stocks. AP0 LUT output remains linear and unviewed. There is no ACES
-RRT/ODT in the preview. Legacy `basic-v1.json` remains an explicit older recipe.
+The XMP recipe samples the native Rec.709 preview and uses the Adobe RGBTable
+gamma-2.2 toe for input and output encoding. The AP0 LUT returns the film
+result in linear AP0 for a downstream viewing transform. The Rec.709 preview
+uses Filmviz’s gamut handling and Gamma 2.4. The older `basic-v1.json` recipe
+is still available as an explicit selection.
 
 Use independent render tests described in the
 [validation guide](../skills/develop-filmviz/references/xmp-lut-validation.md).
@@ -145,7 +146,7 @@ ProPhoto and extended-size experiments are excluded from release packs; see
 [their compatibility and precision findings](../skills/develop-filmviz/references/prophoto-domain-validation.md).
 Camera Raw Filter tests on rendered RGB do not certify every camera RAW workflow.
 
-## Capture One — experimental
+## Capture One
 
 The style pack follows Capture One's documented ZIP-style container with paired
 ICC sidecars. [Importing a Styles Pack](https://support.captureone.com/hc/en-us/articles/360002620358-Importing-a-Styles-Pack).
@@ -162,8 +163,8 @@ LittleCMS error against off-node samples of the native table.
 
 The shared adapter was tested in Capture One 16.9.3.21 with an Adobe RGB TIFF chart
 using VISION3 50D, Fuji F-64D and Fuji Reala 500D through Kodak 2383. The tests
-covered the viewer and normal Adobe RGB and sRGB TIFF export. The pack remains
-experimental. Host testing covers those three looks and the rendered TIFF workflow.
+covered the viewer and normal Adobe RGB and sRGB TIFF export. Host validation
+covers those three looks and the rendered TIFF workflow. RAW input remains unverified.
 
 ## Integrity and ownership
 

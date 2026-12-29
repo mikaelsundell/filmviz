@@ -92,10 +92,10 @@ Remeasures a synthesized negative spectrum with ISO Status-M spectral products.
 This lets Filmviz compare the synthetic spectrum in the same measurement
 coordinates as Kodak's characteristic curves.
 
-### Supplementary APD resource
+### Academy Printing Density
 
 `resources/densitometry/apd/st2065-2a-2020.json` contains the official SMPTE
-Academy Printing Density scanner responses. The ADX16 output uses them to
+Academy Printing Density scanner responses. The ADX10 and ADX16 outputs use them to
 measure the simulated negative. ACES color conversion happens downstream.
 
 ### `FilmDensityCalibration`

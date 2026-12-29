@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build experimental Capture One ICC/style sidecars from native runtime stocks.
+"""Build Capture One ICC/style sidecars from native runtime stocks.
 
 The paired style and ICC target rendered Adobe RGB (1998) input in Capture One.
 """
@@ -57,8 +57,8 @@ def build_pack(binary, resources, manifest, output, threads=4, lcms=None):
                     settings=manifest['catalogue']['settings'], resource_tree_sha256=before,
                     sampler_binary_sha256=binary_hash,
                     icc_writer_sha256=sha(Path(__file__).with_name('icc_writer.py').read_bytes()),
-                    exporter_sha256=sha(Path(__file__).read_bytes()), experimental=True,
-                    host_validation='Shared adapter piloted in Capture One 16.9.3.21 on Adobe RGB TIFF '
+                    exporter_sha256=sha(Path(__file__).read_bytes()),
+                    host_validation='Shared adapter tested in Capture One 16.9.3.21 on Adobe RGB TIFF '
                                     'with VISION3 50D, F-64D and Reala 500D through Kodak 2383; '
                                     'the complete style pack is not host-verified',
                     input='Encoded Adobe RGB (1998) D65 rendered TIFF via the paired style',
@@ -114,7 +114,7 @@ def build_pack(binary, resources, manifest, output, threads=4, lcms=None):
                 style_sha256=sha(style.read_bytes()), grid=65, native_rgb_grid=33, native_cube_sha256=sha(cube.read_bytes())))
         cube.unlink()
         (work/'manifest.json').write_text(json.dumps(metadata, indent=2)+'\n')
-        (work/'README.txt').write_text('Filmviz experimental Capture One styles\n\n'
+        (work/'README.txt').write_text('Filmviz Capture One styles\n\n'
             'Input: Adobe RGB (1998) rendered TIFF. RAW inputs are unverified.\n'
             'Import the .costylepack through Styles and Presets. Paired ICC sidecars are included.\n'
             'Keep the style ICC and its shared 0.92 RGB curves enabled together. The ICC reverses\n'

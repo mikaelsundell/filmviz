@@ -35,7 +35,13 @@ contracts where units, colour coordinates, ownership or failure behavior matter;
 preserve the technical qualifications in existing comments. Preserve third-party
 licences and copyright notices.
 
-Leave commits to the maintainer unless asked. Commit messages use the
-Conventional Commits prefixes described in the README (`feat:`, `fix:`,
-`perf:`, `docs:`, `test:`, `refactor:`, `build:`, `chore:`) and carry no agent
-co-author trailers; AI assistance is documented once in the README.
+## Commit messages
+
+Leave commits to the maintainer unless asked. Use [Conventional Commits](https://www.conventionalcommits.org/)
+prefixes: `feat:` for new capabilities, `fix:` for bug fixes, `perf:` for speed
+changes, `docs:` for documentation, `test:` for tests and baselines, `refactor:`
+for behaviour-preserving code changes, `build:` for builds and packaging, and
+`chore:` for maintenance.
+
+Use a short imperative subject and a bullet list for changes with several parts.
+Prefer focused commits when changes stand alone. Omit agent co-author trailers.
