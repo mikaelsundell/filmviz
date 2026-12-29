@@ -54,8 +54,8 @@ It writes `working/filmviz-<version>/upload/` containing **exactly five files**:
 - `SHA256SUMS`
 
 Upload the five files from `upload/` to the version directory recorded in
-`UPLOAD.md`. Version 0.2.1 generates files for
-`s3://mikaelsundell/github/filmviz/0.2.1/`. The main README links to the
+`UPLOAD.md`. Version 0.2.2 generates files for
+`s3://mikaelsundell/github/filmviz/0.2.2/`. The main README links to the
 separately hosted 0.2.0 files. Update those links after the new files are
 publicly accessible and verified.
 

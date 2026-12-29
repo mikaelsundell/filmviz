@@ -5,7 +5,7 @@ cmake_minimum_required(VERSION 3.23)
 
 project(
     filmviz
-    VERSION 0.2.1
+    VERSION 0.2.2
     LANGUAGES C CXX
 )
 
