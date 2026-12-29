@@ -53,11 +53,11 @@ It writes `working/filmviz-<version>/upload/` containing **exactly five files**:
 - `manifest.json`
 - `SHA256SUMS`
 
-Upload those five files inside the version directory, currently
-`s3://mikaelsundell/github/filmviz/0.2.0/`. Do not upload the containing `upload/`
-folder itself. README links include `/0.2.0/`; uploading to `github/filmviz/`
-alone will not satisfy those links. Public download access must also be enabled
-for these objects through your existing hosting setup.
+Upload the five files from `upload/` to the version directory recorded in
+`UPLOAD.md`. Version 0.2.1 generates files for
+`s3://mikaelsundell/github/filmviz/0.2.1/`. The main README links to the
+separately hosted 0.2.0 files. Update those links after the new files are
+publicly accessible and verified.
 
 `SHA256SUMS` contains exactly four entries: the three packages and `manifest.json`.
 It excludes itself. The manifest's file lists describe contents inside packages;
