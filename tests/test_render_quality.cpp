@@ -61,6 +61,29 @@ main()
     if (!same(full, everything_enabled()))
         return fail("Full quality changed render settings");
 
+    const auto baseline = everything_enabled();
+    for (const auto& test : { FilmvizEffectBypasses{ true, false, false, false },
+                              FilmvizEffectBypasses{ false, true, false, false },
+                              FilmvizEffectBypasses{ false, false, true, false },
+                              FilmvizEffectBypasses{ false, false, false, true } }) {
+        auto expected = baseline;
+        if (test.grain)
+            expected.grain_enabled = false;
+        if (test.halation)
+            expected.halation_enabled = false;
+        if (test.mtf)
+            expected.negative_mtf_amount = expected.print_mtf_amount = 0.0f;
+        if (test.spatial_optics) {
+            expected.lens = {};
+            expected.lens.enabled = true;
+            expected.lens.glass_tone = baseline.lens.glass_tone;
+        }
+        auto actual = baseline;
+        filmviz_apply_render_quality(FilmvizRenderQuality::Full, actual, test);
+        if (!same(actual, expected))
+            return fail("Full quality bypass changed an unrelated control or kept a bypassed effect");
+    }
+
     FilmvizOfxRenderSettings preview = everything_enabled();
     filmviz_apply_render_quality(FilmvizRenderQuality::Preview, preview);
     if (preview.grain_enabled || preview.halation_enabled || preview.negative_mtf_amount != 0.0f

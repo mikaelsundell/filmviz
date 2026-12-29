@@ -193,8 +193,10 @@ input staging for diagnosis; the baseline wrapper rejects that override.
 ## Grain controls and Resolve verification
 
 **Enable Grain** remains the manual preview/playback/render switch, and the
-**Quality** choice (Full or Preview) is the supported way to skip grain and the
-other spatial effects while grading. The hidden, older
+**Quality** choice (Full or Preview) and the four bypasses below it apply in
+the viewer and in Deliver. Preview skips all four spatial paths. In Full, each
+bypass affects only its own stage and preserves the detailed settings. The
+spatial optical bypass keeps spectral tint. The hidden, older
 **Follow host render hints** option, default off, adds grain at
 stored strengths only when BeginSequenceRender explicitly reports a
 non-interactive sequence and the frame explicitly reports both non-interactive
@@ -346,7 +348,11 @@ How the tables are built and why they are accurate:
   by LogC input measured errors up to 0.25 because it spent resolution on
   intensity and could not follow the reconstruction's sharp changes.
 - Pixels within 1% of an AP0 channel crossing zero, with luminance at or below
-  1% of the sum, or outside the chromaticity range use the exact path.
+  1% of the sum, or outside the chromaticity range use the exact path. On Metal, the colour
+  exposure pass records these pixels in a GPU work list and evaluates the
+  same exact solver in a second pass. Halation and OpenCL retain the inline
+  solver. Nonpositive AP0 skips the spectral sum only when its constant
+  spectrum evaluates to zero in backend arithmetic.
 - `calibrate_density` depends only on the negative stock and the three Status-M
   densities. It is tabulated on a 129-cube spanning the negative curves after
   push/pull contrast (5% padding), with tetrahedral interpolation and exact

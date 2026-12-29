@@ -502,6 +502,11 @@ inline float4 split_negative_exposure(device const FILMVIZ_SPLIT_TABLE* table, c
     float3 ap0)
 {
     if(split.negative_size<2u) return float4(0.0f);
+    // For nonpositive AP0, the exact reconstruction clamps all three records to
+    // zero and uses the constant black polynomial. Skip its wavelength sum
+    // only when the backend evaluates that spectrum to exactly zero.
+    if(all(ap0<=0.0f)&&all(isfinite(ap0))&&spectrum(float3(0.0f,0.0f,-8192.0f),0.0f)==0.0f)
+        return float4(0.0f,0.0f,0.0f,1.0f);
     float sum=ap0.x+ap0.y+ap0.z;
     if(!(sum>0.0f)||!isfinite(sum)) return float4(0.0f);
     float luminance=dot(float3(0.34396645f,0.72816610f,-0.07213255f),ap0);
@@ -1139,39 +1144,11 @@ kernel void filmviz_direct(
     write_pixel(destination,p.destination_row_bytes,x,y,p.destination_x1,p.destination_y1,float4(outputs[0],src.w));
 }
 
-kernel void filmviz_prepare_exposure(
-    device const uchar* source [[buffer(0)]],
-    device float4* exposure_output [[buffer(1)]],
-
-    device const float4* negative_exposure_data [[buffer(3)]],
-    device const float* rgb_scale [[buffer(4)]],
-    device const float* rgb_data [[buffer(5)]],
-    device const float* rgb_forward [[buffer(6)]],
-    constant DirectParams& p [[buffer(7)]],
-    constant SpatialParams& spatial [[buffer(8)]]
-#ifdef FILMVIZ_SPLIT_CACHE
-    , device const FILMVIZ_SPLIT_TABLE* split_negative_table [[buffer(9)]]
-    , constant SplitCacheParams& split [[buffer(10)]]
-#endif
-    ,
-    uint2 gid [[thread_position_in_grid]])
+// Exposure before camera adjustment, with the same flash applied to cached and exact pixels.
+inline float3 prepare_exact_exposure(float3 ap0, device const float4* negative_exposure_data,
+    device const float* rgb_scale, device const float* rgb_data, device const float* rgb_forward,
+    constant DirectParams& p)
 {
-    if(gid.x>=spatial.width||gid.y>=spatial.height) return;
-    int x=p.source_x1+int(gid.x), y=p.source_y1+int(gid.y);
-    float4 src=read_pixel(source,p.source_row_bytes,x,y,p.source_x1,p.source_y1);
-    float3 ap0=p.input_profile==1u?src.xyz:filmviz_ocio_input(src).xyz;
-#ifdef FILMVIZ_SPLIT_CACHE
-    {
-        float4 cached=split_negative_exposure(split_negative_table,split,ap0);
-        if(cached.w>0.0f) {
-            float3 flash=p.reference_negative_exposure.xyz*(p.middle_gray/0.18f);
-            exposure_output[gid.y*spatial.width+gid.x]=float4(cached.xyz+flash*(p.negative_flash_percent*0.01f),src.w);
-            return;
-        }
-    }
-#endif
-    float exposure_scale=exp2(p.exposure_stops);
-    // Match the normal path: reconstruct unexposed AP0, then scale exposure once.
     float luminance=dot(float3(0.34396645f,0.72816610f,-0.07213255f),ap0);
     float scene_scale=rgb2spec_scene_scale(ap0,luminance);
     float3 reconstruction=ap0/scene_scale;
@@ -1189,8 +1166,78 @@ kernel void filmviz_prepare_exposure(
     }
     float3 reference=p.reference_negative_exposure.xyz*(p.middle_gray/0.18f);
     exposure+=reference*(p.negative_flash_percent*0.01f);
+    return exposure;
+}
+
+kernel void filmviz_prepare_exposure(
+    device const uchar* source [[buffer(0)]],
+    device float4* exposure_output [[buffer(1)]],
+
+    device const float4* negative_exposure_data [[buffer(3)]],
+    device const float* rgb_scale [[buffer(4)]],
+    device const float* rgb_data [[buffer(5)]],
+    device const float* rgb_forward [[buffer(6)]],
+    constant DirectParams& p [[buffer(7)]],
+    constant SpatialParams& spatial [[buffer(8)]]
+#ifdef FILMVIZ_SPLIT_CACHE
+    , device const FILMVIZ_SPLIT_TABLE* split_negative_table [[buffer(9)]]
+    , constant SplitCacheParams& split [[buffer(10)]]
+#ifdef __METAL_VERSION__
+    , device atomic_uint* fallback_count [[buffer(11)]]
+    , device uint* fallback_pixels [[buffer(12)]]
+#endif
+#endif
+    ,
+    uint2 gid [[thread_position_in_grid]])
+{
+    if(gid.x>=spatial.width||gid.y>=spatial.height) return;
+    int x=p.source_x1+int(gid.x), y=p.source_y1+int(gid.y);
+    float4 src=read_pixel(source,p.source_row_bytes,x,y,p.source_x1,p.source_y1);
+    float3 ap0=p.input_profile==1u?src.xyz:filmviz_ocio_input(src).xyz;
+#ifdef FILMVIZ_SPLIT_CACHE
+    {
+        float4 cached=split_negative_exposure(split_negative_table,split,ap0);
+        if(cached.w>0.0f) {
+            float3 flash=p.reference_negative_exposure.xyz*(p.middle_gray/0.18f);
+            exposure_output[gid.y*spatial.width+gid.x]=float4(cached.xyz+flash*(p.negative_flash_percent*0.01f),src.w);
+            return;
+        }
+#ifdef __METAL_VERSION__
+        // Group cache misses in a second pass so isolated signed pixels do not
+        // run the spectral solver in otherwise fast threadgroups.
+        uint pixel=gid.y*spatial.width+gid.x;
+        exposure_output[pixel]=float4(ap0,src.w);
+        uint slot=atomic_fetch_add_explicit(fallback_count,1u,memory_order_relaxed);
+        fallback_pixels[slot]=pixel;
+        return;
+#endif
+    }
+#endif
+    float3 exposure=prepare_exact_exposure(ap0,negative_exposure_data,rgb_scale,rgb_data,rgb_forward,p);
     exposure_output[gid.y*spatial.width+gid.x]=float4(exposure,src.w);
 }
+
+#if defined(FILMVIZ_SPLIT_CACHE) && defined(__METAL_VERSION__)
+kernel void filmviz_prepare_exposure_fallback(
+    device float4* exposure_output [[buffer(1)]],
+    device const float4* negative_exposure_data [[buffer(3)]],
+    device const float* rgb_scale [[buffer(4)]],
+    device const float* rgb_data [[buffer(5)]],
+    device const float* rgb_forward [[buffer(6)]],
+    constant DirectParams& p [[buffer(7)]],
+    constant SpatialParams& spatial [[buffer(8)]],
+    device atomic_uint* fallback_count [[buffer(11)]],
+    device const uint* fallback_pixels [[buffer(12)]],
+    uint2 gid [[thread_position_in_grid]])
+{
+    uint slot=gid.y*spatial.width+gid.x;
+    if(slot>=atomic_load_explicit(fallback_count,memory_order_relaxed)) return;
+    uint pixel=fallback_pixels[slot];
+    float4 src=exposure_output[pixel];
+    float3 exposure=prepare_exact_exposure(src.xyz,negative_exposure_data,rgb_scale,rgb_data,rgb_forward,p);
+    exposure_output[pixel]=float4(exposure,src.w);
+}
+#endif
 
 kernel void filmviz_prepare_halation(
     device const uchar* source [[buffer(0)]],
@@ -1485,11 +1532,13 @@ struct FilmvizDirectMetalProcessor::Impl {
     bool split_ready = false;
     id<MTLComputePipelineState> split_pipeline = nil;
     id<MTLComputePipelineState> split_prepare_exposure = nil;
+    id<MTLComputePipelineState> split_exposure_fallback = nil;
     id<MTLComputePipelineState> split_prepare_halation = nil;
     id<MTLComputePipelineState> split_build_negative = nil;
     id<MTLComputePipelineState> split_build_calibration = nil;
     id<MTLComputePipelineState> split_build_print = nil;
     id<MTLBuffer> split_negative_table = nil;
+    id<MTLBuffer> split_fallback_count = nil, split_fallback_pixels = nil;
     id<MTLBuffer> split_calibration_table = nil;
     id<MTLBuffer> split_print_table = nil;
     // Per-cell coordinate and running flag of the resumable print solve during a table build.
@@ -1677,6 +1726,8 @@ FilmvizDirectMetalProcessor::configure(const FilmvizOfxRenderSettings& requested
             impl_->mtf_weights = nil;
             impl_->grain_weights = nil;
             impl_->output_staging = nil;
+            impl_->split_fallback_count = nil;
+            impl_->split_fallback_pixels = nil;
             NSError* library_error = nil;
             MTLCompileOptions* options = [[MTLCompileOptions alloc] init];
             std::string shader_source = kDirectMetalSource;
@@ -1818,12 +1869,14 @@ FilmvizDirectMetalProcessor::configure(const FilmvizOfxRenderSettings& requested
                 };
                 impl_->split_pipeline = split_pipeline(@"filmviz_direct", true);
                 impl_->split_prepare_exposure = split_pipeline(@"filmviz_prepare_exposure", false);
+                impl_->split_exposure_fallback = split_pipeline(@"filmviz_prepare_exposure_fallback", false);
                 impl_->split_prepare_halation = split_pipeline(@"filmviz_prepare_halation", false);
                 impl_->split_build_negative = split_pipeline(@"filmviz_split_build_negative", false);
                 impl_->split_build_calibration = split_pipeline(@"filmviz_split_build_calibration", false);
                 impl_->split_build_print = split_pipeline(@"filmviz_split_build_print", false);
                 impl_->split_ready = impl_->split_pipeline && impl_->split_prepare_exposure
-                                     && impl_->split_prepare_halation && impl_->split_build_negative
+                                     && impl_->split_exposure_fallback && impl_->split_prepare_halation
+                                     && impl_->split_build_negative
                                      && impl_->split_build_calibration && impl_->split_build_print;
             }
         }
@@ -2352,21 +2405,45 @@ FilmvizDirectMetalProcessor::render(const FilmvizOfxRenderSettings& requested, v
             }
             spatial.width = source_width;
             spatial.height = source_height;
+            if (split) {
+                const NSUInteger index_bytes = NSUInteger(source_width) * source_height * sizeof(std::uint32_t);
+                if (!scratch(impl_->split_fallback_count, sizeof(std::uint32_t), temporary_options)
+                    || !scratch(impl_->split_fallback_pixels, index_bytes, temporary_options)) {
+                    error = "could not allocate exact exposure work list";
+                    return false;
+                }
+                id<MTLBlitCommandEncoder> reset = [command blitCommandEncoder];
+                if (!reset) {
+                    error = "could not reset exact exposure work list";
+                    return false;
+                }
+                [reset fillBuffer:impl_->split_fallback_count range:NSMakeRange(0, sizeof(std::uint32_t)) value:0];
+                [reset endEncoding];
+            }
+            const auto bind_exposure = [&](id<MTLComputeCommandEncoder> e) {
+                [e setBuffer:prepared offset:0 atIndex:1];
+                [e setBuffer:impl_->negative_exposure offset:0 atIndex:3];
+                [e setBuffer:impl_->rgb_scale offset:0 atIndex:4];
+                [e setBuffer:impl_->rgb_data offset:0 atIndex:5];
+                [e setBuffer:impl_->rgb_forward offset:0 atIndex:6];
+                [e setBytes:&p length:sizeof(p) atIndex:7];
+                [e setBytes:&spatial length:sizeof(spatial) atIndex:8];
+                if (split) {
+                    [e setBuffer:impl_->split_fallback_count offset:0 atIndex:11];
+                    [e setBuffer:impl_->split_fallback_pixels offset:0 atIndex:12];
+                }
+            };
             if (!encode_2d(command, split ? impl_->split_prepare_exposure : impl_->prepare_exposure, source_width,
                            source_height, [&](id<MTLComputeCommandEncoder> e) {
+                               bind_exposure(e);
                                [e setBuffer:converted offset:0 atIndex:0];
-                               [e setBuffer:prepared offset:0 atIndex:1];
-                               [e setBuffer:impl_->negative_exposure offset:0 atIndex:3];
-                               [e setBuffer:impl_->rgb_scale offset:0 atIndex:4];
-                               [e setBuffer:impl_->rgb_data offset:0 atIndex:5];
-                               [e setBuffer:impl_->rgb_forward offset:0 atIndex:6];
-                               [e setBytes:&p length:sizeof(p) atIndex:7];
-                               [e setBytes:&spatial length:sizeof(spatial) atIndex:8];
                                if (split) {
                                    [e setBuffer:impl_->split_negative_table offset:0 atIndex:9];
                                    [e setBytes:&impl_->split_params length:sizeof(SplitCacheParams) atIndex:10];
                                }
-                           })) {
+                           })
+                || (split && !encode_2d(command, impl_->split_exposure_fallback, source_width, source_height,
+                                        bind_exposure))) {
                 error = "could not prepare exposure";
                 return false;
             }

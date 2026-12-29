@@ -423,12 +423,51 @@ The script also accepts `FILMVIZ_CODESIGN_IDENTITY`, `FILMVIZ_APPLE_TEAM_ID`,
 `FILMVIZ_NOTARY_PROFILE`, and `CMAKE_PREFIX_PATH` as environment inputs. Pass
 `--build-dir build.release` to reuse an existing CMake build. It never deletes
 that build directory or modifies its local OFX bundle. Run `--help` for all
-options. No password or private key is stored in the repository or archive.
+options. Keep your password and private key in your signing account's keychain.
 
-Upload `dist/Filmviz-OFX-<version>-macos-<arch>.zip` and its `.sha256` file to
+### Build and sign from two macOS accounts
+
+Both accounts run these commands from the same Filmviz checkout. In the build
+account, build Release and test the resulting OFX in Resolve. Then prepare the
+bundle you tested:
+
+```bash
+./build_ofx.sh release
+./ofx/scripts/prepare_release_macos.sh
+```
+
+The prepare script defaults to `build.release/ofx/Filmviz.ofx.bundle`. Pass
+the bundle path explicitly if you tested an installed copy or built in a
+different directory. The script prints a new path under `working/` containing
+the ZIP and its SHA-256 checksum. The signing account needs read access to that
+directory and permission to traverse its parent directories.
+
+Switch to the macOS account that holds the Developer ID private key and
+notarytool profile. Open Terminal in the same checkout and use the path printed
+by the prepare script:
+
+```bash
+./ofx/scripts/sign_release_macos.sh working/ofx-macos.REPLACE_ME
+```
+
+The script prompts for any missing signing settings. Use the full Developer ID
+Application identity from `security find-identity -v -p codesigning`. Press
+Return to accept the Team ID in the identity when shown and to use the default
+notarytool profile name, `filmviz-ofx`. For unattended runs, supply
+`--identity`, `--team-id`, and `--notary-profile` or the corresponding release
+environment variables. Explicit flags take precedence.
+
+The signing script checks the ZIP checksum and uses `--source-bundle` in the
+release script to verify and sign a staged copy, submit it to Apple, and staple
+the ticket. It writes the release archive, checksum and notary response to
+`~/Filmviz-Releases/` in the signing account. Set `--output-dir` to a different
+directory that account can write to.
+
+Upload `Filmviz-OFX-<version>-macos-<arch>.zip` and its `.sha256` file from the
+output directory to
 the matching GitHub Release. The ZIP contains `Filmviz.ofx.bundle` at its root;
 it does not install the plug-in. The script keeps the Apple submission response
-as `dist/Filmviz-OFX-<version>-macos-<arch>-notary.json` for release records. It refuses to
+as `Filmviz-OFX-<version>-macos-<arch>-notary.json` alongside the ZIP. It refuses to
 replace an existing release ZIP. If notarization is rejected, inspect the
 generated `-notary-log.json` before trying again.
 

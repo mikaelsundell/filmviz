@@ -11,6 +11,7 @@ identity="${FILMVIZ_CODESIGN_IDENTITY:-}"
 team_id="${FILMVIZ_APPLE_TEAM_ID:-}"
 notary_profile="${FILMVIZ_NOTARY_PROFILE:-}"
 jobs=4
+source_bundle=""
 
 usage() {
     cat <<'EOF'
@@ -23,14 +24,16 @@ FILMVIZ_NOTARY_PROFILE):
   --notary-profile NAME  notarytool keychain profile name
 
 Options:
+  --source-bundle PATH   Sign and notarize an existing Filmviz OFX bundle
   --prefix PATH          Filmviz dependency install prefix (CMAKE_PREFIX_PATH)
   --build-dir PATH       CMake build directory (default: build.ofx-release)
   --output-dir PATH      Archive directory (default: dist)
   --jobs N               Parallel build jobs (default: 4)
   --help                 Show this help
 
-The script builds Release, signs a staged copy of the OFX bundle, notarizes a
-temporary ZIP, staples the bundle, then writes a GitHub-ready ZIP and SHA-256.
+The script builds Release by default. With --source-bundle it uses the supplied
+bundle and skips compilation. It signs a staged copy, notarizes a temporary ZIP,
+staples the bundle, then writes a GitHub-ready ZIP and SHA-256.
 It does not upload or publish a GitHub release.
 EOF
 }
@@ -39,7 +42,7 @@ fail() { printf 'error: %s\n' "$*" >&2; exit 1; }
 
 while (($#)); do
     case "$1" in
-        --identity|--team-id|--notary-profile|--prefix|--build-dir|--output-dir|--jobs)
+        --identity|--team-id|--notary-profile|--prefix|--build-dir|--output-dir|--jobs|--source-bundle)
             (($# >= 2)) || fail "missing value for $1"
             case "$1" in
                 --identity) identity=$2 ;;
@@ -49,6 +52,9 @@ while (($#)); do
                 --build-dir) build_dir=$2 ;;
                 --output-dir) output_dir=$2 ;;
                 --jobs) jobs=$2 ;;
+                --source-bundle)
+                    [[ -n $2 ]] || fail '--source-bundle requires a path'
+                    source_bundle=$2 ;;
             esac
             shift 2 ;;
         --help|-h) usage; exit 0 ;;
@@ -60,21 +66,30 @@ done
 [[ $identity == 'Developer ID Application:'* ]] || fail 'use a Developer ID Application identity'
 [[ $team_id =~ ^[A-Z0-9]{10}$ ]] || fail 'provide a 10-character Apple Developer Team ID'
 [[ -n $notary_profile ]] || fail 'provide a notarytool keychain profile'
-[[ $jobs =~ ^[1-9][0-9]*$ ]] || fail '--jobs must be a positive integer'
-if ! command -v cmake >/dev/null && [[ -x /Applications/CMake.app/Contents/bin/cmake ]]; then
-    PATH="$PATH:/Applications/CMake.app/Contents/bin"
-fi
-for tool in cmake codesign ditto lipo xcrun xattr shasum unzip; do
+for tool in codesign ditto lipo xcrun xattr shasum unzip; do
     command -v "$tool" >/dev/null || fail "$tool is required"
 done
 
-# Reuse the same configure/build/package entry point as local OFX development.
-set -- release --build-dir "$build_dir" --jobs "$jobs"
-if [[ -n $prefix_path ]]; then
-    set -- "$@" --thirdparty-dir "$prefix_path"
+if [[ -z $source_bundle ]]; then
+    [[ $jobs =~ ^[1-9][0-9]*$ ]] || fail '--jobs must be a positive integer'
+    if ! command -v cmake >/dev/null && [[ -x /Applications/CMake.app/Contents/bin/cmake ]]; then
+        PATH="$PATH:/Applications/CMake.app/Contents/bin"
+    fi
+    command -v cmake >/dev/null || fail 'cmake is required'
+
+    # Reuse the same configure/build/package entry point as local OFX development.
+    set -- release --build-dir "$build_dir" --jobs "$jobs"
+    if [[ -n $prefix_path ]]; then
+        set -- "$@" --thirdparty-dir "$prefix_path"
+    fi
+    "$repo_dir/build_ofx.sh" "$@"
+    source_bundle="$build_dir/ofx/Filmviz.ofx.bundle"
+else
+    [[ -d $source_bundle ]] || fail "OFX bundle missing: $source_bundle"
+    source_bundle=$(cd -- "$source_bundle" && pwd -P)
+    [[ -f $source_bundle/Contents/MacOS/Filmviz.ofx ]] || fail "OFX binary missing: $source_bundle"
+    codesign --verify --deep --strict "$source_bundle" || fail "source bundle signature is invalid: $source_bundle"
 fi
-"$repo_dir/build_ofx.sh" "$@"
-source_bundle="$build_dir/ofx/Filmviz.ofx.bundle"
 [[ -d $source_bundle ]] || fail "OFX bundle missing: $source_bundle"
 
 mkdir -p "$output_dir"

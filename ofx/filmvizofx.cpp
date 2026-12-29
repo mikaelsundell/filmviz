@@ -97,6 +97,10 @@ constexpr const char* kParamPrintMtf = "printMtf";
 constexpr const char* kParamEnableGrain = "enableGrain";
 constexpr const char* kParamGrainOnRender = "grainOnRender";
 constexpr const char* kParamRenderQuality = "renderQuality";
+constexpr const char* kParamBypassGrain = "qualityBypassGrain";
+constexpr const char* kParamBypassHalation = "qualityBypassHalation";
+constexpr const char* kParamBypassMtf = "qualityBypassMtf";
+constexpr const char* kParamBypassSpatialOptics = "qualityBypassSpatialOptics";
 constexpr const char* kParamNegativeGrain = "negativeGrain";
 constexpr const char* kParamPrintGrain = "printGrain";
 constexpr const char* kParamGrainSize = "grainSize";
@@ -218,6 +222,10 @@ struct InstanceData {
     OfxParamHandle responseEnabled = nullptr;
     OfxParamHandle fullQualityEffects = nullptr;
     OfxParamHandle render_quality = nullptr;
+    OfxParamHandle bypass_grain = nullptr;
+    OfxParamHandle bypass_halation = nullptr;
+    OfxParamHandle bypass_mtf = nullptr;
+    OfxParamHandle bypass_spatial_optics = nullptr;
     OfxParamHandle grain_enabled = nullptr;
     OfxParamHandle grain_on_render = nullptr;
     OfxParamHandle negative_grain = nullptr;
@@ -419,7 +427,8 @@ sync_film_controls(InstanceData& instance)
                          instance.grain_size, instance.grain_chroma, instance.grain_seed, instance.grainShadows,
                          instance.grainMidtones, instance.grainHighlights, instance.halation_enabled,
                          instance.halation_strength, instance.halation_radius, instance.halation_threshold,
-                         instance.fullQualityEffects, instance.film_format, instance.image_width_mm })
+                         instance.fullQualityEffects, instance.film_format, instance.image_width_mm,
+                         instance.bypass_grain, instance.bypass_halation, instance.bypass_mtf })
         enable(handle, !adx_bits);
 }
 
@@ -1039,6 +1048,10 @@ create_instance(OfxImageEffectHandle effect)
                     && fetch_param(parameter_set, "responseEnabled", instance->responseEnabled)
                     && fetch_param(parameter_set, "fullQualityEffects", instance->fullQualityEffects)
                     && fetch_param(parameter_set, kParamRenderQuality, instance->render_quality)
+                    && fetch_param(parameter_set, kParamBypassGrain, instance->bypass_grain)
+                    && fetch_param(parameter_set, kParamBypassHalation, instance->bypass_halation)
+                    && fetch_param(parameter_set, kParamBypassMtf, instance->bypass_mtf)
+                    && fetch_param(parameter_set, kParamBypassSpatialOptics, instance->bypass_spatial_optics)
                     && fetch_param(parameter_set, kParamEnableGrain, instance->grain_enabled)
                     && fetch_param(parameter_set, kParamGrainOnRender, instance->grain_on_render)
                     && fetch_param(parameter_set, kParamNegativeGrain, instance->negative_grain)
@@ -1336,7 +1349,7 @@ set_parameter_parent(OfxPropertySetHandle properties, const char* parent)
 
 bool
 define_boolean_parameter(OfxParamSetHandle parameter_set, const char* name, const char* label, int default_value,
-                         const char* parent = nullptr)
+                         const char* parent = nullptr, bool animates = true)
 {
     OfxPropertySetHandle properties = nullptr;
 
@@ -1348,6 +1361,9 @@ define_boolean_parameter(OfxParamSetHandle parameter_set, const char* name, cons
     gPropertySuite->propSetString(properties, kOfxPropLabel, 0, label);
 
     gPropertySuite->propSetInt(properties, kOfxParamPropDefault, 0, default_value);
+
+    if (!animates)
+        gPropertySuite->propSetInt(properties, kOfxParamPropAnimates, 0, 0);
 
     if (std::strcmp(name, kParamGrainOnRender) == 0)
         gPropertySuite->propSetString(
@@ -1394,10 +1410,9 @@ define_choice_parameter(OfxParamSetHandle parameter_set, const char* name, const
     if (std::strcmp(name, kParamRenderQuality) == 0) {
         gPropertySuite->propSetInt(properties, kOfxParamPropAnimates, 0, 0);
         gPropertySuite->propSetString(properties, kOfxParamPropHint, 0,
-                                      "Full renders every enabled effect, identically in the viewer and in Deliver. "
-                                      "Preview shows film colour only and skips grain, halation, MTF and spatial "
-                                      "optical effects for fast interaction. The host cannot tell a final render "
-                                      "from the viewer: switch back to Full before delivering.");
+                                      "Full renders enabled effects unless bypassed below. Preview skips grain, "
+                                      "halation, MTF and spatial optical effects. Quality and bypasses apply in "
+                                      "the viewer and in Deliver. Spectral tint is kept.");
     }
     else if (std::strcmp(name, kParamInputProfile) == 0 || std::strcmp(name, kParamOutputProfile) == 0
         || std::strcmp(name, kParamNegativeProfile) == 0 || std::strcmp(name, kParamPrintProfile) == 0) {
@@ -1722,6 +1737,11 @@ describe_in_context(OfxImageEffectHandle effect)
 
     if (!define_choice_parameter(parameter_set, kParamRenderQuality, "Quality", quality_options, 2,
                                  static_cast<int>(FilmvizRenderQuality::Full))
+        || !define_boolean_parameter(parameter_set, kParamBypassGrain, "Bypass Grain", 0, nullptr, false)
+        || !define_boolean_parameter(parameter_set, kParamBypassHalation, "Bypass Halation", 0, nullptr, false)
+        || !define_boolean_parameter(parameter_set, kParamBypassMtf, "Bypass MTF", 0, nullptr, false)
+        || !define_boolean_parameter(parameter_set, kParamBypassSpatialOptics, "Bypass Spatial Optical Effects", 0,
+                                     nullptr, false)
         || !define_group_parameter(parameter_set, kGroupSetup, "Pipeline", true)
         || !define_group_parameter(parameter_set, kGroupSpatial, "Format MTF", false)
         || !define_group_parameter(parameter_set, kGroupNegative, "Negative", true)
@@ -2009,7 +2029,13 @@ render(OfxImageEffectHandle effect, OfxPropertySetHandle in_args)
     const auto quality = render_quality == static_cast<int>(FilmvizRenderQuality::Preview) || lut_bake
                              ? FilmvizRenderQuality::Preview
                              : FilmvizRenderQuality::Full;
-    filmviz_apply_render_quality(quality, settings);
+    const auto bypassed = [&](OfxParamHandle handle) {
+        int value = 0;
+        return gParameterSuite->paramGetValueAtTime(handle, time, &value) == kOfxStatOK && value != 0;
+    };
+    filmviz_apply_render_quality(quality, settings,
+                                 { bypassed(instance->bypass_grain), bypassed(instance->bypass_halation),
+                                   bypassed(instance->bypass_mtf), bypassed(instance->bypass_spatial_optics) });
 
     std::ostringstream render_details;
 
