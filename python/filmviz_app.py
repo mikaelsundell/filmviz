@@ -4748,11 +4748,6 @@ class FilmvizWindow(QMainWindow):
                     self.negative_profile.setCurrentIndex(
                         self.negative_profile.findData(entry["identifier"]))
                     break
-        requires_print = negative_entry.get("requires_print", False)
-        self.print_stock.setToolTip("Approximate stocks require a colour print; unprinted view is diagnostic and unavailable for this model." if requires_print else "")
-        none_index = self.print_stock.findData("none")
-        if none_index >= 0:
-            self.print_stock.model().item(none_index).setEnabled(not requires_print)
         negative_only = self.print_profile.currentData() == "none"
         for widget in (
             self.print_flash_control,
@@ -4777,16 +4772,13 @@ class FilmvizWindow(QMainWindow):
         self.negative_mtf_control.setToolTip("Measured MTF" if mtf_available else "MTF unavailable; CTF is not substituted")
         if not mtf_available:self.negative_mtf.setValue(0)
         reference = profile.get("exposure_reference", "unknown")
-        reference_help = {
-            "source_midscale_reference": "Exposure is normalized to the measured midscale spectrum. Manufacturer normal exposure and absolute speed are unverified.",
-            "relative_camera_stops": "Exposure follows the native camera-stop origin; no absolute lux-second calibration is assumed.",
-            "source_log_exposure_anchor": "Exposure uses the stock's documented renderer reference. See the rendering audit for evidence.",
-        }
-        self.negative_stock.setToolTip(reference_help.get(reference, "Exposure reference unavailable")
-            + ("\n" + profile.get("reason", "") if profile.get("approximate", False) else ""))
+        self.negative_stock.setToolTip(
+            "Scene middle grey uses the profile's published zero exposure coordinate."
+            if reference == "middle_grey" else "Exposure reference unavailable"
+        )
         grain_available = profile.get("grain_available", False)
         self.negative_grain_control.setEnabled(grain_available)
-        self.negative_grain_control.setToolTip("Measured grain" if grain_available else ("Grain unavailable for this approximate spectral model" if profile.get("approximate", False) else "Grain unavailable: native sigma curves have no assigned records"))
+        self.negative_grain_control.setToolTip("Measured grain" if grain_available else "Grain unavailable: no published granularity for this stock")
         if not grain_available:
             self.negative_grain.setValue(0)
         monochrome = bool(profile.get("monochrome", False))
@@ -4807,7 +4799,7 @@ class FilmvizWindow(QMainWindow):
         for index in range(self.print_profile.count()):
             identifier = self.print_profile.itemData(index)
             entry = self.print_profiles_by_id.get(identifier, {})
-            allowed = (identifier == "none" and not profile.get("requires_print", False)) or (identifier != "none" and not reversal and bool(entry.get("monochrome", False)) == monochrome)
+            allowed = identifier == "none" or (identifier != "none" and not reversal and bool(entry.get("monochrome", False)) == monochrome)
             self.print_profile.model().item(index).setEnabled(allowed)
         self.print_profile.setEnabled(True)
         self.color_response_page.setEnabled(not monochrome and not reversal)

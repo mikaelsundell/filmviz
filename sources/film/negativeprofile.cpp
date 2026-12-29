@@ -35,8 +35,6 @@ NegativeProfileCatalog::profiles(const std::string& resources)
             profile.monochrome = stock.image_type == "monochrome";
             profile.reversal = stock.function == "reversal";
             profile.renderable = variant.renderable;
-            profile.approximate = variant.approximate;
-            profile.requires_print = variant.selection.requires_print;
             profile.grain_available = variant.grain_available;
             profile.mtf_available = variant.mtf_available;
             profile.exposure_reference = variant.exposure_reference;

@@ -42,6 +42,7 @@ struct FilmDirectData {
     std::vector<float> status_m_samples;
     std::vector<float> print_exposure_samples;
     std::vector<float> print_density_samples;
+    // The negative ADX route uses this buffer for base-relative APD weights.
     std::vector<float> viewer_ap0_samples;
     std::vector<float> negative_granularity_samples;
     std::vector<float> print_granularity_samples;

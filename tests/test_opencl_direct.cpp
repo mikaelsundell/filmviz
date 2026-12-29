@@ -206,8 +206,6 @@ main(int argc, char** argv)
             for (int controls : { 0, 1 }) {
                 if (!entry.renderable)
                     continue;
-                if (entry.requires_print && std::string(printing) == "none")
-                    continue;
                 if (entry.reversal && std::string(printing) != "none")
                     continue;
                 if (entry.monochrome && std::string(printing) != "none" && std::string(printing) != "print")

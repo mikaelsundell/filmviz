@@ -66,46 +66,15 @@ selection(const Json& value)
 
     result.file = value.at("file");
     result.variant = value.at("variant");
-    result.sensitivity_variant = value.value("sensitivity_variant", "");
-    result.sensitivity_role = value.value("sensitivity_role", "");
-    result.print_status_a_coordinates = value.value("print_status_a_coordinates", false);
-
-    if (value.contains("source_log_exposure_per_coordinate"))
-        result.source_log_exposure_per_coordinate = value.at("source_log_exposure_per_coordinate");
-
-    result.source_exposure_coordinate_origin = value.value("source_exposure_coordinate_origin", 0.0);
-    result.source_midscale_reference = value.value("source_midscale_reference", false);
     result.color_reversal = value.value("color_reversal", false);
-    result.reversal_source_neutral_reference = value.value("reversal_source_neutral_reference", false);
-    result.source_defined_reversal_dyes = value.value("source_defined_reversal_dyes", false);
-    result.characteristic_group = value.value("characteristic_group", "");
+    result.monochrome_reversal = value.value("monochrome_reversal", false);
     result.own_dye_total_density = value.value("own_dye_total_density",
                                                value.value("diagnostic_negative_dye_basis", false));
-
-    if (value.contains("monochrome_reference_density"))
-        result.monochrome_reference_density = value.at("monochrome_reference_density");
-
-    result.monochrome_reference_variant = value.value("monochrome_reference_variant", "");
-    result.effects_variant = value.value("effects_variant", "");
-    result.granularity_variant = value.value("granularity_variant", "");
-    result.monochrome_reversal = value.value("monochrome_reversal", false);
-
-    if (value.contains("print_density_amplitudes"))
-        result.print_density_amplitudes = value.at("print_density_amplitudes").get<std::array<double, 3>>();
-
-    result.relative_camera_stops = value.value("relative_camera_stops", false);
     result.allow_draft = value.value("allow_draft", false);
-    result.allow_relative_sensitivity = value.value("allow_relative_sensitivity", false);
     result.hold_spectral_density_endpoints = value.value("hold_spectral_density_endpoints", false);
-    result.preserve_native_density_support = value.value("preserve_native_density_support", false);
+    result.preserve_native_density_support = value.value("preserve_native_density_support", true);
     result.align_density_basis_to_grid = value.value("align_density_basis_to_grid", true);
     result.uniform_sensitivity_prior = value.value("uniform_sensitivity_prior", true);
-
-    if (value.contains("stop_zero_log_exposure"))
-        result.stop_zero_log_exposure = value.at("stop_zero_log_exposure");
-
-    if (value.contains("log_exposure_per_stop"))
-        result.log_exposure_per_stop = value.at("log_exposure_per_stop");
 
     return result;
 }

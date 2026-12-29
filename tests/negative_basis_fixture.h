@@ -99,8 +99,7 @@ struct NegativeBasisFixture : ProfilePortFixture {
         int next = 0;
 
         for (const auto& p : policies)
-            if (p.contains("zero_stop_log_exposure") || p.contains("exposure_coordinate"))
-                next = std::max(next, p.at("selector_index").get<int>() + 1);
+            next = std::max(next, p.at("selector_index").get<int>() + 1);
 
         for (const auto* stock : negative_basis_stocks(include_5289)) {
             auto found = std::find_if(policies.begin(), policies.end(),
@@ -108,14 +107,12 @@ struct NegativeBasisFixture : ProfilePortFixture {
 
             if (found == policies.end()) {
                 policies.push_back({ { "stock", stock },
-                                     { "variant", "standard-negative" },
+                                     { "variant", "standard" },
                                      { "identifier", stock },
-                                     { "selector_index", next++ },
-                                     { "exposure_coordinate", "relative_camera_stops" } });
+                                     { "selector_index", next++ } });
                 found = policies.end() - 1;
             }
 
-            found->erase("negative_density_model");
             (*found)["diagnostic_only"] = true;
             (*found)["diagnostic_negative_dye_basis"] = true;
         }

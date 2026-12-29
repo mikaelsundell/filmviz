@@ -16,7 +16,7 @@ B. probes    per-stage values from FilmPipeline::probe for a fixed set of AP0
              print density and output AP0;
 C. renders   the same probe colours rendered through the exact CPU image path
              (no LUT acceleration, no grain, halation or MTF), output linear AP0
-             written as 16-bit PPM (integer-only, limited to 0..1);
+             written as 32-bit float PFM, unclipped;
 S. stills    optional: reference images downscaled to 512 px, rendered through
              the exact CPU path; 16 x 9 block means are stored, the images are
              written under the ignored working/ directory only.
@@ -63,16 +63,14 @@ STILLS = (
 STILL_WIDTH = 512
 BLOCKS_X, BLOCKS_Y = 16, 9
 PROBE_WIDTH = 32
-# exact: any change beyond float noise. Renders are 16-bit, and a value lying on
-# a rounding tie can flip by one step with a last-bit float difference, so
-# renders may differ by one step per channel; Delta E is reported, not gated,
-# because one step near black is already Delta E 2000 ~0.05. Probe values are
-# unquantized floats and must agree to 1e-5 (relative for output AP0).
+# exact: any change beyond float noise. Probes and renders are unquantized
+# floats (renders are written as float PFM) and must agree to 1e-5, relative
+# for output AP0 values; Delta E is reported, not gated.
 # standard: proposed acceptance tolerances for a profile-data change.
 TOLERANCES = {
-    "exact": {"delta_e_mean": None, "delta_e_p99": None, "delta_e_max": None, "render_steps": 1,
+    "exact": {"delta_e_mean": None, "delta_e_p99": None, "delta_e_max": None, "render_relative": 1e-5,
               "density_neutral": 1e-5, "density_other": 1e-5, "output_relative": 1e-5},
-    "standard": {"delta_e_mean": 0.2, "delta_e_p99": 0.5, "delta_e_max": 1.0, "render_steps": None,
+    "standard": {"delta_e_mean": 0.2, "delta_e_p99": 0.5, "delta_e_max": 1.0, "render_relative": None,
                  "density_neutral": 0.005, "density_other": 0.01, "output_relative": None},
 }
 
@@ -106,7 +104,9 @@ def probe_colours():
 
 
 def write_pfm(path, width, height, pixels):
-    """Write a little-endian RGB PFM in OpenImageIO row order; pixels are top row first."""
+    """Write a little-endian RGB PFM in the row order OpenImageIO reads: top row first.
+
+    The PFM format stores rows bottom first; OpenImageIO's reader does not flip them."""
     with open(path, "wb") as out:
         out.write(b"PF\n%d %d\n-1.0\n" % (width, height))
         for y in range(height):
@@ -114,29 +114,31 @@ def write_pfm(path, width, height, pixels):
                 out.write(struct.pack("<3f", *pixels[y * width + x]))
 
 
-def read_ppm16(path):
-    """Read the 16-bit binary PPM that ImageProcessor writes; returns (width, height, RGB in 0..1, top row first)."""
+def read_pfm(path):
+    """Read the float PFM that ImageProcessor writes for ap0-linear; returns (width, height, RGB, top row first).
+
+    OpenImageIO writes PFM bottom row first, as the format specifies, but reads
+    it top row first (see write_pfm), so the rows are flipped here. The
+    render/probe self-check in compute() fails if that ever changes."""
     with open(path, "rb") as source:
         data = source.read()
     fields, position = [], 0
     while len(fields) < 4:
         while data[position:position + 1].isspace():
             position += 1
-        if data[position:position + 1] == b"#":
-            position = data.index(b"\n", position)
-            continue
         end = position
         while not data[end:end + 1].isspace():
             end += 1
         fields.append(data[position:end])
         position = end
     position += 1
-    if fields[0] != b"P6" or int(fields[3]) != 65535:
-        raise RuntimeError("not a 16-bit binary PPM: " + path)
-    width, height = int(fields[1]), int(fields[2])
-    values = struct.unpack(">%dH" % (width * height * 3), data[position:position + width * height * 6])
-    return width, height, [(values[i] / 65535.0, values[i + 1] / 65535.0, values[i + 2] / 65535.0)
-                           for i in range(0, len(values), 3)]
+    if fields[0] != b"PF":
+        raise RuntimeError("not an RGB float PFM: " + path)
+    width, height, scale = int(fields[1]), int(fields[2]), float(fields[3])
+    order = "<" if scale < 0 else ">"
+    values = struct.unpack(order + "%df" % (width * height * 3), data[position:position + width * height * 12])
+    pixels = [(values[i], values[i + 1], values[i + 2]) for i in range(0, len(values), 3)]
+    return width, height, [pixels[(height - 1 - y) * width + x] for y in range(height) for x in range(width)]
 
 
 # ----------------------------------------------------------------------------
@@ -336,11 +338,11 @@ def stage_layer(fv, resources, image, height, probes, config, indices):
 
 
 def render_layer(fv, resources, image, config, directory, count):
-    output = os.path.join(directory, "render.ppm")
+    output = os.path.join(directory, "render.pfm")
     fv.process_image(resources=resources, input_filename=image, output_filename=output, input="ap0-linear",
                      negative=config["negative"], print=config["print"], output="ap0-linear",
                      use_lut_acceleration=False)
-    _, _, pixels = read_ppm16(output)
+    _, _, pixels = read_pfm(output)
     return [list(p) for p in pixels[:count]]
 
 
@@ -398,11 +400,11 @@ def still_layer(fv, resources, configs, prints, work):
         entry = {}
         for name, source in sources.items():
             stem = "%s__%s__%s" % (config["negative"], config["print"], os.path.splitext(name)[0])
-            output = os.path.join(renders, stem + ".ppm")
+            output = os.path.join(renders, stem + ".pfm")
             fv.process_image(resources=resources, input_filename=source, output_filename=output,
                              input="awg3-logc3-ei800", negative=config["negative"], print=config["print"],
                              output="ap0-linear", use_lut_acceleration=False)
-            width, height, pixels = read_ppm16(output)
+            width, height, pixels = read_pfm(output)
             entry[name] = block_means(pixels, width, height)
         result[config_key(config)] = entry
         print("  stills", config_key(config), flush=True)
@@ -440,6 +442,11 @@ def read_json(path):
     return json.load(open(path))
 
 
+def relative_change(old, new):
+    """Largest per-channel change relative to the value; values below 1e-6 compare absolutely."""
+    return max(abs(x - y) / max(abs(x), 1e-6) for x, y in zip(old, new))
+
+
 def git_commit():
     try:
         commit = subprocess.check_output(["git", "-C", ROOT, "rev-parse", "HEAD"], text=True).strip()
@@ -463,8 +470,8 @@ def compute(fv, resources, args, configs, probes, neutral_saturated, everything,
         renders_out[key] = render_layer(fv, resources, image, config, work, len(probes))
         if indices:
             probed, rendered = probes_out[key]["output_ap0"][0], renders_out[key][indices[0]]
-            # PPM holds 16-bit integers, so the render is the probe limited to 0..1 and quantized.
-            if max(abs(min(max(a, 0.0), 1.0) - b) for a, b in zip(probed, rendered)) > 2.0 / 65535.0:
+            # The float render of a probe pixel is the probe's output AP0.
+            if relative_change(probed, rendered) > 1e-5:
                 raise RuntimeError("%s: render pixel %s differs from probe %s" % (key, rendered, probed))
         if args.verbose:
             print("  %3d/%d %s" % (number, len(configs), key), flush=True)
@@ -496,8 +503,7 @@ def freeze(fv, args):
         "probes": [{"group": g, "ap0": list(rgb)} for g, rgb in probes],
         "stages": list(STAGES),
         "render": "exact CPU path, use_lut_acceleration=False, input ap0-linear, output ap0-linear, "
-                  "no grain, halation, MTF or lens effects; ImageProcessor writes 16-bit integers, so rendered "
-                  "values are clipped to 0..1 and quantized to 1/65535; probes hold the unclipped float values",
+                  "no grain, halation, MTF or lens effects; written as 32-bit float PFM, unclipped",
         "probe_coverage": "default configurations: all probes; other configurations: neutral and saturated probes",
     }
     write_json(os.path.join(out, "manifest.json"), manifest)
@@ -574,14 +580,16 @@ def check(fv, args):
             if tolerance["output_relative"] is not None:
                 for i in range(min(count, stored)):
                     a, b = old_stage["output_ap0"][i], new_stage["output_ap0"][i]
-                    delta = max(abs(x - y) / max(abs(x), 1e-6) for x, y in zip(a, b))
+                    delta = relative_change(a, b)
                     if delta > tolerance["output_relative"]:
                         failures.append("%s output_ap0 probe %d: relative change %.2e" % (key, i, delta))
                         break
-        if tolerance["render_steps"] is not None:
-            steps = max(abs(x - y) * 65535.0 for a, b in zip(renders_old[key], renders_new[key]) for x, y in zip(a, b))
-            if steps > tolerance["render_steps"] + 0.5:
-                failures.append("%s: render differs by %.0f 16-bit steps" % (key, steps))
+        if tolerance["render_relative"] is not None:
+            for i, (a, b) in enumerate(zip(renders_old[key], renders_new[key])):
+                delta = relative_change(a, b)
+                if delta > tolerance["render_relative"]:
+                    failures.append("%s: render probe %d relative change %.2e (%s -> %s)" % (key, i, delta, a, b))
+                    break
         for name in ("mean", "p99", "max"):
             if tolerance["delta_e_" + name] is not None and stats[name] > tolerance["delta_e_" + name]:
                 index = stats["worst"]
@@ -597,11 +605,10 @@ def check(fv, args):
         for key, entry in stills_new.items():
             for name, means in entry.items():
                 old_means = stills_old["means"][key][name]
-                if tolerance["render_steps"] is not None:
-                    # Block means average many 16-bit pixels, so a few tie flips stay below one step.
-                    steps = max(abs(x - y) * 65535.0 for a, b in zip(old_means, means) for x, y in zip(a, b))
-                    if steps > tolerance["render_steps"]:
-                        failures.append("%s %s: block mean differs by %.2f 16-bit steps" % (key, name, steps))
+                if tolerance["render_relative"] is not None:
+                    delta = max(relative_change(a, b) for a, b in zip(old_means, means))
+                    if delta > tolerance["render_relative"]:
+                        failures.append("%s %s: block mean relative change %.2e" % (key, name, delta))
                 else:
                     stats = delta_e_stats(old_means, means)
                     if stats["max"] > tolerance["delta_e_max"]:

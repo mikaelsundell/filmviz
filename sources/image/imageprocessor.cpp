@@ -244,10 +244,29 @@ ImageProcessor::grain_visibility(const std::array<float, 3>& linear, bool enable
 
 bool
 ImageProcessor::process(const std::string& input_filename, const std::string& output_filename,
-                        const FilmPipeline& pipeline, const InputTransform& input_transform, const Settings& settings,
+                        const FilmPipeline& pipeline, const InputTransform& input_transform, const Settings& requested,
                         const Progress& progress, const Cancel& cancel)
 {
     error_.clear();
+    Settings settings = requested;
+    const int adx_bits = OutputTransform::negative_adx_bits(settings.output, pipeline.settings().resources_directory);
+    if (adx_bits != pipeline.settings().negative_adx_bits) {
+        error_ = "ADX image output requires the developed-negative pipeline";
+        return false;
+    }
+    if (adx_bits) {
+        auto extension = std::filesystem::path(output_filename).extension().string();
+        std::transform(extension.begin(), extension.end(), extension.begin(),
+                       [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+        if (extension != ".tif" && extension != ".tiff") {
+            error_ = "ADX image output requires a 16-bit TIFF (.tif or .tiff)";
+            return false;
+        }
+        settings.use_lut_acceleration = false;
+        settings.negative_grain_strength = settings.print_grain_strength = 0.0f;
+        settings.negative_mtf_amount = settings.print_mtf_amount = 0.0f;
+        settings.halation_strength = 0.0f;
+    }
 
 
 
@@ -340,7 +359,8 @@ ImageProcessor::process(const std::string& input_filename, const std::string& ou
                     return false;
                 }
 
-                output = settings.output == Output::Rec709Gamma24 ? result.rec709_gamma24 : result.ap0;
+                output = adx_bits ? result.negative_adx
+                               : settings.output == Output::Rec709Gamma24 ? result.rec709_gamma24 : result.ap0;
 
                 const int r = static_cast<int>(std::lround(lookup_input[0] * (size - 1)));
                 const int g = static_cast<int>(std::lround(lookup_input[1] * (size - 1)));
@@ -606,7 +626,8 @@ ImageProcessor::process(const std::string& input_filename, const std::string& ou
                     return false;
                 }
 
-                output = settings.output == Output::Rec709Gamma24 ? result.rec709_gamma24 : result.ap0;
+                output = adx_bits ? result.negative_adx
+                               : settings.output == Output::Rec709Gamma24 ? result.rec709_gamma24 : result.ap0;
 
                 const int r = static_cast<int>(std::lround(lookup_input[0] * (size - 1)));
                 const int g = static_cast<int>(std::lround(lookup_input[1] * (size - 1)));
@@ -699,8 +720,9 @@ ImageProcessor::process(const std::string& input_filename, const std::string& ou
                             break;
                         }
 
-                        const Lut3D::RGB converted = settings.output == Output::Rec709Gamma24 ? direct.rec709_gamma24
-                                                                                              : direct.ap0;
+                        const Lut3D::RGB converted = adx_bits ? direct.negative_adx
+                                                       : settings.output == Output::Rec709Gamma24 ? direct.rec709_gamma24
+                                                                                                 : direct.ap0;
 
                         for (int channel = 0; channel < 3; ++channel) {
                             output_pixels[pixel * 3u + channel] = converted[channel];
@@ -846,7 +868,7 @@ ImageProcessor::process(const std::string& input_filename, const std::string& ou
         }
     }
 
-    if (static_cast<int>(settings.output) > 1) {
+    if (static_cast<int>(settings.output) > 1 && !adx_bits) {
         try {
             OutputTransform(settings.output, pipeline.settings().resources_directory)
                 .apply(output_pixels.data(), input_spec.width, input_spec.height, 3,
@@ -871,7 +893,7 @@ ImageProcessor::process(const std::string& input_filename, const std::string& ou
         return false;
     }
 
-    ImageSpec output_spec(input_spec.width, input_spec.height, 3, output_type(output_filename, settings.output));
+    ImageSpec output_spec(input_spec.width, input_spec.height, 3, adx_bits ? TypeDesc::UINT16 : output_type(output_filename, settings.output));
 
     output_spec.x = input_spec.x;
     output_spec.y = input_spec.y;

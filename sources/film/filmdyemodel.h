@@ -17,7 +17,7 @@
 
 /**
  * @class FilmDyeModel
- * @brief Negative spectral-density basis model reconstructed from Kodak Verita data.
+ * @brief Negative spectral-density basis model reconstructed from a stock's published density data.
  *
  * The model owns the measured minimum and midscale-neutral spectra and an
  * inferred C/M/Y-forming spectral basis. It deliberately does not know about
@@ -61,8 +61,10 @@ public:
 
         std::size_t sample_count = 0;
 
-        // Stage 2 calibration diagnostics.
-        float calibration_log_exposure = -0.515f;
+        // Stage 2 calibration diagnostics. calibration_log_exposure is the middle-grey placement;
+        // calibration_record_density is the ISO Status M of the measured midscale neutral, the
+        // record densities at which the basis reconstructs that spectrum.
+        float calibration_log_exposure = 0.0f;
 
         FilmDensity minimum_record_density;
         FilmDensity calibration_record_density;

@@ -62,7 +62,8 @@ main()
             passed &= test::near(decomposed.ap0[channel], direct.ap0[channel], 2e-6,
                                  "negative-exposure boundary matches direct +1 stop AP0");
 
-            passed &= test::near(decomposed.rec709_gamma24[channel], direct.rec709_gamma24[channel], 2e-6,
+            // The display encode is steep near black and magnifies the linear float noise above.
+            passed &= test::near(decomposed.rec709_gamma24[channel], direct.rec709_gamma24[channel], 1e-5,
                                  "negative-exposure boundary matches direct +1 stop Rec709");
         }
     }

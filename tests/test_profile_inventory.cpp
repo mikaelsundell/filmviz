@@ -22,7 +22,16 @@ main()
     const std::string resources = FILMVIZ_TEST_RESOURCE_DIR;
     const auto& inventory = ProfileInventory::catalog(resources);
 
-    passed &= test::check(inventory.size() == 44, "all 44 imported stocks discovered");
+    nlohmann::json manifest, selectors;
+    {
+        std::ifstream catalog(fs::path(resources) / "profiles/native/catalog.json");
+        std::ifstream policies(fs::path(resources) / "profiles/renderer-policies.json");
+
+        catalog >> manifest;
+        policies >> selectors;
+    }
+
+    passed &= test::check(inventory.size() == manifest.at("profiles").size(), "every installed stock discovered");
 
     std::set<std::string> identifiers;
     std::size_t variants = 0, ready = 0;
@@ -43,8 +52,14 @@ main()
             }
         }
 
-    passed &= test::check(variants == 57 && ready == 54,
-                          "all variants visible, source inventory distinct from render readiness");
+    passed &= test::check(ready == selectors.at("policies").size() && variants >= ready,
+                          "every development listed; one renderable variant per stock selector");
+
+    // Measurement/control conditions without characteristic curves are not listed as developments.
+    passed &= test::check(!identifiers.count("double-x-5222@recommended_control")
+                              && !identifiers.count("plus-x-5231@recommended_control")
+                              && !identifiers.count("plus-x-reversal-7276@negative_processing"),
+                          "measurement-only variants are not listed");
 
     for (bool printing : { false, true }) {
         const auto display = ProfileInventory::stocks(resources, printing);
@@ -96,54 +111,48 @@ main()
         };
 
         const auto root = temporary.string();
-        // Isolate policy discovery even after this stock gains a production policy.
         auto& entries = policies["policies"];
-        entries.erase(std::remove_if(entries.begin(), entries.end(),
-                                     [](const auto& p) { return p.at("stock") == "plus-x-5231"; }),
-                      entries.end());
-        // Compact only this isolated fixture's camera slots after removing policies.
-        int temporary_camera_index = 0;
+        // The camera selector with the highest index can be removed without leaving a gap.
+        auto removed = entries.end();
 
-        for (auto& p : entries)
-            if (p.contains("zero_stop_log_exposure") || p.contains("exposure_coordinate"))
-                p["selector_index"] = temporary_camera_index++;
+        for (auto p = entries.begin(); p != entries.end(); ++p)
+            if (NegativeProfileCatalog::find(p->at("identifier").get<std::string>(), resources)
+                && (removed == entries.end() || p->at("selector_index") > removed->at("selector_index")))
+                removed = p;
 
+        if (removed == entries.end())
+            throw std::runtime_error("no camera selector");
+
+        auto selector = *removed;
+        const std::string stock = selector.at("stock"), variant = selector.at("variant");
+
+        entries.erase(removed);
         write();
 
-        const auto* initial = NegativeProfileCatalog::find("plus-x-5231@d96-4m", root);
+        const auto* initial = NegativeProfileCatalog::find(stock + "@" + variant, root);
 
-        passed &= test::check(initial && !initial->renderable, "stock without a policy is inspection only");
+        if (!initial)
+            initial = NegativeProfileCatalog::find(stock, root);
 
-        int fixture_index = 0;
+        passed &= test::check(initial && !initial->renderable && !initial->reason.empty(),
+                              "a stock variant without a selector is inspection only");
 
-        for (const auto& p : entries)
-            if (p.contains("zero_stop_log_exposure") || p.contains("exposure_coordinate"))
-                fixture_index = std::max(fixture_index, p.at("selector_index").get<int>() + 1);
-        // Test-only anchor: demonstrates policy discovery, not a physical calibration claim.
-        policies["policies"].push_back({ { "stock", "plus-x-5231" },
-                                         { "variant", "d96-4m" },
-                                         { "identifier", "fixture-plus-x" },
-                                         { "selector_index", fixture_index },
-                                         { "sensitivity_variant", "recommended_control" },
-                                         { "sensitivity_role", "sensitivity_dmin_0p3" },
-                                         { "effects_variant", "recommended_control" },
-                                         { "granularity_variant", "recommended_control" },
-                                         { "zero_stop_log_exposure", -1.5 } });
-
+        selector["identifier"] = "fixture-camera";
+        policies["policies"].push_back(selector);
         write();
 
-        const auto* added = NegativeProfileCatalog::find("fixture-plus-x", root);
+        const auto* added = NegativeProfileCatalog::find("fixture-camera", root);
 
-        passed &= test::check(added && added->renderable && added->asset == "plus-x-5231.fvprofile",
-                              "new explicit policy discovered without C++ catalogue changes");
-        passed &= test::check(NegativeProfileCatalog::find("fixture-plus-x", resources) == nullptr,
+        passed &= test::check(added && added->renderable, "a new selector is discovered without C++ catalogue changes");
+        passed &= test::check(NegativeProfileCatalog::find("fixture-camera", resources) == nullptr,
                               "resource roots remain isolated");
-        policies["policies"].back().erase("zero_stop_log_exposure");
+
+        policies["policies"].back()["variant"] = "not-a-variant";
         write();
 
         try {
             ProfileInventory::catalog(root);
-            passed &= test::check(false, "invalid calibration policy rejected");
+            passed &= test::check(false, "a selector for a variant that cannot render is rejected");
         } catch (const std::exception&) {}
 
         fs::remove_all(temporary);
@@ -152,5 +161,5 @@ main()
         passed &= test::check(false, error.what());
     }
 
-    return test::finish(passed, "dynamic profile inventory and renderer policies");
+    return test::finish(passed, "dynamic profile inventory and stock selectors");
 }

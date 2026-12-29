@@ -201,16 +201,19 @@ generate_lut(const std::string& resources, const std::string& output_filename, c
 
     const InputTransform::Encoding encoding = input_encoding(input, resources);
 
-    image_output(output, resources);
+    const auto output_encoding = image_output(output, resources);
+    const int adx_bits = OutputTransform::negative_adx_bits(output_encoding, resources);
     FilmvizThreading::set_thread_count(threads);
 
     FilmPipeline pipeline;
 
-    if (!pipeline.initialize(pipeline_settings(resources, negative, print, exposure, negative_flash, print_flash,
-                                               push_pull, color_density, color_depth, negative_bleach_bypass,
-                                               print_bleach_bypass, printer_light_red, printer_light_green,
-                                               printer_light_blue, printer_light_master, middle_gray,
-                                               printer_temperature, color_response))) {
+    auto setup = pipeline_settings(resources, negative, print, exposure, negative_flash, print_flash,
+                                   push_pull, color_density, color_depth, negative_bleach_bypass,
+                                   print_bleach_bypass, printer_light_red, printer_light_green,
+                                   printer_light_blue, printer_light_master, middle_gray,
+                                   printer_temperature, color_response);
+    setup.negative_adx_bits = adx_bits;
+    if (!pipeline.initialize(setup)) {
         throw std::runtime_error("could not initialize Filmviz: " + pipeline.error());
     }
 
@@ -237,7 +240,7 @@ generate_lut(const std::string& resources, const std::string& output_filename, c
                     return false;
                 }
 
-                converted = output_transform.from_ap0(result.ap0);
+                converted = adx_bits ? result.negative_adx : output_transform.from_ap0(result.ap0);
                 return true;
             },
             [&](int completed, int total) {
@@ -303,16 +306,19 @@ process_image(const std::string& resources, const std::string& input_filename, c
 
     const InputTransform::Encoding encoding = input_encoding(input, resources);
     const ImageProcessor::Output output_encoding = image_output(output, resources);
+    const int adx_bits = OutputTransform::negative_adx_bits(output_encoding, resources);
 
     FilmvizThreading::set_thread_count(threads);
 
     FilmPipeline pipeline;
 
-    if (!pipeline.initialize(pipeline_settings(resources, negative, print, exposure, negative_flash, print_flash,
-                                               push_pull, color_density, color_depth, negative_bleach_bypass,
-                                               print_bleach_bypass, printer_light_red, printer_light_green,
-                                               printer_light_blue, printer_light_master, middle_gray,
-                                               printer_temperature, color_response))) {
+    auto setup = pipeline_settings(resources, negative, print, exposure, negative_flash, print_flash,
+                                   push_pull, color_density, color_depth, negative_bleach_bypass,
+                                   print_bleach_bypass, printer_light_red, printer_light_green,
+                                   printer_light_blue, printer_light_master, middle_gray,
+                                   printer_temperature, color_response);
+    setup.negative_adx_bits = adx_bits;
+    if (!pipeline.initialize(setup)) {
         throw std::runtime_error("could not initialize Filmviz: " + pipeline.error());
     }
 
@@ -777,8 +783,6 @@ PYBIND11_MODULE(filmviz_python, module)
                 py::dict entry;
                 entry["variant"] = variant.id;
                 entry["identifier"] = variant.identifier;
-                entry["approximate"] = variant.approximate;
-                entry["requires_print"] = variant.selection.requires_print;
                 entry["exposure_reference"] = variant.exposure_reference;
                 entry["mtf_available"] = variant.mtf_available;
                 entry["grain_available"] = variant.grain_available;
@@ -814,15 +818,18 @@ PYBIND11_MODULE(filmviz_python, module)
         CompactFilmProfile asset;
         if (!asset.load(selection.file))
             throw std::runtime_error(asset.error());
+        // The selected variant, or the variant that publishes this kind (as the renderer does).
         std::string variant = selection.variant;
-        if (kind == "mtf" && !selection.effects_variant.empty())
-            variant = selection.effects_variant;
-        if (kind == "granularity") {
-            if (!selection.granularity_variant.empty())
-                variant = selection.granularity_variant;
-            else if (!selection.effects_variant.empty())
-                variant = selection.effects_variant;
-        }
+        const auto publishes = [&](const std::string& id) {
+            return std::any_of(asset.series().begin(), asset.series().end(),
+                               [&](const auto& s) { return s.kind == kind && s.variant_id == id; });
+        };
+        if (!publishes(variant))
+            for (const auto& series : asset.series())
+                if (series.kind == kind) {
+                    variant = series.variant_id;
+                    break;
+                }
         py::list curves;
         std::string unit;
         for (const auto& series : asset.series()) {
@@ -894,8 +901,6 @@ PYBIND11_MODULE(filmviz_python, module)
                 detail["grain_available"] = profile.grain_available;
                 detail["renderable"] = profile.renderable;
                 detail["reason"] = profile.reason;
-                detail["approximate"] = profile.approximate;
-                detail["requires_print"] = profile.requires_print;
                 detail["development_label"] = profile.development_label;
                 negative_details.append(detail);
             }

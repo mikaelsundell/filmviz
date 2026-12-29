@@ -106,17 +106,13 @@ def resolve_catalogue(config, resources):
     result = dict(config)
     stocks = json.loads((resources / 'profiles/native/catalog.json').read_text())['profiles']
     policies = json.loads((resources / 'profiles/renderer-policies.json').read_text())['policies']
-    audit = {s['id']: s for s in json.loads((resources / 'profiles/rendering-audit.json').read_text())['stocks']}
     defaults = {}
     for stock in stocks:
         choices = sorted((p for p in policies if p['stock'] == stock['id']), key=lambda p: p['selector_index'])
         if not choices:
             raise ValueError('No default renderer policy: ' + stock['id'])
-        policy = choices[0]
-        variant = next(v for v in audit[stock['id']]['variants'] if v['id'] == policy['variant'])
-        if not variant['renderable']:
-            raise ValueError('Default variant is not renderable: ' + stock['id'])
-        defaults[stock['id']] = policy
+        # Filmviz accepts a selector only for a renderable variant, so the first one is the default.
+        defaults[stock['id']] = choices[0]
     colour_print = next(s for s in stocks if defaults[s['id']]['identifier'] == 'kodak-2383')
     mono_print = min((s for s in stocks if s['function'] == 'print' and s['image_type'] == 'monochrome'),
                      key=lambda s: s['name'].casefold())
@@ -153,13 +149,11 @@ def resolve_catalogue(config, resources):
                           print_name=stock['name'], print_variant=policy['variant']))
     result['looks'] = sorted(looks, key=lambda look: look['name'].casefold())
     result['inventory_selection'] = {
-        'camera_variant': 'First renderable policy by persistent selector index, not alphabetical development label',
+        'camera_variant': 'First stock selector by persistent selector index, not alphabetical development label',
         'colour_negative_print': 'kodak-2383',
         'monochrome_negative_print': defaults[mono_print['id']]['identifier'],
         'additional_print_negative': defaults[first_negative['id']]['identifier'],
-        'stock_count': len(stocks),
-        'excluded_variants': [dict(stock=s['id'], variant=v['id'], reason=v.get('blockers', []))
-                              for s in audit.values() for v in s['variants'] if not v['renderable']]}
+        'stock_count': len(stocks)}
     validate_config(result)
     return result
 

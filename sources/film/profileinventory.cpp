@@ -31,19 +31,12 @@ ProfileInventory::Stock::renderable() const
 std::string
 ProfileInventory::Stock::display_name() const
 {
-    const bool approximate = std::any_of(variants.begin(), variants.end(),
-                                         [](const Variant& v) { return v.approximate; });
-
-    return name + (approximate ? " [Approximate]" : "");
+    return name;
 }
 
 std::string
 ProfileInventory::Stock::reason() const
 {
-    for (const auto& variant : variants)
-        if (variant.renderable && variant.approximate)
-            return variant.reason;
-
     return renderable()       ? "Renderer available; source approval is recorded separately."
            : variants.empty() ? "No declared process variants."
                               : variants.front().reason;
@@ -102,13 +95,6 @@ ProfileInventory::revision(const std::string& resources)
                + ":" + std::to_string(std::filesystem::file_size(path));
     }
 
-    const auto audit = std::filesystem::path(root) / "profiles/rendering-audit.json";
-
-    if (std::filesystem::exists(audit))
-        key += ":audit:"
-               + std::to_string(
-                   static_cast<long long>(std::filesystem::last_write_time(audit).time_since_epoch().count()));
-
     return key;
 }
 
@@ -148,14 +134,6 @@ ProfileInventory::catalog(const std::string& resources)
         throw std::runtime_error("Native profile inventory not found: " + directory.string());
 
     const auto catalog = nlohmann::json::parse(input);
-
-    nlohmann::json audit;
-    {
-        std::ifstream input(std::filesystem::path(root) / "profiles/rendering-audit.json");
-
-        if (input)
-            audit = nlohmann::json::parse(input);
-    }
 
     std::vector<Stock> result;
 
@@ -205,6 +183,20 @@ ProfileInventory::catalog(const std::string& resources)
                 variant.label = label.str();
             }
 
+            bool characteristic = false;
+
+            for (const auto& group : metadata.at("measurement_groups"))
+                characteristic |= group.at("variant") == variant.id && group.at("kind") == "characteristic"
+                                  && group.at("availability") == "available" && !group.at("series").empty();
+
+            // Measurement/control conditions without characteristic curves are not developments:
+            // they stay in the package, where other developments read their sensitivity, MTF and
+            // grain, but are not listed or selectable.
+            if (!characteristic)
+                continue;
+
+            const bool candidate = source_variant.at("process_type") == stock.function;
+
             for (const auto& policy : policies) {
                 if (policy.at("stock") != stock.id || policy.at("variant") != variant.id)
                     continue;
@@ -212,7 +204,9 @@ ProfileInventory::catalog(const std::string& resources)
                 const auto policy_key = stock.id + "@" + variant.id;
 
                 if (!used_policies.insert(policy_key).second)
-                    throw std::runtime_error("Duplicate renderer policy: " + policy_key);
+                    throw std::runtime_error("Duplicate stock selector: " + policy_key);
+                if (!candidate)
+                    throw std::runtime_error("Stock selector names a variant that cannot be rendered: " + policy_key);
 
                 variant.identifier = policy.at("identifier");
 
@@ -228,115 +222,43 @@ ProfileInventory::catalog(const std::string& resources)
                             .second)
                     throw std::runtime_error("Duplicate/negative renderer selector index");
 
+                // Every stock is prepared by the same rules for its function and image type.
                 auto& selection = variant.selection;
                 selection.file = (directory / stock.asset).string();
                 selection.variant = variant.id;
-                selection.allow_draft = policy_document.at("defaults").value("allow_draft", false);
-                selection.preserve_native_density_support
-                    = policy_document.at("defaults").value("preserve_native_density_support", false);
+                selection.color_reversal = stock.function == "reversal" && stock.image_type == "color";
+                selection.monochrome_reversal = stock.function == "reversal" && stock.image_type == "monochrome";
 
-                if (policy.contains("print_density_amplitudes"))
-                    selection.print_density_amplitudes
-                        = policy.at("print_density_amplitudes").get<std::array<double, 3>>();
-
-                selection.print_status_a_coordinates = policy.value("print_coordinate_model", "")
-                                                       == "native_status_a_fixed_basis";
-                selection.color_reversal = policy.value("camera_process", "negative") == "color_reversal";
-                selection.monochrome_reversal = policy.value("camera_process", "negative") == "monochrome_reversal";
-                variant.exposure_reference = policy.value("exposure_coordinate", "source_log_exposure_anchor");
-                selection.source_log_exposure_per_coordinate = policy.value("source_log_exposure_per_coordinate",
-                                                                            std::numeric_limits<double>::quiet_NaN());
-                selection.source_exposure_coordinate_origin = policy.value("source_exposure_coordinate_origin", 0.0);
-                selection.source_midscale_reference = variant.exposure_reference == "source_midscale_reference";
-                selection.source_defined_reversal_dyes = policy.value("reversal_dye_basis", "")
-                                                         == "source_defined_density";
-                selection.characteristic_group = policy.value("characteristic_group", "");
-
-                const auto density_model = policy.value("negative_density_model", std::string());
-
-                if (!density_model.empty() && density_model != "own_cmy_total_density")
-                    throw std::runtime_error("Unsupported negative density model: " + density_model);
-
+                // Test-only switch: the diagnostic total-density dye basis, in an isolated resource copy.
                 const bool diagnostic = policy.value("diagnostic_negative_dye_basis", false);
 
                 if (diagnostic && !policy.value("diagnostic_only", false))
-                    throw std::runtime_error("Experimental negative basis requires diagnostic_only policy");
+                    throw std::runtime_error("Diagnostic negative dye basis requires diagnostic_only: " + policy_key);
 
-                variant.approximate = density_model == "own_cmy_total_density";
-                selection.own_dye_total_density = variant.approximate || diagnostic;
-                selection.requires_print = variant.approximate;
-
-                if (variant.approximate) {
-                    variant.reason = policy.at("approximation");
-
-                    if (variant.reason.empty() || policy.value("evidence", std::string()).empty())
-                        throw std::runtime_error("Approximation requires documented evidence and limitations");
-                }
-
-                if (variant.exposure_reference == "native_density_reference")
-                    selection.monochrome_reference_density = policy.at("monochrome_reference_density");
-
-                const bool derived_origin = variant.exposure_reference == "native_density_reference"
-                                            || variant.exposure_reference == "reversal_source_neutral_green";
-
-                selection.reversal_source_neutral_reference = variant.exposure_reference
-                                                              == "reversal_source_neutral_green";
-                selection.relative_camera_stops = policy.value("exposure_coordinate", "absolute_log_exposure")
-                                                  == "relative_camera_stops";
-                selection.allow_relative_sensitivity = policy.value("allow_relative_sensitivity", false);
-                selection.monochrome_reference_variant = policy.value("monochrome_reference_variant", "");
-                selection.sensitivity_variant = policy.value("sensitivity_variant", "");
-                selection.sensitivity_role = policy.value("sensitivity_role", "");
-                selection.effects_variant = policy.value("effects_variant", "");
-                selection.granularity_variant = policy.value("granularity_variant", "");
-                selection.stop_zero_log_exposure = policy.value("stop_zero_log_exposure",
-                                                                std::numeric_limits<double>::quiet_NaN());
-                selection.log_exposure_per_stop = policy.value("log_exposure_per_stop",
-                                                               std::numeric_limits<double>::quiet_NaN());
-
-                if (stock.function != "print") {
-                    if (selection.relative_camera_stops || selection.source_midscale_reference) {
-                        if (policy.contains("zero_stop_log_exposure"))
-                            throw std::runtime_error("Relative stop origin is not an absolute exposure anchor");
-
-                        variant.zero_stop_log_exposure = 0;
-                    }
-                    else if (!derived_origin)
-                        variant.zero_stop_log_exposure = policy.at("zero_stop_log_exposure");
-
-                    if (derived_origin && policy.contains("zero_stop_log_exposure"))
-                        throw std::runtime_error(
-                            "Source-derived preview reference must not contain a borrowed exposure anchor");
-
-                    if (!derived_origin && !std::isfinite(variant.zero_stop_log_exposure))
-                        throw std::runtime_error("Invalid exposure anchor");
-                }
+                selection.own_dye_total_density = diagnostic;
+                variant.exposure_reference = stock.function == "print" ? "print_grey_aim" : "middle_grey";
 
                 CompactProfileAdapter::Data prepared;
                 std::string error;
-
-                if (stock.function != "negative" && stock.function != "print" && !selection.monochrome_reversal
-                    && !selection.color_reversal)
-                    throw std::runtime_error("Renderer policy requires a supported stock function");
 
                 if (!CompactProfileAdapter::prepare(selection,
                                                     stock.function == "print" ? CompactProfileAdapter::Stage::Print
                                                                               : CompactProfileAdapter::Stage::Negative,
                                                     380, 700, 5, prepared, error))
-                    throw std::runtime_error("Invalid renderer policy for " + policy_key + ": " + error);
+                    throw std::runtime_error("Cannot prepare " + policy_key + ": " + error);
+
+                if (stock.function != "print") {
+                    // The diagnostic basis uses no measured references, so it places middle grey at the
+                    // published exposure origin.
+                    variant.zero_stop_log_exposure
+                        = diagnostic ? 0.f : static_cast<float>(prepared.middle_grey_log_exposure);
+
+                    if (!std::isfinite(variant.zero_stop_log_exposure))
+                        throw std::runtime_error("No middle-grey exposure for " + policy_key);
+                }
 
                 variant.mtf_available = std::all_of(prepared.mtf.begin(), prepared.mtf.end(),
                                                     [](const auto& c) { return c.valid_knots(); });
-
-                if (derived_origin) {
-                    variant.zero_stop_log_exposure = selection.reversal_source_neutral_reference
-                                                         ? prepared.reversal_reference_log_exposure
-                                                         : prepared.monochrome_reference_log_exposure;
-
-                    if (!std::isfinite(variant.zero_stop_log_exposure))
-                        throw std::runtime_error("Invalid source-derived preview origin");
-                }
-
                 variant.grain_available = prepared.grain.density[0].valid_knots()
                                           && prepared.grain.sigma[0].valid_knots();
                 variant.renderable = true;
@@ -345,55 +267,9 @@ ProfileInventory::catalog(const std::string& resources)
             if (!identifiers.insert(variant.identifier).second)
                 throw std::runtime_error("Duplicate inventory selector identifier");
 
-            if (!variant.renderable) {
-                if (stock.function == "reversal" || source_variant.at("process_type") != stock.function)
-                    variant.reason
-                        = "This process variant needs its own source-verified renderer policy; available reversal engines do not establish its exposure or spectral model.";
-                else if (stock.function == "print" && stock.image_type == "color")
-                    variant.reason = "Stock-specific print dye amplitudes and calibration are not configured.";
-                else {
-                    bool characteristic = false, unresolved_axis = false;
-
-                    for (const auto& group : metadata.at("measurement_groups")) {
-                        if (group.at("variant") != variant.id || group.at("kind") != "characteristic")
-                            continue;
-
-                        for (const auto& series : group.at("series")) {
-                            characteristic = true;
-
-                            const auto& x = series.at("x");
-
-                            if (x.at("quantity") != "log10_exposure" && !x.contains("mapping"))
-                                unresolved_axis = true;
-                        }
-                    }
-
-                    variant.reason
-                        = !characteristic ? "No characteristic curves in this measurement/control variant."
-                          : unresolved_axis
-                              ? "Exposure-axis mapping and stock renderer policy are not configured."
-                              : "Stock renderer policy, including the zero-stop exposure anchor, is not configured.";
-                }
-            }
-
-            if (!variant.renderable && audit.is_object()
-                && audit.value("source_revision", "") == catalog.value("source_revision", "")) {
-                for (const auto& reviewed : audit.at("stocks")) {
-                    if (reviewed.at("id") != stock.id || reviewed.at("asset_sha256") != entry.at("asset_sha256"))
-                        continue;
-                    for (const auto& v : reviewed.at("variants"))
-                        if (v.at("id") == variant.id && !v.at("blockers").empty()) {
-                            variant.reason.clear();
-
-                            for (const auto& b : v.at("blockers")) {
-                                if (!variant.reason.empty())
-                                    variant.reason += " ";
-
-                                variant.reason += b.at("message").get<std::string>();
-                            }
-                        }
-                }
-            }
+            if (!variant.renderable)
+                variant.reason = !candidate ? "This variant's process differs from the stock's own; it is not rendered."
+                                            : "No stock selector assigned in renderer-policies.json.";
 
             stock.variants.push_back(std::move(variant));
         }

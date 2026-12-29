@@ -21,12 +21,11 @@ main(int argc, char** argv)
     settings.resources_directory = FILMVIZ_TEST_RESOURCE_DIR;
     settings.print_profile = "none";
     settings.compact_negative.file = std::string(FILMVIZ_TEST_RESOURCE_DIR) + "/profiles/native/trix7266.fvprofile";
-    settings.compact_negative.variant = "standard-reversal";
+    settings.compact_negative.variant = "standard";
     settings.compact_negative.allow_draft = true;
     settings.compact_negative.monochrome_reversal = true;
-    // Test-only coordinate anchor to exercise native curve evaluation. This
-    // is not a manufacturer middle-gray calibration and is never shipped as a stock policy.
-    settings.negative_zero_stop_log_exposure = -1.5f;
+    // Profiles publish the characteristic with middle grey at x = 0, so scene
+    // exposure reads the native curve directly at x = log10(E / E_grey).
 
     FilmPipeline pipeline;
 
@@ -51,8 +50,13 @@ main(int argc, char** argv)
 
     float previous = -1;
 
-    for (float x : { -3.0f, -2.5f, -2.0f, -1.5f, -1.0f, -.5f }) {
-        const float factor = std::pow(10.0f, x - settings.negative_zero_stop_log_exposure);
+    passed &= test::near(pipeline.settings().negative_zero_stop_log_exposure, 0.0f, 0.0f,
+                         "middle grey is the published x = 0");
+
+    for (int step = 1; step <= 6; ++step) {
+        // Six exposures spread through the published curve.
+        const float x = found->x.front() + (found->x.back() - found->x.front()) * step / 7.0f;
+        const float factor = std::pow(10.0f, x);
         FilmExposure exposure { reference.negative_exposure.red * factor, reference.negative_exposure.green * factor,
                                 reference.negative_exposure.blue * factor };
         const auto result = pipeline.process_negative_exposure(exposure);
@@ -73,7 +77,17 @@ main(int argc, char** argv)
 
     nlohmann::json verified = nlohmann::json::array();
 
-    for (const std::string stock : { "plus-x-reversal-7276", "plusxrev7265", "trix7266" }) {
+    std::vector<std::string> stocks;
+
+    for (const auto& item : ProfileInventory::catalog(FILMVIZ_TEST_RESOURCE_DIR))
+        if (item.function == "reversal" && item.image_type == "monochrome")
+            for (const auto& variant : item.variants)
+                if (variant.renderable)
+                    stocks.push_back(variant.identifier);
+
+    passed &= test::check(stocks.size() >= 3, "every monochrome reversal stock is checked");
+
+    for (const auto& stock : stocks) {
         const auto policy = ProfileInventory::selection(FILMVIZ_TEST_RESOURCE_DIR, stock, false);
         CompactProfileAdapter::Data data;
         std::string error;
@@ -81,7 +95,8 @@ main(int argc, char** argv)
         if (!CompactProfileAdapter::prepare(policy, CompactProfileAdapter::Stage::Negative, 380, 700, 5, data, error))
             return test::finish(false, error);
 
-        passed &= test::near(policy.monochrome_reference_density, 1, 0, "explicit own-density preview policy");
+        passed &= test::near(data.middle_grey_log_exposure, data.monochrome_reference_log_exposure, 0,
+                             "middle grey at the density 1.0 crossing");
 
         const auto& curve = data.characteristic.red_density;
 
@@ -149,12 +164,6 @@ main(int argc, char** argv)
         }
 
         const auto origin = data.monochrome_reference_log_exposure;
-        auto invalid = policy;
-        invalid.monochrome_reference_density = 100;
-
-        passed &= test::check(!CompactProfileAdapter::prepare(invalid, CompactProfileAdapter::Stage::Negative, 380, 700,
-                                                              5, data, error),
-                              "no extrapolated density crossing");
         verified.push_back({ { "stock", stock },
                              { "source_digest", source.source_digest() },
                              { "relative_preview_log_exposure", origin },

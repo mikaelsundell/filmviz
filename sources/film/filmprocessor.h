@@ -67,9 +67,9 @@ public:
     FilmLogExposure log_exposure(const FilmExposure& exposure) const;
 
     /**
-     * @brief Evaluate the stock characteristic curves. For the Verita production
-     * profile these R/G/B values are Kodak sensitometric/Status-M density
-     * coordinates; they are not passed directly to FilmDyeModel in production.
+     * @brief Evaluate the stock characteristic curves. For colour negatives these
+     * R/G/B values are published Status-M density coordinates; they are not passed
+     * directly to FilmDyeModel.
      */
     FilmDensity develop(const FilmLogExposure& exposure) const;
 

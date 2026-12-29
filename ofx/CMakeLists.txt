@@ -205,11 +205,15 @@ set_target_properties(filmviz_ofx PROPERTIES
     BUNDLE FALSE
 )
 
+set(FILMVIZ_OFX_BUNDLE_DIR
+    "${CMAKE_BINARY_DIR}/ofx/Filmviz.ofx.bundle"
+    CACHE INTERNAL "Filmviz OFX bundle directory")
+
 set(FILMVIZ_OFX_PREBAKED_DIR
     "${CMAKE_BINARY_DIR}/ofx/prebaked")
 set(FILMVIZ_OFX_PREBAKED_MANIFEST
     "${FILMVIZ_OFX_PREBAKED_DIR}/manifest.txt")
-file(MAKE_DIRECTORY "${FILMVIZ_OFX_PREBAKED_DIR}")
+set(FILMVIZ_OFX_COPY_PREBAKED)
 
 if(FILMVIZ_OFX_PREBAKE_CACHE AND EXISTS "${CMAKE_SOURCE_DIR}/resources")
     file(GLOB_RECURSE FILMVIZ_OFX_PREBAKE_RESOURCE_FILES CONFIGURE_DEPENDS
@@ -243,6 +247,12 @@ if(FILMVIZ_OFX_PREBAKE_CACHE AND EXISTS "${CMAKE_SOURCE_DIR}/resources")
     )
 
     add_dependencies(filmviz_ofx filmviz_ofx_prebaked)
+    set_property(TARGET filmviz_ofx APPEND PROPERTY LINK_DEPENDS
+        "${FILMVIZ_OFX_PREBAKED_MANIFEST}")
+    set(FILMVIZ_OFX_COPY_PREBAKED
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${FILMVIZ_OFX_PREBAKED_DIR}"
+            "${FILMVIZ_OFX_BUNDLE_DIR}/Contents/Resources/filmviz/cache/ofx")
 endif()
 
 if(APPLE)
@@ -261,9 +271,6 @@ else()
     endif()
 endif()
 
-set(FILMVIZ_OFX_BUNDLE_DIR
-    "${CMAKE_BINARY_DIR}/ofx/Filmviz.ofx.bundle"
-    CACHE INTERNAL "Filmviz OFX bundle directory")
 
 set(FILMVIZ_OFX_BINARY_DIR
     "${FILMVIZ_OFX_BUNDLE_DIR}/Contents/${FILMVIZ_OFX_ARCH_DIRECTORY}")
@@ -280,9 +287,10 @@ set_property(TARGET filmviz_ofx APPEND PROPERTY
 # Importing a corrected stock or changing its renderer policy must refresh the
 # bundle even when no C++ source changed. Packaging is a POST_BUILD command.
 file(GLOB_RECURSE FILMVIZ_OFX_PROFILE_INPUTS CONFIGURE_DEPENDS
-    "${CMAKE_SOURCE_DIR}/resources/profiles/*")
+    "${CMAKE_SOURCE_DIR}/resources/profiles/*"
+    "${CMAKE_SOURCE_DIR}/resources/densitometry/*")
 set_property(TARGET filmviz_ofx APPEND PROPERTY
-    LINK_DEPENDS "${FILMVIZ_OFX_PROFILE_INPUTS}")
+    LINK_DEPENDS "${CMAKE_CURRENT_LIST_FILE};${FILMVIZ_OFX_PROFILE_INPUTS}")
 
 if(APPLE)
     set(FILMVIZ_OFX_PACKAGE_COMMAND
@@ -357,11 +365,10 @@ add_custom_command(
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_SOURCE_DIR}/resources/spectral"
         "${FILMVIZ_OFX_BUNDLE_DIR}/Contents/Resources/filmviz/spectral"
-    COMMAND ${CMAKE_COMMAND} -E make_directory
-        "${FILMVIZ_OFX_BUNDLE_DIR}/Contents/Resources/filmviz/cache/ofx"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${FILMVIZ_OFX_PREBAKED_DIR}"
-        "${FILMVIZ_OFX_BUNDLE_DIR}/Contents/Resources/filmviz/cache/ofx"
+        "${CMAKE_SOURCE_DIR}/resources/densitometry"
+        "${FILMVIZ_OFX_BUNDLE_DIR}/Contents/Resources/filmviz/densitometry"
+    ${FILMVIZ_OFX_COPY_PREBAKED}
     COMMAND ${FILMVIZ_OFX_PACKAGE_COMMAND}
     COMMAND_EXPAND_LISTS
     VERBATIM

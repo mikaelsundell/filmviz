@@ -18,7 +18,8 @@
 #include <vector>
 
 /**
- * @brief Runtime package/variant selection and explicit renderer-specific interpretation policies.
+ * @brief Runtime package/variant selection. Every stock is interpreted by the same
+ * rules for its image type and function; the selection names data, never calibration.
  */
 struct CompactProfileSelection {
     /**
@@ -26,72 +27,31 @@ struct CompactProfileSelection {
      */
     std::string file;
     std::string variant;
-    std::string sensitivity_variant;
-    std::string sensitivity_role;
-    std::string effects_variant;
-    std::string granularity_variant;
 
     /**
-     * @brief Explicit source representation when a PDF publishes both logH and stops.
+     * @brief Camera-stage reversal processing, derived from the stock's function and image type.
      */
-    std::string characteristic_group;
-
-    /**
-     * @brief Relative stop coordinates need no invented absolute lux-second offset.
-     */
-    bool relative_camera_stops = false;
-    bool source_midscale_reference = false;
-
-    /**
-     * @brief Qualified own-source exposure interval scale; absolute origin stays unclaimed.
-     */
-    double source_log_exposure_per_coordinate = std::numeric_limits<double>::quiet_NaN();
-    double source_exposure_coordinate_origin = 0;
     bool monochrome_reversal = false;
     bool color_reversal = false;
-    bool reversal_source_neutral_reference = false;
 
     /**
-     * @brief Explicit coordinate-basis interpretation; no normalization is asserted.
-     */
-    bool source_defined_reversal_dyes = false;
-
-    /**
-     * @brief Explicit approximate total-density CMY basis, no measured mask.
+     * @brief Diagnostic approximate total-density CMY basis, no measured mask.
      */
     bool own_dye_total_density = false;
-
-    /**
-     * @brief Shipping approximate looks require print; unprinted coordinate RGB is diagnostic.
-     */
-    bool requires_print = false;
-
-    /**
-     * @brief Optional same-stock reference development preserves a common exposure axis.
-     */
-    std::string monochrome_reference_variant;
-    double monochrome_reference_density = std::numeric_limits<double>::quiet_NaN();
-    bool print_status_a_coordinates = false;
-    std::array<double, 3> print_density_amplitudes = { { std::numeric_limits<double>::quiet_NaN(),
-                                                         std::numeric_limits<double>::quiet_NaN(),
-                                                         std::numeric_limits<double>::quiet_NaN() } };
     bool allow_draft = false;
-    bool allow_relative_sensitivity = false;
+
+    /**
+     * @brief Spectral densities keep their measured wavelength support (production). False resamples
+     * them onto the preparation grid, which then needs hold_spectral_density_endpoints where they end.
+     */
+    bool preserve_native_density_support = true;
     bool hold_spectral_density_endpoints = false;
-    bool preserve_native_density_support = false;
 
     /**
      * @brief Representation fixes; false is retained only for attribution diagnostics.
      */
     bool align_density_basis_to_grid = true;
     bool uniform_sensitivity_prior = true;
-
-    /**
-     * @brief Used only when the source has camera stops but no observed logE mapping.
-     * These are explicit renderer conventions, never measurements inferred from EI.
-     */
-    double stop_zero_log_exposure = std::numeric_limits<double>::quiet_NaN();
-    double log_exposure_per_stop = std::numeric_limits<double>::quiet_NaN();
 };
 
 /**
@@ -115,15 +75,33 @@ public:
         bool reversal = false;
         FilmSpectralDyeDensity reversal_dye;
         FilmSpectralDyeDensity own_negative_dye;
-        double reversal_reference_log_exposure = std::numeric_limits<double>::quiet_NaN();
+
+        /**
+         * @brief Log exposure of scene middle grey on the prepared characteristic axis. Profiles
+         * publish every camera-film characteristic with middle grey at x = 0 (x.origin
+         * `middle_grey`), so this is 0.
+         */
+        double middle_grey_log_exposure = std::numeric_limits<double>::quiet_NaN();
+
+        /**
+         * @brief Monochrome middle-grey exposure (the same value as middle_grey_log_exposure).
+         */
         double monochrome_reference_log_exposure = std::numeric_limits<double>::quiet_NaN();
+
+        /**
+         * @brief Colour prints use the native Status-A fixed C/M/Y basis.
+         */
         bool print_status_a_coordinates = false;
-        std::array<float, 3> print_lad = {};
+
+        /**
+         * @brief Printer-timing grey aim: the Status-A density each print record reaches at x = 0
+         * (x.alignment.reference_density, the Status A of the print's own midscale neutral).
+         */
+        std::array<float, 3> print_grey_status_a = {};
         FilmSpectralSensitivity sensitivity;
         FilmCharacteristicCurves characteristic;
         SampledCurve minimum_density, midscale_density;
         PrintFilmStock::SpectralDyeDensity print_dye;
-        std::array<double, 3> print_density_amplitudes = { { 0, 0, 0 } };
         std::array<SampledCurve, 3> mtf;
         FilmGrainCurves grain;
         std::vector<std::string> notes;

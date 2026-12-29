@@ -18,7 +18,7 @@ Pass `--filmviz` for a custom or multi-configuration build layout.
 
 The default output is ignored `working/stock-families/`; after generation open
 its `index.html`. The generator discovers stocks from the installed `.fvprofile`
-inventory and uses the same renderer policies as the application. It has no
+inventory and uses the same stock selectors as the application. It has no
 source-checkout dependency and does not modify profile data or calibration.
 
 [Review conditions](../skills/import-film-profiles/references/stock-family-gallery.md)

@@ -22,13 +22,22 @@ import generate_catalogue as generator
 class CatalogueTests(unittest.TestCase):
     def test_captureone_icc_and_style_controls(self):
         sys.path.insert(0,str(ROOT/'tools/captureone'))
-        from export_styles import style_bytes
+        from export_styles import capture_one_device_to_adobe_rgb, style_bytes
         import xml.etree.ElementTree as ET
         style=ET.fromstring(style_bytes('Test stock','test.icc','test-uuid'))
         self.assertEqual(style.tag,'SL')
         settings={item.attrib['K']:item.attrib['V'] for item in style}
         self.assertEqual(settings['ICCProfile'],'test.icc')
         self.assertNotIn('Exposure',settings)
+        for channel in ('Red', 'Green', 'Blue'):
+            self.assertEqual(settings['GradationCurve'+channel], '0,0;1,0.92')
+        self.assertEqual(capture_one_device_to_adobe_rgb((0, 0, 0)), (0, 0, 0))
+        for guarded, full in zip(capture_one_device_to_adobe_rgb((0.23, 0.46, 0.69)),
+                                 capture_one_device_to_adobe_rgb((0.25, 0.5, 0.75))):
+            self.assertGreater(full, guarded)
+        expected = (0.373436767, 0.564364695, 0.767838928)
+        for actual, value in zip(capture_one_device_to_adobe_rgb((0.23, 0.46, 0.69)), expected):
+            self.assertAlmostEqual(actual, value, places=6)
         library=os.environ.get('FILMVIZ_LCMS_LIBRARY') or ctypes.util.find_library('lcms2')
         if not library:self.skipTest('Set FILMVIZ_LCMS_LIBRARY for ICC numerical controls')
         from icc_writer import write_icc

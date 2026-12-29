@@ -48,8 +48,8 @@ main(int argc, char** argv)
                           "identity and draft status");
     passed &= test::check(profile.series().size() == 2, "typed series count");
 
-    const auto* characteristic = profile.find("standard-negative", "characteristic", "red");
-    const auto* spectral = profile.find("standard-negative", "spectral", "blue");
+    const auto* characteristic = profile.find("standard", "characteristic", "red");
+    const auto* spectral = profile.find("standard", "spectral", "blue");
 
     if (!characteristic || !spectral)
         return 1;

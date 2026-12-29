@@ -351,7 +351,7 @@ How the tables are built and why they are accurate:
   densities. It is tabulated on a 129-cube spanning the negative curves after
   push/pull contrast (5% padding), with tetrahedral interpolation and exact
   fallback outside the cube.
-- `calibrate_print` (2393/5386) depends only on the print stock and the three
+- `calibrate_print` depends only on the print stock and the three
   Status-A densities. Each solve integrates the print's own quadrature (2528
   samples for 2393, 1312 for 5386, against 65 spectral samples on the negative
   side), which is why exact rendering of these prints is slow. It is tabulated

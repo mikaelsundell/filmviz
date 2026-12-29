@@ -17,7 +17,7 @@ main(int argc, char** argv)
     FilmPipeline::Settings defaults;
 
     passed &= test::check(defaults.compact_negative.file.empty() && defaults.compact_print.file.empty(),
-                          "CSV stays the default");
+                          "no profile is selected by default");
 
     CompactProfileSelection selection;
     CompactProfileAdapter::Data data;
@@ -40,22 +40,22 @@ main(int argc, char** argv)
     if (argc < 2)
         return 1;
 
-    selection.variant = "standard-negative";
-    selection.preserve_native_density_support = true;
+    selection.variant = "standard";
     passed &= test::check(!prepare("good") && error.find("allow_draft") != std::string::npos,
                           "draft input is explicit");
     selection.allow_draft = true;
     passed &= test::check(prepare("good"), "prepare typed negative: " + error);
     passed &= test::check(data.minimum_density.x.front() == 400 && data.minimum_density.x.back() == 700,
-                          "preserve native support without creating spectral tails");
+                          "native spectral support kept without creating tails");
+    passed &= test::near(data.middle_grey_log_exposure, 0, 0, "colour negative middle grey at the aligned origin");
+
+    passed &= test::near(data.characteristic.red_density.sample(0), 1.0, 1e-7, "R read with grey at x = 0");
+    passed &= test::near(data.characteristic.green_density.sample(0), 1.0, 1e-7, "G read with grey at x = 0");
+    passed &= test::near(data.characteristic.blue_density.sample(0), 1.0, 1e-7, "B read with grey at x = 0");
     passed &= test::check(!prepare("inconsistent-spectra") && error.find("inconsistent") != std::string::npos,
                           "inconsistent gross spectral references rejected without clipping");
-    selection.source_midscale_reference = true;
-    passed &= test::check(!prepare("midscale-outside") && error.find("crossing") != std::string::npos,
-                          "midscale normalization never extrapolates characteristic roots");
-    passed &= test::check(!prepare("midscale-multiple") && error.find("decreasing") != std::string::npos,
-                          "ambiguous midscale crossings are rejected");
-    selection.source_midscale_reference = false;
+    passed &= test::check(!prepare("unaligned") && error.find("x.origin middle_grey") != std::string::npos,
+                          "a characteristic must be published with middle grey at x = 0");
     selection.preserve_native_density_support = false;
     passed &= test::check(!prepare("good") && error.find("coverage") != std::string::npos && data.id.empty(),
                           "missing support blocks and clears result");
@@ -70,47 +70,30 @@ main(int argc, char** argv)
                           "do not reinterpret density systems");
     passed &= test::check(!prepare("normalized-density") && error.find("normalized shape") != std::string::npos,
                           "no invented absolute dye spectrum");
-    passed &= test::check(!prepare("relative") && error.find("relative sensitivity") != std::string::npos,
-                          "relative sensitivity needs explicit policy");
-    selection.allow_relative_sensitivity = true;
-    passed &= test::check(prepare("relative"), "allow explicit reference-balanced sensitivity policy");
-    selection.allow_relative_sensitivity = false;
-    passed &= test::check(!prepare("stops") && error.find("explicit mapping") != std::string::npos,
-                          "no universal stops anchor");
-    selection.relative_camera_stops = true;
-    passed &= test::check(prepare("stops"), "relative stop axis needs no absolute exposure anchor");
-    passed &= test::near(data.characteristic.red_density.x.front(), -std::log10(2.0), 1e-6,
-                         "native stop converts to log10 exposure ratio exactly");
-    selection.relative_camera_stops = false;
-    selection.stop_zero_log_exposure = -.515;
-    selection.log_exposure_per_stop = .3;
-    passed &= test::check(prepare("stops"), "caller-supplied diagnostic exposure mapping");
-    passed &= test::near(data.characteristic.red_density.x.front(), -.815, 1e-6,
-                         "mapping applies to independent coordinate only");
-    selection.stop_zero_log_exposure = selection.log_exposure_per_stop = std::numeric_limits<double>::quiet_NaN();
-    passed &= test::check(prepare("mapped"), "source-observed mapping");
-    selection.stop_zero_log_exposure = -.1;
-    passed &= test::check(!prepare("mapped") && error.find("conflicts") != std::string::npos,
-                          "legacy caller assumptions cannot override source mapping");
-    selection.stop_zero_log_exposure = std::numeric_limits<double>::quiet_NaN();
-    passed &= test::check(!prepare("inconsistent-mapping"), "inconsistent source mapping blocks preparation");
+    passed &= test::check(!prepare("absolute-sensitivity") && error.find("sensitivity units") != std::string::npos,
+                          "sensitivity is read only in published relative units");
+    passed &= test::check(!prepare("lux-axis") && error.find("relative exposure axis") != std::string::npos,
+                          "characteristic is read only on the published relative exposure axis");
+    passed &= test::check(prepare("criteria"), "several density criteria: " + error);
+    passed &= test::near(data.sensitivity.red_sensitive_log.y.front(), -.9, 1e-6,
+                         "the lowest density criterion is used");
     passed &= test::check(!prepare("metadata-mismatch") && error.find("descriptor") != std::string::npos,
                           "metadata cannot reinterpret the packed record");
     passed &= test::check(!prepare("reversal"), "reversal is not silently treated as a negative");
-    passed &= test::check(!prepare("ambiguous") && error.find("ambiguous") != std::string::npos,
+    passed &= test::check(!prepare("ambiguous") && error.find("without a density criterion") != std::string::npos,
                           "ambiguous record blocks preparation");
-    selection.sensitivity_role = "spectral_sensitivity";
-    passed &= test::check(prepare("ambiguous"), "explicit role resolves a documented selection");
     passed &= test::check(!prepare("own-net-only") && error.find("d_min") != std::string::npos,
-                          "net dye curves cannot manufacture an absent gross mask");
+                          "dye curves cannot manufacture an absent gross mask");
     selection.own_dye_total_density = true;
-    passed &= test::check(prepare("own-net-dyes"), "explicit own-dye approximation accepts published net shapes");
+    if (!test::check(prepare("own-net-dyes"), "explicit own-dye approximation accepts published dye shapes: " + error))
+        return test::finish(false, "compact profile semantic adapters");
+
     passed &= test::check(data.minimum_density.x.empty() && data.midscale_density.x.empty(),
                           "own-dye diagnostic deliberately leaves gross references unused");
     passed &= test::near(data.own_negative_dye.cyan_density.y[1], .5, 1e-7,
-                         "net source shape is neither normalized nor base-subtracted again");
+                         "published dye shape is used as stored");
     passed &= test::check(!prepare("own-gross-dyes") && error.find("semantics") != std::string::npos,
-                          "gross dye data cannot silently become a net shape");
+                          "gross dye data cannot silently become a dye shape");
 
     return test::finish(passed, "compact profile semantic adapters");
 }

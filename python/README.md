@@ -5,6 +5,11 @@ pybind11 module for direct access to the same C++ spectral pipeline as the
 `filmviz` command-line tool. Both LUT sampling and image rows use Filmviz's
 process-wide worker-thread setting.
 
+Choose **ADX16** or **ADX10** with a colour negative and a TIFF destination in
+**Convert Image**. The exporter writes the selected full-range density codes
+in a 16-bit RGB TIFF container. The print stage, grain, MTF and halation are
+bypassed. In Resolve, assign the matching ADX CSC and full data levels.
+
 Build the project normally with `FILMVIZ_BUILD_PYTHON_APP=ON` (the default).
 The binding is built when pybind11 and Python development files are available.
 
@@ -207,11 +212,11 @@ Image metadata and application logs retain the settings. LUTs are unaffected.
 ## Measured profile inventory
 
 The stock/development menus and Profiles inspector use the shared native
-inventory. All 44 stocks / 57 variants are inspectable, including reversal and
-control-condition measurements. Entries without an accepted renderer policy
-are marked **inspection only** and disabled for processing; the Profiles tab
-shows the reason and original measured curves. Resource-directory changes reload
-the inventory. Source approval (`draft` / `source_reviewed`) is separate from
-renderer readiness. No existing stock's calibration is assigned to a new one.
-
-Render readiness and exposure conventions are listed in the [native rendering audit](../skills/import-film-profiles/references/rendering-port.md). Missing measured grain/MTF is disabled per stock; Fuji CTF is inspectable and is not substituted for MTF.
+inventory. Every stock and variant is inspectable, including reversal and
+control-condition measurements, which appear with the developments that use
+them. A development without a stock selector is marked **inspection only** and
+disabled for processing; the Profiles tab shows the reason and original measured curves.
+Resource-directory changes reload the inventory. Every stock is prepared by the
+same rules for its type; no stock's calibration is assigned to another. Missing
+measured grain/MTF is disabled per stock; a published CTF is inspectable and is
+not substituted for MTF.

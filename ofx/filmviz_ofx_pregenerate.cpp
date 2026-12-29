@@ -9,7 +9,9 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <sstream>
 #include <string>
+#include <vector>
 
 namespace {
 
@@ -81,27 +83,31 @@ main(int argc, char** argv)
 
     std::filesystem::create_directories(options.output);
 
-    std::ofstream manifest(std::filesystem::path(options.output) / "manifest.txt");
-
-    if (!manifest) {
-        std::cerr << "could not create cache manifest\n";
-
-        return 1;
-    }
+    std::ostringstream manifest;
 
     int generated = 0;
 
     for (int input = 0; input < 2; ++input) {
         for (const auto& negative : NegativeProfileCatalog::profiles(options.resources)) {
-            for (const auto& print : PrintProfileCatalog::profiles(options.resources)) {
-                if (!negative.renderable || !print.renderable || negative.monochrome != print.monochrome)
-                    continue;
+            if (!negative.renderable)
+                continue;
+
+            std::vector<std::string> print_ids;
+            if (negative.reversal) {
+                print_ids.emplace_back("none");
+            } else {
+                for (const auto& print : PrintProfileCatalog::profiles(options.resources))
+                    if (print.renderable && negative.monochrome == print.monochrome)
+                        print_ids.push_back(print.identifier);
+            }
+
+            for (const auto& print_id : print_ids) {
                 for (int output = 0; output < 2; ++output) {
                     FilmvizOfxRenderSettings settings;
 
                     settings.input_profile = input;
                     settings.negative_profile = negative.identifier;
-                    settings.print_profile = print.identifier;
+                    settings.print_profile = print_id;
                     settings.output_profile = output;
                     settings.lut_size = options.lut_size;
                     settings.exposure_stops = 0.0f;
@@ -123,7 +129,7 @@ main(int argc, char** argv)
                     std::string error;
 
                     std::cout << "prebake input=" << input << " negative=" << negative.identifier
-                              << " print=" << print.identifier << " output=" << output << " lut=" << options.lut_size
+                              << " print=" << print_id << " output=" << output << " lut=" << options.lut_size
                               << " ... " << std::flush;
 
                     if (!processor.configure(settings, options.resources, error)) {
@@ -132,7 +138,7 @@ main(int argc, char** argv)
                         return 1;
                     }
 
-                    if (!processor.write_prebaked_cache(options.output, true, error)) {
+                    if (!processor.write_prebaked_cache(options.output, error)) {
                         std::cerr << "FAILED\n" << error << "\n";
 
                         return 1;
@@ -141,7 +147,7 @@ main(int argc, char** argv)
                     const std::string name = processor.transform_cache_name();
 
                     manifest << name << " input=" << input << " negative=" << negative.identifier
-                             << " print=" << print.identifier << " output=" << output << " lut=" << options.lut_size
+                             << " print=" << print_id << " output=" << output << " lut=" << options.lut_size
                              << "\n";
 
                     ++generated;
@@ -149,6 +155,14 @@ main(int argc, char** argv)
                 }
             }
         }
+    }
+
+    std::ofstream manifest_file(std::filesystem::path(options.output) / "manifest.txt");
+    manifest_file << manifest.str();
+    manifest_file.close();
+    if (!manifest_file) {
+        std::cerr << "could not write cache manifest\n";
+        return 1;
     }
 
     std::cout << "generated " << generated << " Filmviz OFX cache combinations in " << options.output << "\n";

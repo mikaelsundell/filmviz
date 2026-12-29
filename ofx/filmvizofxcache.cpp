@@ -13,21 +13,8 @@
 namespace {
 
 constexpr char kMagic[8] = { 'F', 'V', 'O', 'F', 'X', 'C', 'H', 'E' };
-// Increment whenever a core pipeline change alters cached transform values,
-// even if the binary payload layout itself is unchanged. Version 4 adopts the
-// exposure-separated rgb2spec reconstruction used by FilmPipeline. Version 5
-// adds negative/print flashing and linked master printer timing. Version 6
-// added the initial negative-density colour-response transform. Version 7
-// adopted its calmer chroma-compression and density-depth response. Version 8
-// makes the accepted response the zero-centred standard trim. Version 9 adds
-// bakes warm mid-density separation into the negative colour-response transform.
-// Version 10 fixes that warm response and separates chromatic depth from the
-// public colour-separation trim. Version 11 replaces manual inputs with OCIO.
-// Version 12 includes experimental color-response tuning in transform identity.
-// Version 13 stores two downstream density-response Jacobians with the sigmas.
-// Version 14 adopts native profiles and bounded dye coordinates.
-// Version 15 retires CSV products; version 16 adds native Status-A print coordinates.
-// Version 19 separates reconstruction intensity in shadows and nonpositive-Y inputs.
+// Increment when cached values or their serialization change. The transform
+// key includes the selected packages, variants and renderer policies.
 constexpr std::uint32_t kVersion = 19u;
 constexpr std::uint32_t kHasNegativeExposure = 1u << 0u;
 

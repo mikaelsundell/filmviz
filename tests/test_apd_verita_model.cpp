@@ -6,61 +6,19 @@
 #include "filmpipeline.h"
 #include "filmstock.h"
 #include "test_common.h"
+#include "apdresponsivity.h"
 
 #include <array>
 #include <cmath>
-#include <fstream>
-#include <sstream>
 #include <string>
 #include <vector>
 
 namespace {
 
-struct APDSample {
-    double wavelength = 0.0;
-    std::array<double, 3> response = { { 0.0, 0.0, 0.0 } };
-};
 
-bool
-load_apd(const std::string& filename, std::vector<APDSample>& samples)
-{
-    std::ifstream file(filename.c_str());
-
-    if (!file) {
-        return false;
-    }
-
-    std::string line;
-
-    std::getline(file, line);
-
-    if (line != "wavelength_nm,red,green,blue") {
-        return false;
-    }
-
-    while (std::getline(file, line)) {
-        if (line.empty()) {
-            continue;
-        }
-
-        std::stringstream stream(line);
-        APDSample sample;
-
-        char comma = 0;
-
-        if (!(stream >> sample.wavelength >> comma >> sample.response[0] >> comma >> sample.response[1] >> comma
-              >> sample.response[2])) {
-            return false;
-        }
-
-        samples.push_back(sample);
-    }
-
-    return !samples.empty();
-}
 
 std::array<double, 3>
-measure_apd(const SampledCurve& transmittance, const std::vector<APDSample>& samples)
+measure_apd(const SampledCurve& transmittance, const std::vector<ApdSample>& samples)
 {
     std::array<double, 3> signal = { { 0.0, 0.0, 0.0 } };
 
@@ -70,7 +28,7 @@ measure_apd(const SampledCurve& transmittance, const std::vector<APDSample>& sam
 
     const double step = samples[1].wavelength - samples[0].wavelength;
 
-    for (const APDSample& sample : samples) {
+    for (const ApdSample& sample : samples) {
         const double t = static_cast<double>(transmittance.sample(static_cast<float>(sample.wavelength), 0.0f));
 
         for (int channel = 0; channel < 3; ++channel) {
@@ -100,10 +58,7 @@ main()
 
     const std::string resources = FILMVIZ_TEST_RESOURCE_DIR;
 
-    std::vector<APDSample> apd;
-
-    passed &= test::check(load_apd(resources + "/densitometry/apd/aces_apd_scanner_responsivities.csv", apd),
-                          "ACES APD scanner resource loads");
+    const auto apd = load_apd_responsivities(resources);
 
     FilmStock stock("Kodak Verita 200D 5206/7206");
 

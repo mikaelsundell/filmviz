@@ -25,7 +25,6 @@ public:
     struct Variant {
         std::string id, identifier, label, reason;
         bool renderable = false;
-        bool approximate = false;
         bool grain_available = false;
         bool mtf_available = false;
         std::string exposure_reference;

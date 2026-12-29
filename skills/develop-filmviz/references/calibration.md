@@ -1,142 +1,55 @@
 # Filmviz calibration record
 
-This file records the measurements that justified the current production
-architecture. Entries include historical experiments and their numerical
-results; they are not all statements of the current implementation. Preserve
-that evidence when recording a superseding model. The current pipeline and
-class behavior are described in [architecture.md](architecture.md).
+This file records the measurements that justify the current production model
+and the shared rules that prepare every stock. Entries below the rules include
+dated experiments with their numerical results; a later entry supersedes an
+earlier one. The current pipeline and class behaviour are described in
+[architecture.md](architecture.md).
 
-Current source review and extraction belong to `the profile producer`. Its selected
-specifications and measured JSON may supersede legacy digitization described
-here; resolve those differences through the import verification workflow,
-not by treating historical CSV values as source authority.
+Stock measurements are produced upstream and installed as prebuilt `.fvprofile`
+packages. Filmviz never edits, fits or completes them; where a package lacks a
+measurement, the corresponding feature is unavailable for that stock.
 
-## Source-data checks
+## Stock preparation rules
 
-The source-data validation established the current Verita digitization:
+Every stock is prepared by the same rules for its function and image type.
+`renderer-policies.json` holds only stock selectors (identifier and persistent
+OFX selector index); it carries no calibration. The packaged `SKILL.md` states
+the same rules for other consumers of the profiles.
 
-- sensitivity mapping: yellow-forming -> B, magenta-forming -> G,
-  cyan-forming -> R;
-- sensitivity supports/peaks approximately B 375..510 / 470 nm,
-  G 395..600 / 550 nm, R 500..675 / 650 nm;
-- sensitometric mapping: `curve_low` -> R, `curve_mid` -> G,
-  `curve_high` -> B;
-- stop/logE axis: `logE = -0.515 + 0.3 * stops` in the digitized Kodak graph
-  (historical CSV; current relative-stop stocks convert with exactly log10 2 per
-  stop, while the Vision3 50D policy keeps this 0.3 mapping);
-- FilmProcessor reproduces the raw 0-stop density row to about 1e-8;
-- 10 nm spectral D-min/midscale source -> 5 nm working interpolation error is
-  about 3.5e-7 RMS.
+Exposure axis. Profiles publish every characteristic with grey at x = 0, and
+Filmviz reads that axis as is: scene middle grey (AP0 0.18) is exposed at x = 0
+on every camera film. A characteristic without `x.origin` `middle_grey` (camera
+films) or `print_grey_aim` (prints) is refused. Where a variant publishes the
+characteristic on more than one chart (log H and camera stops), the chart with
+the widest exposure domain is used.
 
-These checks are why the Status-M/spectral mismatch is treated as a modelling
-coordinate issue rather than a CSV/parser issue.
+The producer records how zero was established in `x.alignment`. Filmviz uses
+the published zero and keeps the measured midscale-neutral spectrum as a
+separate anchor for negative dye calibration. The packaged
+[profile guide](../../../resources/profiles/native/SKILL.md) documents the
+producer's placement methods.
 
-The Kodak Vision3 50D sensitivity resource was re-derived from the retained
-SVG trace after an overlay against Kodak publication H-1-5203 exposed a
-compressed vertical digitization. The SVG's 1.0, 2.0 and 3.0 label baselines
-define a linear `-34.56 SVG units / log-sensitivity unit`; the enlarged
-annotation band above 3.0 is not part of that scale. Sampling the corrected
-trace at 5 nm gives yellow/magenta/cyan-forming peaks of 2.677431 at 465 nm,
-2.456505 at 545 nm and 2.410890 at 645 nm respectively. The curve supports and
-wavelength positions are unchanged.
+Sensitivity. Records are read in `relative_log10_sensitivity`; exposure is a
+ratio to middle grey, so the absolute level is not needed. Where a record is
+published at several density criteria, the lowest criterion is used.
 
-## Eastman Double-X 5222/7222 monochrome profile (Kodak H-1-5222)
+Effects and auxiliary data. MTF, granularity and sensitivity come from the
+selected variant, or from the first variant that publishes them. A stock without
+published MTF or granularity has that effect disabled.
 
-**Historical direct-view evaluation.** The minimum-density-subtracted view and
-step-chart numbers below describe an earlier implementation. Current
-`FilmPipeline::process_density_noise()` uses
-`middle_gray * 10^(density - reference_density)` for print `none`, without
-subtracting negative D-min, and supports a separate `MonochromePrintModel`
-with Kodak 2302 D-97 print curves. Its black point and contrast therefore do
-not follow the historical numbers below. The exposure anchor and viewing
-interpretation remain approximations; this note does not validate them against
-a physical print or scan.
+Prints. Every colour print uses the native Status-A fixed C/M/Y basis inverse.
+Printer timing aims grey at the density each print record reaches at x = 0
+(`x.alignment.reference_density`, the Status A of its own midscale neutral).
+Monochrome prints use their characteristic directly.
 
-The March 2026 Kodak technical sheet provides raster graphs for D-96
-sensitometry, spectral sensitivity, and tungsten-exposure MTF. The checked-in
-script under private analysis records traces the embedded
-raster curves and produces red source overlays for inspection. The selected
-6.5-minute D-96 characteristic has labeled gamma 0.66, within the sheet's
-recommended control-gamma range of 0.65–0.70. The spectral curve is the
-upper D = 0.3 above gross fog criterion. The published EI 200 tungsten / 250
-daylight is a camera rating and is not used as a density calibration.
-The 4-, 5-, 9-, and 12-minute D-96 curves (labeled gamma 0.50, 0.56, 0.84,
-and 1.05) are separate traced development variants, not results of Filmviz's
-generic push/pull slope multiplier. The plotted lines end near log exposure
--0.4. Above the plotted range,
-the profile CSVs extend the labeled straight-line gamma rather than inventing
-a shoulder or clamping to the last density. This is explicit extrapolation.
+Curve ends. Characteristic curves hold their end values: highlights clip where
+the published chart stops, and nothing is extrapolated.
 
-This is a single panchromatic silver-image record. The characteristic is
-Status M (blue); the sensitivity criterion and granularity point are labeled
-diffuse visual. No conversion between these densitometric systems is inferred.
-The color negative's three dye basis, Status-M closure, color response,
-and color print stages are inapplicable. A separate monochrome branch develops
-the measured negative curve and maps relative density to a neutral positive
-signal. That mapping is a viewing approximation, not a measured print or
-scanner response. Its zero-stop log exposure (-1.7) remains provisional.
-The direct-positive view removes the measured minimum-density signal before
-placing the zero-stop reference at middle gray. This maps unexposed film to
-black instead of retaining a raised display floor from negative fog density;
-it does not alter the sensitometric characteristic or emulate print contrast.
-
-The repository's `logctool_LogC3_stepchart_DCI_2K.exr` is a useful end-to-end
-diagnostic, but not a calibrated Double-X scan or print target. Its zero-stop
-patch is encoded LogC3 0.391007 and decodes to AP0 0.180000; the 6.5-minute
-profile produces Status-M density 0.824 and direct-view linear 0.180 (Rec.709
-Gamma 2.4 code value 0.489). At zero exposure compensation, the direct view
-maps the −4-stop patch to black, −3 to code value 0.159, +3 to 0.961, and +4
-to linear 1.398, which clips in the 8-bit preview. The 9-minute curve does not
-remove this display-range limitation. CPU probes and Metal preview samples
-agree at these patches. The chart also contains a continuous gradient below
-the discrete patches; its diagonal waveform trace is expected. These checks
-confirm input decoding and CPU/Metal agreement, not the accuracy of the
-unmeasured density-to-positive view. A reference scan/print response and a
-calibrated zero-stop film exposure are needed before treating its displayed
-contrast or black/white points as a reproduction of Double-X photography.
-
-Only one granularity point is reported: diffuse RMS 14 at net density 1.0 with
-a 48 µm aperture. The flat 0.014-density-unit table is explicitly an
-extrapolation; it does not establish a density-dependent grain law. Spectral
-dye density is absent, so none is invented.
-
-## Eastman EXR 50D 5245/7245 profile (Kodak H-1-5245t)
-
-The May 2003 source PDF was extracted from its vector graph paths rather than
-visually traced pixel by pixel. Its SHA-256 is
-`a9feb879fdbc0953721239bfaa194b41956eb813a9cdf6e38b5ec4912cfa6d71`.
-The extraction scripts, path selections, graph-axis anchors, and instructions
-to draw the generated CSVs back over the source pixels are in
-private analysis records. The source PDF is not bundled.
-
-The EXR characteristic graph specifies daylight, 1/50 second, ECN-2, and
-Status-M densities. Its camera-stop axis places zero at approximately −0.7
-log lux-seconds. This is EXR's profile-specific middle-gray exposure anchor;
-the original Verita and Vision3 anchors remain −0.515. The negative records
-map high/mid/low density to B/G/R. The PDF paths only cover approximately
-−6.4..+3.1 camera stops. Runtime curves hold endpoint densities outside the
-drawn domain, which is explicitly an approximation rather than a measured toe
-or shoulder. Source ticks are rounded; Filmviz uses exact `log10(2)` spacing.
-
-The PDF also supplies sensitivity, D-min and midscale neutral spectral dye
-density, negative MTF, and diffuse RMS granularity. The dye plots provide the
-same spectral reference inputs required by `FilmDyeModel`; Kodak's published
-Status-M characteristic densities still pass through `FilmDensityCalibration`.
-Granularity lacks a numbered exposure axis, so the paired density and RMS
-curves use common normalized graph position. The PDF's 48 µm granularity
-aperture and tungsten MTF/granularity illuminant are measurement conditions,
-not user-adjustable profile values.
-
-The CSV-over-PDF overlay agrees visually with the source paths. The focused
-negative-profile test checks the digitized Status-M ramp against `FilmPipeline`
-at −8..+8 stops, including the EXR zero-stop row R/G/B
-`0.896512 / 1.360037 / 1.786172`. The production pipeline test checks
-initialization, finite spectral/print outputs, and monotonic neutral exposure.
-The direct Metal parity test checks EXR at standard settings against CPU
-samples; its maximum AP0 channel difference was 0.00889 in the Release
-diagnostic.
-These are implementation checks, not independent colorimetric validation of
-the publication or a guarantee of per-batch stock matching.
+Diagnostic only: the own-dye total-density negative basis remains available to
+isolated tests through a `diagnostic_only` selector flag. It uses the published
+dye shapes without the measured D-min or neutral, places middle grey at the
+exposure origin, and is never used by a shipping stock.
 
 ## Kodak spectral vs sensitometric coordinates
 
@@ -160,6 +73,9 @@ R/G/B logE = -1.43164 / -1.39982 / -1.43857
 
 The three channels clustering near -1.42 was the key evidence that published
 Status-M density and FilmDyeModel spectral-basis coordinates must be separated.
+The crossings above describe the spectral calibration point for this example.
+The runtime middle-grey coordinate comes from the published characteristic
+profile.
 
 ## Local Status-M closure Jacobian
 
@@ -352,7 +268,7 @@ expressed against the neutral reference printer exposure. Both default to zero.
 The master printer-light control is a linked offset to the three existing
 printer-light settings, retaining the calibrated 0.025 LogE per point mapping.
 
-The Kodak negative and 2383 modulation-transfer measurements are expressed in
+Negative and print modulation-transfer measurements are expressed in
 cycles/mm. `SpatialResponseModel` maps that physical axis to pixels using the
 selected active image width and cascades the negative and print responses into
 a DC-preserving channel-dependent filter. This is a measured small-signal
@@ -682,10 +598,7 @@ solver-change cases isolate that effect from source-data differences. See
 Following the source-native conditioning verification above, native packages
 became the sole stock-data source for the CLI, C++, Python and OFX interfaces.
 The old stock CSV loaders and optional-path switch were removed; unrelated
-illuminant, observer and densitometry reference tables remain. All 44 upstream
-stocks / 57 declared variants were imported, separately from the eight supported
-negative and six print renderer selections. No new stock calibration was
-inferred to make the inventory selectable.
+illuminant, observer and densitometry reference tables remain.
 
 The bounded Status-M solver is now shared by the default CPU path and the
 Metal/OpenCL implementations. CPU tests check bounded coordinates and actual
@@ -699,233 +612,14 @@ Historical CSV pictures and numerical reference statistics were not regenerated.
 
 Effects now read typed native MTF/granularity data. MTF percent is converted
 once for runtime filtering; public percent-labelled plots keep percent units.
-Sparse monochrome characteristic wiggles remain measured data, with the first
-ascending crossing defining the requested exposure anchor. Missing channel
-assignments are not invented: EXR uses the explicitly documented RMS5 constant
-approximation, and Double-X uses RMS14 and recommended-control MTF/sensitivity
-where individual development variants have no measurement. New-source visual
-testing and evaluation of these approximations remain a separate task.
+Sparse monochrome characteristic wiggles remain measured data. Missing channel
+assignments are not invented.
 
 The downloadable LUT/XMP catalogue samples this production model without
 retuning it. sRGB Adobe delivery clips and quantizes its 32³ table, and records
 the resulting clipping rather than concealing it. Adobe/Resolve host import
 and rendered-output validation remain pending; file-format round trips and
 identical paired LUT nodes alone do not prove host rendering equivalence.
-
-## Inventory-backed discovery without calibration inheritance
-
-The compiled stock/development catalogues were replaced by shared inventory
-views and explicit `renderer-policies.json` consumer policies. Existing anchors,
-stop conventions, relative-sensitivity permission and effect reuse were moved
-without changing their values. All imported stocks/variants are now visible for
-inspection across interfaces. Rendering still requires a validated preparation
-policy; unresolved exposure axes, unsupported reversal processing and missing
-print calibration are reported rather than silently using an existing stock.
-The identity/order aliases for previously supported OFX selections are preserved.
-This changes discovery and provenance, not the spectral model or source data.
-
-## Native stock rendering port
-
-The expanded native adapter uses measured source exposure marks where available,
-relative stop coordinates where explicitly supplied, and an explicitly declared
-source-midscale normalization for seven gross-spectrum negatives (EXR 500T,
-Fuji F-125, F-250, F-400, F-500, Reala 500D and Fuji 64D). The latter is
-not a manufacturer speed/normal-exposure calibration. Independent Status-M
-remeasurement and native-spectrum reconstruction regressions verify the reference;
-no CSV fitting or arbitrary exposure offsets are used. Missing/contradictory
-measurements remain blocked. See the rendering audit
-for exact evidence, limits and reproduction commands. Monochrome reversal has a
-separate positive transmittance path; Plus-X 7265, Tri-X 7266 and Plus-X 7276
-render through it with their own source-neutral references. Colour reversal is not routed through Status-M.
-
-
-## Native 2393 / 5386 print coordinate port (December 2026)
-
-Accepted rendering approximation: invert each stock's own native fixed C/M/Y
-basis under band-limited ISO Status-A measurements. No separate D-min, neutral
-residual, 2383 amplitudes or density-growth fit is introduced. Use each stock's
-published LAD aims as an explicit reference-negative printer-timing convention;
-do not identify that patch with the spectral-chart neutral. Preserve 5386's
-measured sensitivity gap and restrict its viewer to supported 405–695 nm lattice
-samples. Source arrays remain upstream and unchanged.
-
-The implementation and evidence
-distinguish native trajectory closure, spectral-reference mismatch, bounded
-projections of unattainable colour targets and software-backend agreement.
-The existing density and GPU criteria remain unchanged. The established 2383
-policy and default print selection are preserved.
-
-
-## Ektachrome 100D positive reversal (December 2026)
-
-Original-PDF review corrected swapped R/B characteristic roles, a granularity
-zero anchor accidentally taken from a detached exposure minus sign, irregular
-sigma-D tick mapping and sensitivity units/registration upstream. Dye and MTF
-measurements were preserved. 100D remains a draft source profile.
-
-The accepted renderer approximation converts the native common-exposure
-Status-A trajectory into own-basis coordinate curves, then evaluates each at
-its own sensitive-record exposure. Off-neutral independent-layer development
-and fixed spectral shapes are explicit assumptions, not measured RGB-volume
-calibration. The N stop origin supplies a relative scene reference; no EI-to-logH
-intercept, inferred D-min, print stage or borrowed dye amplitudes are introduced.
-
-See source evidence, model limits and verification.
-The shared positive coordinate engine is now `StatusADensityCoordinates`, with
-the former print header retained as an API alias. Source closure, preparation,
-positive polarity and hardware agreement are checked separately from physical
-appearance. The strict convergence criteria remain unchanged.
-
-## Ektachrome 160D / 7239 positive reversal (December 2026)
-
-Own February 1999 VNF-1 source review corrected rounded axis registrations and
-the incorrect granularity <5 / ECN-2 entry to published RMS 14 / VNF-1. The
-source collectively normalizes dyes at visual density 1.0 / 5400 K; it does not
-use 100D peak normalization. Preserve the separate neutral and frame/MTF axis
-qualifications; infer no additive base.
-
-AP0 0.18 remains input gray. Because no native N is published, the explicit
-consumer preview convention assigns it to the common exposure where the own
-green characteristic matches the own neutral-spectrum Status-A G measurement.
-This does not shift channel axes, force output Y=0.18, establish Kodak normal
-exposure or derive a speed anchor from EI. Historical CSV stock anchors are not
-reused. Off-neutral fixed-shape independent-layer development remains an
-approximation, separately verified for software consistency.
-
-See source evidence, approximation and verification.
-
-## Ektachrome 400D / 7251–2253 reversal (December 2026)
-
-The April 2004 H-1-7251t source supports own VNF-1 positive Status-A coordinate
-curves. Corrected physical-axis registration, reciprocal-exposure sensitivity
-units/conditions and the single photographic MTF identity. Collective 5400 K
-normalization and the separate neutral are preserved, with nominal-axis/frame
-uncertainty; no D-min or spectral fit is inferred. The existing project grain
-fallback is explicitly derived, not a newly invented manufacturer measurement.
-
-The relative own-neutral green reference uses the same declared consumer policy
-as 160D; source axes stay unchanged and no other stock anchor or amplitudes are
-borrowed. Fixed-shape independent-layer behaviour remains an approximation.
-See source evidence, limitations and verification.
-
-## Ektachrome 64T / 7280 reversal (December 2026)
-
-Own May 2005 H-1-7280t source review registers its camera-stop-zero triangle
-against the same graph's physical log-exposure ticks (nominal -0.800). No
-other-stock anchor, EI conversion, D-min or spectral fit is introduced. C/M/Y
-remain peak-normalized; visual neutral is corrected to spectral density.
-
-Original B/G shoulder bumps are preserved. Tests distinguish source rises from
-implementation errors instead of forcing strict monotonicity or relaxing
-density closure. The independent-layer approximation and viewing conventions
-remain explicit. Corrected grain zero/sigma roles do not resolve crowded R/G
-density identities: those traces stay unassigned and grain disabled, while
-colour and RGB photographic MTF are supported. The source inverse-overlay
-transform was also corrected. See evidence and verification.
-
-
-## Remaining reversals: own-source basis and relative preview (December 2026)
-
-Kodachrome 25D original source review corrected wrong characteristic axes and
-swapped record/dye identities. Its source-defined density spectra are explicitly
-opted into the existing Status-A coordinate model without inventing a
-normalization, D-min or amplitudes. Own-neutral green supplies only the relative
-preview origin. See evidence and limits.
-
-User-approved B&W reversal policy: use each stock's own gross diffuse-visual
-D=1 crossing as the relative preview reference for input AP0 0.18. Native axes
-and densities stay unchanged, no physical-speed/N claim, output remains 10^-D.
-Double-X stays unchanged; its provisional -1.7 anchor is not copied. Corrected
-Plus-X 7265 axes and Tri-X sigma mapping are source extraction fixes, not visual
-fitting. Preserve Tri-X's contradictory MTF temperature caption. See
-monochrome reversal verification.
-
-
-## Plus-X 5231 / 7231 negative (December 2026)
-
-Own February 1999 H-1-5231 source review confirms measured D-96 4/5/6-minute
-Status-M blue curves and separate diffuse-visual sensitivity criteria. Corrected
-physical tick registration, removed an unsupported 7-minute sensitivity tag,
-and assigned scalar RMS 10 to its recommended-control condition. MTF preserves
-its source response above 100%; no source curves are fitted to gamma labels.
-
-Renderer convention: one common relative exposure origin at the own 5-minute
-Status-M blue D1 crossing (nominal -1.16996888) for AP0 0.18. Other developments
-retain their own curves on the same axis. No EI-derived intercept or Double-X
-offset is copied. Direct silver viewing and all five measured 2302 print
-choices retain the existing monochrome conventions. Recommended-control effects
-are explicitly reused approximations; source remains draft. See
-Plus-X evidence and checks.
-
-
-## Fuji F-64D qualified exposure intervals (December 2026)
-
-The selected original's negative-side log-exposure labels conflict. Preserve
-native raw rotated-PDF x and literal labels. Own unambiguous 0/0.5/1 physical
-marks establish a qualified interval scale only. An explicit consumer policy
-accepts that scale exclusively with existing own-spectral-midscale normalization;
-arbitrary coordinate-origin changes cancel. There is no repaired absolute
-manufacturer axis, EI-derived intercept or camera N claim.
-
-Corrected physical density/spectral registration and the scalar grain note
-(RMS 2.5 = 1000 sigma-D, not a 2.5 multiplier). CTF remains distinct from MTF.
-Own gross spectra feed the existing negative basis estimate and Status-M
-coordinate calibration; no new dye concentrations, base, filter spectrum or
-visual target is invented. See F-64D source evidence and validation.
-
-
-## VISION 200T 5274 source completeness (December 2026)
-
-Own April 1997 H-1-5274 review corrects swapped magenta/cyan path identities,
-spectral sign/registration, grain sigma-D ticks and sensitivity conditions/units.
-An inherited 48um grain aperture and unproven grain density-system assertion
-were removed. Original N is explicitly an 18%-gray normal exposure reference.
-
-The original spectral chart contains only three dye paths despite a caption
-mentioning neutral and D-min. Neither gross reference is supplied. The current
-negative-basis estimator remains blocked rather than deriving a mask/neutral
-from a sum, toe readings, other stock or solver tuning. The native regression
-now checks this failure with an explicit missing-reference diagnostic. No
-rendering policy, baseline or density conversion changes. See
-5274 evidence and limits.
-
-
-## VISION 320T 5277 / 7277 reference identities (December 2026)
-
-Own selected H-1-5277t source review identifies solid neutral39/minimum41 and
-legend-matched yellow42/magenta43/cyan40. The earlier neutral-below-D-min issue
-came from labelling cyan as D-min. Corrected roles, spectral -0.2 sign and physical
-registrations, not measured densities to force consistency. Corrected grain
-ascending density roles, twelve sigma-D marks and sensitivity conditions/units.
-
-The native N is explicitly normal 18%-gray exposure. Retain relative camera
-stops and existing Status-M-to-spectral coordinate calibration using this stock's
-own gross references. No absolute EI intercept or borrowed 5274 calibration.
-Bounded extreme-colour projections remain model limits, with existing thresholds
-unchanged. See 5277 evidence and verification.
-The 5274 missing gross spectra
-remain a separate documented blocker; that stock is not enabled.
-
-## Diagnostic: negative own-dye total-density approximation (December 2026)
-
-An unaccepted alternative for 5274 fits its own C/M/Y shapes directly to total
-Status-M targets, without adding a separate mask. It closes the sampled native
-trajectory, including the production wavelength grid. Withheld gross spectra
-from 5219, 5203 and 5277 show measurable spectral error despite exact density
-closure; measured-mask controls substantially improve neutral reconstruction.
-Synthetic chromatic targets also expose nonnegative-basis bounds. These are
-explicit model limits, not grounds for loosening density tolerances or inventing
-D-min. No production model, source arrays, policy or readiness changes.
-
-See diagnostic method, results and remaining validation.
-
-The subsequent rendered/backend diagnostic
-adds an explicit own-dye total-density path without enabling any stock. Native
-and prepared CPU outputs agree exactly. Dense hardware probes expose divergence
-in rgb2spec refinement before negative exposure, including existing control
-stocks; the small backend probe set had passed. Keep the 0.015 criterion, source
-arrays and shipping policies unchanged. This is a failed adoption gate, not
-accepted calibration evidence or a reason to synthesize D-min.
 
 ## Conditioned rgb2spec refinement (December 2026)
 
@@ -935,76 +629,7 @@ forward remeasurement of the published FP32 packet. Exact sigmoid passivity is
 enforced. Independent forward checks show genuine improvement while analytic
 neutrals, stock measurements and all backend tolerances remain unchanged. Actual
 dense Metal/OpenCL tests pass; no unstable CPU spectrum or CSV result was used
-as a fitting target. 5274 remains an explicitly diagnostic physical approximation.
-
-
-## Conditioned rgb2spec and completion of the own-source negative inventory
-
-CPU and shared Metal/OpenCL refinement now use column-scaled, relatively damped,
-trust-bounded updates with a forward-cost check on the actual public FP32
-packet. Failed improvements retain the exact lookup packet. See
-[rgb2spec conditioning](rgb2spec-conditioning.md). Independent forward probes
-and actual dense hardware checks pass at unchanged tolerances. No source stock
-measurement or calibration is a numerical tuning target.
-
-Own-source5263,5279,Expression5284 and all seven VISION2 ports retain the existing
-gross-reference sensitivity-window basis and Status-M coordinate conversion.
-Explicit group selection handles5284's two characteristic representations of
-one development; it cannot silently choose an ambiguous group. See
-5284 and
-VISION2 source qualifications.
-5246 grain now follows twelve unique physical marks and six distinct labelled
-paths; all non-grain arrays stay unchanged. At this stage 5274 remained diagnostic and 5289
-inspection-only; neither acquired an invented minimum (both now render; see
-below). 5205/5229 grain gaps and 5260 source contradictions remain explicit.
-Rendering support at this stage (42/44 stocks, 52/57 variants; now 44/44 and
-54/57) does not mean manufacturer calibration or source approval.
-
-## Accepted limited approximation: VISION 5274 and 5289
-
-*Superseded by the complete original-VISION source revisions below: both stocks
-now use the standard gross-reference estimator, are not Approximate and do not
-require a print. This section records the earlier accepted state.*
-
-Both are now selectable as **Approximate**, with a required colour print. Their
-own signed C/M/Y spectra form an effective total-density basis, inverted through
-absolute Status M with the existing bounded solver. Each uses its own published
-N/18%-gray exposure reference. There is no gross D-min or neutral spectrum,
-physical dye-concentration claim, donor spectrum, amplitude fit or inferred mask.
-Computational zero remains distinct from measured minimum density. Existing
-calibrated stocks retain their previous estimator and values.
-
-The appearance review
-and control/held-out evidence
-document spectral ambiguity and saturated-target projections. The unprinted
-coordinate-RGB preview is excluded from these shipping selections; explicit
-isolated diagnostics retain it. Negative grain is unavailable; native MTF and
-supported print effects remain. Source-draft status is unchanged.
-
-Release and Debug pass 46 CPU/tool checks each. Actual expanded Metal/OpenCL
-runs cover 912 inputs per case, five own-basis diagnostic stocks, four views,
-strict/standard Color Separation and controls off/on. They also exercise the
-shipping catalogue through all supported colour prints. Diagnostic maxima are
-0.000818074 / 0.000170412 scaled AP0, below the unchanged 0.015 criterion. No
-baseline or acceptance tolerance is refreshed. The three auxiliary variants
-without characteristic curves remain inspection-only: 44/44 stocks and 54/57
-variants have a supported rendering path, not manufacturer calibration approval.
-
-
-## Complete original-VISION source revisions: 5274 and 5289
-
-Complete TI2325 June 2001 and TI2396 October 2001 now supply real separate own
-minimum and neutral spectra. Coherent per-stock source revisions replace the
-former incomplete H-1 selections; earlier extraction and tests are preserved as
-history. Both stocks use the existing gross-reference estimator and bounded
-Status-M conversion, without donor spectra, altered source curves, new dye
-amplitudes, fitted D-min or loosened backend tolerances. The finite-toe/spectral
-minimum discrepancies and model projections remain explicit. 5274 retains its
-newly supported 48um grain evidence; 5289 renders its own six measured grain
-traces, with sigma-D retained in density units. Source
-status remains draft and physical photographic fidelity is not certified. See
-5274 and
-5289.
+as a fitting target.
 
 
 ## Shadow exposure separation and isolated reversal highlights
@@ -1027,7 +652,7 @@ unchanged diagnostic (centre minus 3x3 median >0.2 with median <0.25) falls from
 9.47e-6 after the fix.
 
 `test_shadow_reconstruction` verifies spectral homogeneity from -16 to +10
-stops, including negative channels and nonpositive Y. All 57 Release CTests pass,
+stops, including negative channels and nonpositive Y. Release CTests pass,
 including Metal and OpenCL at existing tolerances. No old snapshot or tolerance
 was refreshed. Shadows intentionally change; earlier bit-identical performance
 comparisons describe their historical renderer revision. OFX cache version 19

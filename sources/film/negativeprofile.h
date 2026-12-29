@@ -31,8 +31,6 @@ public:
         bool monochrome = false;
         bool reversal = false;
         bool renderable = false;
-        bool approximate = false;
-        bool requires_print = false;
         bool grain_available = false;
         bool mtf_available = false;
         std::string exposure_reference;

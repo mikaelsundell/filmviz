@@ -1,1 +1,3229 @@
-{"format_version":1,"profiles":[{"asset":"double-x-5222.fvprofile","asset_sha256":"5159b12861ceb86668dd81e74d3732ab490c45d8b7b4c6924d83f03dd7306953","function":"negative","id":"double-x-5222","image_type":"monochrome","name":"Eastman Double-X 5222 7222","source_status":"draft","variants":[{"id":"d96-4m","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic-d96-4m","kind":"characteristic","observation_count":0,"series_count":1},{"availability":"available","id":"granularity-scalar","kind":"granularity","observation_count":1,"series_count":0},{"availability":"not_applicable","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":0}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"},{"id":"d96-5m","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic-d96-5m","kind":"characteristic","observation_count":0,"series_count":1}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"},{"id":"d96-6p5m","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic-d96-6p5m","kind":"characteristic","observation_count":0,"series_count":1}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"},{"id":"d96-9m","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic-d96-9m","kind":"characteristic","observation_count":0,"series_count":1}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"},{"id":"d96-12m","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic-d96-12m","kind":"characteristic","observation_count":0,"series_count":1}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"},{"id":"recommended_control","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":2},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":1}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"exr100t.fvprofile","asset_sha256":"8987331d308bb30a664685edfac371944b8f33607c5c9198e557a826497597dc","function":"negative","id":"exr100t","image_type":"color","name":"Eastman EXR 100T 5248 7248","source_status":"draft","variants":[{"id":"standard","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":2},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"exr200t.fvprofile","asset_sha256":"467666b6630b7b95f8c4e4743e8e0feea9f2ddd1f278802496232df670f4b863","function":"negative","id":"exr200t","image_type":"color","name":"Eastman EXR 200T 5293 7293","source_status":"draft","variants":[{"id":"standard","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":5},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"exr500t.fvprofile","asset_sha256":"b9b48fba34d1fc117a8dbbc26cc502af598103f1640171f97982a4d8cc9369f6","function":"negative","id":"exr500t","image_type":"color","name":"Eastman EXR 500T 5298","source_status":"draft","variants":[{"id":"standard","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":2},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"exr-50d-5245.fvprofile","asset_sha256":"6ecfb3fb5abe84357093003d44c8c68891c5d2d40b7def98e3129c6427feb020","function":"negative","id":"exr-50d-5245","image_type":"color","name":"Eastman EXR 50D 5245 7245","source_status":"draft","variants":[{"id":"standard","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":2},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":96},{"availability":"available","id":"granularity-scalar","kind":"granularity","observation_count":1,"series_count":0}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"exrprint5386.fvprofile","asset_sha256":"9f924c37f86f94fdd79ee616b641f486f23469b41766a58aabc5f0a83b568e67","function":"print","id":"exrprint5386","image_type":"color","name":"Eastman EXR Print 5386 7386","source_status":"draft","variants":[{"id":"standard-print","image_polarity":"positive","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":4},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":4},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6}],"process_type":"print","renderer_status":"not_evaluated_by_importer"}]},{"asset":"plus-x-5231.fvprofile","asset_sha256":"876edc02dd1f698404e457cfca1d76a25e1113d3828924723f8d47cfbc9b6e72","function":"negative","id":"plus-x-5231","image_type":"monochrome","name":"Eastman Plus-X Negative Film 5231 7231","source_status":"draft","variants":[{"id":"d96-4m","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic-d96-4m","kind":"characteristic","observation_count":0,"series_count":1},{"availability":"not_applicable","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":0}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"},{"id":"d96-5m","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic-d96-5m","kind":"characteristic","observation_count":0,"series_count":1}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"},{"id":"d96-6m","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic-d96-6m","kind":"characteristic","observation_count":0,"series_count":1}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"},{"id":"recommended_control","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":2},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":1},{"availability":"available","id":"granularity-scalar","kind":"granularity","observation_count":1,"series_count":0}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"plus-x-reversal-7276.fvprofile","asset_sha256":"08fd37474b316b8da73069a7062c288d3daf9dda4ac3329d254939b635484661","function":"reversal","id":"plus-x-reversal-7276","image_type":"monochrome","name":"Eastman Plus-X Reversal Film 7276","source_status":"draft","variants":[{"id":"standard","image_polarity":"positive","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":1},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":1},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":1},{"availability":"available","id":"granularity-scalar","kind":"granularity","observation_count":1,"series_count":0},{"availability":"not_applicable","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":0}],"process_type":"reversal","renderer_status":"not_evaluated_by_importer"},{"id":"negative_processing","image_polarity":"negative","measurement_inventory":[{"availability":"not_published","id":"characteristic-negative-processing","kind":"characteristic","observation_count":0,"series_count":0}],"process_type":"reversal_negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"trix7266.fvprofile","asset_sha256":"3129b064a98b820f57a9372b00dac979caa5e97a7b7a0e9bd07055239685de01","function":"reversal","id":"trix7266","image_type":"monochrome","name":"Eastman Tri-X Reversal Film 7266","source_status":"draft","variants":[{"id":"standard-reversal","image_polarity":"positive","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":1},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":1},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":2},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":1},{"availability":"not_applicable","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":0}],"process_type":"reversal","renderer_status":"not_evaluated_by_importer"}]},{"asset":"fuji64d.fvprofile","asset_sha256":"797f41e25398b6c8a48a101e5de12d22f489ace97cb7b1cd1bb7fac797a61e13","function":"negative","id":"fuji64d","image_type":"color","name":"Fuji 64D 8522 8622","source_status":"draft","variants":[{"id":"standard-negative","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"ctf","kind":"ctf","observation_count":0,"series_count":1},{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":2},{"availability":"available","id":"granularity-scalar","kind":"granularity","observation_count":1,"series_count":0},{"availability":"unknown","id":"mtf","kind":"mtf","observation_count":0,"series_count":0}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"f125.fvprofile","asset_sha256":"dc5f8f59f0c5903544109ccf4918d8cde216576333205b5d3558b75b1c219fbb","function":"negative","id":"f125","image_type":"color","name":"Fuji F-125 8532 8632","source_status":"draft","variants":[{"id":"standard-negative","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":2},{"availability":"available","id":"ctf","kind":"ctf","observation_count":0,"series_count":1},{"availability":"available","id":"granularity-scalar","kind":"granularity","observation_count":1,"series_count":0},{"availability":"not_published","id":"mtf","kind":"mtf","observation_count":0,"series_count":0}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"f250.fvprofile","asset_sha256":"ee1bd16aed6fdb900592a3104b2766f312219c4ed383b55c74023e2033550e5e","function":"negative","id":"f250","image_type":"color","name":"Fuji F-250 8552 8652","source_status":"draft","variants":[{"id":"standard-negative","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":2},{"availability":"available","id":"ctf","kind":"ctf","observation_count":0,"series_count":1},{"availability":"available","id":"granularity-scalar","kind":"granularity","observation_count":1,"series_count":0},{"availability":"not_published","id":"mtf","kind":"mtf","observation_count":0,"series_count":0}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"f400.fvprofile","asset_sha256":"8fd29ae3d9be7573a38fedac76bbca0d47a59734e7b20c6c95411f0d58c30f28","function":"negative","id":"f400","image_type":"color","name":"Fuji F-400 8582 8682","source_status":"draft","variants":[{"id":"standard-negative","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":2},{"availability":"available","id":"ctf","kind":"ctf","observation_count":0,"series_count":1},{"availability":"available","id":"granularity-scalar","kind":"granularity","observation_count":1,"series_count":0},{"availability":"not_published","id":"mtf","kind":"mtf","observation_count":0,"series_count":0}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"f500.fvprofile","asset_sha256":"df37139349f3a2d22e97af6b22dc6b7b2df34cc6b64ccad646dd204927a1c589","function":"negative","id":"f500","image_type":"color","name":"Fuji F-500 8572 8672","source_status":"draft","variants":[{"id":"standard-negative","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":2},{"availability":"available","id":"ctf","kind":"ctf","observation_count":0,"series_count":1},{"availability":"available","id":"granularity-scalar","kind":"granularity","observation_count":1,"series_count":0},{"availability":"not_published","id":"mtf","kind":"mtf","observation_count":0,"series_count":0}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"reala500d.fvprofile","asset_sha256":"3b9f0600136cbe5ab53cbfe355fa3a77dc26189a73c0c4737a4d85d967962cec","function":"negative","id":"reala500d","image_type":"color","name":"Fuji Reala 500D 8592 8692","source_status":"draft","variants":[{"id":"standard-negative","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":2},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"ctf","kind":"ctf","observation_count":0,"series_count":1},{"availability":"available","id":"granularity-scalar","kind":"granularity","observation_count":1,"series_count":0},{"availability":"not_published","id":"mtf","kind":"mtf","observation_count":0,"series_count":0}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"kodak500t5230.fvprofile","asset_sha256":"ec1139a4bec4cf2901bbbd11ed5b96cd5dd0e03c9f15bb54b99a25abb98db8d3","function":"negative","id":"kodak500t5230","image_type":"color","name":"Kodak 500T 5230 7230","source_status":"draft","variants":[{"id":"standard-negative","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6},{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":5}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"kodak-2302.fvprofile","asset_sha256":"d24602fc49cea68bc45fe257c848b81042173bd702ba96da2fd6d14662296277","function":"print","id":"kodak-2302","image_type":"monochrome","name":"Kodak Black and White Print Film 2302 3302","source_status":"draft","variants":[{"id":"d97-2m","image_polarity":"positive","measurement_inventory":[{"availability":"available","id":"characteristic-d97-2m","kind":"characteristic","observation_count":0,"series_count":1},{"availability":"not_applicable","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":0}],"process_type":"print","renderer_status":"not_evaluated_by_importer"},{"id":"d97-3p5m","image_polarity":"positive","measurement_inventory":[{"availability":"available","id":"characteristic-d97-3p5m","kind":"characteristic","observation_count":0,"series_count":1},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":1},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":1},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":2},{"availability":"available","id":"gamma_hq","kind":"supplementary","observation_count":0,"series_count":1},{"availability":"available","id":"gamma_aa","kind":"supplementary","observation_count":0,"series_count":1},{"availability":"available","id":"net_fog_hq","kind":"supplementary","observation_count":0,"series_count":1}],"process_type":"print","renderer_status":"not_evaluated_by_importer"},{"id":"d97-5m","image_polarity":"positive","measurement_inventory":[{"availability":"available","id":"characteristic-d97-5m","kind":"characteristic","observation_count":0,"series_count":1}],"process_type":"print","renderer_status":"not_evaluated_by_importer"},{"id":"d97-7m","image_polarity":"positive","measurement_inventory":[{"availability":"available","id":"characteristic-d97-7m","kind":"characteristic","observation_count":0,"series_count":1}],"process_type":"print","renderer_status":"not_evaluated_by_importer"},{"id":"d97-9m","image_polarity":"positive","measurement_inventory":[{"availability":"available","id":"characteristic-d97-9m","kind":"characteristic","observation_count":0,"series_count":1}],"process_type":"print","renderer_status":"not_evaluated_by_importer"}]},{"asset":"ekt100d5285.fvprofile","asset_sha256":"6137dcafac2aa11d5724ccf6570df47ed86e6fa33e644c250bfa04be90fa54c7","function":"reversal","id":"ekt100d5285","image_type":"color","name":"Kodak Ektachrome 100D Color Reversal Film 5285 7285","source_status":"draft","variants":[{"id":"standard-reversal","image_polarity":"positive","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":4},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3}],"process_type":"reversal","renderer_status":"not_evaluated_by_importer"}]},{"asset":"kodak-ektachrome-160d-5239-7239.fvprofile","asset_sha256":"d67631c5aa49ad735a819805170ca9eee8b397501d9ec270d9c6aa08fd1526c5","function":"reversal","id":"kodak-ektachrome-160d-5239-7239","image_type":"color","name":"Kodak Ektachrome 160D Color Reversal Film 5239 7239","source_status":"draft","variants":[{"id":"standard","image_polarity":"positive","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":4},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":1},{"availability":"available","id":"granularity-scalar","kind":"granularity","observation_count":1,"series_count":0}],"process_type":"reversal","renderer_status":"not_evaluated_by_importer"}]},{"asset":"ekt400d2253.fvprofile","asset_sha256":"62b46ef31a5bb954ee20803e9fb0f43fd0e13b07fc717f6260b4eb9f63d9e78e","function":"reversal","id":"ekt400d2253","image_type":"color","name":"Kodak Ektachrome 400D Color Reversal Film 2253 7251","source_status":"draft","variants":[{"id":"standard-reversal","image_polarity":"positive","measurement_inventory":[{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":1},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":4},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"granularity-scalar","kind":"granularity","observation_count":1,"series_count":0}],"process_type":"reversal","renderer_status":"not_evaluated_by_importer"}]},{"asset":"kodakektachrome64t7280.fvprofile","asset_sha256":"40d5d56bfe065ff0a5b99ba352d9f1a86fd69dccb12b560b5e0b9e506e459253","function":"reversal","id":"kodakektachrome64t7280","image_type":"color","name":"Kodak Ektachrome 64T Color Reversal Film 7280","source_status":"draft","variants":[{"id":"standard-reversal","image_polarity":"positive","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":4}],"process_type":"reversal","renderer_status":"not_evaluated_by_importer"}]},{"asset":"kodachrome25d7267.fvprofile","asset_sha256":"0ffa4728b4b3b33b26e4382c4fdc1e5433db708cdde078bee2a73801fe3c046c","function":"reversal","id":"kodachrome25d7267","image_type":"color","name":"Kodak Kodachrome 25D Movie Film Reversal Film 7267","source_status":"draft","variants":[{"id":"standard-reversal","image_polarity":"positive","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":1},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":4},{"availability":"available","id":"granularity-scalar","kind":"granularity","observation_count":1,"series_count":0}],"process_type":"reversal","renderer_status":"not_evaluated_by_importer"}]},{"asset":"plusxrev7265.fvprofile","asset_sha256":"e78f76e9cd8318a3db9678b7e50e0170008b1206fb1e3557468a84b1dea9b1dd","function":"reversal","id":"plusxrev7265","image_type":"monochrome","name":"Kodak Plus-X Reversal Film 7265","source_status":"draft","variants":[{"id":"standard-reversal","image_polarity":"positive","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":1},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":1},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":1},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":2},{"availability":"not_applicable","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":0}],"process_type":"reversal","renderer_status":"not_evaluated_by_importer"}]},{"asset":"verita200d5206.fvprofile","asset_sha256":"ef4136ed898404e8d5df387e03672c9550219c1619dfcb0dde81d951ebf50e6c","function":"negative","id":"verita200d5206","image_type":"color","name":"Kodak Verita 200D 5206 7206","source_status":"draft","variants":[{"id":"standard-negative","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6},{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":2},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"vision200t5274.fvprofile","asset_sha256":"039ac6d5c295208859ce357a78ee767a2268d3158a6762fdd4ac4e668456a76e","function":"negative","id":"vision200t5274","image_type":"color","name":"Kodak Vision 200T 5274 7274","source_status":"draft","variants":[{"id":"standard-negative","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":5},{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"vision250d5246.fvprofile","asset_sha256":"40c2b149edb8b8e9b141907f2e1bf3c0393d93d520a74ecb035588f6de82aaf9","function":"negative","id":"vision250d5246","image_type":"color","name":"Kodak Vision 250D 5246 7246","source_status":"draft","variants":[{"id":"standard-negative","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":5}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"vision320t5277.fvprofile","asset_sha256":"5bca967d41fbf977fd0b2b5b71a495e528e22b6cdd268b49e14e6b41cea21da8","function":"negative","id":"vision320t5277","image_type":"color","name":"Kodak Vision 320T 5277 7277","source_status":"draft","variants":[{"id":"standard-negative","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6},{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":5}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"vision500t5263.fvprofile","asset_sha256":"1ea3b83ce457dad3645e7b2db6009ec5adb4afe56ca7d3c9e37b83785ac70929","function":"negative","id":"vision500t5263","image_type":"color","name":"Kodak Vision 500T 5263 7263","source_status":"draft","variants":[{"id":"standard-negative","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":5}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"vision500t5279.fvprofile","asset_sha256":"aef283f1c4beb48220cd8d45c8f9b04a39bd35714df89f497e5c5c2fc2f042e5","function":"negative","id":"vision500t5279","image_type":"color","name":"Kodak Vision 500T 5279 7279","source_status":"draft","variants":[{"id":"standard-negative","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":5}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"vision800t5289.fvprofile","asset_sha256":"b51f3b21fe16a03a0387954ec3ddb2a1d86bde2a168d612497c368ab21b8997b","function":"negative","id":"vision800t5289","image_type":"color","name":"Kodak Vision 800T 5289 7289","source_status":"draft","variants":[{"id":"standard-negative","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":5},{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"vision_expression500t5284.fvprofile","asset_sha256":"0f846cffdaf3c529d4577879754eb53cdfc647a7fbdb4ab91874a4fa70e79d38","function":"negative","id":"vision_expression500t5284","image_type":"color","name":"Kodak Vision Expression 500T 5284 7284","source_status":"draft","variants":[{"id":"standard-negative","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic_log_exposure","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":5},{"availability":"available","id":"characteristic_camera_stops","kind":"characteristic","observation_count":0,"series_count":3}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"kodak-2383.fvprofile","asset_sha256":"f8dce6e3d4dee4e33ce50e32d7b3d6de348e41994c210baaeeb68dd1c2a122fa","function":"print","id":"kodak-2383","image_type":"color","name":"Kodak Vision Print 2383 3383","source_status":"draft","variants":[{"id":"standard","image_polarity":"positive","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":4},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":4}],"process_type":"print","renderer_status":"not_evaluated_by_importer"}]},{"asset":"kodak-2393.fvprofile","asset_sha256":"f6fa9e1df3e9b9fc6c70099bbe328b1d95e954d98cfcc2afcae5404e9acb10ff","function":"print","id":"kodak-2393","image_type":"color","name":"Kodak Vision Print 2393 3393","source_status":"draft","variants":[{"id":"standard","image_polarity":"positive","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":4},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":4},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3}],"process_type":"print","renderer_status":"not_evaluated_by_importer"}]},{"asset":"vision2_100t5212.fvprofile","asset_sha256":"979e58df01cb09caf53a318af25e7627bf672b7ac64cc2c4abbf0b647bd47feb","function":"negative","id":"vision2_100t5212","image_type":"color","name":"Kodak Vision2 100T 5212 7212","source_status":"draft","variants":[{"id":"standard-negative","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":5}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"vision2_200t5217.fvprofile","asset_sha256":"43119162a29760a78eb0276664a7755cbfc4cc0d78077bab3d88d982db1238fc","function":"negative","id":"vision2_200t5217","image_type":"color","name":"Kodak Vision2 200T 5217 7217","source_status":"draft","variants":[{"id":"standard-negative","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":5}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"vision2_250d5205.fvprofile","asset_sha256":"42691e6710fef2c736945b9d522592c502a694536565a8ec272627630b859a4d","function":"negative","id":"vision2_250d5205","image_type":"color","name":"Kodak Vision2 250D 5205 7205","source_status":"draft","variants":[{"id":"standard-negative","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":5}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"vision2_500t5218.fvprofile","asset_sha256":"248cab74c2dd8b4119f056fd694982aa39b3634a246e360d80158646c48f45be","function":"negative","id":"vision2_500t5218","image_type":"color","name":"Kodak Vision2 500T 5218 7218","source_status":"draft","variants":[{"id":"standard-negative","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":5}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"vision2_500t5260.fvprofile","asset_sha256":"3ae72bb89d46ccc058f017599966158ccd0c1be48a9d7fd406b684f989369e3b","function":"negative","id":"vision2_500t5260","image_type":"color","name":"Kodak Vision2 500T 5260 7260","source_status":"draft","variants":[{"id":"standard-negative","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":5}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"vision2_50d5201.fvprofile","asset_sha256":"d98aba568d9672f4deba363a91975f1b7d3b3f96f5ab6adcd2ed340435d03fdd","function":"negative","id":"vision2_50d5201","image_type":"color","name":"Kodak Vision2 50D 5201 7201","source_status":"draft","variants":[{"id":"standard-negative","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":5}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"vision2_expression500t5229.fvprofile","asset_sha256":"a6f96e147fdbabc9a73d1c4235f8ab9f76bd407542a235a34e9b09bdb3913b83","function":"negative","id":"vision2_expression500t5229","image_type":"color","name":"Kodak Vision2 Expression 500T 5229 7229","source_status":"draft","variants":[{"id":"standard-negative","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":5}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"kodak-200t.fvprofile","asset_sha256":"3ccc549961aae0bf4013063743c9e77b9a97264aecdc8cb476d0cc308c80e427","function":"negative","id":"kodak-200t","image_type":"color","name":"Kodak Vision3 200T 5213 7213","source_status":"draft","variants":[{"id":"standard","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6},{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":5}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"kodak-250d.fvprofile","asset_sha256":"cb477a03db97f6fefa6ec456625a07362eca8e9a168ac1d60e2954681214e978","function":"negative","id":"kodak-250d","image_type":"color","name":"Kodak Vision3 250D 5207 7207","source_status":"draft","variants":[{"id":"standard","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6},{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":5}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"kodak-500t.fvprofile","asset_sha256":"3af9872c6362744a74e92315ea1466a696b7a365e2e301b7579edf511e261df9","function":"negative","id":"kodak-500t","image_type":"color","name":"Kodak Vision3 500T 5219 7219","source_status":"draft","variants":[{"id":"standard","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6},{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":5}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]},{"asset":"kodak-50d.fvprofile","asset_sha256":"c666eb9cf64b1c63eb8471bb69ff1df2d14126f31c5ff5bfc58b0b81da467054","function":"negative","id":"kodak-50d","image_type":"color","name":"Kodak Vision3 50D 5203 7203","source_status":"draft","variants":[{"id":"standard","image_polarity":"negative","measurement_inventory":[{"availability":"available","id":"mtf","kind":"mtf","observation_count":0,"series_count":3},{"availability":"available","id":"granularity","kind":"granularity","observation_count":0,"series_count":6},{"availability":"available","id":"characteristic","kind":"characteristic","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_sensitivity","kind":"spectral_sensitivity","observation_count":0,"series_count":3},{"availability":"available","id":"spectral_density","kind":"spectral_density","observation_count":0,"series_count":5}],"process_type":"negative","renderer_status":"not_evaluated_by_importer"}]}],"source_revision":"8f8b95e23eb39994d4c33942b3b38f242a9517d4"}
+{
+  "format_version": 1,
+  "profiles": [
+    {
+      "asset": "double-x-5222.fvprofile",
+      "asset_sha256": "938ed965b44aa154c5acf3b96bf554b2c461ef1323a336a37c68e13db65faf5a",
+      "function": "negative",
+      "id": "double-x-5222",
+      "image_type": "monochrome",
+      "name": "Eastman Double-X 5222 7222",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "d96-4m",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic-d96-4m",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "granularity-scalar",
+              "kind": "granularity",
+              "observation_count": 1,
+              "series_count": 0
+            },
+            {
+              "availability": "not_applicable",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 0
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        },
+        {
+          "id": "d96-5m",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic-d96-5m",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 1
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        },
+        {
+          "id": "d96-6p5m",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic-d96-6p5m",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 1
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        },
+        {
+          "id": "d96-9m",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic-d96-9m",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 1
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        },
+        {
+          "id": "d96-12m",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic-d96-12m",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 1
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        },
+        {
+          "id": "recommended_control",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 2
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 1
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "exr100t.fvprofile",
+      "asset_sha256": "c817bf4e120c4229d31eb0cb2aae9b3ac39b6ee9d299fa051ff5f8590665ea15",
+      "function": "negative",
+      "id": "exr100t",
+      "image_type": "color",
+      "name": "Eastman EXR 100T 5248 7248",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 2
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "exr200t.fvprofile",
+      "asset_sha256": "f81f8c9e4ce89e0f33467fd27f81e056cbc4513c9f84c64e85738431190ecd15",
+      "function": "negative",
+      "id": "exr200t",
+      "image_type": "color",
+      "name": "Eastman EXR 200T 5293 7293",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 5
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "exr500t.fvprofile",
+      "asset_sha256": "1b4cbba5ac5c62c4b6e489ae34657a9473a088b4720cfcbabc60dd9c0b1cbc8a",
+      "function": "negative",
+      "id": "exr500t",
+      "image_type": "color",
+      "name": "Eastman EXR 500T 5298",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 2
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "exr-50d-5245.fvprofile",
+      "asset_sha256": "55ecdcc26d581eaba9719bb2034b3db1be8223527ec112e136fb1968f5068a50",
+      "function": "negative",
+      "id": "exr-50d-5245",
+      "image_type": "color",
+      "name": "Eastman EXR 50D 5245 7245",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 2
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            },
+            {
+              "availability": "available",
+              "id": "granularity-scalar",
+              "kind": "granularity",
+              "observation_count": 1,
+              "series_count": 0
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "exrprint5386.fvprofile",
+      "asset_sha256": "454b0aa24a735fa43d5e23b618832fcc04a085024ee1efa25e9b1fa6af16c213",
+      "function": "print",
+      "id": "exrprint5386",
+      "image_type": "color",
+      "name": "Eastman EXR Print 5386 7386",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "positive",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 4
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            }
+          ],
+          "process_type": "print",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "plus-x-5231.fvprofile",
+      "asset_sha256": "d7179bbded36d128cfbb7ad3d80de864b0f72e005f5a44c074f8d4df19c0dfc1",
+      "function": "negative",
+      "id": "plus-x-5231",
+      "image_type": "monochrome",
+      "name": "Eastman Plus-X Negative Film 5231 7231",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "d96-4m",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic-d96-4m",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "not_applicable",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 0
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        },
+        {
+          "id": "d96-5m",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic-d96-5m",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 1
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        },
+        {
+          "id": "d96-6m",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic-d96-6m",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 1
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        },
+        {
+          "id": "recommended_control",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 2
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "granularity-scalar",
+              "kind": "granularity",
+              "observation_count": 1,
+              "series_count": 0
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "plus-x-reversal-7276.fvprofile",
+      "asset_sha256": "1da869e46ec72f7ed8b62cf07fe23d71348ad165660d1420e2449c82b578a2b4",
+      "function": "reversal",
+      "id": "plus-x-reversal-7276",
+      "image_type": "monochrome",
+      "name": "Eastman Plus-X Reversal Film 7276",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "positive",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "granularity-scalar",
+              "kind": "granularity",
+              "observation_count": 1,
+              "series_count": 0
+            },
+            {
+              "availability": "not_applicable",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 0
+            }
+          ],
+          "process_type": "reversal",
+          "renderer_status": "not_evaluated_by_importer"
+        },
+        {
+          "id": "negative_processing",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "not_published",
+              "id": "characteristic-negative-processing",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 0
+            }
+          ],
+          "process_type": "reversal_negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "trix7266.fvprofile",
+      "asset_sha256": "4206b470af4d3b31de79bebd97ac76d0f9b22bfd4c2d362c67b6ff7cd2b7e3dc",
+      "function": "reversal",
+      "id": "trix7266",
+      "image_type": "monochrome",
+      "name": "Eastman Tri-X Reversal Film 7266",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "positive",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 2
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "not_applicable",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 0
+            }
+          ],
+          "process_type": "reversal",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "fuji64d.fvprofile",
+      "asset_sha256": "7549539658c99c9ead4178910da8d6a4085506e90b5d8199b79148ceb9d6f0e6",
+      "function": "negative",
+      "id": "fuji64d",
+      "image_type": "color",
+      "name": "Fuji 64D 8522 8622",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "ctf",
+              "kind": "ctf",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 2
+            },
+            {
+              "availability": "available",
+              "id": "granularity-scalar",
+              "kind": "granularity",
+              "observation_count": 1,
+              "series_count": 0
+            },
+            {
+              "availability": "not_published",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 0
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "eterna250.fvprofile",
+      "asset_sha256": "c37a8452fb7c4d5ec14b7d5b4be584adb73d3d81aca5ee362834b9e35befd106",
+      "function": "negative",
+      "id": "eterna250",
+      "image_type": "color",
+      "name": "Fuji Eterna 250 8553 8653",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 2
+            },
+            {
+              "availability": "available",
+              "id": "ctf",
+              "kind": "ctf",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity-scalar",
+              "kind": "granularity",
+              "observation_count": 1,
+              "series_count": 0
+            },
+            {
+              "availability": "not_published",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 0
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "eterna250d.fvprofile",
+      "asset_sha256": "65044886806dba5392c6c1b61878b8a2ff51ad057426b8c2cf3e5ecc89556d5f",
+      "function": "negative",
+      "id": "eterna250d",
+      "image_type": "color",
+      "name": "Fuji Eterna 250D 8563 8663",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 2
+            },
+            {
+              "availability": "available",
+              "id": "ctf",
+              "kind": "ctf",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity-scalar",
+              "kind": "granularity",
+              "observation_count": 1,
+              "series_count": 0
+            },
+            {
+              "availability": "not_published",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 0
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "eterna400.fvprofile",
+      "asset_sha256": "82becbe4958d38b296b853620afccfeb77084b3fbebf1b8088461e8b3308aeb5",
+      "function": "negative",
+      "id": "eterna400",
+      "image_type": "color",
+      "name": "Fuji Eterna 400 8583 8683",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 2
+            },
+            {
+              "availability": "available",
+              "id": "ctf",
+              "kind": "ctf",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity-scalar",
+              "kind": "granularity",
+              "observation_count": 1,
+              "series_count": 0
+            },
+            {
+              "availability": "not_published",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 0
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "eterna500.fvprofile",
+      "asset_sha256": "481d067682f467077f429081f5fc83e61e3ab1d27065306da4f1692cdb254b5f",
+      "function": "negative",
+      "id": "eterna500",
+      "image_type": "color",
+      "name": "Fuji Eterna 500 8573 8673",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 2
+            },
+            {
+              "availability": "available",
+              "id": "ctf",
+              "kind": "ctf",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity-scalar",
+              "kind": "granularity",
+              "observation_count": 1,
+              "series_count": 0
+            },
+            {
+              "availability": "not_published",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 0
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "eterna_vivid160.fvprofile",
+      "asset_sha256": "9c1b30c833ebd6f7eedb35384855007cdbef1a4fc321c0a54b9c934fc474288c",
+      "function": "negative",
+      "id": "eterna_vivid160",
+      "image_type": "color",
+      "name": "Fuji Eterna Vivid 160 8543 8643",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 2
+            },
+            {
+              "availability": "available",
+              "id": "ctf",
+              "kind": "ctf",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity-scalar",
+              "kind": "granularity",
+              "observation_count": 1,
+              "series_count": 0
+            },
+            {
+              "availability": "not_published",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 0
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "eterna_vivid500.fvprofile",
+      "asset_sha256": "4c5ec2da198be9a7321340a556867bda589efcd02f91ae3607bee8b9f7520d03",
+      "function": "negative",
+      "id": "eterna_vivid500",
+      "image_type": "color",
+      "name": "Fuji Eterna Vivid 500 8547 8647",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 2
+            },
+            {
+              "availability": "available",
+              "id": "ctf",
+              "kind": "ctf",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity-scalar",
+              "kind": "granularity",
+              "observation_count": 1,
+              "series_count": 0
+            },
+            {
+              "availability": "not_published",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 0
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "f125.fvprofile",
+      "asset_sha256": "bb6ee034b54d0436af58b21e67ae07c13411fd3beaadaf0ff3e463928b9e41f4",
+      "function": "negative",
+      "id": "f125",
+      "image_type": "color",
+      "name": "Fuji F-125 8532 8632",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 2
+            },
+            {
+              "availability": "available",
+              "id": "ctf",
+              "kind": "ctf",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "granularity-scalar",
+              "kind": "granularity",
+              "observation_count": 1,
+              "series_count": 0
+            },
+            {
+              "availability": "not_published",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 0
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "f250.fvprofile",
+      "asset_sha256": "e0d82e93512997ccc6414e1ee2441b7cab1a766da9376accc1bafc3039bda84b",
+      "function": "negative",
+      "id": "f250",
+      "image_type": "color",
+      "name": "Fuji F-250 8552 8652",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 2
+            },
+            {
+              "availability": "available",
+              "id": "ctf",
+              "kind": "ctf",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "granularity-scalar",
+              "kind": "granularity",
+              "observation_count": 1,
+              "series_count": 0
+            },
+            {
+              "availability": "not_published",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 0
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "f400.fvprofile",
+      "asset_sha256": "a1e8bf5ac3abb4d65a1e08a4085c7d8be9c6a2cb222615f5ba76f9c41fcac415",
+      "function": "negative",
+      "id": "f400",
+      "image_type": "color",
+      "name": "Fuji F-400 8582 8682",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 2
+            },
+            {
+              "availability": "available",
+              "id": "ctf",
+              "kind": "ctf",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "granularity-scalar",
+              "kind": "granularity",
+              "observation_count": 1,
+              "series_count": 0
+            },
+            {
+              "availability": "not_published",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 0
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "f500.fvprofile",
+      "asset_sha256": "5dc905475e34cbb188e5b9debdf0b9b87ddc6414eb5c06b0590a40b615a9d9be",
+      "function": "negative",
+      "id": "f500",
+      "image_type": "color",
+      "name": "Fuji F-500 8572 8672",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 2
+            },
+            {
+              "availability": "available",
+              "id": "ctf",
+              "kind": "ctf",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "granularity-scalar",
+              "kind": "granularity",
+              "observation_count": 1,
+              "series_count": 0
+            },
+            {
+              "availability": "not_published",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 0
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "reala500d.fvprofile",
+      "asset_sha256": "e4fa546906737ac77de15e7da55167a71c32222a8894970b432a8764c0112f4b",
+      "function": "negative",
+      "id": "reala500d",
+      "image_type": "color",
+      "name": "Fuji Reala 500D 8592 8692",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 2
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "ctf",
+              "kind": "ctf",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "granularity-scalar",
+              "kind": "granularity",
+              "observation_count": 1,
+              "series_count": 0
+            },
+            {
+              "availability": "not_published",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 0
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "kodak500t5230.fvprofile",
+      "asset_sha256": "6fa3df2911130206fd0395111a3cd323f2d0c760998b51df4164f5a9a3fa403e",
+      "function": "negative",
+      "id": "kodak500t5230",
+      "image_type": "color",
+      "name": "Kodak 500T 5230 7230",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            },
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 5
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "kodak-2302.fvprofile",
+      "asset_sha256": "78c85b27c678bd03642a2c496c3b4e24c0239476019f100e83ffadc5f59e3f1e",
+      "function": "print",
+      "id": "kodak-2302",
+      "image_type": "monochrome",
+      "name": "Kodak Black and White Print Film 2302 3302",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "d97-2m",
+          "image_polarity": "positive",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic-d97-2m",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "not_applicable",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 0
+            }
+          ],
+          "process_type": "print",
+          "renderer_status": "not_evaluated_by_importer"
+        },
+        {
+          "id": "d97-3p5m",
+          "image_polarity": "positive",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic-d97-3p5m",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 2
+            },
+            {
+              "availability": "available",
+              "id": "gamma_hq",
+              "kind": "supplementary",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "gamma_aa",
+              "kind": "supplementary",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "net_fog_hq",
+              "kind": "supplementary",
+              "observation_count": 0,
+              "series_count": 1
+            }
+          ],
+          "process_type": "print",
+          "renderer_status": "not_evaluated_by_importer"
+        },
+        {
+          "id": "d97-5m",
+          "image_polarity": "positive",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic-d97-5m",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 1
+            }
+          ],
+          "process_type": "print",
+          "renderer_status": "not_evaluated_by_importer"
+        },
+        {
+          "id": "d97-7m",
+          "image_polarity": "positive",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic-d97-7m",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 1
+            }
+          ],
+          "process_type": "print",
+          "renderer_status": "not_evaluated_by_importer"
+        },
+        {
+          "id": "d97-9m",
+          "image_polarity": "positive",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic-d97-9m",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 1
+            }
+          ],
+          "process_type": "print",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "ekt100d5285.fvprofile",
+      "asset_sha256": "c1e6aa94bb2bc8095d5f00652a385edc669e7ce36ae5d6e28ff67a7a8ce9773f",
+      "function": "reversal",
+      "id": "ekt100d5285",
+      "image_type": "color",
+      "name": "Kodak Ektachrome 100D Color Reversal Film 5285 7285",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "positive",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 4
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            }
+          ],
+          "process_type": "reversal",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "kodak-ektachrome-160d-5239-7239.fvprofile",
+      "asset_sha256": "b027b816a35bf71de85013b8da1ef6513f80a0633aa05144143ab868de6dada5",
+      "function": "reversal",
+      "id": "kodak-ektachrome-160d-5239-7239",
+      "image_type": "color",
+      "name": "Kodak Ektachrome 160D Color Reversal Film 5239 7239",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "positive",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 4
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "granularity-scalar",
+              "kind": "granularity",
+              "observation_count": 1,
+              "series_count": 0
+            }
+          ],
+          "process_type": "reversal",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "ekt400d2253.fvprofile",
+      "asset_sha256": "80b866d814a3afe5d1a3893cdc05020a37d7143f6334c03be7cc8d34872f2d32",
+      "function": "reversal",
+      "id": "ekt400d2253",
+      "image_type": "color",
+      "name": "Kodak Ektachrome 400D Color Reversal Film 2253 7251",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "positive",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 4
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity-scalar",
+              "kind": "granularity",
+              "observation_count": 1,
+              "series_count": 0
+            }
+          ],
+          "process_type": "reversal",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "kodakektachrome64t7280.fvprofile",
+      "asset_sha256": "f0ccf2f665da98d8b8fcde288eea3df78105448e433de614128eab42288b4dfe",
+      "function": "reversal",
+      "id": "kodakektachrome64t7280",
+      "image_type": "color",
+      "name": "Kodak Ektachrome 64T Color Reversal Film 7280",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "positive",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 4
+            }
+          ],
+          "process_type": "reversal",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "kodachrome200dpkl.fvprofile",
+      "asset_sha256": "bf5dc695f61ff132c75677ba492f72100d085046edad4a5d33c86b80d9dad5ce",
+      "function": "reversal",
+      "id": "kodachrome200dpkl",
+      "image_type": "color",
+      "name": "Kodak Kodachrome 200D Professional Film Reversal Film PKL",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "positive",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 4
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "granularity-scalar",
+              "kind": "granularity",
+              "observation_count": 1,
+              "series_count": 0
+            }
+          ],
+          "process_type": "reversal",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "kodachrome25dpkm.fvprofile",
+      "asset_sha256": "5844c51cc9599a1ccf1fadaba143f5f035971846d4fd6a602ff30d9e5b4cad14",
+      "function": "reversal",
+      "id": "kodachrome25dpkm",
+      "image_type": "color",
+      "name": "Kodak Kodachrome 25D Professional Film Reversal Film PKM",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "positive",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 4
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "granularity-scalar",
+              "kind": "granularity",
+              "observation_count": 1,
+              "series_count": 0
+            }
+          ],
+          "process_type": "reversal",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "kodachrome64dpkr.fvprofile",
+      "asset_sha256": "7b879636af7a6e176d85705dc3ca07127af88f000bb66041701790191f5bccc5",
+      "function": "reversal",
+      "id": "kodachrome64dpkr",
+      "image_type": "color",
+      "name": "Kodak Kodachrome 64D Professional Film Reversal Film PKR",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "positive",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 4
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "granularity-scalar",
+              "kind": "granularity",
+              "observation_count": 1,
+              "series_count": 0
+            }
+          ],
+          "process_type": "reversal",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "plusxrev7265.fvprofile",
+      "asset_sha256": "9e4f38ba6f8aa0ac03457bb1f811b7df5d90233f6ae204e73b961ba482f03294",
+      "function": "reversal",
+      "id": "plusxrev7265",
+      "image_type": "monochrome",
+      "name": "Kodak Plus-X Reversal Film 7265",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "positive",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 2
+            },
+            {
+              "availability": "not_applicable",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 0
+            }
+          ],
+          "process_type": "reversal",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "verita200d5206.fvprofile",
+      "asset_sha256": "5a6b4fa1d67f7aa310247f956ce37d183105bed64a3b6386b1e3ca3d048dd49a",
+      "function": "negative",
+      "id": "verita200d5206",
+      "image_type": "color",
+      "name": "Kodak Verita 200D 5206 7206",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            },
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 2
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "vision200t5274.fvprofile",
+      "asset_sha256": "76d9b2e0492dac644a648cfb57f6eaedee5d524324f6f963d5a623de1d7380b1",
+      "function": "negative",
+      "id": "vision200t5274",
+      "image_type": "color",
+      "name": "Kodak Vision 200T 5274 7274",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 5
+            },
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "vision250d5246.fvprofile",
+      "asset_sha256": "b3023e0ceabf6763dcecacb70ff26883f93ab6281f774147314ee1b024ebd4ca",
+      "function": "negative",
+      "id": "vision250d5246",
+      "image_type": "color",
+      "name": "Kodak Vision 250D 5246 7246",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 5
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "vision320t5277.fvprofile",
+      "asset_sha256": "e17ba35729916f4b491a7328ce8e6e2b6002ffa91eb0517c62285b8c417d0243",
+      "function": "negative",
+      "id": "vision320t5277",
+      "image_type": "color",
+      "name": "Kodak Vision 320T 5277 7277",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            },
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 5
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "vision500t5263.fvprofile",
+      "asset_sha256": "d05f1425b44da86173343c6d18557020ebfb01b08d639a2d03053b39b5268bec",
+      "function": "negative",
+      "id": "vision500t5263",
+      "image_type": "color",
+      "name": "Kodak Vision 500T 5263 7263",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 5
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "vision500t5279.fvprofile",
+      "asset_sha256": "77237be448d672c40089d7fea14292fd21b16a54edd361896afbd01c91763e71",
+      "function": "negative",
+      "id": "vision500t5279",
+      "image_type": "color",
+      "name": "Kodak Vision 500T 5279 7279",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 5
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "vision800t5289.fvprofile",
+      "asset_sha256": "c3baec2dc626a0146202ad92579f810956c8d4236f6994cfce6417d4945b2b4c",
+      "function": "negative",
+      "id": "vision800t5289",
+      "image_type": "color",
+      "name": "Kodak Vision 800T 5289 7289",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 5
+            },
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "vision_expression500t5284.fvprofile",
+      "asset_sha256": "493d114d225b1559e789366b209d57b167b9b1e4e2d667211b3d66a33cc435b7",
+      "function": "negative",
+      "id": "vision_expression500t5284",
+      "image_type": "color",
+      "name": "Kodak Vision Expression 500T 5284 7284",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic_log_exposure",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 5
+            },
+            {
+              "availability": "available",
+              "id": "characteristic_camera_stops",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "kodak-2383.fvprofile",
+      "asset_sha256": "15d27793103242b91417781596299c18c5e8c8cfc0230218d384a681f28e1e70",
+      "function": "print",
+      "id": "kodak-2383",
+      "image_type": "color",
+      "name": "Kodak Vision Print 2383 3383",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "positive",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 4
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            }
+          ],
+          "process_type": "print",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "kodak-2393.fvprofile",
+      "asset_sha256": "0a4635952ca177d023fc5aed548f4f4fd7146e98d47f9adc199d798eedd273a4",
+      "function": "print",
+      "id": "kodak-2393",
+      "image_type": "color",
+      "name": "Kodak Vision Print 2393 3393",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "positive",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 4
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            }
+          ],
+          "process_type": "print",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "vision2_100t5212.fvprofile",
+      "asset_sha256": "d0f90e62b0fe999ddd57a9074f41c8239eca53e8041402d684275151071da817",
+      "function": "negative",
+      "id": "vision2_100t5212",
+      "image_type": "color",
+      "name": "Kodak Vision2 100T 5212 7212",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 5
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "vision2_200t5217.fvprofile",
+      "asset_sha256": "5ce3474374fee956bebd551089ce0ab5e85dd647f0ccb0cee0992fd80a8424af",
+      "function": "negative",
+      "id": "vision2_200t5217",
+      "image_type": "color",
+      "name": "Kodak Vision2 200T 5217 7217",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 5
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "vision2_250d5205.fvprofile",
+      "asset_sha256": "8fb38910e2b6cb18292884ac05543b4c1bac0fc1f8ac2c11661c4a9e2eb891cc",
+      "function": "negative",
+      "id": "vision2_250d5205",
+      "image_type": "color",
+      "name": "Kodak Vision2 250D 5205 7205",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 5
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "vision2_500t5218.fvprofile",
+      "asset_sha256": "f6a1efc3aed72450cbefc39627a7f48f9c201c947b2c0f7e35e86a91cdbd1922",
+      "function": "negative",
+      "id": "vision2_500t5218",
+      "image_type": "color",
+      "name": "Kodak Vision2 500T 5218 7218",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 5
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "vision2_500t5260.fvprofile",
+      "asset_sha256": "0e31153d3d20f2c6da9e2ec5dfeb45895bf15af646d6df27b3607358a9238790",
+      "function": "negative",
+      "id": "vision2_500t5260",
+      "image_type": "color",
+      "name": "Kodak Vision2 500T 5260 7260",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 5
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "vision2_50d5201.fvprofile",
+      "asset_sha256": "60ffa69929a02c660b91b4db757f82a8cbdff2e527f364ebf8be340274af950b",
+      "function": "negative",
+      "id": "vision2_50d5201",
+      "image_type": "color",
+      "name": "Kodak Vision2 50D 5201 7201",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 5
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "vision2_expression500t5229.fvprofile",
+      "asset_sha256": "165292e9a45b7df6a8289a52378f1d146af3b56a96f2983bf2a53c0714072a9e",
+      "function": "negative",
+      "id": "vision2_expression500t5229",
+      "image_type": "color",
+      "name": "Kodak Vision2 Expression 500T 5229 7229",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 5
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "kodak-200t.fvprofile",
+      "asset_sha256": "43c6ef050903be57d6afe4b228b65055d373275cd2c445831e2ea3ce9609a7aa",
+      "function": "negative",
+      "id": "kodak-200t",
+      "image_type": "color",
+      "name": "Kodak Vision3 200T 5213 7213",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            },
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 5
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "kodak-250d.fvprofile",
+      "asset_sha256": "ee152872f42f1c5cd647f19723f6b2d4096d52a395629661a4fb9101a157d984",
+      "function": "negative",
+      "id": "kodak-250d",
+      "image_type": "color",
+      "name": "Kodak Vision3 250D 5207 7207",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            },
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 5
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "kodak-500t.fvprofile",
+      "asset_sha256": "088d4984cf43dc2e4d19b3eca1542b38b261b4fe336e8f992509c390b6d291b5",
+      "function": "negative",
+      "id": "kodak-500t",
+      "image_type": "color",
+      "name": "Kodak Vision3 500T 5219 7219",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            },
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 5
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "kodak-50d.fvprofile",
+      "asset_sha256": "f99a2f5d6a4c2375e9a500982aabb4ddc3277b342d12a0f7eacde8a901d833b7",
+      "function": "negative",
+      "id": "kodak-50d",
+      "image_type": "color",
+      "name": "Kodak Vision3 50D 5203 7203",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            },
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 5
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "eterna_vivid250d.fvprofile",
+      "asset_sha256": "514d898096ebb66f506b5f9bec22cb6d74d8607f23dc7fa6b6d8015a2236ea0f",
+      "function": "negative",
+      "id": "eterna_vivid250d",
+      "image_type": "color",
+      "name": "Fuji Eterna Vivid 250D 8546 8646",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "negative",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 2
+            },
+            {
+              "availability": "available",
+              "id": "ctf",
+              "kind": "ctf",
+              "observation_count": 0,
+              "series_count": 1
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity-scalar",
+              "kind": "granularity",
+              "observation_count": 1,
+              "series_count": 0
+            },
+            {
+              "availability": "not_published",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 0
+            }
+          ],
+          "process_type": "negative",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    },
+    {
+      "asset": "ekt100d5294.fvprofile",
+      "asset_sha256": "87b31eb8bea28ed080f870a20af5c77fa9d25300b97425f13f64f031e171dc68",
+      "function": "reversal",
+      "id": "ekt100d5294",
+      "image_type": "color",
+      "name": "Kodak Ektachrome 100D Color Reversal Film 5294 7294",
+      "source_status": "source_reviewed",
+      "variants": [
+        {
+          "id": "standard",
+          "image_polarity": "positive",
+          "measurement_inventory": [
+            {
+              "availability": "available",
+              "id": "characteristic",
+              "kind": "characteristic",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "mtf",
+              "kind": "mtf",
+              "observation_count": 0,
+              "series_count": 3
+            },
+            {
+              "availability": "available",
+              "id": "granularity",
+              "kind": "granularity",
+              "observation_count": 0,
+              "series_count": 6
+            },
+            {
+              "availability": "available",
+              "id": "spectral_density",
+              "kind": "spectral_density",
+              "observation_count": 0,
+              "series_count": 4
+            },
+            {
+              "availability": "available",
+              "id": "spectral_sensitivity",
+              "kind": "spectral_sensitivity",
+              "observation_count": 0,
+              "series_count": 3
+            }
+          ],
+          "process_type": "reversal",
+          "renderer_status": "not_evaluated_by_importer"
+        }
+      ]
+    }
+  ],
+  "source_revision": "3463e40913021117c156b7298b78dc85571986a4"
+}

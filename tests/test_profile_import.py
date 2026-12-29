@@ -21,7 +21,7 @@ INSPECTOR = None
 
 
 def fixture():
-    def series(name, record, samples, x_quantity="log10_exposure", x_unit="log10(lux*s)"):
+    def series(name, record, samples, x_quantity="log10_relative_exposure", x_unit="log10(relative_exposure)"):
         return {"id": name, "record": record, "role": "characteristic", "origin": "digitized_trace",
                 "source_refs": ["technical"], "x": {"quantity": x_quantity, "unit": x_unit,
                 "coordinate_scale": "linear"}, "y": {"quantity": "density", "unit": "density",
@@ -35,14 +35,14 @@ def fixture():
     spectral["y"].update(quantity="log10_sensitivity", unit="relative_log10_sensitivity",
                          measurement_system="relative", reference="unspecified")
     def group(name, kind, curves, observations=None):
-        return {"id": name, "kind": kind, "variant": "standard-negative", "availability": "available",
+        return {"id": name, "kind": kind, "variant": "standard", "availability": "available",
                 "conditions": {"process": "ECN-2"}, "series": curves,
                 "observations": observations or [], "notes": [], "axis_evidence_ref": "reviews/ticks.json"}
     return {"id": "fixture-color", "schema_version": "3.1.0", "status": "draft",
             "stock": {"manufacturer": "Test", "name": "Fixture color negative", "codes": ["0000"],
                       "function": "negative", "image_type": "color", "process": "ECN-2", "metadata": {}},
             "sources": [{"id": "technical", "sha256": "a" * 64, "path": "source.pdf", "kind": "technical_pdf"}],
-            "variants": [{"id": "standard-negative", "process": "ECN-2", "process_type": "negative",
+            "variants": [{"id": "standard", "process": "ECN-2", "process_type": "negative",
                           "image_polarity": "negative", "notes": []}],
             "renderer_policy": "external_to_measurements", "audit_ref": "reviews/audit.json",
             "measurement_groups": [group("characteristic", "characteristic", [characteristic]),

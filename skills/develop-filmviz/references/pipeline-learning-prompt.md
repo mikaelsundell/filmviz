@@ -64,7 +64,7 @@ For the color print branch, Filmviz starts with a 3200-kelvin blackbody approxim
 
 The print stage is another exposure-and-development stage. It is not merely the negative curves inverted or a generic display contrast curve. Printer timing changes record exposure before print development; flash adds exposure at its respective stage.
 
-Print models have distinct calibration paths. The established 2383 path uses explicit calibrated dye amplitudes. New native 2393 and 5386 paths convert their developed Status-A targets through `PrintDensityCoordinates` into nonnegative coefficients of their own C/M/Y spectral bases. They do not reuse 2383's amplitudes. Status A is another defined instrument response, separate from negative Status M.
+Every colour print converts its developed Status-A targets through `PrintDensityCoordinates` into nonnegative coefficients of its own C/M/Y spectral basis, with printer timing aimed at the Status A of its own midscale neutral. Status A is another defined instrument response, separate from negative Status M.
 
 The native print path uses a fixed dye-basis approximation, not measured density-dependent dye growth. A target outside that model's reachable region is projected and reported. Matching Status-A readings does not prove exact spectral identity or appearance. Missing spectral support is handled explicitly; not every stock is viewed over an identical supported wavelength band.
 
@@ -97,11 +97,11 @@ Without a print, its positive viewing is an explicit relative-density approximat
 There are two pipelines: offline preparation of evidence and assets, and rendering pixels from those assets.
 
 1. **Package production:** an external producer prepares the versioned profile packages. The consumer does not need its source documents or working data. An absent measurement remains absent in the package capabilities.
-2. **Filmviz acceptance:** Filmviz validates and installs prebuilt FVPROF packages. Renderer policies supply explicit Filmviz decisions such as exposure anchors, supported models, and calibration. These decisions are not retroactively called source measurements. Native packages are the sole stock-data path across CLI, C++, Python, and OFX.
+2. **Filmviz acceptance:** Filmviz validates and installs prebuilt FVPROF packages, using the published zero for scene middle grey or the printer grey aim. The producer records the placement in the profile. Filmviz keeps stable stock selectors and prepares the measurements for rendering. Native packages are the sole stock-data path across CLI, C++, Python, and OFX.
 3. **Runtime preparation:** initialization prepares immutable data for the selected stock pairing and wavelength setup. Spectral sensitivities are sampled in their stored logarithmic coordinates, then converted to linear sensitivity. Common spectral grids, cached instrument products, printer samples, and solver data reduce repeated work. The usual spectral lattice is 380 to 700 nanometers in five-nanometer steps, subject to source support.
 4. **Lookup and export:** characteristic curves retain native knots. A regular segment index accelerates locating the original interpolation segment; it does not replace every source curve with uniformly spaced measurements. `FilmDirectData` exports initialized tables and anchors to GPU backends. Native evaluation remains a same-data reference for checking preparation.
 
-All 44 upstream stocks and 57 declared variants are imported. Imported, source-reviewed, and selectable for rendering are separate states. `ProfileInventory` exposes readiness and blockers; an imported stock without the required model and policy is not automatically renderable. Missing support must not be disguised with an unmeasured sibling-stock substitution.
+Every installed stock and development is listed; measurement-only conditions without characteristic curves stay in the package for the developments that use them. Imported, source-reviewed, and selectable for rendering are separate states. `ProfileInventory` exposes readiness and blockers; a development without a stock selector is not renderable. Missing support must not be disguised with an unmeasured sibling-stock substitution.
 
 ## LUTs, image effects, and backend agreement
 
@@ -129,4 +129,4 @@ Physical evaluation additionally needs source review, independent measurement ch
 - Native import responsibilities and prepared runtime tables
 - Native Status-A print model and limits
 
-These notes intentionally avoid treating ongoing individual-stock calibration changes as settled facts. For a particular stock, consult its current renderer policy, preparation notes, source evidence, and inventory status.
+For a particular stock, consult its preparation notes, source evidence, and inventory status.

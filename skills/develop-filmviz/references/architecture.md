@@ -14,8 +14,8 @@ Three density domains must be kept distinct:
 1. **Scene/log exposure** — physical negative exposure and the x-axis of the
    characteristic curves.
 2. **Published sensitometric density** — the current color negatives' R/G/B
-   characteristic curves, interpreted as ISO Status-M measurements. Double-X
-   instead uses one Status M (blue) record; incoming stocks may use other systems.
+   characteristic curves, interpreted as ISO Status-M measurements (Status A for
+   colour reversal and prints); monochrome stocks publish one record.
 3. **Spectral-model coordinates** — the internal coefficients consumed by
    `FilmDyeModel` to synthesize wavelength-dependent optical density.
 
@@ -49,16 +49,21 @@ convention, not an additional stock calibration.
 ### `ProfileInventory` and `NegativeProfileCatalog`
 
 `ProfileInventory` discovers stocks from `resources/profiles/native/catalog.json`,
-checks each package's identity and joins it with `renderer-policies.json` to
-decide readiness, approximation flags, exposure anchors and selector order.
+checks each package's identity and joins it with the stock selectors in
+`renderer-policies.json` (identifier and persistent OFX selector index only).
+Every variant with characteristic curves for the stock's own process is
+prepared by the shared rules in the
+[calibration record](calibration.md#stock-preparation-rules), reading
+characteristic curves published with grey at x = 0. A variant without a selector is listed for
+inspection only.
 `NegativeProfileCatalog` is a compatibility view of that inventory for
 camera-stock callers; no stock identities are compiled in. CLI, Python and
 OpenFX read the same inventory rather than maintaining interface-specific stock
 names. Loading and spectral processing stay within their model classes.
 
-Double-X is a single-record monochrome exception to the color path below.
-It uses spectral scene exposure and measured Status M (blue) characteristic
-curves, with separate D-96 development variants in the catalog. It bypasses
+Monochrome negatives take a single-record path instead of the colour path below.
+They use spectral scene exposure and the measured characteristic curve, with
+separate development variants in the catalogue. They bypass
 three-dye spectral synthesis, Status-M closure and the color print processor.
 With print `none`, its current positive-view approximation is
 `middle_gray * 10^(density - reference_density)`; it does not subtract the
@@ -89,10 +94,9 @@ coordinates as Kodak's characteristic curves.
 
 ### Supplementary APD resource
 
-`resources/densitometry/apd/aces_apd_scanner_responsivities.csv` contains ACES
-Academy Printing Density scanner responses. APD is a separate densitometric
-measurement system, not an AP0 colour conversion. It is retained for future
-measurement work and is not part of the production pipeline.
+`resources/densitometry/apd/st2065-2a-2020.json` contains the official SMPTE
+Academy Printing Density scanner responses. The ADX16 output uses them to
+measure the simulated negative. ACES color conversion happens downstream.
 
 ### `FilmDensityCalibration`
 
@@ -113,7 +117,8 @@ ISO Status-M remeasurement
              +---- iterate until measurement matches target
 ```
 
-The zero-stop measured spectrum is an exact anchor. The measured D-min spectrum
+The measured midscale-neutral spectrum is an exact anchor at its own Status M densities.
+Scene middle grey uses the camera profile's published zero coordinate. The measured D-min spectrum
 is a lower physical boundary. Interior targets normally close to numerical
 precision. Unreachable extreme chromatic LUT corners retain the nearest finite
 least-squares spectral state rather than failing LUT generation.
@@ -145,8 +150,8 @@ people or claim a measured interimage mechanism.
 
 ### `PrintFilmProcessor`
 
-Exposes Kodak Vision 2383/3383 through the negative transmittance and evaluates
-the print characteristic curves. The current printer source is a 3200 K
+Exposes the selected print stock through the negative transmittance and
+evaluates its characteristic curves. The current printer source is a 3200 K
 Planckian approximation.
 
 ### `PrintProfileCatalog`
@@ -157,7 +162,7 @@ than maintaining independent labels or paths.
 
 ### `MonochromePrintModel`
 
-Loads a selected Kodak 2302 D-97 single-record print characteristic, anchors its
+Loads a selected monochrome single-record print characteristic, anchors its
 reference exposure to middle gray and converts developed print density to a
 neutral viewed signal. Blue plus master printer timing and print flash affect
 this branch. Negative and print profiles must have matching color/monochrome
@@ -195,9 +200,9 @@ setting while retaining deterministic LUT ordering.
 ### `GranularityModel`
 
 Loads the selected stocks' diffuse-RMS granularity resources, then maps each
-stage's developed density to an RGB density standard deviation. Some legacy
-resources, including Double-X's scalar-derived table, are explicit rendering
-approximations rather than measured density-dependent curves. Random sampling is deterministic for a
+stage's developed density to an RGB density standard deviation. Where a stock
+publishes only a scalar RMS granularity, it is applied as a constant sigma,
+noted as an approximation rather than a measured density-dependent curve. Random sampling is deterministic for a
 seed and pixel coordinate.
 
 ### `FilmFormatCatalog`
@@ -297,24 +302,14 @@ comparators render each GPU implementation beside the CPU reference.
 
 ## Fixed production calibration
 
-The current Kodak Vision 2383/3383 spectral dye amplitudes are:
-
-```text
-C = 1.10093
-M = 1.09650
-Y = 1.14626
-```
-
-These came from the JIS/D55 calibration compromise and are profile calibration
-values, not user look controls.
-
-The Verita Status-M calibration is data-driven and replaces the earlier
-experimental global density/contrast multiplier.
+No stock carries its own calibration values. Each stock's Status-M (or
+Status-A) calibration is derived from its own published spectra by the shared
+rules in the calibration record.
 
 Exposure compensation shifts negative log exposure by stops. Push/pull scales
 negative Status-M density around the calibrated middle-gray density by
 `2^(0.2 * stops)`. This is explicitly an approximation, separate from the
-measured alternate-development characteristic curves available for Double-X.
+measured alternate-development characteristic curves some monochrome stocks publish.
 
 Negative flash adds a uniform exposure equal to a percentage of the calibrated
 middle-gray record exposure before negative development. Print flash does the
@@ -353,11 +348,11 @@ Transform separately.
 
 ### Native Status-A print coordinate path
 
-For 2393 and 5386, `PrintDensityCoordinates` converts developed Status-A targets
-to nonnegative coordinates of that stock's own native dye basis. The pipeline
-synthesizes that basis without adding a neutral residual or inferred base.
-Prepared quadrature is shared with Metal/OpenCL. The 2383 amplitude path remains
-explicit and unchanged. See model limits and verification.
+For every colour print, `PrintDensityCoordinates` converts developed Status-A
+targets to nonnegative coordinates of that stock's own native dye basis. The
+pipeline synthesizes that basis without adding a neutral residual or inferred
+base. Printer timing aims grey at the density each record reaches at x = 0, the
+Status A of the print's own midscale neutral as the profile records it. Prepared quadrature is shared with Metal/OpenCL.
 
 
 ### `ColorReversalModel`
@@ -378,7 +373,7 @@ The OFX plug-in on Metal and OpenCL always renders with split-cache tables
 control). Stages that no live control affects are read from per-stock GPU
 tables: negative exposure from AP0 (degree-1 homogeneous for positive
 luminance, so a 2D chromaticity table times the RGB sum), `calibrate_density`
-(a Status-M density cube spanning the curves after push/pull) and, for 2393/5386,
+(a Status-M density cube spanning the curves after push/pull) and, for colour prints,
 `calibrate_print` (a Status-A cube spanning the print curves). Tables are built
 by the exact kernel code in short slabs (`print_info.y` carries the first
 row/slice; slab sizes are in `filmvizsplitcache.h`) so that no single GPU
@@ -401,25 +396,14 @@ bit-identical. Host-side table parameters and domains are shared in
 `ofx/filmvizsplitcache.h`. Bounds and measurements are in `ofx/PERFORMANCE.md`,
 `tests/test_metal_fast_playback.mm` and `tests/test_opencl_fast_playback.cpp`.
 
-### Own-C/M/Y negative approximation policy
+### Diagnostic own-C/M/Y negative basis
 
-The renderer policy `negative_density_model: own_cmy_total_density` lets
-`FilmDyeModel` consume a stock's own signed C/M/Y curves as an effective
-total-density basis when no gross D-min or neutral spectrum exists;
-`FilmDensityCalibration` solves absolute Status-M targets, preserving the
-measurement/coordinate boundary. A computational zero is not measured D-min.
-Native/prepared and CPU/Metal/OpenCL share this model and total-density guard.
-The shared inventory labels such stocks Approximate and marks print required;
-`FilmPipeline` rejects unprinted selections rather than substituting a print.
-Negative grain is unavailable; source MTF and available print effects are
-separate. No sibling-stock spectra are used.
-
-No shipping stock currently selects this policy. 5274 and 5289 used it until
-complete original-VISION source revisions supplied their own minimum and
-neutral spectra; they now use the standard gross-reference estimator and
-Status-M conversion, are not Approximate and do not require a print. The path
-remains for explicit diagnostics (`--diagnostic-negative-basis`) and their
-regression tests. See the calibration record.
+`CompactProfileSelection::own_dye_total_density` lets `FilmDyeModel` use a
+stock's published C/M/Y shapes as an effective total-density basis, without its
+measured D-min or neutral; `FilmDensityCalibration` solves absolute Status-M
+targets. No shipping stock uses it. Isolated tests turn it on with a
+`diagnostic_negative_dye_basis` selector flag that also requires
+`diagnostic_only`; negative grain is then disabled.
 
 ## Output precision
 

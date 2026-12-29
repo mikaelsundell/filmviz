@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate and install a prebuilt FVPROF bundle; no source measurements needed."""
+"""Validate and install a prebuilt FVPROF bundle (catalogue, packages and the producer's SKILL.md); no source measurements needed."""
 import argparse
 import hashlib
 import json
@@ -38,6 +38,9 @@ def install(source, output, inspector):
     backup = None
     try:
         shutil.copy2(source/'catalog.json', stage/'catalog.json')
+        if (source/'SKILL.md').is_file():
+            # The producer's guide to reading the data travels with the packages.
+            shutil.copy2(source/'SKILL.md', stage/'SKILL.md')
         for name in sorted(names):
             shutil.copy2(source/name, stage/name)
         inspect_bundle(stage, inspector)

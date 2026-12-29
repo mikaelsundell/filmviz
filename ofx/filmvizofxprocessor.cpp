@@ -287,22 +287,16 @@ FilmvizOfxProcessor::FilmvizOfxProcessor() = default;
 FilmvizOfxProcessor::~FilmvizOfxProcessor() = default;
 
 bool
-FilmvizOfxProcessor::has_transform(const FilmvizOfxRenderSettings& settings,
-                                   const std::string& resources_directory) const
-{
-    const FilmvizOfxTransformKey key = transform_key(settings, resources_directory);
-
-    std::lock_guard<std::mutex> lock(mutex_);
-
-    return !key.profile_fingerprint.empty() && cache_ && cache_->resources_directory == resources_directory
-           && cache_->key == key;
-}
-
-bool
 FilmvizOfxProcessor::configure(const FilmvizOfxRenderSettings& settings, const std::string& resources_directory,
                                std::string& error)
 {
     error.clear();
+
+    if (OutputTransform::negative_adx_bits(static_cast<OutputTransform::Encoding>(settings.output_profile),
+                                          resources_directory)) {
+        error = "ADX uses the direct GPU renderer or Export LUT";
+        return false;
+    }
 
     if (settings.lut_size < 2 || settings.lut_size > 129 || !finite_setting(settings.exposure_stops)
         || !finite_setting(settings.push_pull_stops) || !finite_setting(settings.color_density)
@@ -407,7 +401,6 @@ FilmvizOfxProcessor::configure(const FilmvizOfxRenderSettings& settings, const s
 
     if (shared) {
         cache_ = shared;
-        ++revision_;
 
         FilmvizOfxLog::write("cache", "result=global_hit name=" + filmviz_ofx_transform_name(key));
     }
@@ -688,7 +681,6 @@ FilmvizOfxProcessor::configure(const FilmvizOfxRenderSettings& settings, const s
         }
 
         cache_ = next;
-        ++revision_;
 
         {
             const std::lock_guard<std::mutex> registry_lock(registry_mutex);
@@ -699,14 +691,6 @@ FilmvizOfxProcessor::configure(const FilmvizOfxRenderSettings& settings, const s
     configure_scope.finish(shared ? "result=global_hit" : "result=ready");
 
     return true;
-}
-
-std::uint64_t
-FilmvizOfxProcessor::cache_revision() const
-{
-    std::lock_guard<std::mutex> lock(mutex_);
-
-    return revision_;
 }
 
 std::string
@@ -722,8 +706,7 @@ FilmvizOfxProcessor::transform_cache_name() const
 }
 
 bool
-FilmvizOfxProcessor::write_prebaked_cache(const std::string& directory, bool include_negative_exposure,
-                                          std::string& error)
+FilmvizOfxProcessor::write_prebaked_cache(const std::string& directory, std::string& error)
 {
     error.clear();
 
@@ -757,17 +740,11 @@ FilmvizOfxProcessor::write_prebaked_cache(const std::string& directory, bool inc
 
     data.grain_field.assign(cache_->grain_field.begin(), cache_->grain_field.end());
 
-    if (include_negative_exposure && cache_->negative_exposure_lut) {
-        data.negative_exposure_lut.reserve(count);
-
-        for (int b = 0; b < size; ++b) {
-            for (int g = 0; g < size; ++g) {
-                for (int r = 0; r < size; ++r) {
-                    data.negative_exposure_lut.push_back(cache_->negative_exposure_lut->at(r, g, b));
-                }
-            }
-        }
-    }
+    data.negative_exposure_lut.reserve(count);
+    for (int b = 0; b < size; ++b)
+        for (int g = 0; g < size; ++g)
+            for (int r = 0; r < size; ++r)
+                data.negative_exposure_lut.push_back(cache_->negative_exposure_lut->at(r, g, b));
 
     const std::string filename = filmviz_ofx_prebaked_filename(directory, cache_->key);
 
@@ -776,88 +753,6 @@ FilmvizOfxProcessor::write_prebaked_cache(const std::string& directory, bool inc
     }
 
     FilmvizOfxLog::write("prebake", "file=" + filename + " cache=" + filmviz_ofx_transform_name(cache_->key));
-
-    return true;
-}
-
-bool
-FilmvizOfxProcessor::gpu_snapshot(FilmvizOfxGpuSnapshot& snapshot, std::string& error)
-{
-    error.clear();
-
-    std::lock_guard<std::mutex> lock(mutex_);
-
-    if (!cache_ || !cache_->color_lut || !cache_->color_lut->valid() || !cache_->negative_exposure_lut
-        || !cache_->negative_exposure_lut->valid()) {
-        error = "Filmviz OFX processor is not configured";
-
-        return false;
-    }
-
-    const int size = cache_->key.lut_size;
-
-    snapshot = FilmvizOfxGpuSnapshot();
-    snapshot.revision = revision_;
-    snapshot.transform_hash = filmviz_ofx_transform_hash(cache_->key);
-    snapshot.lut_size = size;
-    snapshot.input_profile = cache_->key.input_profile;
-    snapshot.output_profile = cache_->key.output_profile;
-    snapshot.halation_log_min = cache_->development_log_min;
-    snapshot.halation_log_max = cache_->development_log_max;
-    snapshot.halation_available = true;
-
-    const auto pack_lut = [size](const Lut3D& lut, std::vector<float>& packed) {
-        packed.resize(static_cast<std::size_t>(size) * static_cast<std::size_t>(size) * static_cast<std::size_t>(size)
-                      * 4u);
-
-        std::size_t index = 0;
-
-        for (int b = 0; b < size; ++b) {
-            for (int g = 0; g < size; ++g) {
-                for (int r = 0; r < size; ++r) {
-                    const Lut3D::RGB& value = lut.at(r, g, b);
-
-                    packed[index++] = value[0];
-                    packed[index++] = value[1];
-                    packed[index++] = value[2];
-                    packed[index++] = 0.0f;
-                }
-            }
-        }
-    };
-
-    const auto pack_grain = [](const std::vector<GrainSample>& field, std::vector<float>& negative,
-                               std::vector<float>& print) {
-        negative.resize(field.size() * 4u);
-        print.resize(field.size() * 4u);
-
-        for (std::size_t i = 0; i < field.size(); ++i) {
-            const std::size_t base = i * 4u;
-
-            negative[base + 0u] = field[i][0];
-            negative[base + 1u] = field[i][1];
-            negative[base + 2u] = field[i][2];
-            negative[base + 3u] = 0.0f;
-            print[base + 0u] = field[i][3];
-            print[base + 1u] = field[i][4];
-            print[base + 2u] = field[i][5];
-            print[base + 3u] = 0.0f;
-        }
-    };
-
-    pack_lut(*cache_->color_lut, snapshot.color_lut_rgba);
-
-    pack_lut(*cache_->negative_exposure_lut, snapshot.negative_exposure_lut_rgba);
-
-    pack_grain(cache_->grain_field, snapshot.grain_negative_rgba, snapshot.grain_print_rgba);
-
-    // Halation returns to the same negative-exposure boundary, so it reuses
-    // the same development LUT and granularity field after spatial scatter.
-    snapshot.halation_lut_rgba = snapshot.color_lut_rgba;
-
-    snapshot.halation_grain_negative_rgba = snapshot.grain_negative_rgba;
-
-    snapshot.halation_grain_print_rgba = snapshot.grain_print_rgba;
 
     return true;
 }
@@ -1292,6 +1187,8 @@ filmviz_export_cube(const FilmvizOfxRenderSettings& settings, const std::string&
         p.resources_directory = resources;
         p.negative_profile = settings.negative_profile;
         p.print_profile = settings.print_profile;
+        p.negative_adx_bits = OutputTransform::negative_adx_bits(
+            static_cast<OutputTransform::Encoding>(settings.output_profile), resources);
         p.exposure_stops = settings.exposure_stops;
         p.negative_flash_percent = settings.negative_flash_percent;
         p.print_flash_percent = settings.print_flash_percent;
@@ -1321,7 +1218,7 @@ filmviz_export_cube(const FilmvizOfxRenderSettings& settings, const std::string&
                 const auto result = pipeline.process(input.to_ap0(encoded));
                 if (!result.valid)
                     return false;
-                converted = output.from_ap0(result.ap0);
+                converted = p.negative_adx_bits ? result.negative_adx : output.from_ap0(result.ap0);
                 return std::all_of(converted.begin(), converted.end(), [](float v) { return std::isfinite(v); });
             }))
             throw std::runtime_error("LUT generation failed.");

@@ -197,8 +197,8 @@ main()
                                   && ap0_luminance(shadow.ap0) < ap0_luminance(middle.ap0)
                                   && ap0_luminance(middle.ap0) < ap0_luminance(highlight.ap0),
                               "Eastman EXR 50D spectral and print path is finite and monotonic");
-        passed &= test::near(exr_pipeline.settings().negative_zero_stop_log_exposure, -.7, 1e-6,
-                             "Eastman EXR 50D retains its declared renderer zero-stop convention");
+        passed &= test::near(exr_pipeline.settings().negative_zero_stop_log_exposure, 0, 1e-6,
+                             "Eastman EXR 50D places middle grey at its aligned midscale origin");
     }
 
     return test::finish(passed, "production spectral pipeline");

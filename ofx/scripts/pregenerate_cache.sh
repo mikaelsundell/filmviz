@@ -8,18 +8,21 @@ resources="${FILMVIZ_RESOURCES:-$project_root/resources}"
 output="${2:-$build_dir/ofx/prebaked}"
 lut_size="${FILMVIZ_OFX_PREBAKE_LUT_SIZE:-33}"
 
-if [ -x "$build_dir/ofx/filmviz_ofx_pregenerate" ]; then
-    tool="$build_dir/ofx/filmviz_ofx_pregenerate"
-elif [ -x "$build_dir/ofx/Release/filmviz_ofx_pregenerate" ]; then
-    tool="$build_dir/ofx/Release/filmviz_ofx_pregenerate"
-elif [ -x "$build_dir/ofx/Debug/filmviz_ofx_pregenerate" ]; then
-    tool="$build_dir/ofx/Debug/filmviz_ofx_pregenerate"
-else
-    echo "Filmviz OFX pregenerator is not built under: $build_dir/ofx"
+pregenerator=""
+for directory in bin ofx/Release ofx/RelWithDebInfo ofx/MinSizeRel ofx/Debug; do
+    candidate="$build_dir/$directory/filmviz_ofx_pregenerate"
+    if [ -x "$candidate" ]; then
+        pregenerator="$candidate"
+        break
+    fi
+done
+
+if [ -z "$pregenerator" ]; then
+    echo "Filmviz OFX pregenerator is not built in $build_dir" >&2
     exit 1
 fi
 
-exec "$tool" \
+exec "$pregenerator" \
     --resources "$resources" \
     --output "$output" \
     --lut-size "$lut_size"

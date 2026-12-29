@@ -41,19 +41,19 @@ by the Status-M closure method.
 
 ## Current fixed profile values
 
-- negative: Kodak Verita 200D 5206/7206
-- negative zero-stop log exposure: -0.515
-- middle gray: AP0 0.18
+- default negative: Kodak Verita 200D 5206/7206
+- middle gray: AP0 0.18 maps to the camera profile's published zero coordinate
 - scene illuminant: CIE D60
 - rgb2spec reconstruction reference luminance: AP0/D60 Y = 0.18
-- print: corrected Kodak Vision 2383/3383
+- default print: Kodak Vision 2383/3383, native Status-A print coordinates like
+  every colour print, grey aimed at its own midscale neutral
 - printer blackbody approximation: 3200 K
-- print dye amplitudes C/M/Y: 1.10093 / 1.09650 / 1.14626
 - viewing illuminant: D55
 - wavelength grid: 380..700 nm / 5 nm
 - standard production LUT: 33^3
 
-Treat these as profile calibration values, not arbitrary knobs.
+Treat these as production conventions, not arbitrary knobs. No stock carries
+its own calibration values.
 
 Optional image controls do not alter the fixed baseline: grain is rendered only
 in image output and never baked into a `.cube`; push/pull is the documented
@@ -90,7 +90,7 @@ Core C++ files listed below live under the `sources/` subfolders documented in
 - `monochromeprintmodel.*`: single-record B&W print characteristic and viewing only.
 - `inputtransform.*`: encoded input -> AP0 only.
 - `compactfilmprofile.*`: experimental typed compact-stock reader and native-curve sampling only.
-- `profileinventory.*`: shared native stock/variant discovery, readiness and renderer-policy validation.
+- `profileinventory.*`: shared native stock/variant discovery, readiness and stock-selector validation.
 - `negativeprofile.*`: compatibility view of the inventory for camera-stock callers.
 - `printprofile.*`: compatibility view of the inventory for print-stock callers.
 - `lut3d.*`: generic LUT storage/generation/validation only.

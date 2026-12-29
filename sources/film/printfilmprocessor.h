@@ -107,7 +107,7 @@ public:
     /**
      * @brief Replace the three printer-record calibration offsets after an external
      * full-chain calibration solve. This changes only the printer operating
-     * point; spectral exposure integration and 2383 development are unchanged.
+     * point; spectral exposure integration and print development are unchanged.
      */
     void set_balance_log_offsets(float red_log_offset, float green_log_offset, float blue_log_offset);
 

@@ -541,10 +541,19 @@ FilmvizDirectOpenCLProcessor::set_diagnostic_stage(unsigned stage)
 }
 
 bool
-FilmvizDirectOpenCLProcessor::configure(const FilmvizOfxRenderSettings& settings,
+FilmvizDirectOpenCLProcessor::configure(const FilmvizOfxRenderSettings& requested,
                                         const std::string& resources_directory, void* command_queue, std::string& error)
 {
     error.clear();
+    auto settings = requested;
+    const int adx_bits = OutputTransform::negative_adx_bits(
+        static_cast<OutputTransform::Encoding>(settings.output_profile), resources_directory);
+    if (adx_bits) {
+        settings.print_profile = "none";
+        settings.grain_enabled = false;
+        settings.negative_mtf_amount = settings.print_mtf_amount = 0.0f;
+        settings.halation_enabled = false;
+    }
 
     if (!LensModel::valid(settings.lens)) {
         error = "invalid lens settings";
@@ -572,7 +581,7 @@ FilmvizDirectOpenCLProcessor::configure(const FilmvizOfxRenderSettings& settings
 
         if (!impl_->negative_profile || !impl_->negative_profile->renderable
             || (settings.print_profile != "none" && (!impl_->print_profile || !impl_->print_profile->renderable))) {
-            error = "Selected profile has no renderer policy; inspect the native inventory for details";
+            error = "Selected profile cannot be rendered; inspect the native inventory for details";
             return false;
         }
 
@@ -645,7 +654,7 @@ FilmvizDirectOpenCLProcessor::configure(const FilmvizOfxRenderSettings& settings
         return false;
     }
 
-    const std::string key = profile_key(context, device, settings, resources_directory) + ":" + fingerprint;
+    const std::string key = profile_key(context, device, settings, resources_directory) + ":" + fingerprint + (adx_bits ? ":adx" : "");
 
     if (impl_->resources && impl_->profile_key == key)
         return true;
@@ -669,6 +678,7 @@ FilmvizDirectOpenCLProcessor::configure(const FilmvizOfxRenderSettings& settings
     pipeline_settings.resources_directory = resources_directory;
     pipeline_settings.negative_profile = settings.negative_profile;
     pipeline_settings.print_profile = settings.print_profile;
+    pipeline_settings.negative_adx_bits = adx_bits;
 
     FilmPipeline pipeline;
     auto shared = std::make_shared<OpenCLResources>();
@@ -721,12 +731,20 @@ FilmvizDirectOpenCLProcessor::configure(const FilmvizOfxRenderSettings& settings
 }
 
 bool
-FilmvizDirectOpenCLProcessor::render(const FilmvizOfxRenderSettings& settings, void* command_queue,
+FilmvizDirectOpenCLProcessor::render(const FilmvizOfxRenderSettings& requested, void* command_queue,
                                      const FilmvizOfxOpenCLFrame& source, const FilmvizOfxOpenCLFrame& destination,
                                      int render_x1, int render_y1, int render_x2, int render_y2, double time,
                                      std::string& error)
 {
     error.clear();
+    auto settings = requested;
+    const int adx_bits = impl_->output_transform ? impl_->output_transform->negative_adx_bits() : 0;
+    if (adx_bits) {
+        settings.print_profile = "none";
+        settings.grain_enabled = false;
+        settings.negative_mtf_amount = settings.print_mtf_amount = 0.0f;
+        settings.halation_enabled = false;
+    }
 
     if (!impl_->resources || !command_queue || !source.buffer || !destination.buffer) {
         error = "Filmviz direct OpenCL processor is not configured";
@@ -907,8 +925,11 @@ FilmvizDirectOpenCLProcessor::render(const FilmvizOfxRenderSettings& settings, v
     }
     source_buffer = cache.input.buffer;
 
+    if (adx_bits)
+        params.reserved_header[2] = adx_bits == 10 ? 5u : 4u;
+
     // Split cache: (re)build the per-stock tables on the GPU when their inputs change.
-    const bool split = settings.fast_playback && impl_->diagnostic_stage == 0 && impl_->resources->split_ready();
+    const bool split = !adx_bits && settings.fast_playback && impl_->diagnostic_stage == 0 && impl_->resources->split_ready();
     // Compile out the routes and grain passes this frame does not use (Metal function constants).
     const unsigned grain_mask = settings.grain_enabled ? (settings.negative_grain > 0.0f ? 1u : 0u)
                                                              | (settings.print_grain > 0.0f ? 2u : 0u)
@@ -1025,7 +1046,7 @@ FilmvizDirectOpenCLProcessor::render(const FilmvizOfxRenderSettings& settings, v
                 tables.calibration_key = calibration_key;
         }
 
-        // Status-A print coordinate calibration (2393/5386) depends only on the print stock; its cube
+        // Status-A print coordinate calibration depends only on the print stock; its cube
         // spans the three print characteristic curves. Reversal stocks keep their grain-pass solve exact.
         const bool print_coordinates = data.print_coordinate_count > 0 && settings.print_profile != "none"
                                        && !impl_->negative_profile->reversal;
@@ -1311,7 +1332,7 @@ FilmvizDirectOpenCLProcessor::render(const FilmvizOfxRenderSettings& settings, v
         return false;
     }
 
-    if (settings.output_profile > 1) {
+    if (settings.output_profile > 1 && !adx_bits) {
         const std::size_t row_bytes = render_width * 4u * sizeof(float);
         std::vector<float> pixels(render_width * render_height * 4u);
 
@@ -1351,71 +1372,6 @@ FilmvizDirectOpenCLProcessor::render(const FilmvizOfxRenderSettings& settings, v
                 return false;
             }
         }
-    }
-
-    return true;
-}
-
-bool
-FilmvizDirectOpenCLProcessor::render_cpu_bridge(FilmvizOfxProcessor& cpu_processor, void* command_queue,
-                                                const FilmvizOfxOpenCLFrame& source,
-                                                const FilmvizOfxOpenCLFrame& destination, int render_x1, int render_y1,
-                                                int render_x2, int render_y2, double time,
-                                                const FilmvizOfxProcessor::Abort& abort, std::string& error)
-{
-    cl_command_queue queue = reinterpret_cast<cl_command_queue>(command_queue);
-    cl_mem source_buffer = reinterpret_cast<cl_mem>(source.buffer);
-    cl_mem destination_buffer = reinterpret_cast<cl_mem>(destination.buffer);
-
-    std::size_t source_size = 0, destination_size = 0;
-
-    cl_int status = clGetMemObjectInfo(source_buffer, CL_MEM_SIZE, sizeof(source_size), &source_size, nullptr);
-
-    if (status == CL_SUCCESS)
-        status = clGetMemObjectInfo(destination_buffer, CL_MEM_SIZE, sizeof(destination_size), &destination_size,
-                                    nullptr);
-
-    std::vector<unsigned char> source_bytes(source_size), destination_bytes(destination_size);
-
-    if (status == CL_SUCCESS)
-        status = clEnqueueReadBuffer(queue, source_buffer, CL_TRUE, 0, source_size, source_bytes.data(), 0, nullptr,
-                                     nullptr);
-    if (status == CL_SUCCESS)
-        status = clEnqueueReadBuffer(queue, destination_buffer, CL_TRUE, 0, destination_size, destination_bytes.data(),
-                                     0, nullptr, nullptr);
-    if (status != CL_SUCCESS) {
-        error = opencl_error("OpenCL CPU bridge download", status);
-        return false;
-    }
-
-    FilmvizOfxFrame cpu_source;
-
-    cpu_source.x1 = source.x1;
-    cpu_source.y1 = source.y1;
-    cpu_source.x2 = source.x2;
-    cpu_source.y2 = source.y2;
-    cpu_source.row_bytes = source.row_bytes;
-    cpu_source.data = reinterpret_cast<float*>(source_bytes.data());
-
-    FilmvizOfxFrame cpu_destination;
-
-    cpu_destination.x1 = destination.x1;
-    cpu_destination.y1 = destination.y1;
-    cpu_destination.x2 = destination.x2;
-    cpu_destination.y2 = destination.y2;
-    cpu_destination.row_bytes = destination.row_bytes;
-    cpu_destination.data = reinterpret_cast<float*>(destination_bytes.data());
-
-    if (!cpu_processor.render(cpu_source, cpu_destination, render_x1, render_y1, render_x2, render_y2, time, abort,
-                              error))
-        return false;
-
-    status = clEnqueueWriteBuffer(queue, destination_buffer, CL_TRUE, 0, destination_size, destination_bytes.data(), 0,
-                                  nullptr, nullptr);
-
-    if (status != CL_SUCCESS) {
-        error = opencl_error("OpenCL CPU bridge upload", status);
-        return false;
     }
 
     return true;

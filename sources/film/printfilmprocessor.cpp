@@ -342,7 +342,7 @@ PrintFilmProcessor::inverse_characteristic(const SampledCurve& curve, float targ
         }
     }
 
-    // The digitized 2383 curves are monotonic. This fallback should not be
+    // Published print curves are monotonic. This fallback should not be
     // reached, but returning the closest endpoint is safer than inventing an
     // extrapolated exposure.
     const float front_error = std::abs(target_density - curve.y.front());

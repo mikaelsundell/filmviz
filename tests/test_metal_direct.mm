@@ -330,8 +330,6 @@ main(int argc, char** argv)
             for (int controls : { 0, 1 }) {
                 if (!stock.renderable || stock.monochrome)
                     continue;
-                if (stock.requires_print && std::string(printing) == "none")
-                    continue;
                 if (stock.reversal && std::string(printing) != "none")
                     continue;
 

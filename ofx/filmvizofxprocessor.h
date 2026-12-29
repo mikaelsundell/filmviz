@@ -98,10 +98,9 @@ struct FilmvizOfxRenderSettings {
     /**
      * Split-cache rendering (Metal and OpenCL): negative exposure, density calibration and
      * Status-A print coordinate calibration are read from per-stock tables built on the GPU from
-     * the exact model, with exact fallback where interpolation is unreliable. Output is close to,
-     * but not identical with, exact rendering. The OFX plug-in always enables it; the default
-     * (false) is the exact reference path used by tests, the benchmark and the Python preview.
-     * The CPU pipeline ignores it.
+     * the exact model, with exact fallback where interpolation is unreliable. The OFX host's
+     * Render Quality setting selects this accelerated path or the exact path. Direct backend
+     * tests can set it explicitly; the CPU pipeline ignores it.
      */
     bool fast_playback = false;
 
@@ -116,30 +115,6 @@ struct FilmvizOfxRenderSettings {
     bool operator!=(const FilmvizOfxRenderSettings& other) const { return !(*this == other); }
 };
 
-
-/**
- * @brief Prepared transform and film data exposed to GPU adapters.
- */
-struct FilmvizOfxGpuSnapshot {
-    std::uint64_t revision = 0;
-    std::uint64_t transform_hash = 0;
-    int lut_size = 0;
-    int input_profile = 0;
-    int output_profile = 1;
-
-    std::vector<float> color_lut_rgba;
-    std::vector<float> grain_negative_rgba;
-    std::vector<float> grain_print_rgba;
-
-    std::vector<float> negative_exposure_lut_rgba;
-    std::vector<float> halation_lut_rgba;
-    std::vector<float> halation_grain_negative_rgba;
-    std::vector<float> halation_grain_print_rgba;
-
-    std::array<float, 3> halation_log_min = { { 0.0f, 0.0f, 0.0f } };
-    std::array<float, 3> halation_log_max = { { 1.0f, 1.0f, 1.0f } };
-    bool halation_available = false;
-};
 
 /**
  * @class FilmvizOfxProcessor
@@ -181,12 +156,6 @@ public:
                    std::string& error);
 
     /**
-     * @brief True when this instance can use the requested immutable transform
-     * without a cache lookup or rebuild. Runtime-only controls are ignored.
-     */
-    bool has_transform(const FilmvizOfxRenderSettings& settings, const std::string& resources_directory) const;
-
-    /**
      * @brief Processes the requested CPU image rectangle, checking the supplied abort callback.
      *
      * @return False with an explanatory error when rendering cannot complete.
@@ -195,20 +164,10 @@ public:
                 int render_x2, int render_y2, double time, const Abort& abort, std::string& error);
 
     /**
-     * @brief Returns the revision identifying the processor's current cached state.
-     */
-    std::uint64_t cache_revision() const;
-
-    /**
-     * @brief Copies prepared processing state for GPU configuration, reporting errors on failure.
-     */
-    bool gpu_snapshot(FilmvizOfxGpuSnapshot& snapshot, std::string& error);
-
-    /**
      * @brief Write the currently configured transform to a persistent OFX cache.
      * Used by the build-time pregenerator and available for diagnostics.
      */
-    bool write_prebaked_cache(const std::string& directory, bool include_negative_exposure, std::string& error);
+    bool write_prebaked_cache(const std::string& directory, std::string& error);
 
     /**
      * @brief Returns the persistent cache name for the configured pointwise transform.
@@ -221,7 +180,6 @@ private:
     mutable std::mutex mutex_;
     std::shared_ptr<Cache> cache_;
     FilmvizOfxRenderSettings settings_;
-    std::uint64_t revision_ = 0;
 };
 
 /**

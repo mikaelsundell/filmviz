@@ -368,6 +368,61 @@ sync_color_controls(InstanceData& instance, bool output)
     gParameterSuite->paramSetValue(transfer, selected_transfer);
 }
 
+void
+sync_film_controls(InstanceData& instance)
+{
+    int negative = 0, print = 0, output = 0;
+
+    gParameterSuite->paramGetValue(instance.negative, &negative);
+    gParameterSuite->paramGetValue(instance.print, &print);
+    gParameterSuite->paramGetValue(instance.output, &output);
+
+    const auto& negatives = NegativeProfileCatalog::profiles(instance.resources_directory);
+    const auto& prints = PrintProfileCatalog::profiles(instance.resources_directory);
+    if (negative < 0 || negative >= static_cast<int>(negatives.size())
+        || print < 0 || print >= static_cast<int>(prints.size()))
+        return;
+
+    const int adx_bits = OutputTransform::negative_adx_bits(static_cast<OutputTransform::Encoding>(output),
+                                                          instance.resources_directory);
+    const auto& camera = negatives[negative];
+    const auto& print_stock = prints[print];
+    const bool printing = !adx_bits && !camera.reversal;
+    const bool color_negative = !camera.monochrome && !camera.reversal;
+
+    const auto enable = [](OfxParamHandle handle, bool enabled) {
+        OfxPropertySetHandle properties = nullptr;
+        if (gParameterSuite->paramGetPropertySet(handle, &properties) == kOfxStatOK)
+            gPropertySuite->propSetInt(properties, kOfxParamPropEnabled, 0, enabled ? 1 : 0);
+    };
+
+    for (auto handle : { instance.print_stock, instance.print_flash, instance.print_bypass,
+                         instance.printer_r, instance.printer_g, instance.printer_b, instance.printer_master })
+        enable(handle, printing);
+
+    OfxPropertySetHandle development = nullptr;
+    int print_variants = 0;
+    if (gParameterSuite->paramGetPropertySet(instance.print_development, &development) == kOfxStatOK)
+        gPropertySuite->propGetDimension(development, kOfxParamPropChoiceOption, &print_variants);
+    enable(instance.print_development, printing && print_variants > 1);
+
+    enable(instance.push_pull, !camera.reversal);
+    enable(instance.negative_bypass, color_negative);
+    enable(instance.color_density, color_negative);
+    enable(instance.color_depth, color_negative);
+    enable(instance.negative_grain, !adx_bits && camera.grain_available);
+    enable(instance.print_grain, printing && print_stock.grain_available);
+    enable(instance.negative_mtf, !adx_bits && camera.mtf_available);
+    enable(instance.print_mtf, printing && print_stock.mtf_available);
+
+    for (auto handle : { instance.grain_enabled, instance.grain_on_render, instance.grainTonalEnabled,
+                         instance.grain_size, instance.grain_chroma, instance.grain_seed, instance.grainShadows,
+                         instance.grainMidtones, instance.grainHighlights, instance.halation_enabled,
+                         instance.halation_strength, instance.halation_radius, instance.halation_threshold,
+                         instance.fullQualityEffects, instance.film_format, instance.image_width_mm })
+        enable(handle, !adx_bits);
+}
+
 OfxStatus
 color_controls_changed(OfxImageEffectHandle effect, OfxPropertySetHandle in_args)
 {
@@ -437,6 +492,8 @@ color_controls_changed(OfxImageEffectHandle effect, OfxPropertySetHandle in_args
     }
 
     sync_color_controls(*instance, output);
+    if (output)
+        sync_film_controls(*instance);
 
     return kOfxStatOK;
 }
@@ -561,15 +618,6 @@ stock_controls_changed(OfxImageEffectHandle effect, const char* name)
         gParameterSuite->paramSetValue(instance->negative_bypass, 0.0);
     }
 
-    for (const auto handle : { instance->print_stock, instance->print_development, instance->print_flash,
-                               instance->print_bypass, instance->printer_r, instance->printer_g, instance->printer_b,
-                               instance->printer_master, instance->push_pull }) {
-        OfxPropertySetHandle properties = nullptr;
-
-        if (gParameterSuite->paramGetPropertySet(handle, &properties) == kOfxStatOK)
-            gPropertySuite->propSetInt(properties, kOfxParamPropEnabled, 0, negatives[negative].reversal ? 0 : 1);
-    }
-
     if (!negatives[negative].mtf_available)
         gParameterSuite->paramSetValue(instance->negative_mtf, 0.0);
     if (!prints[print].mtf_available)
@@ -611,43 +659,18 @@ stock_controls_changed(OfxImageEffectHandle effect, const char* name)
 
     {
         OfxPropertySetHandle properties = nullptr;
-        const auto& reference = negatives[negative].exposure_reference;
-        const char* hint
-            = reference == "source_midscale_reference"
-                  ? "Exposure normalized to the measured midscale spectrum; manufacturer normal exposure and absolute speed are unverified."
-              : reference == "relative_camera_stops"
-                  ? "Exposure follows the native camera-stop origin; no absolute lux-second calibration is assumed."
-                  : "Exposure uses the stock's documented renderer reference; see the rendering audit for evidence.";
+        const char* hint = "Scene middle grey uses the profile's published zero exposure coordinate.";
 
         if (gParameterSuite->paramGetPropertySet(instance->negative_stock, &properties) == kOfxStatOK)
             gPropertySuite->propSetString(
                 properties, kOfxParamPropHint, 0,
-                (std::string(hint) + (negatives[negative].approximate ? " " + negatives[negative].reason : "")).c_str());
+                hint);
     }
 
     sync(false, negatives, instance->negative_inventory, negative);
     sync(true, prints, instance->print_inventory, print);
 
-    if (negatives[negative].reversal) {
-        OfxPropertySetHandle properties = nullptr;
-
-        if (gParameterSuite->paramGetPropertySet(instance->print_development, &properties) == kOfxStatOK)
-            gPropertySuite->propSetInt(properties, kOfxParamPropEnabled, 0, 0);
-    }
-
-    for (const auto& effect :
-         { std::pair<OfxParamHandle, bool> { instance->negative_grain, negatives[negative].grain_available },
-           { instance->print_grain, !negatives[negative].reversal && prints[print].grain_available },
-           { instance->negative_bypass, !negatives[negative].monochrome && !negatives[negative].reversal },
-           { instance->color_density, !negatives[negative].monochrome && !negatives[negative].reversal },
-           { instance->color_depth, !negatives[negative].monochrome && !negatives[negative].reversal },
-           { instance->negative_mtf, negatives[negative].mtf_available },
-           { instance->print_mtf, !negatives[negative].reversal && prints[print].mtf_available } }) {
-        OfxPropertySetHandle properties = nullptr;
-
-        if (gParameterSuite->paramGetPropertySet(effect.first, &properties) == kOfxStatOK)
-            gPropertySuite->propSetInt(properties, kOfxParamPropEnabled, 0, effect.second ? 1 : 0);
-    }
+    sync_film_controls(*instance);
 
     return kOfxStatOK;
 }
@@ -771,11 +794,12 @@ read_settings(InstanceData& instance, double time, FilmvizOfxRenderSettings& set
     settings.input_profile = input;
     settings.negative_profile = negative_profiles[static_cast<std::size_t>(negative)].identifier;
 
-    settings.print_profile = negative_profiles[static_cast<std::size_t>(negative)].reversal
+    settings.output_profile = output;
+    const int adx_bits = OutputTransform::negative_adx_bits(static_cast<OutputTransform::Encoding>(output),
+                                                          instance.resources_directory);
+    settings.print_profile = adx_bits || negative_profiles[static_cast<std::size_t>(negative)].reversal
                                  ? "none"
                                  : print_profiles[static_cast<std::size_t>(print)].identifier;
-
-    settings.output_profile = output;
     settings.threads = 0;  // Automatic worker selection for the OFX adapter.
     settings.exposure_stops = static_cast<float>(exposure);
     settings.negative_flash_percent = static_cast<float>(negative_flash);
@@ -902,8 +926,7 @@ read_settings(InstanceData& instance, double time, FilmvizOfxRenderSettings& set
     // but a stored "off" no longer gives flat grain (approved behaviour change).
     (void)tonal;
     settings.grain_tonal_enabled = true;
-    // The plug-in always renders through the GPU-built split-cache tables (Metal and OpenCL); the exact
-    // per-pixel path remains the reference (CPU pipeline, tests, benchmark, Python preview).
+    // Print and viewing modes use the split cache. ADX uses the direct spectral negative scan.
     settings.fast_playback = true;
 
     if (!response_enabled)
@@ -936,6 +959,13 @@ read_settings(InstanceData& instance, double time, FilmvizOfxRenderSettings& set
     settings.lens.flare_strength = static_cast<float>(lens_flare);
     settings.lens.flare_length = static_cast<float>(lens_flare_length);
     settings.lens.ghost_strength = static_cast<float>(lens_ghost);
+
+    if (adx_bits) {
+        settings.grain_enabled = false;
+        settings.halation_enabled = false;
+        settings.negative_mtf_amount = settings.print_mtf_amount = 0.0f;
+        settings.fast_playback = false;
+    }
 
     return true;
 }

@@ -1,9 +1,8 @@
 # Whole-inventory family gallery
 
 `tools/profile_import/review_stock_families.py` discovers all stocks from the
-native catalogue, uses each stock's first/default renderer policy, and checks its
-variant against the current rendering audit. It does not contain a second stock
-catalogue. Family labels organize review; they do not supply calibration.
+native catalogue and uses each stock's first (default) stock selector. It does
+not contain a second stock catalogue. Family labels organize review; they do not supply calibration.
 Expression groups stay separate from the main VISION/VISION2 groups. Unclassified
 colour negatives remain visibly separate rather than being assigned a generation
 from their speed or appearance.
@@ -21,8 +20,8 @@ B&W print uses Double-X. These conditions are shown on every card and in the
 manifest. A family comparison is controlled within that route; different routes
 are not claims of equivalent physical camera/printing conditions.
 
-All stocks keep their existing source/relative exposure references and standard
-empirical Color Separation 0. No individual white balance, printer timing,
+All stocks place middle grey by the shared preparation rules and use the
+standard empirical Color Separation 0. No individual white balance, printer timing,
 normalization, levels or grade is applied. Grain, MTF, halation, flash, bleach
 bypass and push/pull are disabled. This pass reviews colour and tone, not every
 supported effect or auxiliary development.
@@ -62,7 +61,7 @@ remain hypotheses until independently supported; do not make siblings identical
 or modify measurements to fit a desired warmth.
 
 The gallery has no source-checkout option. Stock data comes only from the same
-`.fvprofile` assets and consumer policies used by the application. Public
+`.fvprofile` assets and stock selectors used by the application. Public
 metadata uses portable asset names and hashes, never workstation paths or
 source-document pointers. Temporary logs are ignored.
 

@@ -1,0 +1,15 @@
+# The resource copy is additive. Prune retired assets from generated directories.
+if(NOT DEFINED FILMVIZ_PROFILE_SOURCE OR NOT DEFINED FILMVIZ_PROFILE_OUTPUT)
+    message(FATAL_ERROR "Missing profile source or generated output directory")
+endif()
+file(GLOB installed_assets RELATIVE "${FILMVIZ_PROFILE_OUTPUT}/native"
+    "${FILMVIZ_PROFILE_OUTPUT}/native/*.fvprofile")
+foreach(asset IN LISTS installed_assets)
+    if(NOT EXISTS "${FILMVIZ_PROFILE_SOURCE}/${asset}")
+        file(REMOVE "${FILMVIZ_PROFILE_OUTPUT}/native/${asset}")
+    endif()
+endforeach()
+file(GLOB_RECURSE legacy_stock_csv "${FILMVIZ_PROFILE_OUTPUT}/*.csv")
+if(legacy_stock_csv)
+    file(REMOVE ${legacy_stock_csv})
+endif()

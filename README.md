@@ -65,7 +65,8 @@ image-quality checks kept in place.
 
 ### Download packages
 
-The packs contain **42 default looks covering all 44 stocks**, listed below.
+The 0.2.0 packs contain **42 default looks covering the 44 stocks of that
+release**; the current inventory is listed below.
 Colour negatives default to **Kodak 2383**, B&W negatives to **Kodak 2302**;
 reversals use no print. Filenames and manifests identify every pairing.
 
@@ -124,6 +125,12 @@ OFX exposes supported developments and controls dynamically.
 | Colour negative | Eastman EXR 500T 5298 | Standard | Kodak Vision Print 2383 3383 |
 | Colour negative | Eastman EXR 50D 5245 7245 | Standard | Kodak Vision Print 2383 3383 |
 | Colour negative | Fuji 64D 8522 8622 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Fuji Eterna 250 8553 8653 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Fuji Eterna 250D 8563 8663 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Fuji Eterna 400 8583 8683 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Fuji Eterna 500 8573 8673 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Fuji Eterna Vivid 160 8543 8643 | Standard | Kodak Vision Print 2383 3383 |
+| Colour negative | Fuji Eterna Vivid 500 8547 8647 | Standard | Kodak Vision Print 2383 3383 |
 | Colour negative | Fuji F-125 8532 8632 | Standard | Kodak Vision Print 2383 3383 |
 | Colour negative | Fuji F-250 8552 8652 | Standard | Kodak Vision Print 2383 3383 |
 | Colour negative | Fuji F-400 8582 8682 | Standard | Kodak Vision Print 2383 3383 |
@@ -156,7 +163,9 @@ OFX exposes supported developments and controls dynamically.
 | Colour reversal | Kodak Ektachrome 160D Color Reversal Film 5239 7239 | Standard | None (positive reversal) |
 | Colour reversal | Kodak Ektachrome 400D Color Reversal Film 2253 7251 | Standard | None (positive reversal) |
 | Colour reversal | Kodak Ektachrome 64T Color Reversal Film 7280 | Standard | None (positive reversal) |
-| Colour reversal | Kodak Kodachrome 25D Movie Film Reversal Film 7267 | Standard | None (positive reversal) |
+| Colour reversal | Kodak Kodachrome 200D Professional Film Reversal Film PKL | Standard | None (positive reversal) |
+| Colour reversal | Kodak Kodachrome 25D Professional Film Reversal Film PKM | Standard | None (positive reversal) |
+| Colour reversal | Kodak Kodachrome 64D Professional Film Reversal Film PKR | Standard | None (positive reversal) |
 
 ## Overview
 
@@ -228,37 +237,23 @@ and 32-bit float in TIFF and PFM, so unprinted negatives and reversals keep
 values above 1 and print shadows keep full precision; formats without float
 (PNG, PPM) are written as 16-bit integers. Display-encoded outputs are written
 as 16-bit integers, limited to their 0..1 code range when written. Saved host settings and presets can override interface defaults.
-Stock defaults come from persistent runtime policies, not alphabetical menu order.
-The reference middle gray is an input exposure convention, not a guarantee that
-every stock renders it to the same output value. Download packs use the per-stock
-pairings listed [above](#supported-stocks).
+Stock defaults come from the persistent stock selectors, not alphabetical menu order.
+Filmviz reads the published characteristic curves with grey at zero. Scene
+middle grey (AP0 0.18) uses the camera profile's zero coordinate. The print
+profile's zero coordinate is its printer grey aim. The producer's installed
+guide records the alignment methods and their evidence.
+[Profile guide](resources/profiles/native/SKILL.md)
+
+Download packs use the per-stock pairings listed [above](#supported-stocks).
 
 Use `filmviz --profiles` to list stock identifiers, variants, renderer readiness
 and limitations. Python and OFX use the same inventory. Reversal and monochrome
 stocks follow their supported material-specific paths.
 
-### Inspection-only variants (open follow-up)
-
-Three packaged process variants are listed for inspection but cannot render,
-because no renderer policy exists for them:
-
-| Variant | Identifier | Reason given by the inventory |
-| --- | --- | --- |
-| Eastman Double-X 5222/7222, D-96 at recommended control gamma | `double-x-5222@recommended_control` | No characteristic curves in this measurement/control variant |
-| Eastman Plus-X Negative 5231/7231, D-96 at recommended control gamma | `plus-x-5231@recommended_control` | No characteristic curves in this measurement/control variant |
-| Eastman Plus-X Reversal 7276, conventional negative processing | `plus-x-reversal-7276@negative_processing` | Needs its own source-verified renderer policy; the reversal engines do not establish its exposure or spectral model |
-
-The Python app and the OFX Stock/Development menus skip them, so they cannot be
-chosen there. The OFX plug-in's hidden stored profile list still contains them:
-a node whose stored profile is set to one directly (for example by scripting a
-Fusion comp) fails to render with "Selected profile has no renderer policy".
-Resolving them is open work: either supply the missing curves and a verified
-policy in the profile packages, or leave the variants out of the runtime
-inventory.
-
-Eastman Double-X 5222/7222 includes measured D-96 4-, 5-, 6.5-, 9- and 12-minute
-variants. Its single Status-M blue record supports a direct positive view or
-compatible Kodak 2302 D-97 monochrome printing, bypassing colour dye synthesis.
+Monochrome negatives such as Eastman Double-X 5222/7222 (D-96 4, 5, 6.5, 9 and
+12 minutes) include their measured development variants. The single record
+supports a direct positive view or compatible Kodak 2302 D-97 monochrome
+printing, bypassing colour dye synthesis.
 Blue/master printer timing and print flash affect the monochrome print branch.
 
 The active regression suite lives under `tests/`. Concise examples under
@@ -270,10 +265,13 @@ depending on obsolete profile JSON files.
 ### Resources
 
 Filmviz consumes versioned `.fvprofile` packages from `resources/profiles/native/`.
-The shipped catalogue provides 44 stocks and 57 declared variants; 44 stocks and
-54 variants currently render. Three auxiliary variants lack characteristic
-curves. Grain, MTF and exposure-reference qualifications remain stock-specific.
-A selectable profile is not a claim of photographic calibration.
+The shipped catalogue provides 52 stocks with 62 developments, all of which
+render. Some packages also hold measurement-only conditions (for example
+sensitivity, MTF and grain measured at a recommended control development); they
+are not listed as developments, and the stock's developments use their data.
+Grain and MTF are available where a stock publishes them. A selectable profile
+is not a claim of photographic calibration. The installed `SKILL.md` next to
+`catalog.json` explains how to read the profile data in other applications.
 
 Source measurement documents, extraction datasets and research reviews are not
 part of this repository and are not needed to build, test or run Filmviz. The
@@ -290,7 +288,7 @@ python3 -B tools/profile_import/install_profiles.py \
 
 The installer checks catalogue hashes and validates every package with the C++
 reader before replacing the native package directory. It copies only the
-catalogue and runtime packages. It does not import source JSON, source PDFs,
+catalogue, the runtime packages and the producer's `SKILL.md`. It does not import source JSON, source PDFs,
 traces, analysis reports or external repository paths.
 
 Colourimetry, illuminants, reconstruction tables and reusable image/chart inputs
@@ -483,7 +481,7 @@ field controls the same global C++ thread setting as `filmviz --threads`.
 ### Download catalogue
 
 Use the [starter download tables](#previews-and-downloads) for individual files
-and complete LogC3 LUT / Adobe RGB XMP ZIPs, covering all 44 stocks. The repository stores recipes
+and complete LogC3 LUT / Adobe RGB XMP ZIPs. The repository stores recipes
 and generation scripts; generated files remain outside Git.
 
 ```sh
@@ -554,8 +552,8 @@ negative transmittance
         |
         v
 print development + dye synthesis
-(2383: Status-A density x fixed C/M/Y amplitudes;
- 2393/5386: solved native Status-A dye coordinates)
+(solved native Status-A dye coordinates,
+ grey aimed at the print's own midscale neutral)
         |
         v
 D55 print viewing / CIE 1931
@@ -861,6 +859,11 @@ material retain their own copyright and licensing terms:
   The bundled [ACES Studio config](resources/configs/studio-config-v4.0.0_aces-v2.0_ocio-v2.5.ocio)
   comes from OpenColorIO-Config-ACES and retains its
   [BSD 3-Clause license](https://github.com/AcademySoftwareFoundation/OpenColorIO-Config-ACES/blob/main/LICENSE).
+- SMPTE ST 2065-2:2020 supplies the Academy Printing Density reference tables
+  in `resources/densitometry/apd/`. SMPTE retains its applicable copyright.
+  The original scanner dataset was supplied by the R package `colorSpec`.
+  [SMPTE companion data](https://pub.smpte.org/pub/st2065-2/st2065-2-2020.zip) ·
+  [Data provenance](resources/densitometry/apd/README.md)
 - The OpenFX SDK is Copyright © 2025 OpenFX and contributors to the OpenFX
   project. It is an Academy Software Foundation project distributed under the
   [BSD 3-Clause License](external/openfx/LICENSE.md).

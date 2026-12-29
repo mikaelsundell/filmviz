@@ -558,7 +558,16 @@ try {
         print_warning("non-reference middle gray; negative zero-stop calibration uses 0.18: ", tool.middle_gray);
     }
 
+    OutputTransform::Encoding output_encoding;
+    OutputTransform::parse_encoding(tool.output, output_encoding, tool.resources);
+    const int adx_bits = OutputTransform::negative_adx_bits(output_encoding, tool.resources);
+    if (adx_bits && tool.preview_output) {
+        print_error("ADX is a negative scan and does not support --preview-output", "");
+        return EXIT_FAILURE;
+    }
+
     FilmPipeline::Settings pipeline_settings;
+    pipeline_settings.negative_adx_bits = adx_bits;
 
     pipeline_settings.resources_directory = tool.resources;
 
@@ -605,9 +614,6 @@ try {
     }
 
     InputTransform input_transform(input_encoding, tool.resources);
-    OutputTransform::Encoding output_encoding;
-
-    OutputTransform::parse_encoding(tool.output, output_encoding, tool.resources);
 
     const OutputTransform output_transform(output_encoding, tool.resources);
 
@@ -755,7 +761,7 @@ try {
             preview_encoder->applyRGB(output.data());
         }
         else {
-            output = output_transform.from_ap0(result.ap0);
+            output = adx_bits ? result.negative_adx : output_transform.from_ap0(result.ap0);
         }
         if (tool.adobe_rgbtable)
             for (float& channel : output)

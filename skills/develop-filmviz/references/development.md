@@ -82,7 +82,7 @@ pictures remain historical evidence and were not regenerated to make new data pa
 
 When changing the negative calibration:
 
-- zero-stop spectral state remains anchored exactly;
+- the measured midscale-neutral spectrum remains reconstructed exactly at its own Status M densities;
 - measured spectral D-min remains the lower physical boundary;
 - neutral Status-M closure remains tight over the physically achievable range;
 - chromatic closure remains tight in the useful operating region;
@@ -90,7 +90,7 @@ When changing the negative calibration:
 
 When changing print/viewing:
 
-- keep the calibrated 2383 C/M/Y amplitudes explicit;
+- every colour print uses its own native Status-A coordinates; no stock-specific print values;
 - keep D55 viewing and D55->D60 Bradford adaptation explicit;
 - do not silently add an ACES RRT/ODT to `ColorTransform` or `PrintViewer`.
 
@@ -129,10 +129,9 @@ Consumer-side conventions that must stay stable when packages are refreshed:
 
 - `CompactProfileAdapter` selects series by their declared kind, record,
   variant and role; it does not remap records by file order;
-- camera-stop axes convert to log exposure from the package's own exposure
-  mapping when present, otherwise from the renderer-policy stop fields; the
-  negative's zero-stop anchor (Verita: `zero_stop_log_exposure` -0.515) is
-  renderer policy;
+- characteristic curves are published with grey at x = 0 and read as is
+  ([calibration record](calibration.md#stock-preparation-rules)); no stock
+  carries its own exposure anchor;
 - spectral preparation follows [prepared runtime tables](../../import-film-profiles/references/prepared-runtime.md).
 
 If a reinstalled package changes rendering, extend the relevant focused

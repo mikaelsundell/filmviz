@@ -45,37 +45,10 @@ struct ProfilePortFixture {
 
         std::ifstream input(resources / "profiles/renderer-policies.json");
         auto policies = nlohmann::json::parse(input);
-        // Replace this stock's production policy only in the isolated fixture;
-        // never create a second policy for the same stock/variant.
-        auto& entries = policies["policies"];
-
-        int original_index = -1;
-
-        for (const auto& p : entries)
-            if (p.at("stock") == "trix7266" && p.at("variant") == "standard-reversal")
-                original_index = p.at("selector_index");
-
-        entries.erase(std::remove_if(entries.begin(), entries.end(),
-                                     [](const auto& p) {
-                                         return p.at("stock") == "trix7266" && p.at("variant") == "standard-reversal";
-                                     }),
-                      entries.end());
-
-        int next = 0;
-
-        for (const auto& p : policies["policies"])
-            if (p.contains("zero_stop_log_exposure") || p.contains("exposure_coordinate"))
-                next = std::max(next, p.at("selector_index").get<int>() + 1);
-
-        if (original_index >= 0)
-            next = original_index;  // Preserve contiguity when newer stocks occupy later slots.
-
-        policies["policies"].push_back({ { "stock", "trix7266" },
-                                         { "variant", "standard-reversal" },
-                                         { "identifier", "fixture-reversal" },
-                                         { "selector_index", next },
-                                         { "camera_process", "monochrome_reversal" },
-                                         { "zero_stop_log_exposure", -1.5 } });
+        // Rename this stock's selector only in the isolated fixture; its selector index is kept.
+        for (auto& p : policies["policies"])
+            if (p.at("stock") == "trix7266" && p.at("variant") == "standard")
+                p["identifier"] = "fixture-reversal";
 
         std::ofstream(root / "profiles/renderer-policies.json") << policies.dump(2);
     }

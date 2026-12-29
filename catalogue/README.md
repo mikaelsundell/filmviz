@@ -11,14 +11,14 @@ from the runtime inventory. It creates 42 fixed looks covering those stocks:
 one default development for each of 40 camera stocks plus additional colour-print
 pairings. Colour negatives use Kodak 2383; B&W negatives use Kodak 2302. Reversals
 use no additional print. Additional 5386/2393 print examples use Verita 200D.
-Default developments follow persistent policy selector order. Auxiliary variants
-without characteristic curves are excluded and recorded in the manifest.
+Default developments follow persistent stock-selector order. Measurement-only
+conditions without characteristic curves are not developments and are not listed.
 
 | Package | Contract |
 | --- | --- |
 | `filmviz-<version>-luts.zip` | 33³ AWG3/LogC3 EI800 input; separate Rec.709/Gamma 2.4 and linear AP0 outputs |
 | `filmviz-<version>-xmp.zip` | Adobe RGB primaries, D65, Adobe RGBTable gamma-2.2 toe; 32³ uint16 nodes |
-| `filmviz-<version>-captureone.costylepack` | Experimental Adobe RGB (1998) input ICC/style pairs; Capture One testing pending |
+| `filmviz-<version>-captureone.costylepack` | Experimental ICC/style pairs for Adobe RGB (1998) TIFF input |
 
 Version comes from CMake. Filenames include camera stock, print pairing or
 `no-print`, and transform domain. The full stock list is in the main README.
@@ -149,23 +149,21 @@ Camera Raw Filter tests on rendered RGB do not certify every camera RAW workflow
 
 The style pack follows Capture One's documented ZIP-style container with paired
 ICC sidecars. [Importing a Styles Pack](https://support.captureone.com/hc/en-us/articles/360002620358-Importing-a-Styles-Pack).
-Styles reference their own ICC and do not reset user exposure or white balance.
-They do not invent a camera-specific tone curve or camera calibration.
+Each style selects its paired ICC and applies the same straight 0.92 scale to
+the red, green and blue curves. Keep the ICC and these curves active together.
+Applying the style replaces existing RGB curves and leaves exposure, white
+balance and camera tone curve selection as set.
 
-ICC device coordinates assume encoded Adobe RGB (1998), D65. The writer transforms
-native-preview sRGB nodes into D50 Lab PCS with LittleCMS. A 65³ PCS grid resamples
-the native 33³ RGB table to reduce PCS interpolation loss; it is not additional
-film measurement or a 65³ native spectral sampling. ICC validation uses LittleCMS
-on independent off-node colours and neutral values and records every error.
-This differs from Adobe's special RGBTable toe, so XMP payloads are not relabelled
-or directly copied into ICC profiles.
+The ICC reverses the scale and maps Capture One device RGB back to encoded
+Adobe RGB before sampling the native Filmviz look. The same mapping applies to
+every stock. LittleCMS converts native-preview sRGB to D50 Lab PCS on a 65³ grid
+sampled from the native 33³ table. The pack manifest records the adapter and the
+LittleCMS error against off-node samples of the native table.
 
-Begin with an Adobe RGB rendered TIFF and a linear response. Importing custom ICC
-profiles may require separate installation. Arbitrary RAW sensor values are not
-Adobe RGB. Replacing a camera input profile is not equivalent to adding an Adobe
-creative profile after RAW processing. Capture One is unavailable here: style
-import, embedded-profile treatment, tone-curve placement and rendering remain
-**unverified**. The download is explicitly experimental.
+The shared adapter was tested in Capture One 16.9.3.21 with an Adobe RGB TIFF chart
+using VISION3 50D, Fuji F-64D and Fuji Reala 500D through Kodak 2383. The tests
+covered the viewer and normal Adobe RGB and sRGB TIFF export. The pack remains
+experimental. Host testing covers those three looks and the rendered TIFF workflow.
 
 ## Integrity and ownership
 

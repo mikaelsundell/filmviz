@@ -18,7 +18,7 @@ main()
 
     settings.compact_negative = RuntimeProfiles::negative(settings.resources_directory, settings.negative_profile);
     settings.compact_print = RuntimeProfiles::print(settings.resources_directory, settings.print_profile);
-    settings.negative_zero_stop_log_exposure = -.515f;
+    settings.negative_zero_stop_log_exposure = catalog.settings().negative_zero_stop_log_exposure;
     passed &= test::check(explicit_native.initialize(settings), "explicit native pipeline initializes");
     settings.prepared_profile_tables = false;
     passed &= test::check(uncached.initialize(settings), "native evaluation initializes");

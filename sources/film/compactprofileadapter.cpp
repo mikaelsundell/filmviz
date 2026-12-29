@@ -4,13 +4,10 @@
 
 #include "compactprofileadapter.h"
 #include "compactfilmprofile.h"
-#include "statusadensitycoordinates.h"
-#include "statusmdensitometer.h"
 
 #include <algorithm>
 #include <cmath>
-#include <filesystem>
-#include <fstream>
+#include <limits>
 #include <set>
 #include <stdexcept>
 
@@ -74,11 +71,36 @@ public:
         throw std::runtime_error("curve metadata association is missing");
     }
 
+    /**
+     * The selected variant when it publishes this kind; otherwise the first variant that does
+     * (for example MTF or sensitivity measured only at the recommended development).
+     */
+    std::string variant_publishing(const std::string& kind) const
+    {
+        const auto publishes = [&](const std::string& variant) {
+            for (const auto& group : metadata.at("measurement_groups"))
+                if (group.at("kind") == kind && group.at("variant") == variant
+                    && group.at("availability") == "available"
+                    && (!group.at("series").empty() || !group.at("observations").empty()))
+                    return true;
+
+            return false;
+        };
+
+        if (publishes(selection.variant))
+            return selection.variant;
+
+        for (const auto& variant : metadata.at("variants"))
+            if (publishes(variant.at("id")))
+                return variant.at("id");
+
+        return selection.variant;
+    }
+
     void effects()
     {
-        const std::string variant = selection.effects_variant.empty() ? selection.variant : selection.effects_variant;
-        const std::string grain_variant = selection.granularity_variant.empty() ? variant
-                                                                                : selection.granularity_variant;
+        const std::string variant = variant_publishing("mtf");
+        const std::string grain_variant = variant_publishing("granularity");
 
         for (int channel = 0; channel < 3; ++channel) {
             const std::string record = data.monochrome ? "monochrome" : channel == 0 ? "R" : channel == 1 ? "G" : "B";
@@ -177,8 +199,8 @@ public:
         }
 
         if (variant != selection.variant || grain_variant != selection.variant)
-            data.notes.push_back("renderer reuses source control-condition effects: MTF=" + variant
-                                 + ", grain=" + grain_variant + "; not a measurement of selected development variant");
+            data.notes.push_back("MTF from variant " + variant + ", grain from variant " + grain_variant
+                                 + "; the selected development publishes neither");
     }
 
     const Series& one(const std::string& kind, const std::string& variant, const std::string& record,
@@ -188,15 +210,11 @@ public:
 
         for (const auto& s : profile.series()) {
             if (s.kind != kind || s.variant_id != variant || s.record != record || (!role.empty() && s.role != role)
-                || (kind == "characteristic" && !selection.characteristic_group.empty()
-                    && s.group_id != selection.characteristic_group)
                 || (!reference.empty() && s.reference != reference))
                 continue;
 
             if (found)
-                throw std::runtime_error(
-                    "ambiguous " + kind + " record " + record
-                    + (kind == "characteristic" ? "; choose characteristic_group" : "; choose a series role"));
+                throw std::runtime_error("ambiguous " + kind + " record " + record);
 
             found = &s;
         }
@@ -228,206 +246,137 @@ public:
         return curve;
     }
 
-    SampledCurve characteristic(const std::string& record, const std::string& system, const std::string& variant = "")
+    /**
+     * One characteristic series per record. When a variant publishes the curves on two charts
+     * (log H and camera stops), the chart with the widest exposure domain is used. The producer
+     * publishes every characteristic with grey at x = 0: scene middle grey on camera films
+     * (`middle_grey`), the printer exposure that prints grey on print films (`print_grey_aim`).
+     */
+    const Series& characteristic_series(const std::string& record, const std::string& system,
+                                        const std::string& origin, const std::string& variant = "")
     {
-        const auto& s = one("characteristic", variant.empty() ? selection.variant : variant, record);
+        const auto& selected = variant.empty() ? selection.variant : variant;
+        const Series* found = nullptr;
 
+        for (const auto& s : profile.series())
+            if (s.kind == "characteristic" && s.variant_id == selected && s.record == record
+                && (!found || s.x.back() - s.x.front() > found->x.back() - found->x.front()))
+                found = &s;
+
+        if (!found)
+            throw std::runtime_error("missing characteristic record " + record + " in variant " + selected);
+
+        const auto& s = *found;
+        meta(s);
+
+        if (s.interpolation != "linear_in_stored_coordinates")
+            throw std::runtime_error("selected curve has no declared interpolation rule");
         if (s.y_quantity != "density" || s.y_unit != "density" || s.reference != "gross"
             || s.measurement_system != system || s.x_scale != "linear")
             throw std::runtime_error("unsupported characteristic quantity, density system or reference: " + s.id);
+        if (s.x_quantity != "log10_relative_exposure" || s.x_unit != "log10(relative_exposure)")
+            throw std::runtime_error("characteristic needs a log10 relative exposure axis: " + s.id);
+        if (meta(s).at("x").value("origin", "") != origin)
+            throw std::runtime_error("characteristic " + s.id + " must have x.origin " + origin
+                                     + "; reinstall profiles published with grey at x = 0");
 
-        if (!std::isnan(selection.source_log_exposure_per_coordinate)) {
-            if (!selection.source_midscale_reference || s.x_quantity != "source_coordinate"
-                || s.x_unit != "rotated_source_pdf_point"
-                || !std::isfinite(selection.source_log_exposure_per_coordinate)
-                || selection.source_log_exposure_per_coordinate <= 0
-                || !std::isfinite(selection.source_exposure_coordinate_origin))
-                throw std::runtime_error(
-                    "source-coordinate interval scale requires own measured-midscale normalization and native PDF coordinates");
-
-            data.notes.push_back(
-                "Qualified own-source exposure interval scale; native coordinate origin is arbitrary and removed by own measured-midscale normalization. No absolute logH, EI intercept or manufacturer N asserted.");
-
-            return native(s, selection.source_log_exposure_per_coordinate,
-                          -selection.source_log_exposure_per_coordinate * selection.source_exposure_coordinate_origin);
-        }
-
-        if (s.x_quantity == "log10_exposure" && s.x_unit == "log10(lux*s)")
-            return native(s);
-        if (selection.source_midscale_reference)
-            throw std::runtime_error("source-midscale reference requires a resolved log-exposure axis");
-        if (s.x_quantity != "camera_stops" || s.x_unit != "stops")
-            throw std::runtime_error("characteristic needs an independently resolved log exposure axis");
-
-        if (selection.relative_camera_stops) {
-            if (meta(s).at("x").contains("mapping") || std::isfinite(selection.stop_zero_log_exposure)
-                || std::isfinite(selection.log_exposure_per_stop))
-                throw std::runtime_error(
-                    "relative stops cannot replace a measured absolute mapping or caller calibration");
-
-            data.notes.push_back(
-                "source camera stops -> log10(relative exposure), origin N=0; no absolute lux-second calibration inferred");
-
-            return native(s, std::log10(2.0));
-        }
-
-        const auto& x = meta(s).at("x");
-        double scale = selection.log_exposure_per_stop, offset = selection.stop_zero_log_exposure;
-
-        if (x.contains("mapping")) {
-            const auto& mapping = x.at("mapping");
-
-            if (mapping.at("quantity") != "log10_exposure" || mapping.at("unit") != "log10(lux*s)")
-                throw std::runtime_error("unsupported source exposure mapping");
-
-            const auto& ticks = mapping.at("ticks");
-
-            if (ticks.size() < 3)
-                throw std::runtime_error("source exposure mapping needs at least three anchors");
-
-            const double a = ticks.front().at("camera_stops"), b = ticks.back().at("camera_stops");
-
-            if (!(b > a))
-                throw std::runtime_error("invalid source mapping anchors");
-
-            scale = (ticks.back().at("log10_exposure").get<double>() - ticks.front().at("log10_exposure").get<double>())
-                    / (b - a);
-
-            offset = ticks.front().at("log10_exposure").get<double>() - scale * a;
-
-            for (const auto& tick : ticks) {
-                if (std::abs(scale * tick.at("camera_stops").get<double>() + offset
-                             - tick.at("log10_exposure").get<double>())
-                    > 1e-6)
-                    throw std::runtime_error("source exposure mapping is not consistently affine");
-            }
-
-            if ((!std::isnan(selection.log_exposure_per_stop)
-                 && (!std::isfinite(selection.log_exposure_per_stop)
-                     || std::abs(selection.log_exposure_per_stop - scale) > 1e-6))
-                || (!std::isnan(selection.stop_zero_log_exposure)
-                    && (!std::isfinite(selection.stop_zero_log_exposure)
-                        || std::abs(selection.stop_zero_log_exposure - offset) > 1e-6)))
-                throw std::runtime_error("caller exposure mapping conflicts with source-observed ticks");
-
-            data.notes.push_back("characteristic mapping uses source-observed logE ticks: " + s.id);
-        }
-        else {
-            data.notes.push_back("characteristic mapping uses caller-supplied renderer convention: " + s.id);
-        }
-
-        if (!std::isfinite(scale) || !std::isfinite(offset) || scale <= 0)
-            throw std::runtime_error("stop-axis characteristic needs explicit mapping; no universal anchor is assumed");
-
-        return native(s, scale, offset);
+        return s;
     }
 
-    void align_midscale_reference()
+    SampledCurve characteristic(const std::string& record, const std::string& system, const std::string& origin,
+                                const std::string& variant = "")
     {
-        if (!selection.source_midscale_reference)
-            return;
-        if (selection.relative_camera_stops || data.monochrome)
-            throw std::runtime_error("midscale reference requires a colour-negative absolute source axis");
-
-        SampledCurve neutral;
-
-        for (float wavelength = minimum; wavelength <= maximum + .001f; wavelength += step) {
-            if (wavelength < data.minimum_density.x.front() || wavelength > data.minimum_density.x.back()
-                || wavelength < data.midscale_density.x.front() || wavelength > data.midscale_density.x.back())
-                continue;
-            neutral.x.push_back(wavelength);
-            neutral.y.push_back(data.midscale_density.sample(wavelength));
-        }
-
-        const auto measured = StatusMDensitometer().measure(neutral);
-
-        SampledCurve* curves[] = { &data.characteristic.red_density, &data.characteristic.green_density,
-                                   &data.characteristic.blue_density };
-
-        for (int channel = 0; channel < 3; ++channel) {
-            // Every root is measured, not extrapolated. Multiple crossings are ambiguous.
-            std::vector<double> roots;
-            const auto& original = *curves[channel];
-
-            for (std::size_t i = 0; i + 1 < original.x.size(); ++i) {
-                const double a = original.y[i], b = original.y[i + 1];
-
-                if (!std::isfinite(measured[channel]))
-                    throw std::runtime_error("invalid measured midscale density");
-                if (measured[channel] < std::min(a, b) || measured[channel] > std::max(a, b))
-                    continue;
-                if (!(b > a))
-                    throw std::runtime_error(
-                        "measured midscale intersects a flat or decreasing characteristic segment");
-
-                const double root = original.x[i]
-                                    + (measured[channel] - a) / (b - a) * (original.x[i + 1] - original.x[i]);
-
-                if (roots.empty() || std::abs(roots.back() - root) > 1e-5)
-                    roots.push_back(root);
-            }
-
-            if (roots.size() != 1)
-                throw std::runtime_error("measured midscale density has no unique increasing characteristic crossing");
-            for (auto& x : curves[channel]->x)
-                x -= static_cast<float>(roots[0]);
-
-            data.notes.push_back(
-                "source-midscale exposure reference, record " + std::to_string(channel)
-                + ": Status-M=" + std::to_string(measured[channel]) + ", source logE=" + std::to_string(roots[0])
-                + "; runtime coordinate is relative, not manufacturer normal exposure or an inferred lux-second calibration");
-        }
+        return native(characteristic_series(record, system, origin, variant));
     }
 
+    /** Density the characteristic reaches at x = 0, as the producer recorded it. */
+    double grey_density(const std::string& record, const std::string& system, const std::string& origin)
+    {
+        return meta(characteristic_series(record, system, origin)).at("x").at("alignment").at("reference_density");
+    }
+
+
+    /**
+     * The record's spectral sensitivity. Where a stock publishes one record at several density
+     * criteria (y.criterion, black-and-white sheets), the lowest criterion, the speed-related toe,
+     * is used. Values are relative to the chart peak; exposure is computed as a ratio to middle grey,
+     * so the absolute level is not needed.
+     */
     SampledCurve sensitivity(const std::string& record)
     {
-        const std::string variant = selection.sensitivity_variant.empty() ? selection.variant
-                                                                          : selection.sensitivity_variant;
+        const std::string variant = variant_publishing("spectral_sensitivity");
+        const Series* found = nullptr;
+        double found_criterion = std::numeric_limits<double>::infinity();
+        int candidates = 0;
 
-        std::vector<const Series*> parts;
+        const auto criterion = [&](const Series& s) {
+            for (const auto& group : metadata.at("measurement_groups"))
+                if (group.at("id") == s.group_id && group.at("variant") == s.variant_id)
+                    for (const auto& item : group.at("series"))
+                        if (item.at("id") == s.id && item.at("y").contains("criterion")) {
+                            // density_<value>_above_d_min
+                            const auto text = item.at("y").at("criterion").get<std::string>();
+                            const auto start = text.find_first_of("0123456789");
 
-        for (const auto& series : profile.series())
-            if (series.kind == "spectral_sensitivity" && series.variant_id == variant && series.record == record
-                && (selection.sensitivity_role.empty() || series.role == selection.sensitivity_role))
-                parts.push_back(&series);
+                            if (start != std::string::npos)
+                                return std::stod(text.substr(start));
+                        }
 
-        if (parts.empty())
-            throw std::runtime_error("missing spectral sensitivity record " + record);
+            return std::numeric_limits<double>::quiet_NaN();
+        };
 
-        std::sort(parts.begin(), parts.end(), [](auto a, auto b) { return a->x.front() < b->x.front(); });
+        for (const auto& series : profile.series()) {
+            if (series.kind != "spectral_sensitivity" || series.variant_id != variant || series.record != record)
+                continue;
 
-        SampledCurve result;
+            ++candidates;
+            const double value = criterion(series);
 
-        for (const auto* part : parts) {
-            const auto& s = *part;
-            meta(s);
-
-            if (s.interpolation != "linear_in_stored_coordinates" || s.x_quantity != "wavelength" || s.x_unit != "nm"
-                || s.y_quantity != "log10_sensitivity"
-                || (s.y_unit != "log10((erg/cm^2)^-1)" && s.y_unit != "relative_log10_sensitivity"))
-                throw std::runtime_error("unsupported sensitivity units/interpolation: " + s.id);
-
-            if (s.y_unit == "relative_log10_sensitivity" && !selection.allow_relative_sensitivity)
-                throw std::runtime_error("relative sensitivity requires explicit reference-balanced diagnostic policy");
-
-            const auto curve = native(s);
-
-            if (!result.x.empty() && curve.x.front() <= result.x.back())
-                throw std::runtime_error("overlapping sensitivity records are ambiguous");
-
-            result.intervals.push_back({ curve.x.front(), curve.x.back() });
-            result.x.insert(result.x.end(), curve.x.begin(), curve.x.end());
-            result.y.insert(result.y.end(), curve.y.begin(), curve.y.end());
+            if (!found || value < found_criterion) {
+                found = &series;
+                found_criterion = value;
+            }
         }
 
-        if (parts.size() > 1)
-            data.notes.push_back(
-                "segmented measured sensitivity; missing intervals contribute zero exposure weight, never a bridged curve");
-        if (variant != selection.variant)
-            data.notes.push_back("explicit sensitivity variant " + variant + " for characteristic "
-                                 + selection.variant);
+        if (!found)
+            throw std::runtime_error("missing spectral sensitivity record " + record);
+        if (candidates > 1 && !std::isfinite(found_criterion))
+            throw std::runtime_error("several sensitivity curves for record " + record + " without a density criterion");
 
-        return result;
+        const auto& s = *found;
+        meta(s);
+
+        if (s.interpolation != "linear_in_stored_coordinates" || s.x_quantity != "wavelength" || s.x_unit != "nm"
+            || s.y_quantity != "log10_sensitivity" || s.y_unit != "relative_log10_sensitivity")
+            throw std::runtime_error("unsupported sensitivity units/interpolation: " + s.id);
+
+        if (variant != selection.variant)
+            data.notes.push_back("spectral sensitivity from variant " + variant);
+
+        return native(s);
+    }
+
+    /**
+     * A dye curve restored to density: the published peak-normalized shape times y.peak_value,
+     * on the y.peak_reference basis the caller requires.
+     */
+    SampledCurve dye_density(const std::string& role, const std::string& peak_reference)
+    {
+        const auto& s = one("spectral_density", selection.variant, "none", role);
+        const auto& y = meta(s).at("y");
+
+        if (s.x_quantity != "wavelength" || s.x_unit != "nm" || s.y_quantity != "normalized_dye_density"
+            || s.reference != "peak_normalized" || !y.contains("peak_value")
+            || y.value("peak_reference", "") != peak_reference)
+            throw std::runtime_error("dye curve lacks a " + peak_reference + " density scale: " + s.id);
+
+        auto curve = native(s);
+        const float peak = y.at("peak_value").get<float>();
+
+        for (auto& value : curve.y)
+            value *= peak;
+
+        return curve;
     }
 
     SampledCurve spectrum(const std::string& reference, const std::string& role = "")
@@ -438,8 +387,7 @@ public:
             || s.y_unit != "density")
             throw std::runtime_error("a normalized shape cannot replace a measured density spectrum: " + s.id);
 
-        if (selection.preserve_native_density_support || selection.print_status_a_coordinates
-            || selection.color_reversal) {
+        if (selection.preserve_native_density_support || selection.color_reversal) {
             data.notes.push_back(
                 "native density support retained; existing model outside-support rules remain explicit comparison policy: "
                 + s.id);
@@ -519,12 +467,13 @@ CompactProfileAdapter::prepare(const CompactProfileSelection& selection, Stage s
         if (p.profile.source_status() != "source_reviewed" && !selection.allow_draft)
             throw std::runtime_error("non-reviewed compact data requires explicit allow_draft");
 
-        const std::string function = stage == Stage::Print                                         ? "print"
-                                     : (selection.monochrome_reversal || selection.color_reversal) ? "reversal"
-                                                                                                   : "negative";
+        const std::string function = p.profile.function();
 
-        if (p.profile.function() != function)
+        if (stage == Stage::Print ? function != "print" : function != "negative" && function != "reversal")
             throw std::runtime_error("unsupported stock function for this pipeline stage: " + p.profile.function());
+        if (stage == Stage::Negative
+            && (selection.color_reversal || selection.monochrome_reversal) != (function == "reversal"))
+            throw std::runtime_error("selection and stock disagree on reversal processing");
 
         bool found_variant = false;
 
@@ -552,69 +501,25 @@ CompactProfileAdapter::prepare(const CompactProfileSelection& selection, Stage s
 
         if (selection.own_dye_total_density && (stage != Stage::Negative || p.data.monochrome || p.data.reversal))
             throw std::runtime_error("diagnostic negative dye basis requires a colour negative");
-
-        if (p.data.reversal && !p.data.monochrome && !selection.color_reversal)
-            throw std::runtime_error(
-                "color reversal requires a separately verified Status-A spectral-coordinate model");
-
+        if (p.data.reversal && (p.data.monochrome != selection.monochrome_reversal))
+            throw std::runtime_error("selection and stock disagree on the reversal image type");
         if (!p.data.monochrome && p.profile.image_type() != "color")
             throw std::runtime_error("unknown image type");
 
-        if (!selection.monochrome_reference_variant.empty() && std::isnan(selection.monochrome_reference_density))
-            throw std::runtime_error("reference development requires an explicit monochrome density reference");
+        const std::string origin = stage == Stage::Print ? "print_grey_aim" : "middle_grey";
 
         if (p.data.monochrome) {
             const std::string system = stage == Stage::Negative && !p.data.reversal ? "ISO_Status_M_blue"
                                                                                     : "diffuse_visual";
 
-            p.data.characteristic.red_density = p.characteristic("monochrome", system);
+            p.data.characteristic.red_density = p.characteristic("monochrome", system, origin);
             p.data.characteristic.green_density = p.data.characteristic.blue_density = p.data.characteristic.red_density;
 
-            if (!std::isnan(selection.monochrome_reference_density)) {
-                if (stage != Stage::Negative || !std::isfinite(selection.monochrome_reference_density)
-                    || selection.relative_camera_stops || selection.source_midscale_reference
-                    || selection.reversal_source_neutral_reference)
-                    throw std::runtime_error(
-                        "monochrome density reference requires one native camera exposure origin policy");
-
-                const std::string reference_variant = selection.monochrome_reference_variant.empty()
-                                                          ? selection.variant
-                                                          : selection.monochrome_reference_variant;
-                const auto& source = p.one("characteristic", reference_variant, "monochrome");
-
-                if (source.x_quantity != "log10_exposure" || source.x_unit != "log10(lux*s)")
-                    throw std::runtime_error("monochrome density reference requires native log exposure");
-
-                const auto curve = p.characteristic("monochrome", system, reference_variant);
-                const double target = selection.monochrome_reference_density;
-                std::vector<double> roots;
-
-                for (std::size_t i = 1; i < curve.x.size(); ++i) {
-                    const double a = curve.y[i - 1], b = curve.y[i];
-
-                    if (target < std::min(a, b) || target > std::max(a, b))
-                        continue;
-                    if (p.data.reversal ? !(b < a) : !(b > a))
-                        throw std::runtime_error("monochrome reference intersects a flat or wrong-polarity segment");
-
-                    const double root = curve.x[i - 1] + (target - a) / (b - a) * (curve.x[i] - curve.x[i - 1]);
-
-                    if (roots.empty() || std::abs(roots.back() - root) > 1e-5)
-                        roots.push_back(root);
-                }
-
-                if (roots.size() != 1)
-                    throw std::runtime_error("monochrome density reference has no unique native crossing");
-
-                p.data.monochrome_reference_log_exposure = roots.front();
-                p.data.notes.push_back(
-                    "Relative preview reference: AP0 middle gray at this stock's " + reference_variant
-                    + " native density " + std::to_string(target) + " crossing, log exposure "
-                    + std::to_string(roots.front())
-                    + "; curves unchanged, not manufacturer normal exposure or physical speed calibration.");
-            }
-
             if (stage == Stage::Negative) {
+                // Published with middle grey at x = 0 (gross density 1.0 on the reference development).
+                p.data.monochrome_reference_log_exposure = 0;
+                p.data.middle_grey_log_exposure = 0;
+
                 p.data.sensitivity.red_sensitive_log = p.sensitivity("monochrome");
                 p.data.sensitivity.green_sensitive_log = p.data.sensitivity.blue_sensitive_log
                     = p.data.sensitivity.red_sensitive_log;
@@ -623,14 +528,12 @@ CompactProfileAdapter::prepare(const CompactProfileSelection& selection, Stage s
             }
         }
         else {
-            if (!std::isnan(selection.monochrome_reference_density))
-                throw std::runtime_error("monochrome density reference is not a colour-profile policy");
-
             const std::string system = stage == Stage::Negative && !p.data.reversal ? "ISO_Status_M" : "ISO_Status_A";
 
-            p.data.characteristic.red_density = p.characteristic("R", system);
-            p.data.characteristic.green_density = p.characteristic("G", system);
-            p.data.characteristic.blue_density = p.characteristic("B", system);
+            p.data.characteristic.red_density = p.characteristic("R", system, origin);
+            p.data.characteristic.green_density = p.characteristic("G", system, origin);
+            p.data.characteristic.blue_density = p.characteristic("B", system, origin);
+            p.data.middle_grey_log_exposure = 0;  // Published with grey at x = 0.
             p.data.sensitivity.red_sensitive_log = p.sensitivity("R");
             p.data.sensitivity.green_sensitive_log = p.sensitivity("G");
             p.data.sensitivity.blue_sensitive_log = p.sensitivity("B");
@@ -638,17 +541,10 @@ CompactProfileAdapter::prepare(const CompactProfileSelection& selection, Stage s
             if (stage == Stage::Negative && p.data.reversal) {
                 const auto shape = [&](const std::string& role) {
                     const auto& s = p.one("spectral_density", selection.variant, "none", role);
-                    const bool peak = s.reference == "peak_normalized" && s.y_quantity == "normalized_dye_density"
-                                      && s.y_unit == "dimensionless";
-                    const bool collective = s.reference == "midscale_neutral" && s.y_quantity == "spectral_density"
-                                            && s.y_unit == "density" && s.measurement_system == "diffuse_spectral";
-                    const bool source_defined = selection.source_defined_reversal_dyes && s.reference == "unspecified"
-                                                && s.y_quantity == "spectral_density" && s.y_unit == "density"
-                                                && s.measurement_system == "diffuse_spectral";
 
-                    if (s.x_quantity != "wavelength" || s.x_unit != "nm" || (!peak && !collective && !source_defined))
-                        throw std::runtime_error(
-                            "reversal requires a supported native dye basis or an explicit source-defined density-basis policy");
+                    if (s.x_quantity != "wavelength" || s.x_unit != "nm" || s.reference != "peak_normalized"
+                        || s.y_quantity != "normalized_dye_density" || s.y_unit != "dimensionless")
+                        throw std::runtime_error("reversal requires peak-normalized dye curves: " + s.id);
 
                     return p.native(s);
                 };
@@ -657,88 +553,26 @@ CompactProfileAdapter::prepare(const CompactProfileSelection& selection, Stage s
                 p.data.reversal_dye.magenta_density = shape("magenta");
                 p.data.reversal_dye.yellow_density = shape("yellow");
                 p.data.reversal_dye.visual_neutral_density = p.spectrum("midscale_neutral", "neutral");
-                p.data.notes.push_back(
-                    "Positive reversal: native source basis + Status-A inverse; no inferred base or borrowed dye amplitudes. Source exposure coordinates are preserved; scene-reference placement is a separate renderer policy.");
-
-                if (selection.reversal_source_neutral_reference) {
-                    const auto& original = p.one("characteristic", selection.variant, "G");
-
-                    if (selection.relative_camera_stops || selection.source_midscale_reference
-                        || original.x_quantity != "log10_exposure" || original.x_unit != "log10(lux*s)")
-                        throw std::runtime_error(
-                            "reversal neutral reference requires an absolute native exposure axis without another origin policy");
-
-                    StatusADensityCoordinates coordinates;
-                    StatusADensityCoordinates::Vec3 measured;
-                    const auto& neutral = p.data.reversal_dye.visual_neutral_density;
-
-                    if (!coordinates.initialize(p.data.reversal_dye)
-                        || !StatusADensityCoordinates::measure_spectrum(
-                            neutral, std::max(coordinates.minimum_wavelength(), double(neutral.x.front())),
-                            std::min(coordinates.maximum_wavelength(), double(neutral.x.back())), measured))
-                        throw std::runtime_error("cannot measure this reversal stock's own neutral spectrum");
-
-                    const auto& curve = p.data.characteristic.green_density;
-                    std::vector<double> roots;
-
-                    for (std::size_t i = 1; i < curve.x.size(); ++i) {
-                        const double a = curve.y[i - 1], b = curve.y[i];
-
-                        if (measured[1] < std::min(a, b) || measured[1] > std::max(a, b))
-                            continue;
-                        if (!(b < a))
-                            throw std::runtime_error("reversal neutral reference intersects a non-descending segment");
-
-                        const double root = curve.x[i - 1]
-                                            + (measured[1] - a) / (b - a) * (curve.x[i] - curve.x[i - 1]);
-
-                        if (roots.empty() || std::abs(roots.back() - root) > 1e-5)
-                            roots.push_back(root);
-                    }
-
-                    if (roots.size() != 1)
-                        throw std::runtime_error("reversal neutral reference has no unique measured green crossing");
-
-                    p.data.reversal_reference_log_exposure = roots.front();
-                    p.data.notes.push_back(
-                        "Renderer-relative preview origin: AP0 middle gray maps to common source logE="
-                        + std::to_string(roots.front())
-                        + " where own G characteristic equals own neutral-spectrum Status-A G="
-                        + std::to_string(measured[1])
-                        + ". No channel-axis shifts, output-gray fit, EI intercept or manufacturer N is asserted.");
-                }
+                p.data.notes.push_back("Positive reversal: native dye basis + Status-A inverse");
             }
             else if (stage == Stage::Negative) {
                 if (selection.own_dye_total_density) {
-                    if (selection.source_midscale_reference)
-                        throw std::runtime_error(
-                            "own-CMY total-density basis requires an independent exposure reference");
-
                     const auto shape = [&](const char* role) {
                         const auto& s = p.one("spectral_density", selection.variant, "none", role);
-                        const bool normalized = s.y_quantity == "normalized_dye_density" && s.y_unit == "dimensionless"
-                                                && s.reference == "peak_normalized";
 
-                        const bool source_defined = s.y_quantity == "spectral_density" && s.y_unit == "density"
-                                                    && (s.reference == "unspecified"
-                                                        || s.reference == "d_min_subtracted");
-
-                        if ((!normalized && !source_defined) || s.x_quantity != "wavelength" || s.x_unit != "nm"
+                        if (s.y_quantity != "normalized_dye_density" || s.y_unit != "dimensionless"
+                            || s.reference != "peak_normalized" || s.x_quantity != "wavelength" || s.x_unit != "nm"
                             || s.measurement_system != "diffuse_spectral")
                             throw std::runtime_error("unsupported own-CMY negative dye semantics: " + s.id);
 
-                        p.meta(s);
-
-                        auto curve = p.native(s);
-
-                        return curve;
+                        return p.native(s);
                     };
 
                     p.data.own_negative_dye.cyan_density = shape("cyan");
                     p.data.own_negative_dye.magenta_density = shape("magenta");
                     p.data.own_negative_dye.yellow_density = shape("yellow");
                     p.data.notes.push_back(
-                        "APPROXIMATE total-density own-CMY basis: measured D-min/neutral references, if present, are deliberately unused; signed source shapes retained, total optical density constrained nonnegative. Computational zero is not measured D-min.");
+                        "APPROXIMATE total-density own-CMY basis (diagnostic): measured D-min/neutral references are deliberately unused; total optical density constrained nonnegative.");
                 }
                 else {
                     p.data.notes.push_back(
@@ -768,69 +602,28 @@ CompactProfileAdapter::prepare(const CompactProfileSelection& selection, Stage s
                                 + " nm; source review required, no clipping/substitution applied");
                     }
 
-                    p.align_midscale_reference();
                     p.data.notes.push_back(
                         "existing sensitivity-window dye-basis estimation retained; not a measured independent dye basis");
                 }
             }
             else {
-                auto amplitudes = selection.print_density_amplitudes;
-
-                if (selection.print_status_a_coordinates
-                    && std::any_of(amplitudes.begin(), amplitudes.end(), [](double x) { return std::isfinite(x); }))
-                    throw std::runtime_error(
-                        "native Status-A coordinates cannot be combined with legacy print amplitudes");
-
-                const auto usable = [](const auto& values) {
-                    return std::all_of(values.begin(), values.end(),
-                                       [](double value) { return std::isfinite(value) && value > 0; });
-                };
-
-                if (!usable(amplitudes)) {
-                    // Explicit-package diagnostics resolve the same policy file;
-                    // no stock-specific constants or another stock's values are used.
-                    std::ifstream input(std::filesystem::path(selection.file).parent_path().parent_path()
-                                        / "renderer-policies.json");
-
-                    if (input) {
-                        const auto policy_document = Json::parse(input);
-
-                        for (const auto& policy : policy_document.at("policies")) {
-                            if (policy.at("stock") == p.data.id && policy.at("variant") == p.data.variant
-                                && policy.contains("print_density_amplitudes"))
-                                amplitudes = policy.at("print_density_amplitudes").get<std::array<double, 3>>();
-                        }
-                    }
-                }
-
-                if (!usable(amplitudes) && !selection.print_status_a_coordinates)
-                    throw std::runtime_error(
-                        "stock-specific print density calibration is required; no print amplitudes are inferred or borrowed");
-
-                p.data.print_status_a_coordinates = selection.print_status_a_coordinates;
-
-                if (selection.print_status_a_coordinates) {
-                    const auto lad
-                        = p.metadata.at("stock").at("metadata").at("published_lad_reference").at("status_a_density");
-
-                    for (int j = 0; j < 3; ++j)
-                        p.data.print_lad[j] = lad.at(j == 0 ? "R" : j == 1 ? "G" : "B");
-
-                    p.data.notes.push_back(
-                        "native Status-A fixed C/M/Y basis inverse; no additive base or neutral residual. Own published LAD used as printer timing reference, not spectral-patch identity.");
-                }
-
-                p.data.print_density_amplitudes = selection.print_status_a_coordinates
-                                                      ? std::array<double, 3> { 1, 1, 1 }
-                                                      : amplitudes;
+                // Every colour print: native Status-A fixed C/M/Y basis. The printer-timing grey aim
+                // is the density each record reaches at x = 0: the Status A of the print's own
+                // midscale neutral, as the producer measured it.
+                p.data.print_status_a_coordinates = true;
                 p.data.print_dye.visual_neutral_density = p.spectrum("midscale_neutral", "neutral");
-                p.data.print_dye.cyan_density = p.spectrum("midscale_neutral", "cyan");
-                p.data.print_dye.magenta_density = p.spectrum("midscale_neutral", "magenta");
-                p.data.print_dye.yellow_density = p.spectrum("midscale_neutral", "yellow");
+                p.data.print_dye.cyan_density = p.dye_density("cyan", "midscale_neutral");
+                p.data.print_dye.magenta_density = p.dye_density("magenta", "midscale_neutral");
+                p.data.print_dye.yellow_density = p.dye_density("yellow", "midscale_neutral");
 
-                if (!selection.print_status_a_coordinates)
-                    p.data.notes.push_back(
-                        "print density amplitudes supplied by this stock's explicit renderer calibration policy");
+                const char* records[] = { "R", "G", "B" };
+
+                for (int j = 0; j < 3; ++j)
+                    p.data.print_grey_status_a[j]
+                        = static_cast<float>(p.grey_density(records[j], "ISO_Status_A", "print_grey_aim"));
+
+                p.data.notes.push_back(
+                    "native Status-A fixed C/M/Y basis inverse; printer timing aims at the Status A of the print's own midscale neutral");
             }
         }
 

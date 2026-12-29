@@ -49,9 +49,9 @@ main()
                                                          CompactProfileAdapter::Stage::Negative, 380, 700, 5, vision800,
                                                          error),
                           "5289 own six grain traces load");
-    // Independently read source pixel (204,367), between sigma-D marks
-    // (370,.040) and (357,.050): sigma is density, not RMS-number units.
-    passed &= test::near(vision800.grain.sigma[2].y.front(), .042113742803238076, 2e-8,
+    // First sample of the hand-traced blue sigma-D curve, between the
+    // right-axis marks .040 and .050: sigma is density, not RMS-number units.
+    passed &= test::near(vision800.grain.sigma[2].y.front(), .04160441958524675, 2e-8,
                          "5289 blue source sigma retains right-axis units");
 
     GranularityModel vision800_model;

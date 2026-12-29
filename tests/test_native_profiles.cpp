@@ -2,6 +2,11 @@
 // Copyright (c) 2026 - present Mikael Sundell
 // https://github.com/mikaelsundell/filmviz
 
+/**
+ * @file test_native_profiles.cpp
+ * @brief Checks every packaged stock through the native pipeline, effects and cache identity.
+ */
+#include "compactfilmprofile.h"
 #include "filmdirectdata.h"
 #include "filmpipeline.h"
 #include "monochromeprintmodel.h"
@@ -146,62 +151,33 @@ main()
                           "missing native package cannot use a cached transform");
     std::filesystem::remove_all(temporary);
 
-    for (const char* uncalibrated : { "kodak-2393", "exrprint5386" }) {
-        CompactProfileSelection selection;
+    // Where a variant publishes the characteristic on more than one chart, the widest exposure domain is used.
+    for (const auto& negative : NegativeProfileCatalog::profiles()) {
+        if (!negative.renderable)
+            continue;
 
-        selection.file = (resource_root / "profiles/native" / (std::string(uncalibrated) + ".fvprofile")).string();
-        selection.variant = std::string(uncalibrated) == "kodak-2393" ? "standard" : "standard-print";
-        selection.allow_draft = true;
-        selection.preserve_native_density_support = true;
-
+        const auto selection = RuntimeProfiles::negative(resource_root.string(), negative.identifier);
+        CompactFilmProfile asset;
         CompactProfileAdapter::Data data;
         std::string error;
 
-        passed &= test::check(!CompactProfileAdapter::prepare(selection, CompactProfileAdapter::Stage::Print, 380, 700,
-                                                              5, data, error)
-                                  && error.find("calibration") != std::string::npos,
-                              "uncalibrated print never borrows 2383 amplitudes: " + std::string(uncalibrated));
-    }
+        if (!test::check(asset.load(selection.file)
+                             && CompactProfileAdapter::prepare(selection, CompactProfileAdapter::Stage::Negative, 380,
+                                                               700, 5, data, error),
+                         negative.identifier + ": " + error))
+            continue;
 
-    for (const char* stock : { "vision200t5274", "vision800t5289" }) {
-        const auto selection = RuntimeProfiles::negative(resource_root.string(), stock);
-        CompactProfileAdapter::Data data;
-        std::string error;
+        const std::string record = negative.monochrome ? "monochrome" : "G";
+        double widest = 0;
 
-        passed &= test::check(!selection.own_dye_total_density
-                                  && CompactProfileAdapter::prepare(selection, CompactProfileAdapter::Stage::Negative,
-                                                                    380, 700, 5, data, error),
-                              std::string(stock) + " uses its verified own source gross references: " + error);
-        passed &= test::check(data.minimum_density.valid_knots() && data.midscale_density.valid_knots()
-                                  && data.mtf[0].valid_knots(),
-                              "Own gross spectra and MTF retained");
-        passed &= test::check(data.grain.density[0].valid_knots(), "5274 and 5289 own-source grain retained");
-    }
+        for (const auto& series : asset.series())
+            if (series.kind == "characteristic" && series.variant_id == selection.variant && series.record == record)
+                widest = std::max(widest, series.x.back() - series.x.front());
 
-    {
-        CompactProfileSelection selection;
+        const auto& green = data.characteristic.green_density;
 
-        selection.file = (resource_root / "profiles/native/vision_expression500t5284.fvprofile").string();
-        selection.variant = "standard-negative";
-        selection.allow_draft = true;
-        selection.preserve_native_density_support = true;
-
-        CompactProfileAdapter::Data data;
-        std::string error;
-
-        passed &= test::check(!CompactProfileAdapter::prepare(selection, CompactProfileAdapter::Stage::Negative, 380,
-                                                              700, 5, data, error)
-                                  && error.find("ambiguous characteristic") != std::string::npos,
-                              "two own characteristic representations require explicit selection: " + error);
-        selection.characteristic_group = "characteristic_log_exposure";
-        passed &= test::check(CompactProfileAdapter::prepare(selection, CompactProfileAdapter::Stage::Negative, 380,
-                                                             700, 5, data, error),
-                              "explicit own logH characteristic group prepares: " + error);
-        selection.characteristic_group = "not-a-source-group";
-        passed &= test::check(!CompactProfileAdapter::prepare(selection, CompactProfileAdapter::Stage::Negative, 380,
-                                                              700, 5, data, error)
-                                  && error.find("missing characteristic") != std::string::npos,
-                              "unknown characteristic group cannot silently choose another representation: " + error);
+        passed &= test::near(green.x.back() - green.x.front(), widest, 1e-5,
+                             negative.identifier + ": the widest characteristic chart is used");
     }
 
     FilmPipeline::Settings missing;
@@ -212,7 +188,7 @@ main()
 
     FilmPipeline fail;
 
-    passed &= test::check(!fail.initialize(missing), "missing native asset cannot fall back to CSV");
+    passed &= test::check(!fail.initialize(missing), "a missing native asset fails explicitly");
 
     return test::finish(passed, "native stock/effects/backend integration");
 }

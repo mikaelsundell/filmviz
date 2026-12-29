@@ -3,6 +3,7 @@
 // https://github.com/mikaelsundell/filmviz
 
 #include "filmpipeline.h"
+#include "apdresponsivity.h"
 #include "colorreversalmodel.h"
 #include "monochromereversalmodel.h"
 #include "runtimeprofiles.h"
@@ -39,6 +40,48 @@ constexpr double kRgb2SpecReferenceLuminance = 0.18;
 
 }  // namespace
 
+bool
+FilmPipeline::prepare_adx(const SampledCurve& base_density)
+{
+    std::array<SampledCurve, 3> responses;
+    try {
+        for (const auto& sample : load_apd_responsivities(settings_.resources_directory)) {
+            for (std::size_t channel = 0; channel < responses.size(); ++channel) {
+                responses[channel].x.push_back(static_cast<float>(sample.wavelength));
+                responses[channel].y.push_back(static_cast<float>(sample.response[channel]));
+            }
+        }
+    } catch (const std::exception& exception) {
+        error_ = exception.what();
+        return false;
+    }
+
+    // Integrate over the simulated negative's spectral support. Scaling by the
+    // base transmission integral gives APD minus base APD in one logarithm.
+    for (std::size_t channel = 0; channel < responses.size(); ++channel) {
+        if (!responses[channel].valid() || !base_density.valid()) {
+            error_ = "ADX requires the Academy Printing Density responses and a negative base spectrum";
+            return false;
+        }
+        auto& weights = adx_weights_[channel];
+        weights.x = base_density.x;
+        double base_signal = 0;
+        for (std::size_t i = 0; i < weights.x.size(); ++i) {
+            const float edge = (i == 0 || i + 1 == weights.x.size()) ? 0.5f : 1.0f;
+            const float weight = responses[channel].sample(weights.x[i], 0.0f) * edge;
+            weights.y.push_back(weight);
+            base_signal += weight * std::pow(10.0, -base_density.y[i]);
+        }
+        if (!(base_signal > 0) || !std::isfinite(base_signal)) {
+            error_ = "invalid negative base signal for ADX";
+            return false;
+        }
+        for (float& weight : weights.y)
+            weight = static_cast<float>(weight / base_signal);
+    }
+    return true;
+}
+
 FilmPipeline::FilmPipeline() = default;
 FilmPipeline::~FilmPipeline() = default;
 
@@ -52,7 +95,11 @@ bool
 FilmPipeline::initialize(const Settings& settings)
 {
     settings_ = settings;
+    if (settings_.negative_adx_bits)
+        settings_.print_profile = "none";
+
     error_.clear();
+    adx_weights_ = {};
     preparation_notes_.clear();
     prepared_print_density_.clear();
     print_coordinates_.reset();
@@ -64,6 +111,11 @@ FilmPipeline::initialize(const Settings& settings)
     print_stock_.reset();
     viewer_.reset();
     valid_ = false;
+    if (settings_.negative_adx_bits != 0 && settings_.negative_adx_bits != 10
+        && settings_.negative_adx_bits != 16) {
+        error_ = "ADX requires a bit depth of 10 or 16";
+        return false;
+    }
     monochrome_ = reversal_ = false;
     negative_grain_available_ = print_grain_available_ = false;
     negative_mtf_available_ = print_mtf_available_ = false;
@@ -102,13 +154,6 @@ FilmPipeline::initialize(const Settings& settings)
                 settings_.negative_zero_stop_log_exposure = profile->zero_stop_log_exposure;
         }
 
-        if (settings_.compact_negative.requires_print && settings_.print_profile == "none") {
-            error_
-                = "This approximate negative requires a colour print stock; unprinted dye-coordinate RGB is diagnostic, not a released stock look.";
-
-            return false;
-        }
-
         if (settings_.print_profile != "none" && settings_.compact_print.file.empty())
             settings_.compact_print = RuntimeProfiles::print(settings_.resources_directory, settings_.print_profile);
 
@@ -140,13 +185,8 @@ FilmPipeline::initialize(const Settings& settings)
     if (!prepare(settings_.compact_negative, CompactProfileAdapter::Stage::Negative, prepared_negative))
         return false;
 
-    if (std::isnan(settings_.negative_zero_stop_log_exposure)
-        && settings_.compact_negative.reversal_source_neutral_reference)
-        settings_.negative_zero_stop_log_exposure = prepared_negative.reversal_reference_log_exposure;
-
-    if (std::isnan(settings_.negative_zero_stop_log_exposure)
-        && std::isfinite(settings_.compact_negative.monochrome_reference_density))
-        settings_.negative_zero_stop_log_exposure = prepared_negative.monochrome_reference_log_exposure;
+    if (std::isnan(settings_.negative_zero_stop_log_exposure))
+        settings_.negative_zero_stop_log_exposure = prepared_negative.middle_grey_log_exposure;
 
     if (settings_.print_profile != "none"
         && !prepare(settings_.compact_print, CompactProfileAdapter::Stage::Print, prepared_print))
@@ -155,10 +195,12 @@ FilmPipeline::initialize(const Settings& settings)
     double* amplitudes[] = { &settings_.print_cyan_amplitude, &settings_.print_magenta_amplitude,
                              &settings_.print_yellow_amplitude };
 
+    // Colour prints use the native Status-A coordinates; the amplitudes apply only to a
+    // monochrome print or no print, where they are unity.
     for (int c = 0; c < 3; ++c) {
         if (prepared_print.print_status_a_coordinates) {
             if (!std::isnan(*amplitudes[c])) {
-                error_ = "Native Status-A coordinates reject legacy print amplitude overrides";
+                error_ = "Native Status-A print coordinates take no print amplitude override";
                 return false;
             }
 
@@ -166,15 +208,17 @@ FilmPipeline::initialize(const Settings& settings)
         }
 
         if (std::isnan(*amplitudes[c]))
-            *amplitudes[c]
-                = settings_.print_profile == "none" || prepared_print.monochrome
-                      ? 1.0
-                      : prepared_print.print_density_amplitudes[c];  // Not used when the colour print stage is absent.
+            *amplitudes[c] = 1.0;
 
         if (!std::isfinite(*amplitudes[c]) || *amplitudes[c] <= 0) {
-            error_ = "Invalid stock-specific print density calibration";
+            error_ = "Invalid print density amplitude";
             return false;
         }
+    }
+
+    if (settings_.print_profile != "none" && !prepared_print.monochrome && !prepared_print.print_status_a_coordinates) {
+        error_ = "colour print stock lacks native Status-A print coordinates";
+        return false;
     }
 
     const auto valid_unit_control = [](float value) { return std::isfinite(value) && value >= 0.0f && value <= 1.0f; };
@@ -208,6 +252,11 @@ FilmPipeline::initialize(const Settings& settings)
 
     monochrome_ = prepared_negative.monochrome;
     reversal_ = prepared_negative.reversal;
+
+    if (settings_.negative_adx_bits && (monochrome_ || reversal_)) {
+        error_ = "ADX requires a colour camera negative";
+        return false;
+    }
 
     if (reversal_
         && (settings_.print_profile != "none" || settings_.push_pull_stops != 0
@@ -417,6 +466,13 @@ FilmPipeline::initialize(const Settings& settings)
         }
     }
 
+    if (settings_.negative_adx_bits) {
+        const auto model_base = negative_dye_model_->synthesize_density(
+            negative_dye_model_->diagnostics().minimum_record_density);
+        if (!prepare_adx(model_base))
+            return false;
+    }
+
     const SampledCurve reference_negative_spectral_density = negative_dye_model_->synthesize_density(
         reference_negative_density_);
 
@@ -491,13 +547,13 @@ FilmPipeline::initialize(const Settings& settings)
         }
 
         preparation_notes_.push_back(
-            "Fixed native print dye basis with band-limited Status-A inverse; no inferred D-min, 2383 amplitudes or residual spectrum. Unreachable colour states use a bounded least-squares projection.");
+            "Fixed native print dye basis with band-limited Status-A inverse; no inferred D-min or residual spectrum. Unreachable colour states use a bounded least-squares projection.");
     }
 
     PrintFilmProcessor::Settings print_settings;
 
     if (print_coordinates_)
-        print_settings.reference_status_a_densities = prepared_print.print_lad;
+        print_settings.reference_status_a_densities = prepared_print.print_grey_status_a;
 
     print_settings.prepared_tables = settings_.prepared_profile_tables;
 
@@ -803,6 +859,26 @@ FilmPipeline::process_density_noise(const Result& baseline, const FilmDensity& n
     const SampledCurve negative_transmittance = transmittance_from_density(negative_density);
 
     if (!negative_transmittance.valid()) {
+        return result;
+    }
+
+    if (settings_.negative_adx_bits) {
+        const bool ten_bit = settings_.negative_adx_bits == 10;
+        const double scale = ten_bit ? 500.0 : 8000.0;
+        const double base_code = ten_bit ? 95.0 : 1520.0;
+        const double max_code = ten_bit ? 1023.0 : 65535.0;
+        const std::array<float, 3> gain = { 1.0f, 0.92f, 0.95f };
+        for (std::size_t channel = 0; channel < gain.size(); ++channel) {
+            double signal = 0;
+            const auto& weights = adx_weights_[channel];
+            for (std::size_t i = 0; i < weights.x.size(); ++i)
+                signal += weights.y[i] * negative_transmittance.y[i];
+
+            const double density_above_base = -std::log10(std::max(signal, 1e-20));
+            const double code = std::floor(base_code + scale * gain[channel] * density_above_base + 0.5);
+            result.negative_adx[channel] = static_cast<float>(std::clamp(code, 0.0, max_code) / max_code);
+        }
+        result.valid = true;
         return result;
     }
 
@@ -1206,6 +1282,14 @@ FilmPipeline::direct_data(FilmDirectData& data) const
                           || wavelength > print_coordinates_->maximum_wavelength())
                   ? -1.0f
                   : 0.0f });
+
+        if (settings_.negative_adx_bits) {
+            data.viewer_ap0_samples.insert(data.viewer_ap0_samples.end(),
+                                           { adx_weights_[0].sample(wavelength, 0.0f),
+                                             adx_weights_[1].sample(wavelength, 0.0f),
+                                             adx_weights_[2].sample(wavelength, 0.0f), 0.0f });
+            continue;
+        }
 
         SampledCurve impulse;
 

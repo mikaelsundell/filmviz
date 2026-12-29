@@ -4,6 +4,15 @@ This folder contains the production OpenFX front end for Filmviz. The plug-in
 uses `filmviz_core` as the authoritative film model and renders through the GPU
 API supplied by the OpenFX host.
 
+## ADX negative output
+
+Select **ADX density** and **ADX16** or **ADX10** to output a simulated colour
+negative in normalized, full-range density codes. Both encodings bypass print,
+grain, MTF and film halation. In Resolve, put an **ACES Transform** after Filmviz
+and choose the matching **ADX 16 - CSC** or **ADX 10 - CSC** input. Configure its
+output for the next node or working space. ADX LUT export covers the selected
+input profile over the sampled 0–1 domain.
+
 ## GPU backend selection
 
 There is no plug-in-local backend control. Filmviz follows Resolve's configured
@@ -112,10 +121,10 @@ export FILMVIZ_OFX_CACHE_DIR=/path/to/cache
 
 A normal OFX build pre-generates the neutral/common CPU reference combinations at LUT
 size 33 when `FILMVIZ_OFX_PREBAKE_CACHE=ON` (default). The generated cache
-contains the supported negative stocks, both input profiles, and both output profiles,
-with Kodak Vision 2383/3383, 25/25/25 printer lights, 3200 K, zero push/pull,
-zero bleach
-bypass, and middle gray 0.18. Each `.fvcache` contains the input-to-negative-
+covers each renderable negative development with its compatible print stocks,
+and each reversal development with no print. Each pairing uses both input
+and output profiles, neutral printer lights, 3200 K, zero push/pull and
+bleach bypass, and middle grey 0.18. Each `.fvcache` contains the input-to-negative-
 exposure LUT, the log-exposure development domain, the developed/output LUT,
 and the granularity sigma field for validation and comparison tools.
 
@@ -148,8 +157,9 @@ with:
 
 Direct Metal and OpenCL nodes separately share immutable measured spectral,
 sensitometric, dye, viewer, granularity and rgb2spec buffers. These resources
-are keyed by API context/device and stock selection, so creative control changes
-require no LUT build or GPU re-upload. Changing the negative stock, lens glass
+are keyed by API context/device, stock selection, package digest, and variant.
+Installing a revised package changes its cache key. Creative control changes
+reuse the immutable stock buffers. Changing the negative stock, lens glass
 tone, push/pull or print stock rebuilds that node's split-cache tables.
 
 Both direct backends accelerate the complete spectral colour path,
@@ -508,11 +518,6 @@ Resolve after installation.
 - The production OFX plug-in has no CPU fallback.
 - Full-frame rendering is requested because halation and MTF are spatial.
 - No custom-drawn OFX UI; Resolve renders the standard parameter controls.
-- Three inspection-only negative variants (Double-X and Plus-X 5231 at
-  recommended control gamma, Plus-X Reversal 7276 with negative processing)
-  have no renderer policy. The Stock/Development menus skip them, but a stored
-  profile set to one by scripting fails to render. See the main README's
-  "Inspection-only variants" note; this is an open follow-up.
 - Metal halation uses Metal Performance Shaders Gaussian blur while the CPU
   reference uses Filmviz's CPU spatial approximation, so pixel-level blur can
   differ slightly even though the film-stage model and scatter parameters match.

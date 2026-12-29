@@ -456,7 +456,7 @@ inline float3 calibrate_density(float3 target, constant DirectParams& p,
 // for interpolation) use the exact path. calibrate_density depends only on the stock and the
 // three Status-M densities; it is tabulated on a uniform density cube spanning the negative
 // curves after push/pull, with exact fallback outside the cube. calibrate_print (Status-A print
-// coordinates, 2393/5386) depends only on the print stock and the three print densities; it is
+// coordinates) depends only on the print stock and the three print densities; it is
 // tabulated the same way on a cube spanning the print curves.
 #ifdef __METAL_VERSION__
 #define FILMVIZ_SPLIT_TABLE packed_float3
@@ -1061,17 +1061,32 @@ kernel void filmviz_direct(
                 if(shape<0.0f) bypass_scale=min(bypass_scale,density/-shape);
             }
             float3 print_exposure=float3(0.0f), print_reference=float3(0.0f);
+            float3 apd_signal=float3(0.0f);
             for(uint i=0;i<p.spectral_count;++i) {
                 float4 d=negative_density_data[i];
                 if(d.x<0.0f) continue;
                 float density=max(0.0f,d.x+dot(dye_amount,d.yzw));
                 float shape=1.0f-2.0f*float(i-negative_first)/float(max(negative_last-negative_first,1u));
                 float transmission=pow(10.0f,-max(0.0f,density+bypass_scale*shape));
+                if(FILMVIZ_PRINT_ROUTE(p)>=4u) {
+                    apd_signal+=viewer_data[i].xyz*transmission;
+                    continue;
+                }
                 float4 pe=print_exposure_data[i];
                 if(pe.w<=0.0f) transmission=0.0f;
                 float printer=blackbody_relative(p.wavelength_min_nm+float(i)*p.wavelength_step_nm,p.printer_temperature);
                 print_exposure+=pe.xyz*(printer*transmission);
                 print_reference+=pe.xyz*(printer*pe.w);
+            }
+            if(FILMVIZ_PRINT_ROUTE(p)>=4u) {
+                float3 density_above_base=-log10(max(apd_signal,float3(1e-20f)));
+                bool ten_bit=FILMVIZ_PRINT_ROUTE(p)==5u;
+                float scale=ten_bit?500.0f:8000.0f, base_code=ten_bit?95.0f:1520.0f;
+                float max_code=ten_bit?1023.0f:65535.0f;
+                float3 code=floor(base_code+scale*float3(1.0f,0.92f,0.95f)*density_above_base+0.5f);
+                write_pixel(destination,p.destination_row_bytes,x,y,p.destination_x1,p.destination_y1,
+                            float4(clamp(code,0.0f,max_code)/max_code,src.w));
+                return;
             }
             print_exposure+=print_reference*(p.print_flash_percent*0.01f);
             float3 lights=float3(p.printer_light_red,p.printer_light_green,p.printer_light_blue)+p.printer_light_master;
@@ -1536,12 +1551,21 @@ FilmvizDirectMetalProcessor::invalidate_profiles()
 }
 
 bool
-FilmvizDirectMetalProcessor::configure(const FilmvizOfxRenderSettings& settings, const std::string& resources_directory,
+FilmvizDirectMetalProcessor::configure(const FilmvizOfxRenderSettings& requested, const std::string& resources_directory,
                                        void* command_queue, std::string& error)
 {
     // Host worker threads may retain their autorelease pool across many renders.
     @autoreleasepool {
         error.clear();
+        auto settings = requested;
+        const int adx_bits = OutputTransform::negative_adx_bits(
+            static_cast<OutputTransform::Encoding>(settings.output_profile), resources_directory);
+        if (adx_bits) {
+            settings.print_profile = "none";
+            settings.grain_enabled = false;
+            settings.negative_mtf_amount = settings.print_mtf_amount = 0.0f;
+            settings.halation_enabled = false;
+        }
         if (!LensModel::valid(settings.lens)) {
             error = "invalid lens settings";
             return false;
@@ -1565,7 +1589,7 @@ FilmvizDirectMetalProcessor::configure(const FilmvizOfxRenderSettings& settings,
                                        : PrintProfileCatalog::find(settings.print_profile, resources_directory);
             if (!impl_->negative_profile || !impl_->negative_profile->renderable
                 || (settings.print_profile != "none" && (!impl_->print_profile || !impl_->print_profile->renderable))) {
-                error = "Selected profile has no renderer policy; inspect the native inventory for details";
+                error = "Selected profile cannot be rendered; inspect the native inventory for details";
                 return false;
             }
             if (impl_->negative_profile->reversal
@@ -1709,7 +1733,7 @@ FilmvizDirectMetalProcessor::configure(const FilmvizOfxRenderSettings& settings,
         const unsigned negative_route = impl_->negative_profile->monochrome
                                             ? (impl_->negative_profile->reversal ? 2u : 1u)
                                             : 0u;
-        const unsigned print_route = settings.print_profile != "none"
+        const unsigned print_route = adx_bits ? (adx_bits == 10 ? 5u : 4u) : settings.print_profile != "none"
                                          ? (impl_->print_profile->monochrome ? 1u : 0u)
                                          : (negative_route == 0 ? (impl_->negative_profile->reversal ? 3u : 2u) : 0u);
         const std::string variant = std::to_string(grain_mask) + ':' + std::to_string(negative_route) + ':'
@@ -1810,7 +1834,7 @@ FilmvizDirectMetalProcessor::configure(const FilmvizOfxRenderSettings& settings,
             return false;
         }
         const std::string profile_key = resources_directory + '\n' + settings.negative_profile + '\n'
-                                        + settings.print_profile + '\n' + fingerprint;
+                                        + settings.print_profile + '\n' + fingerprint + (adx_bits ? "\nadx" : "");
         if (profile_key != impl_->spatial_profile_key) {
             impl_->spatial_response_valid
                 = RuntimeProfiles::spatial_response(resources_directory, settings.negative_profile,
@@ -1856,6 +1880,7 @@ FilmvizDirectMetalProcessor::configure(const FilmvizOfxRenderSettings& settings,
         baseline.resources_directory = resources_directory;
         baseline.negative_profile = settings.negative_profile;
         baseline.print_profile = settings.print_profile;
+        baseline.negative_adx_bits = adx_bits;
         baseline.middle_gray = 0.18f;
         baseline.printer_temperature_kelvin = 3200.0f;
         if (!pipeline.initialize(baseline) || !pipeline.direct_data(impl_->data)) {
@@ -1913,7 +1938,7 @@ FilmvizDirectMetalProcessor::configure(const FilmvizOfxRenderSettings& settings,
 }
 
 bool
-FilmvizDirectMetalProcessor::render(const FilmvizOfxRenderSettings& settings, void* command_queue,
+FilmvizDirectMetalProcessor::render(const FilmvizOfxRenderSettings& requested, void* command_queue,
                                     const FilmvizOfxMetalFrame& source, const FilmvizOfxMetalFrame& destination,
                                     int render_x1, int render_y1, int render_x2, int render_y2, double time,
                                     std::string& error)
@@ -1921,6 +1946,14 @@ FilmvizDirectMetalProcessor::render(const FilmvizOfxRenderSettings& settings, vo
     // Host worker threads may retain their autorelease pool across many renders.
     @autoreleasepool {
         error.clear();
+        auto settings = requested;
+        const int adx_bits = impl_->output_transform ? impl_->output_transform->negative_adx_bits() : 0;
+        if (adx_bits) {
+            settings.print_profile = "none";
+            settings.grain_enabled = false;
+            settings.negative_mtf_amount = settings.print_mtf_amount = 0.0f;
+            settings.halation_enabled = false;
+        }
         if (!command_queue || !source.buffer || !destination.buffer || !impl_->pipeline || !impl_->rgb_data) {
             error = "Filmviz direct Metal processor is not configured";
             return false;
@@ -1960,6 +1993,8 @@ FilmvizDirectMetalProcessor::render(const FilmvizOfxRenderSettings& settings, vo
         p.reserved_header[2] = settings.print_profile != "none" && impl_->print_profile->monochrome ? 1u : 0u;
         if (p.reserved_header[1] == 0u && settings.print_profile == "none")
             p.reserved_header[2] = impl_->negative_profile->reversal ? 3u : 2u;
+        if (adx_bits)
+            p.reserved_header[2] = adx_bits == 10 ? 5u : 4u;
         p.spectral_count = impl_->data.spectral_count;
         p.rgb2spec_resolution = impl_->data.rgb2spec_resolution;
         p.rgb2spec_forward_count = impl_->data.rgb2spec_forward_count;
@@ -2128,7 +2163,7 @@ FilmvizDirectMetalProcessor::render(const FilmvizOfxRenderSettings& settings, vo
         id<MTLCommandBuffer> command = [queue commandBuffer];
         const MTLResourceOptions temporary_options = MTLResourceStorageModePrivate;
         // Split cache: (re)build the per-stock tables on the GPU when their inputs change.
-        const bool split = settings.fast_playback && impl_->split_ready && impl_->diagnostic_stage == 0;
+        const bool split = !adx_bits && settings.fast_playback && impl_->split_ready && impl_->diagnostic_stage == 0;
         if (split) {
             SplitCacheParams& sp = impl_->split_params;
             if (impl_->split_build_failed->exchange(false)) {
@@ -2260,7 +2295,7 @@ FilmvizDirectMetalProcessor::render(const FilmvizOfxRenderSettings& settings, vo
                 }
                 impl_->split_calibration_key = calibration_key;
             }
-            // Status-A print coordinate calibration (2393/5386) depends only on the print stock;
+            // Status-A print coordinate calibration depends only on the print stock;
             // its cube spans the three print characteristic curves. Reversal stocks reuse the
             // coordinate solve only for grain and keep it exact.
             const bool print_coordinates = impl_->data.print_coordinate_count > 0 && settings.print_profile != "none"
@@ -2561,7 +2596,7 @@ FilmvizDirectMetalProcessor::render(const FilmvizOfxRenderSettings& settings, vo
         }
         id<MTLBuffer> output_staging = nil;
         id<MTLCommandBuffer> final_command = nil;
-        if (settings.output_profile > 1) {
+        if (settings.output_profile > 1 && !adx_bits) {
             // Convert only the rendered rectangle, preserving alpha and untouched pixels.
             id<MTLBuffer> output = (__bridge id<MTLBuffer>)destination.buffer;
             const NSUInteger row_bytes = static_cast<NSUInteger>(render_width) * 4u * sizeof(float);
@@ -2638,77 +2673,6 @@ FilmvizDirectMetalProcessor::render(const FilmvizOfxRenderSettings& settings, vo
                                                 + dense_b.length + weight_buffer_bytes + output_staging.length;
             log_metal_memory("memory_metal_temporary", device, temporary_bytes, converted.length);
         }
-        return true;
-    }  // @autoreleasepool
-}
-
-bool
-FilmvizDirectMetalProcessor::render_cpu_bridge(FilmvizOfxProcessor& cpu_processor, void* command_queue,
-                                               const FilmvizOfxMetalFrame& source,
-                                               const FilmvizOfxMetalFrame& destination, int render_x1, int render_y1,
-                                               int render_x2, int render_y2, double time,
-                                               const FilmvizOfxProcessor::Abort& abort, std::string& error)
-{
-    // Host worker threads may retain their autorelease pool across many renders.
-    @autoreleasepool {
-        error.clear();
-        if (!command_queue || !source.buffer || !destination.buffer) {
-            error = "invalid Filmviz Metal CPU bridge";
-            return false;
-        }
-        id<MTLCommandQueue> queue = (__bridge id<MTLCommandQueue>)command_queue;
-        id<MTLBuffer> source_buffer = (__bridge id<MTLBuffer>)source.buffer;
-        id<MTLBuffer> destination_buffer = (__bridge id<MTLBuffer>)destination.buffer;
-        id<MTLDevice> device = queue.device;
-        id<MTLBuffer> source_staging = [device newBufferWithLength:source_buffer.length
-                                                           options:MTLResourceStorageModeShared];
-        id<MTLBuffer> destination_staging = [device newBufferWithLength:destination_buffer.length
-                                                                options:MTLResourceStorageModeShared];
-        if (!source_staging || !destination_staging) {
-            error = "could not allocate Filmviz CPU bridge buffers";
-            return false;
-        }
-        id<MTLCommandBuffer> download = [queue commandBuffer];
-        id<MTLBlitCommandEncoder> blit = [download blitCommandEncoder];
-        [blit copyFromBuffer:source_buffer
-                 sourceOffset:0
-                     toBuffer:source_staging
-            destinationOffset:0
-                         size:source_buffer.length];
-        [blit copyFromBuffer:destination_buffer
-                 sourceOffset:0
-                     toBuffer:destination_staging
-            destinationOffset:0
-                         size:destination_buffer.length];
-        [blit endEncoding];
-        [download commit];
-        [download waitUntilCompleted];
-        FilmvizOfxFrame cpu_source;
-        cpu_source.x1 = source.x1;
-        cpu_source.y1 = source.y1;
-        cpu_source.x2 = source.x2;
-        cpu_source.y2 = source.y2;
-        cpu_source.row_bytes = source.row_bytes;
-        cpu_source.data = static_cast<float*>(source_staging.contents);
-        FilmvizOfxFrame cpu_destination;
-        cpu_destination.x1 = destination.x1;
-        cpu_destination.y1 = destination.y1;
-        cpu_destination.x2 = destination.x2;
-        cpu_destination.y2 = destination.y2;
-        cpu_destination.row_bytes = destination.row_bytes;
-        cpu_destination.data = static_cast<float*>(destination_staging.contents);
-        if (!cpu_processor.render(cpu_source, cpu_destination, render_x1, render_y1, render_x2, render_y2, time, abort,
-                                  error))
-            return false;
-        id<MTLCommandBuffer> upload = [queue commandBuffer];
-        id<MTLBlitCommandEncoder> upload_blit = [upload blitCommandEncoder];
-        [upload_blit copyFromBuffer:destination_staging
-                       sourceOffset:0
-                           toBuffer:destination_buffer
-                  destinationOffset:0
-                               size:destination_buffer.length];
-        [upload_blit endEncoding];
-        [upload commit];
         return true;
     }  // @autoreleasepool
 }

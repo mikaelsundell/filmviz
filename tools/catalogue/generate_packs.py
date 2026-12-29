@@ -158,7 +158,7 @@ def main():
         raise FileExistsError('Pack exists; use --overwrite explicitly')
     manifest['archives'][name] = build_pack(binary, resources, manifest, destination, args.threads, lcms)
     manifest.pop('gallery_archive', None)
-    manifest['captureone_host_validation'] = 'unverified; host unavailable'
+    manifest['captureone_host_validation'] = manifest['archives'][name]['host_validation']
     (catalogue/'manifest.json').write_text(json.dumps(manifest, indent=2, sort_keys=True)+'\n')
     paths=showcase_files(catalogue,manifest)
     (catalogue/'SHA256SUMS').write_text(''.join(sha(p.read_bytes())+'  '+p.relative_to(catalogue).as_posix()+'\n'

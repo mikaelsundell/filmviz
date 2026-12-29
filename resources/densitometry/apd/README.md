@@ -1,48 +1,28 @@
-# ACES Academy Printing Density scanner responses
+# Academy Printing Density reference tables
 
-`aces_apd_scanner_responsivities.csv` contains the calibrated red, green and
-blue scanner responsivities associated with ACES Academy Printing Density
-(APD), SMPTE ST 2065-2.
+Filmviz uses the official SMPTE ST 2065-2:2020 spectral responsivities for
+its ADX output. The accompanying influx spectrum is retained as a reference.
 
-This is densitometry data. It describes three spectral measurement responses
-for deriving APD values from film transmittance or spectral optical density. It
-is not an SPD-to-ACES2065-1/AP0 colour conversion, and the curves are not AP0
-colour-matching functions.
+| File | SMPTE source | Content |
+| --- | --- | --- |
+| `st2065-2a-2020.json` | `st2065-2a-2020.csv` | Red, green and blue spectral responsivities |
+| `st2065-2b-2020.json` | `st2065-2b-2020.csv` | Relative influx power, normalized to 1 at 560 nm |
 
-## Data layout
+The JSON transcriptions preserve all 186 numeric rows at 2 nm intervals
+from 360 to 730 nm. The files record the original CSV filenames and SHA-256
+checksums. Only the tabular representation has changed. [SMPTE companion
+archive](https://pub.smpte.org/pub/st2065-2/st2065-2-2020.zip) ·
+[SMPTE ST 2065-2:2020](https://pub.smpte.org/latest/st2065-2/st2065-2-2020.pdf)
 
-```text
-wavelength_nm,red,green,blue
-```
+The previous resource came from the R package `colorSpec::scanner.ACES`.
+Comparing it with the companion table confirmed that the historical export
+preserved the response shapes after independent channel normalization. The five
+wavelengths omitted by that export had zero response in every channel.
+[colorSpec scanner dataset](https://search.r-project.org/CRAN/refmans/colorSpec/html/scanner.html)
 
-- 181 samples from 368 through 728 nm, inclusive;
-- uniform 2 nm spacing;
-- peak wavelengths: red 692 nm, green 550 nm, blue 466 nm;
-- calibrated source amplitudes, intentionally not channel-normalized.
-
-The source grid is retained exactly. A future APD measurement implementation
-should interpolate these responsivities onto the spectrum being measured rather
-than resampling this canonical file in advance.
-
-## Provenance
-
-The resource supplied to Filmviz was exported from `colorSpec::scanner.ACES`.
-The colorSpec metadata names `SMPTE-ST-2065-2.txt` as its upstream source. Its
-181 data rows exactly match the `BEGIN_SCANNER_ACES` block retained in
-`working/rgb2spec/colorSpec.txt`.
-
-Imported CSV SHA-256:
-
-```text
-812afaeb043d44468de2231dfb9080e3c8c25283770db7214e9f0079bd65c499
-```
-
-The package provenance statement has not been independently certified against
-the published SMPTE standard.
-
-## Relationship to Filmviz
-
-Filmviz currently uses ISO Status-M to interpret Kodak Verita characteristic
-curves. APD is a separate measurement system and this resource is not loaded by
-the production `FilmPipeline`. Adding APD support in the future must not replace
-or silently alter `StatusMDensitometer` or `FilmDensityCalibration`.
+Filmviz integrates the calibrated scanner responses over the simulated negative
+model's wavelength support and references the result to the modeled base
+transmission. A stock's approximate dye and base spectra carry that
+approximation into ADX. Characteristic-curve interpretation continues to use
+the stock's measured density system. The ADX10 and ADX16 code packing uses
+[SMPTE ST 2065-3](https://pub.smpte.org/pub/st2065-3/st2065-3-2020.pdf).

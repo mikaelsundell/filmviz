@@ -3,59 +3,17 @@
 // https://github.com/mikaelsundell/filmviz
 
 #include "test_common.h"
+#include "apdresponsivity.h"
 
 #include <array>
 #include <cmath>
-#include <fstream>
-#include <sstream>
 #include <string>
 #include <vector>
 
 namespace {
 
-struct Sample {
-    double wavelength = 0.0;
-    std::array<double, 3> response = { { 0.0, 0.0, 0.0 } };
-};
+using Sample = ApdSample;
 
-bool
-load_apd(const std::string& filename, std::vector<Sample>& samples)
-{
-    std::ifstream file(filename.c_str());
-
-    if (!file) {
-        return false;
-    }
-
-    std::string line;
-
-    std::getline(file, line);
-
-    if (line != "wavelength_nm,red,green,blue") {
-        return false;
-    }
-
-    while (std::getline(file, line)) {
-        if (line.empty()) {
-            continue;
-        }
-
-        std::stringstream stream(line);
-
-        Sample sample;
-
-        char comma = 0;
-
-        if (!(stream >> sample.wavelength >> comma >> sample.response[0] >> comma >> sample.response[1] >> comma
-              >> sample.response[2])) {
-            return false;
-        }
-
-        samples.push_back(sample);
-    }
-
-    return !samples.empty();
-}
 
 int
 find_sample(const std::vector<Sample>& samples, double wavelength)
@@ -116,12 +74,7 @@ main()
 {
     bool passed = true;
 
-    const std::string filename = std::string(FILMVIZ_TEST_RESOURCE_DIR)
-                                 + "/densitometry/apd/aces_apd_scanner_responsivities.csv";
-
-    std::vector<Sample> samples;
-
-    passed &= test::check(load_apd(filename, samples), "ACES APD scanner resource loads");
+    const auto samples = load_apd_responsivities(FILMVIZ_TEST_RESOURCE_DIR);
 
     if (!passed) {
         return test::finish(false, "ACES APD spectral selectivity");

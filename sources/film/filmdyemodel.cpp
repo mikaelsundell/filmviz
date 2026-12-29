@@ -4,6 +4,7 @@
 
 #include "filmdyemodel.h"
 #include "runtimeprofiles.h"
+#include "statusmdensitometer.h"
 
 #include <algorithm>
 #include <cctype>
@@ -550,14 +551,23 @@ FilmDyeModel::calibrate_to_characteristic(const FilmStock& stock, float calibrat
     diagnostics_.minimum_record_density.green = curves.green_density.y.front();
     diagnostics_.minimum_record_density.blue = curves.blue_density.y.front();
 
-    diagnostics_.calibration_record_density.red = sample_characteristic_clamped(curves.red_density,
-                                                                                calibration_log_exposure);
+    // The basis is scaled at the state the measured midscale-neutral spectrum represents: its own
+    // ISO Status M densities, on the 5 nm grid where both gross references are published. Middle
+    // grey (calibration_log_exposure) is an exposure placement and need not reach that density.
+    SampledCurve neutral;
 
-    diagnostics_.calibration_record_density.green = sample_characteristic_clamped(curves.green_density,
-                                                                                  calibration_log_exposure);
+    for (float wavelength = 380.0f; wavelength <= 700.001f; wavelength += 5.0f)
+        if (wavelength >= minimum_density_.x.front() && wavelength <= minimum_density_.x.back()
+            && wavelength >= midscale_neutral_density_.x.front() && wavelength <= midscale_neutral_density_.x.back()) {
+            neutral.x.push_back(wavelength);
+            neutral.y.push_back(midscale_neutral_density_.sample(wavelength, 0.0f));
+        }
 
-    diagnostics_.calibration_record_density.blue = sample_characteristic_clamped(curves.blue_density,
-                                                                                 calibration_log_exposure);
+    const auto status_m = StatusMDensitometer().measure(neutral);
+
+    diagnostics_.calibration_record_density.red = static_cast<float>(status_m[0]);
+    diagnostics_.calibration_record_density.green = static_cast<float>(status_m[1]);
+    diagnostics_.calibration_record_density.blue = static_cast<float>(status_m[2]);
 
     diagnostics_.calibration_record_increment.red = diagnostics_.calibration_record_density.red
                                                     - diagnostics_.minimum_record_density.red;

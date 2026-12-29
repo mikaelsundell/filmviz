@@ -82,6 +82,7 @@ set(FILMVIZ_CORE_SOURCES
     sources/film/profileinventory.cpp
     sources/film/runtimeprofiles.cpp
     sources/film/preparedprofile.cpp
+    sources/film/apdresponsivity.cpp
     sources/film/statusmdensitometer.cpp
     sources/image/diagramwriter.cpp
     sources/image/imageprocessor.cpp
@@ -133,6 +134,7 @@ set(FILMVIZ_CORE_HEADERS
     sources/film/profileinventory.h
     sources/film/runtimeprofiles.h
     sources/film/preparedprofile.h
+    sources/film/apdresponsivity.h
     sources/film/statusmdensitometer.h
     sources/image/diagramwriter.h
     sources/image/imageprocessor.h
@@ -222,8 +224,9 @@ function(filmviz_copy_resources target)
                 "${FILMVIZ_RESOURCE_DIR}"
                 "$<TARGET_FILE_DIR:${target}>/resources"
             COMMAND ${CMAKE_COMMAND}
+                "-DFILMVIZ_PROFILE_SOURCE=${FILMVIZ_RESOURCE_DIR}/profiles/native"
                 "-DFILMVIZ_PROFILE_OUTPUT=$<TARGET_FILE_DIR:${target}>/resources/profiles"
-                -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/RemoveLegacyStockCSV.cmake"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/PruneGeneratedProfiles.cmake"
             VERBATIM
         )
         add_dependencies(${target} ${target}_resources)
@@ -327,9 +330,7 @@ if(BUILD_TESTING)
         tests/test_film_color_response.cpp
         tests/test_bounded_density_calibration.cpp
         tests/test_density_calibration.cpp
-        tests/test_double_x_profile.cpp
-        tests/test_plus_x_profile.cpp
-        tests/test_fuji_64d.cpp
+        tests/test_monochrome_negatives.cpp
         tests/test_negative_dye_basis.cpp
         tests/test_rgb2spec_refinement.cpp
         tests/test_display_gamut_compressor.cpp
@@ -339,17 +340,14 @@ if(BUILD_TESTING)
         tests/test_output_precision.cpp
         tests/test_halation_model.cpp
         tests/test_input_transform.cpp
-        tests/test_kodak_50d_sensitivity.cpp
+        tests/test_sensitivity_records.cpp
         tests/test_lens_model.cpp
         tests/test_lut3d.cpp
         tests/test_negative_profile.cpp
         tests/test_pipeline.cpp
         tests/test_prepared_profile.cpp
         tests/test_color_reversal.cpp
-        tests/test_ektachrome_160d.cpp
-        tests/test_ektachrome_400d.cpp
-        tests/test_ektachrome_64t.cpp
-        tests/test_kodachrome_25d.cpp
+        tests/test_reversal_stocks.cpp
         tests/test_print_coordinates.cpp
         tests/test_native_profiles.cpp
         tests/test_profile_sampling.cpp
@@ -387,11 +385,6 @@ if(BUILD_TESTING)
         )
     endforeach()
 
-    # This regression uses a checkout-relative resources path.
-    set_tests_properties(test_double_x_profile PROPERTIES
-        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-    )
-
     set_tests_properties(
         test_density_calibration
         test_exposure_boundary
@@ -409,7 +402,6 @@ if(BUILD_TESTING)
         test_granularity
         test_halation_model
         test_input_transform
-        test_kodak_50d_sensitivity
         test_lut3d
         PROPERTIES LABELS "unit"
     )
@@ -418,11 +410,7 @@ if(BUILD_TESTING)
     target_include_directories(test_print_coordinates PRIVATE ${FILMVIZ_JSON_INCLUDE_DIR})
     target_include_directories(test_color_reversal PRIVATE ${FILMVIZ_JSON_INCLUDE_DIR})
     target_include_directories(test_monochrome_reversal PRIVATE ${FILMVIZ_JSON_INCLUDE_DIR})
-    target_include_directories(test_plus_x_profile PRIVATE ${FILMVIZ_JSON_INCLUDE_DIR})
-    target_include_directories(test_ektachrome_160d PRIVATE ${FILMVIZ_JSON_INCLUDE_DIR})
-    target_include_directories(test_ektachrome_400d PRIVATE ${FILMVIZ_JSON_INCLUDE_DIR})
-    target_include_directories(test_ektachrome_64t PRIVATE ${FILMVIZ_JSON_INCLUDE_DIR})
-    target_include_directories(test_kodachrome_25d PRIVATE ${FILMVIZ_JSON_INCLUDE_DIR})
+    target_include_directories(test_monochrome_negatives PRIVATE ${FILMVIZ_JSON_INCLUDE_DIR})
 
 
 endif()

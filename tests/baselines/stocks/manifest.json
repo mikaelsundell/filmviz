@@ -352,6 +352,126 @@
   },
   {
    "default": false,
+   "negative": "eterna250",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "eterna250",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "eterna250",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "eterna250",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "eterna250d",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "eterna250d",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "eterna250d",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "eterna250d",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "eterna400",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "eterna400",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "eterna400",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "eterna400",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "eterna500",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "eterna500",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "eterna500",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "eterna500",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "eterna_vivid160",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "eterna_vivid160",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "eterna_vivid160",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "eterna_vivid160",
+   "print": "none"
+  },
+  {
+   "default": false,
+   "negative": "eterna_vivid500",
+   "print": "exrprint5386"
+  },
+  {
+   "default": true,
+   "negative": "eterna_vivid500",
+   "print": "kodak-2383"
+  },
+  {
+   "default": false,
+   "negative": "eterna_vivid500",
+   "print": "kodak-2393"
+  },
+  {
+   "default": false,
+   "negative": "eterna_vivid500",
+   "print": "none"
+  },
+  {
+   "default": false,
    "negative": "f125",
    "print": "exrprint5386"
   },
@@ -492,7 +612,17 @@
   },
   {
    "default": true,
-   "negative": "kodachrome25d7267",
+   "negative": "kodachrome200dpkl",
+   "print": "none"
+  },
+  {
+   "default": true,
+   "negative": "kodachrome25dpkm",
+   "print": "none"
+  },
+  {
+   "default": true,
+   "negative": "kodachrome64dpkr",
    "print": "none"
   },
   {
@@ -881,58 +1011,66 @@
    "print": "none"
   }
  ],
- "filmviz_commit": "93bb24ddadee7bde100c79689811e46386564c85",
- "generated": "2026-12-23T16:00:04Z",
+ "filmviz_commit": "81f3778fd82b88581050d02b5e2168dddfbd2406-dirty",
+ "generated": "2026-12-27T22:18:38Z",
  "identity": {
-  "catalog_source_revision": "8f8b95e23eb39994d4c33942b3b38f242a9517d4",
+  "catalog_source_revision": "03e0cf21448cd02c25061f71fe1ddccf6a2ea68a",
   "packages": {
-   "catalog.json": "4323ed156255124804723a3243f36cfea7412b7dc958ae633760c11b907a23e0",
-   "double-x-5222.fvprofile": "5159b12861ceb86668dd81e74d3732ab490c45d8b7b4c6924d83f03dd7306953",
-   "ekt100d5285.fvprofile": "6137dcafac2aa11d5724ccf6570df47ed86e6fa33e644c250bfa04be90fa54c7",
-   "ekt400d2253.fvprofile": "62b46ef31a5bb954ee20803e9fb0f43fd0e13b07fc717f6260b4eb9f63d9e78e",
-   "exr-50d-5245.fvprofile": "6ecfb3fb5abe84357093003d44c8c68891c5d2d40b7def98e3129c6427feb020",
-   "exr100t.fvprofile": "8987331d308bb30a664685edfac371944b8f33607c5c9198e557a826497597dc",
-   "exr200t.fvprofile": "467666b6630b7b95f8c4e4743e8e0feea9f2ddd1f278802496232df670f4b863",
-   "exr500t.fvprofile": "b9b48fba34d1fc117a8dbbc26cc502af598103f1640171f97982a4d8cc9369f6",
-   "exrprint5386.fvprofile": "9f924c37f86f94fdd79ee616b641f486f23469b41766a58aabc5f0a83b568e67",
-   "f125.fvprofile": "dc5f8f59f0c5903544109ccf4918d8cde216576333205b5d3558b75b1c219fbb",
-   "f250.fvprofile": "ee1bd16aed6fdb900592a3104b2766f312219c4ed383b55c74023e2033550e5e",
-   "f400.fvprofile": "8fd29ae3d9be7573a38fedac76bbca0d47a59734e7b20c6c95411f0d58c30f28",
-   "f500.fvprofile": "df37139349f3a2d22e97af6b22dc6b7b2df34cc6b64ccad646dd204927a1c589",
-   "fuji64d.fvprofile": "797f41e25398b6c8a48a101e5de12d22f489ace97cb7b1cd1bb7fac797a61e13",
-   "kodachrome25d7267.fvprofile": "0ffa4728b4b3b33b26e4382c4fdc1e5433db708cdde078bee2a73801fe3c046c",
-   "kodak-200t.fvprofile": "3ccc549961aae0bf4013063743c9e77b9a97264aecdc8cb476d0cc308c80e427",
-   "kodak-2302.fvprofile": "d24602fc49cea68bc45fe257c848b81042173bd702ba96da2fd6d14662296277",
-   "kodak-2383.fvprofile": "f8dce6e3d4dee4e33ce50e32d7b3d6de348e41994c210baaeeb68dd1c2a122fa",
-   "kodak-2393.fvprofile": "f6fa9e1df3e9b9fc6c70099bbe328b1d95e954d98cfcc2afcae5404e9acb10ff",
-   "kodak-250d.fvprofile": "cb477a03db97f6fefa6ec456625a07362eca8e9a168ac1d60e2954681214e978",
-   "kodak-500t.fvprofile": "3af9872c6362744a74e92315ea1466a696b7a365e2e301b7579edf511e261df9",
-   "kodak-50d.fvprofile": "c666eb9cf64b1c63eb8471bb69ff1df2d14126f31c5ff5bfc58b0b81da467054",
-   "kodak-ektachrome-160d-5239-7239.fvprofile": "d67631c5aa49ad735a819805170ca9eee8b397501d9ec270d9c6aa08fd1526c5",
-   "kodak500t5230.fvprofile": "ec1139a4bec4cf2901bbbd11ed5b96cd5dd0e03c9f15bb54b99a25abb98db8d3",
-   "kodakektachrome64t7280.fvprofile": "40d5d56bfe065ff0a5b99ba352d9f1a86fd69dccb12b560b5e0b9e506e459253",
-   "plus-x-5231.fvprofile": "876edc02dd1f698404e457cfca1d76a25e1113d3828924723f8d47cfbc9b6e72",
-   "plus-x-reversal-7276.fvprofile": "08fd37474b316b8da73069a7062c288d3daf9dda4ac3329d254939b635484661",
-   "plusxrev7265.fvprofile": "e78f76e9cd8318a3db9678b7e50e0170008b1206fb1e3557468a84b1dea9b1dd",
-   "reala500d.fvprofile": "3b9f0600136cbe5ab53cbfe355fa3a77dc26189a73c0c4737a4d85d967962cec",
-   "trix7266.fvprofile": "3129b064a98b820f57a9372b00dac979caa5e97a7b7a0e9bd07055239685de01",
-   "verita200d5206.fvprofile": "ef4136ed898404e8d5df387e03672c9550219c1619dfcb0dde81d951ebf50e6c",
-   "vision200t5274.fvprofile": "039ac6d5c295208859ce357a78ee767a2268d3158a6762fdd4ac4e668456a76e",
-   "vision250d5246.fvprofile": "40c2b149edb8b8e9b141907f2e1bf3c0393d93d520a74ecb035588f6de82aaf9",
-   "vision2_100t5212.fvprofile": "979e58df01cb09caf53a318af25e7627bf672b7ac64cc2c4abbf0b647bd47feb",
-   "vision2_200t5217.fvprofile": "43119162a29760a78eb0276664a7755cbfc4cc0d78077bab3d88d982db1238fc",
-   "vision2_250d5205.fvprofile": "42691e6710fef2c736945b9d522592c502a694536565a8ec272627630b859a4d",
-   "vision2_500t5218.fvprofile": "248cab74c2dd8b4119f056fd694982aa39b3634a246e360d80158646c48f45be",
-   "vision2_500t5260.fvprofile": "3ae72bb89d46ccc058f017599966158ccd0c1be48a9d7fd406b684f989369e3b",
-   "vision2_50d5201.fvprofile": "d98aba568d9672f4deba363a91975f1b7d3b3f96f5ab6adcd2ed340435d03fdd",
-   "vision2_expression500t5229.fvprofile": "a6f96e147fdbabc9a73d1c4235f8ab9f76bd407542a235a34e9b09bdb3913b83",
-   "vision320t5277.fvprofile": "5bca967d41fbf977fd0b2b5b71a495e528e22b6cdd268b49e14e6b41cea21da8",
-   "vision500t5263.fvprofile": "1ea3b83ce457dad3645e7b2db6009ec5adb4afe56ca7d3c9e37b83785ac70929",
-   "vision500t5279.fvprofile": "aef283f1c4beb48220cd8d45c8f9b04a39bd35714df89f497e5c5c2fc2f042e5",
-   "vision800t5289.fvprofile": "b51f3b21fe16a03a0387954ec3ddb2a1d86bde2a168d612497c368ab21b8997b",
-   "vision_expression500t5284.fvprofile": "0f846cffdaf3c529d4577879754eb53cdfc647a7fbdb4ab91874a4fa70e79d38"
+   "catalog.json": "92736fa91d9a64830f067975c8ea772cbe97de530a863fe60d55460cb3c274b7",
+   "double-x-5222.fvprofile": "7f3624ea3b15fb5162d089620e74d3b1499286607d48f572eaef68710deeac1f",
+   "ekt100d5285.fvprofile": "9c3cef1ccfeee2c0588cdb478b2f7755d340bbd7227ffdd6feac910253ffe61f",
+   "ekt400d2253.fvprofile": "16ad5412c9d4709491447963823a31861cd5d208f715a669ceb07328a7c7622e",
+   "eterna250.fvprofile": "2557f4422635571f01a13a7046749c91dce4e8982f4850100f7a0c567baedf4d",
+   "eterna250d.fvprofile": "a04c08672f0545d096106a247a58d28c6d244c8b9f93e5dd58a125738b90b68c",
+   "eterna400.fvprofile": "16f5ed0d4627064251f1a3999b4b135f68dc06a12e055559153720497118128c",
+   "eterna500.fvprofile": "8789d1264714c733232a2e8da2536cb63a09bed04f146e1ab671c3b1f739566e",
+   "eterna_vivid160.fvprofile": "0549775313665385c93224eda877563e4b5dcd4057e3f03cd1871a08b59f332c",
+   "eterna_vivid500.fvprofile": "b721290994f9392b2a2d9b8a6ecab91da30f8cc4febeb1179714f334fb7ca7c1",
+   "exr-50d-5245.fvprofile": "f20f81a1a541a61db18b83d9d01f7c9f0969784f2deafa0df781772d5a137ecd",
+   "exr100t.fvprofile": "7bd60632e85310ef6d3ec11bbe864510a3d15e1571be8ec99c946fd8e5c0206c",
+   "exr200t.fvprofile": "58223b802c01c448802694cf7421445de11a66f8b4993bfb73516c71767692d2",
+   "exr500t.fvprofile": "99af76047cb8a9e1e3a1bfef444d8c7f3da8ef4b43e05cefe34602a87f35eb34",
+   "exrprint5386.fvprofile": "bc7e453fbc08fb9b8c63fab33ca7380a35e4a98a0e61a6e84f5789e18097ee07",
+   "f125.fvprofile": "b5e3fc0451905813e004799a6b61ce3f6e4420830ccd814f2920b8844a64c80d",
+   "f250.fvprofile": "085a669de8c440ded377037befa0cf67d61cd256873ea5b56639bc2852bbf9e7",
+   "f400.fvprofile": "6de30c2730f8be95aeac7dec6fcdfc9343d22f4e149229b6a7f322bf43fbeee6",
+   "f500.fvprofile": "af3b0d3afcc985a3dd2181cae88f5b49b3540dc7101827d9918eae4b93584fa9",
+   "fuji64d.fvprofile": "8eb428e3adda60d306f1629289e8b3da13a821956468b8d1e73e1e39fa3dc5af",
+   "kodachrome200dpkl.fvprofile": "d328e5c0ece6cd20ff38e6835b7425c6b3996635367d5fd285e4178f172c24b6",
+   "kodachrome25dpkm.fvprofile": "9f6e5241055c8ce4e904153e706360d23391e865574e57cb4ffb57d79684f8ab",
+   "kodachrome64dpkr.fvprofile": "cdc54a86a1a8c6c33826c1a49313be4830ba030e3fd70ece913d5c1fd223db53",
+   "kodak-200t.fvprofile": "33d8e75061887d2333959d00cda1fd4611c0dbb64063e9bfcf321ac53cbe7497",
+   "kodak-2302.fvprofile": "256963610a2463b9226d609e4c421a73b725c6741bc5fb7136da861c1e05c076",
+   "kodak-2383.fvprofile": "87cf9818eebf729b05c12d50db18a4d126a4bc7e8354b0d159496ed650014d0c",
+   "kodak-2393.fvprofile": "1343d381a1811a151af179114fe878512a297a70dfc0bc0ed78f6396c08bb099",
+   "kodak-250d.fvprofile": "787c9bf944e5a9abee3806290ec0763dda4946f1e6fa1025792216d126364a7e",
+   "kodak-500t.fvprofile": "7e2c8b0b755938c99a9ad36dec96da6f854f62dd89f48431110f50f4de324fc0",
+   "kodak-50d.fvprofile": "9fd3b4a57628e42c88463de8fca6c805ba5dc25139617372b1dc15d239c8466b",
+   "kodak-ektachrome-160d-5239-7239.fvprofile": "41979e2ed1e5556d332ba890c55e2bb6aae29b6ec2747e33f58f62fddbb40a6f",
+   "kodak500t5230.fvprofile": "3e63b7ba9715757a1ecac39a54a966cf6b340d4866fb924bbe6e7f361aa72409",
+   "kodakektachrome64t7280.fvprofile": "faf045c30de04dc52fd48fecd127a916c35316d7377b542296d7cd5a38126975",
+   "plus-x-5231.fvprofile": "868fad5875e03145e5edb019bbea4a50416db50afd9909a38c6f88ae7109df15",
+   "plus-x-reversal-7276.fvprofile": "b1bbc85d3db08c3b114a0e5109e283caef9072431fad51978536fc5567eeed83",
+   "plusxrev7265.fvprofile": "99b919719475e225110c631dd8ae0916062ca3c0a7c3908d4445f7af9329985b",
+   "reala500d.fvprofile": "cce05538e9eed16604b4ee1fa43459e2475e2b775d59e36daf814faeb4c3ceed",
+   "trix7266.fvprofile": "8343aefd4912af45ebd9805f5b559e5f4ff4a076e9e390d887a842e31fa9978c",
+   "verita200d5206.fvprofile": "45a6b907e44f75fb7b70f8e2ab705ce41f278f647c5bd3b240643b7cd2ed5bac",
+   "vision200t5274.fvprofile": "925e1237f01696e6faa7799f6922ae1798e9484ec8960586259473ca043868b7",
+   "vision250d5246.fvprofile": "910ee601661ee9c943241d15201122b41f6269f5b49c3310f580c8216e137408",
+   "vision2_100t5212.fvprofile": "793fb8371dd71aba15be667488267842841dfe033e4195cf5600fda6f25c146e",
+   "vision2_200t5217.fvprofile": "6d6bf8c198bc25948bd65b07553934992d907a187c2b7210520996007b56d54b",
+   "vision2_250d5205.fvprofile": "c5635840ebec7c313267c1ca661f6038d058b8e89ce5ba11a92cd69e55b45557",
+   "vision2_500t5218.fvprofile": "3f257dc01f2c1f6d2686a95f417a2f5e9333df68d949af5a85c23e0c81cc0049",
+   "vision2_500t5260.fvprofile": "3bbc395a829139d7b20e29998f2b664684c4c2ebc42b18f6c02a8d5a29216e5d",
+   "vision2_50d5201.fvprofile": "5108c1705c5cefed044a7d35d4fd17981461c1a4d10a2187b7cd686ed83eb4fe",
+   "vision2_expression500t5229.fvprofile": "e1d8477b99a8f3f143546b499e73188af2c4fd0a9a2bd02a52a9bad10ac0c27e",
+   "vision320t5277.fvprofile": "11a388c5bbb86b31124fabd651c4a7ee6c21bb98332134e3fa42dd79dd98e74f",
+   "vision500t5263.fvprofile": "d651295d01ce44b5a24f669a4cac362b4cc4d805c0fbc3373310e4ac1f2a45a0",
+   "vision500t5279.fvprofile": "e558f8f4c4b8d6e44ba49d22b9233be825a520054a8e80867bb4f093b3304487",
+   "vision800t5289.fvprofile": "0c3d854ff7db5feb9c2304e645277571ea3ac9939d9b152e50d6366b1560d16d",
+   "vision_expression500t5284.fvprofile": "8245fac068fcec1d07a186d7acc22c08e96f8dd3a6f7e378938f6e44ab4d0890"
   },
-  "renderer_policies_sha256": "2e628bb4f77367908b0d63077f28d2c8f0b03e080e6a416944aebf53937412e6"
+  "renderer_policies_sha256": "5cb134d909c77d3776bd60a4b17570aeabb2d4a3cd963ad3c448f3c4e7a7a3d8"
  },
  "machine": {
   "machine": "arm64",
@@ -4223,7 +4361,7 @@
    "group": "cube"
   }
  ],
- "render": "exact CPU path, use_lut_acceleration=False, input ap0-linear, output ap0-linear, no grain, halation, MTF or lens effects; ImageProcessor writes 16-bit integers, so rendered values are clipped to 0..1 and quantized to 1/65535; probes hold the unclipped float values",
+ "render": "exact CPU path, use_lut_acceleration=False, input ap0-linear, output ap0-linear, no grain, halation, MTF or lens effects; written as 32-bit float PFM, unclipped",
  "stages": [
   "negative_status_m",
   "negative_calibrated",
@@ -4269,14 +4407,6 @@
    "identifier": "double-x-5222-d96-12m",
    "monochrome": true,
    "renderable": true,
-   "stock": "double-x-5222"
-  },
-  {
-   "asset": "double-x-5222.fvprofile",
-   "function": "negative",
-   "identifier": "double-x-5222@recommended_control",
-   "monochrome": true,
-   "renderable": false,
    "stock": "double-x-5222"
   },
   {
@@ -4344,27 +4474,11 @@
    "stock": "plus-x-5231"
   },
   {
-   "asset": "plus-x-5231.fvprofile",
-   "function": "negative",
-   "identifier": "plus-x-5231@recommended_control",
-   "monochrome": true,
-   "renderable": false,
-   "stock": "plus-x-5231"
-  },
-  {
    "asset": "plus-x-reversal-7276.fvprofile",
    "function": "reversal",
    "identifier": "plus-x-reversal-7276",
    "monochrome": true,
    "renderable": true,
-   "stock": "plus-x-reversal-7276"
-  },
-  {
-   "asset": "plus-x-reversal-7276.fvprofile",
-   "function": "reversal",
-   "identifier": "plus-x-reversal-7276@negative_processing",
-   "monochrome": true,
-   "renderable": false,
    "stock": "plus-x-reversal-7276"
   },
   {
@@ -4382,6 +4496,54 @@
    "monochrome": false,
    "renderable": true,
    "stock": "fuji64d"
+  },
+  {
+   "asset": "eterna250.fvprofile",
+   "function": "negative",
+   "identifier": "eterna250",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "eterna250"
+  },
+  {
+   "asset": "eterna250d.fvprofile",
+   "function": "negative",
+   "identifier": "eterna250d",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "eterna250d"
+  },
+  {
+   "asset": "eterna400.fvprofile",
+   "function": "negative",
+   "identifier": "eterna400",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "eterna400"
+  },
+  {
+   "asset": "eterna500.fvprofile",
+   "function": "negative",
+   "identifier": "eterna500",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "eterna500"
+  },
+  {
+   "asset": "eterna_vivid160.fvprofile",
+   "function": "negative",
+   "identifier": "eterna_vivid160",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "eterna_vivid160"
+  },
+  {
+   "asset": "eterna_vivid500.fvprofile",
+   "function": "negative",
+   "identifier": "eterna_vivid500",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "eterna_vivid500"
   },
   {
    "asset": "f125.fvprofile",
@@ -4504,12 +4666,28 @@
    "stock": "kodakektachrome64t7280"
   },
   {
-   "asset": "kodachrome25d7267.fvprofile",
+   "asset": "kodachrome200dpkl.fvprofile",
    "function": "reversal",
-   "identifier": "kodachrome25d7267",
+   "identifier": "kodachrome200dpkl",
    "monochrome": false,
    "renderable": true,
-   "stock": "kodachrome25d7267"
+   "stock": "kodachrome200dpkl"
+  },
+  {
+   "asset": "kodachrome25dpkm.fvprofile",
+   "function": "reversal",
+   "identifier": "kodachrome25dpkm",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "kodachrome25dpkm"
+  },
+  {
+   "asset": "kodachrome64dpkr.fvprofile",
+   "function": "reversal",
+   "identifier": "kodachrome64dpkr",
+   "monochrome": false,
+   "renderable": true,
+   "stock": "kodachrome64dpkr"
   },
   {
    "asset": "plusxrev7265.fvprofile",

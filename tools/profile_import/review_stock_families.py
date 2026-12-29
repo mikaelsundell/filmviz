@@ -38,16 +38,12 @@ def family(stock, policy):
 def stock_rows(resources):
     catalog = json.loads((resources/'profiles/native/catalog.json').read_text())['profiles']
     policies = json.loads((resources/'profiles/renderer-policies.json').read_text())['policies']
-    audit = {s['id']: s for s in json.loads((resources/'profiles/rendering-audit.json').read_text())['stocks']}
     rows = []
     for stock in catalog:
         choices = [p for p in policies if p['stock'] == stock['id']]
         if not choices:
             raise ValueError('Stock has no renderer policy: '+stock['id'])
-        policy = choices[0]  # Inventory policy order supplies the standard/default variant.
-        variant = next(v for v in audit[stock['id']]['variants'] if v['id'] == policy['variant'])
-        if not variant['renderable']:
-            raise ValueError('Default policy is unavailable: '+stock['id'])
+        policy = min(choices, key=lambda p: p['selector_index'])  # The first selector is the default variant.
         mono = stock['image_type'] == 'monochrome'
         if stock['function'] == 'print':
             negative, printing = ('double-x-5222' if mono else 'verita-200d'), policy['identifier']
@@ -56,9 +52,7 @@ def stock_rows(resources):
             printing = 'none' if stock['function'] == 'reversal' else 'kodak-2302' if mono else 'kodak-2383'
         rows.append(dict(id=stock['id'], name=stock['name'], family=family(stock, policy),
                          function=stock['function'], variant=policy['variant'], negative=negative, print=printing,
-                         source_status=stock['source_status'], exposure_policy=policy.get('exposure_coordinate', 'existing stock policy'),
-                         qualification=policy.get('approximation', 'Existing stock preparation policy.'),
-                         effects_limitations=variant['effects_limitations']))
+                         source_status=stock['source_status']))
     return sorted(rows, key=lambda s: (s['family'], s['name']))
 
 
@@ -73,7 +67,7 @@ def publish(out, review):
 <nav><label>Family<select id="family"></select></label><label>Input<select id="input"></select></label><label>Exposure adjustment<select id="exposure"></select></label><label>A<select id="a"></select></label><label>B<select id="b"></select></label></nav>
 <div class="pair" id="pair"></div><p>Click an image for its 16-bit Rec.709/Gamma 2.4 review file. Browser previews are separately encoded sRGB. This gallery uses review-resolution inputs resampled in linear AWG3 before processing; it is not a full-resolution grain or sharpness test.</p><div id="families"></div><details><summary>Inputs, settings and reproducibility</summary><pre id="notes"></pre></details><p><a href="review.json">Commands, hashes and output evidence</a> · <a href="README.md">Scope and reproduction</a></p>
 <script>const review=DATA,el=id=>document.getElementById(id);function options(id,values){for(const [v,t] of values){const o=document.createElement('option');o.value=v;o.textContent=t;el(id).appendChild(o)}}const families=[...new Set(review.stocks.map(s=>s.family))];options('family',[['all','All families'],...families.map(f=>[f,f])]);options('input',review.inputs.map(x=>[x.id,x.label]));options('exposure',review.settings.exposures.map(x=>[x,(x>0?'+':'')+x+' EV']));for(const id of ['a','b'])options(id,review.stocks.map(s=>[s.id,s.name]));el('a').value='vision200t5274';el('b').value='vision800t5289';
-function figure(s,pin=false){const c=review.cases.find(c=>c.stock===s.id&&c.input===el('input').value&&c.exposure===Number(el('exposure').value));const f=document.createElement('figure'),cap=document.createElement('figcaption');cap.textContent=s.name;f.appendChild(cap);if(c){const a=document.createElement('a');a.href=c.gamma24;a.target='_blank';const im=document.createElement('img');im.src=c.browser;im.alt=s.name+' / '+el('input').value;im.loading='lazy';a.appendChild(im);f.appendChild(a)}else{const p=document.createElement('div');p.className='pending';p.textContent='Pending render';f.appendChild(p)}const small=document.createElement('small');small.textContent=s.negative+' → '+s.print+' · '+s.variant+' · source '+s.source_status;f.appendChild(small);const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');summary.textContent='Exposure reference and qualifications';pre.textContent=JSON.stringify({exposure_reference:s.exposure_policy,model:s.qualification,effects:s.effects_limitations},null,2);details.append(summary,pre);f.appendChild(details);if(pin)for(const slot of ['a','b']){const b=document.createElement('button');b.textContent='Set '+slot.toUpperCase();b.onclick=()=>{el(slot).value=s.id;showPair()};f.appendChild(b)}return f}
+function figure(s,pin=false){const c=review.cases.find(c=>c.stock===s.id&&c.input===el('input').value&&c.exposure===Number(el('exposure').value));const f=document.createElement('figure'),cap=document.createElement('figcaption');cap.textContent=s.name;f.appendChild(cap);if(c){const a=document.createElement('a');a.href=c.gamma24;a.target='_blank';const im=document.createElement('img');im.src=c.browser;im.alt=s.name+' / '+el('input').value;im.loading='lazy';a.appendChild(im);f.appendChild(a)}else{const p=document.createElement('div');p.className='pending';p.textContent='Pending render';f.appendChild(p)}const small=document.createElement('small');small.textContent=s.negative+' → '+s.print+' · '+s.variant+' · source '+s.source_status;f.appendChild(small);if(pin)for(const slot of ['a','b']){const b=document.createElement('button');b.textContent='Set '+slot.toUpperCase();b.onclick=()=>{el(slot).value=s.id;showPair()};f.appendChild(b)}return f}
 function showPair(){el('pair').replaceChildren(...['a','b'].map(id=>figure(review.stocks.find(s=>s.id===el(id).value))))}function show(){showPair();el('families').replaceChildren();for(const fam of families){if(el('family').value!=='all'&&el('family').value!==fam)continue;const heading=document.createElement('h2');heading.textContent=fam;const grid=document.createElement('div');grid.className='grid';grid.append(...review.stocks.filter(s=>s.family===fam).map(s=>figure(s,true)));el('families').append(heading,grid)}}for(const id of ['family','input','exposure'])el(id).onchange=show;for(const id of ['a','b'])el(id).onchange=showPair;el('status').textContent=review.cases.length+' / '+review.expected_cases+' renders · '+review.stocks.length+' stocks · '+(review.complete?'complete':'in progress; reload for updates');el('notes').textContent=JSON.stringify({inputs:review.inputs,settings:review.settings,limits:review.limitations},null,2);show();</script></main></html>'''
     (out/'index.html').write_text(page.replace('DATA', data, 1))
 
@@ -101,7 +95,7 @@ def main():
         (out/folder).mkdir(parents=True, exist_ok=True)
     stocks = stock_rows(root)
     protected = [exe, tool, config, root/'profiles/native/catalog.json', root/'profiles/renderer-policies.json',
-                 root/'profiles/rendering-audit.json', *sorted((root/'profiles/native').glob('*.fvprofile')),
+                 *sorted((root/'profiles/native').glob('*.fvprofile')),
 ]
     protected += [root/'references/images'/name for _,_,name in INPUTS]
     snapshot = {str(f): digest(f) for f in protected}
@@ -194,7 +188,7 @@ def main():
         'Each stock uses its own existing exposure reference. One default variant per stock. No individual white balance, timing or output normalization. '
         'Colour negatives share 2383; B&W negatives share 2302; reversals use no print. Print stocks share Verita (colour) or Double-X (B&W).\n\n'
         'Click previews for 16-bit Gamma 2.4 files. Browser previews are sRGB. These bounded previews include Filmviz preview gamut compression, without another tone map. '
-        'Source status and model qualifications remain explicit. All protected measurements, policies, packages and binaries were unchanged.\n\n'
+        'All protected measurements, selectors, packages and binaries were unchanged.\n\n'
         'Reproduce with `python3 -B tools/profile_import/review_stock_families.py --output gallery/stock-families`. '
         'For a separate exposure-bracket review, add `--exposures -2 0 2` and choose a new output directory.\n')
     print('Complete: '+str(out/'index.html'),flush=True)

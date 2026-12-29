@@ -20,8 +20,7 @@ main(int argc, char** argv)
     CompactProfileAdapter::Data data;
     std::string error;
 
-    passed &= test::check(selection.color_reversal && selection.relative_camera_stops,
-                          "explicit positive relative-stop policy");
+    passed &= test::check(selection.color_reversal, "colour reversal selected from the stock's function");
 
     if (!CompactProfileAdapter::prepare(selection, CompactProfileAdapter::Stage::Negative, 380, 700, 5, data, error))
         return test::finish(false, error);

@@ -53,6 +53,7 @@ public:
      * @brief Profile selections, exposure controls and preparation options for the complete film pipeline.
      */
     struct Settings {
+        int negative_adx_bits = 0;
         std::string resources_directory = "resources";
         std::string negative_profile;  // Empty selects the resource inventory default.
         std::string print_profile;
@@ -158,6 +159,8 @@ public:
         std::array<float, 3> ap0 = { { 0.0f, 0.0f, 0.0f } };
         std::array<float, 3> rec709_linear_unclamped = { { 0.0f, 0.0f, 0.0f } };
         std::array<float, 3> rec709_gamma24 = { { 0.0f, 0.0f, 0.0f } };
+
+        std::array<float, 3> negative_adx = {};
 
         bool valid = false;
     };
@@ -306,6 +309,8 @@ private:
     std::vector<std::array<float, 3>> prepared_print_density_;
     std::array<SampledCurve, 3> negative_mtf_, print_mtf_;
     bool valid_ = false;
+    std::array<SampledCurve, 3> adx_weights_;
+    bool prepare_adx(const SampledCurve& base_density);
     bool monochrome_ = false;
     bool reversal_ = false;
     bool negative_grain_available_ = false, print_grain_available_ = false;

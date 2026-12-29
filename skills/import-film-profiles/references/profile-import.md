@@ -5,9 +5,11 @@ assets. No source measurement checkout is needed to configure, build, test or
 run the application. Package generation is an external producer responsibility.
 
 The installer validates the catalogue, payload digests, format and stock IDs
-with the native reader before replacing the runtime directory. The consumer
-retains its own renderer policies, stable selector aliases, support rules and
-calibration. A decoded package is not automatically a renderable stock.
+with the native reader before replacing the runtime directory, and installs the
+producer's `SKILL.md` (how to read the profiles) next to `catalog.json`. The
+consumer keeps only its stock selectors (identifiers and OFX selector indices);
+every stock is prepared by the same rules, and a stock without a selector is
+listed for inspection only.
 
 The runtime prepares uniform spectral tables and characteristic-segment indices
 once at initialization. CPU/GPU consumers share the resulting tables. Native

@@ -92,15 +92,6 @@ public:
                 const FilmvizOfxMetalFrame& destination, int render_x1, int render_y1, int render_x2, int render_y2,
                 double time, std::string& error);
 
-    /**
-     * @brief Transfers the requested frame region through CPU processing using the host GPU queue.
-     *
-     * The supplied abort callback supports cancellation. Failures are reported through error.
-     */
-    bool render_cpu_bridge(FilmvizOfxProcessor& cpu_processor, void* command_queue, const FilmvizOfxMetalFrame& source,
-                           const FilmvizOfxMetalFrame& destination, int render_x1, int render_y1, int render_x2,
-                           int render_y2, double time, const FilmvizOfxProcessor::Abort& abort, std::string& error);
-
 private:
     struct Impl;
     std::unique_ptr<Impl> impl_;

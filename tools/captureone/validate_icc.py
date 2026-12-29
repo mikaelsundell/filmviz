@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 
 
-def compare_icc(profile, table, lcms=None):
+def compare_icc(profile, table, lcms=None, *, device_to_native=None, device_max=1.0):
     """Use LittleCMS RGB16 -> sRGB double on off-node holdouts; return errors."""
     library = lcms or ctypes.util.find_library('lcms2')
     if not library:
@@ -34,14 +34,15 @@ def compare_icc(profile, table, lcms=None):
         samples = [(i+.371)/7 for i in range(7)]
         inputs = [(r,g,b) for r in samples for g in samples for b in samples]
         inputs += [(v,v,v) for v in [0,.001,.005,.01,.03,.05,.1,.18,.3,.5,.75,1]]
-        encoded = [tuple(round(c*65535) for c in rgb) for rgb in inputs]
+        encoded = [tuple(round(c * device_max * 65535) for c in rgb) for rgb in inputs]
         pixels = (C.c_uint16*(3*len(inputs)))(*(v for rgb in encoded for v in rgb))
         result = (C.c_double*(3*len(inputs)))()
         api.cmsDoTransform(transform, pixels, result, len(inputs))
         differences=[]
         worst=None
         for i,rgb in enumerate(encoded):
-            reference=table.sample(tuple(v/65535 for v in rgb))
+            device = tuple(v/65535 for v in rgb)
+            reference = table.sample(device_to_native(device) if device_to_native else device)
             for c in range(3):
                 value=result[3*i+c]
                 if not math.isfinite(value):raise ValueError('Nonfinite ICC result')
@@ -51,7 +52,8 @@ def compare_icc(profile, table, lcms=None):
                     worst=dict(input=[v/65535 for v in rgb],channel=c,icc=value,reference=reference[c],error=delta)
         return dict(points=len(inputs), worst_sample=worst, maximum_absolute=max(differences),
                     rms=math.sqrt(sum(v*v for v in differences)/len(differences)),
-                    encoding='sRGB code values; same quantized Adobe RGB input',
+                    encoding='sRGB code values; same quantized device input',
+                    device_max=device_max,
                     method='LittleCMS relative colorimetric, no optimization; independent tetrahedral cube reference')
     finally:
         if transform:api.cmsDeleteTransform(transform)

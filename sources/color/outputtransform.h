@@ -50,6 +50,11 @@ public:
      */
     static bool parse_encoding(const std::string& name, Encoding& encoding, const std::string& resources = "");
 
+    /** @brief Returns the developed-negative ADX bit depth, or zero for other encodings. */
+    static int negative_adx_bits(Encoding encoding, const std::string& resources);
+
+    int negative_adx_bits() const;
+
 private:
     struct Impl;
     std::shared_ptr<const Impl> impl_;

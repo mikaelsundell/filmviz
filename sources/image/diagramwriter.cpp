@@ -680,21 +680,9 @@ DiagramWriter::write_film_diagnostics(const std::string& output_image_filename, 
 
         options.title = stock.name() + " SENSITOMETRIC CURVES";
 
-        // The CSV's native x coordinate is log10 exposure.
-        //
-        // Top axis:
-        //     native log exposure in lux-seconds.
-        //
-        // Bottom axis:
-        //     camera stops, using the calibration embodied by the source
-        //     Verita diagram:
-        //
-        //       -2.915 logE -> -8 stops
-        //       -0.515 logE ->  0 stops
-        //        1.885 logE -> +8 stops
-        //
-        // which is exactly 0.300 log10 units per stop in the digitized source.
-        options.top_x_label = "LOG EXPOSURE LUX-SECONDS";
+        // The prepared x coordinate is log10 relative exposure. Colour stocks are aligned so 0 is
+        // middle grey; the bottom axis counts camera stops from that origin (log10(2) per stop).
+        options.top_x_label = "LOG10 RELATIVE EXPOSURE";
 
         options.x_label = "CAMERA STOPS";
 
@@ -705,9 +693,9 @@ DiagramWriter::write_film_diagnostics(const std::string& output_image_filename, 
         options.top_x_scale = 1.0f;
         options.top_x_offset = 0.0f;
 
-        options.bottom_x_scale = 1.0f / 0.300f;
+        options.bottom_x_scale = 1.0f / 0.30103f;
 
-        options.bottom_x_offset = 0.515f / 0.300f;
+        options.bottom_x_offset = 0.0f;
 
         // One bottom division per camera stop across -8 .. +8.
         options.x_divisions = 16;
@@ -816,7 +804,7 @@ DiagramWriter::write_dye_model_diagnostics(const std::string& output_image_filen
 
         options.title = stock.name() + " SPECTRAL DYE DENSITY REFERENCES";
 
-        options.subtitle = "MEASURED KODAK DATA  MINIMUM / MIDSCALE NEUTRAL / DIFFERENCE";
+        options.subtitle = "MEASURED SOURCE DATA  MINIMUM / MIDSCALE NEUTRAL / DIFFERENCE";
 
         options.x_label = "WAVELENGTH NM";
 
@@ -846,7 +834,7 @@ DiagramWriter::write_dye_model_diagnostics(const std::string& output_image_filen
 
         options.title = stock.name() + " EXPERIMENTAL DYE CONTRIBUTION ESTIMATE";
 
-        options.subtitle = "DERIVED ONLY FROM KODAK DENSITY + SENSITIVITY DATA";
+        options.subtitle = "DERIVED ONLY FROM SOURCE DENSITY + SENSITIVITY DATA";
 
         options.x_label = "WAVELENGTH NM";
 
@@ -1073,7 +1061,7 @@ DiagramWriter::write_print_stock_source_diagnostics(const std::string& output_im
     bool success = true;
 
     // ------------------------------------------------------------------
-    // 1. Kodak Vision 2383/3383 sensitometric curves.
+    // 1. Print stock sensitometric curves.
     // Raw digitized source: log exposure -> Status A density.
     // ------------------------------------------------------------------
     {
@@ -1082,7 +1070,7 @@ DiagramWriter::write_print_stock_source_diagnostics(const std::string& output_im
         PlotOptions options;
 
         options.title = stock.name() + " SOURCE SENSITOMETRIC CURVES";
-        options.subtitle = "DIGITIZED KODAK SOURCE DATA  STATUS A";
+        options.subtitle = "DIGITIZED SOURCE DATA  STATUS A";
         options.x_label = "LOG EXPOSURE LUX-SECONDS";
         options.y_label = "DENSITY";
 
@@ -1102,11 +1090,11 @@ DiagramWriter::write_print_stock_source_diagnostics(const std::string& output_im
                 { "GREEN RECORD", &c.green_density, { { 0.25f, 1.0f, 0.25f } }, true, true, 2 },
                 { "BLUE RECORD", &c.blue_density, { { 0.25f, 0.55f, 1.0f } }, true, true, 2 } };
 
-        success = write_plot(stem + "_2383_source_sensitometric.png", series, options) && success;
+        success = write_plot(stem + "_print_source_sensitometric.png", series, options) && success;
     }
 
     // ------------------------------------------------------------------
-    // 2. Kodak Vision 2383/3383 spectral sensitivity.
+    // 2. Print stock spectral sensitivity.
     //
     // The two lower-left traces are intentionally shown as unresolved
     // auxiliary source traces rather than silently assigning them to a layer.
@@ -1117,7 +1105,7 @@ DiagramWriter::write_print_stock_source_diagnostics(const std::string& output_im
         PlotOptions options;
 
         options.title = stock.name() + " SOURCE SPECTRAL SENSITIVITY";
-        options.subtitle = "DIGITIZED KODAK SOURCE DATA  AUXILIARY TRACES PRESERVED";
+        options.subtitle = "DIGITIZED SOURCE DATA  AUXILIARY TRACES PRESERVED";
         options.x_label = "WAVELENGTH NM";
         options.y_label = "LOG SENSITIVITY";
 
@@ -1139,11 +1127,11 @@ DiagramWriter::write_print_stock_source_diagnostics(const std::string& output_im
                 { "AUXILIARY TRACE A", &s.auxiliary_trace_a_log, { { 0.75f, 0.75f, 0.75f } }, true, true, 2 },
                 { "AUXILIARY TRACE B", &s.auxiliary_trace_b_log, { { 0.55f, 0.55f, 0.55f } }, true, true, 2 } };
 
-        success = write_plot(stem + "_2383_source_spectral_sensitivity.png", series, options) && success;
+        success = write_plot(stem + "_print_source_spectral_sensitivity.png", series, options) && success;
     }
 
     // ------------------------------------------------------------------
-    // 3. Kodak Vision 2383/3383 spectral dye-density curves.
+    // 3. Print stock spectral dye-density curves.
     // Unlike the negative source, these are independently digitized C/M/Y
     // print-dye curves plus Kodak's visual-neutral reference.
     // ------------------------------------------------------------------
@@ -1153,7 +1141,7 @@ DiagramWriter::write_print_stock_source_diagnostics(const std::string& output_im
         PlotOptions options;
 
         options.title = stock.name() + " SOURCE SPECTRAL DYE DENSITY";
-        options.subtitle = "DIGITIZED KODAK SOURCE DATA  C M Y + VISUAL NEUTRAL";
+        options.subtitle = "DIGITIZED SOURCE DATA  C M Y + VISUAL NEUTRAL";
         options.x_label = "WAVELENGTH NM";
         options.y_label = "DIFFUSE SPECTRAL DENSITY";
 
@@ -1174,11 +1162,11 @@ DiagramWriter::write_print_stock_source_diagnostics(const std::string& output_im
                 { "MAGENTA", &d.magenta_density, { { 1.0f, 0.35f, 0.85f } }, true, true, 2 },
                 { "YELLOW", &d.yellow_density, { { 1.0f, 0.9f, 0.25f } }, true, true, 2 } };
 
-        success = write_plot(stem + "_2383_source_spectral_dye_density.png", series, options) && success;
+        success = write_plot(stem + "_print_source_spectral_dye_density.png", series, options) && success;
     }
 
     // ------------------------------------------------------------------
-    // 4. Kodak Vision 2383/3383 MTF.
+    // 4. Print stock MTF.
     // The Kodak source graph uses logarithmic frequency and response axes.
     // ------------------------------------------------------------------
     {
@@ -1187,7 +1175,7 @@ DiagramWriter::write_print_stock_source_diagnostics(const std::string& output_im
         PlotOptions options;
 
         options.title = stock.name() + " SOURCE MODULATION TRANSFER FUNCTION";
-        options.subtitle = "DIGITIZED KODAK SOURCE DATA  STATUS A  35 PERCENT TARGET";
+        options.subtitle = "DIGITIZED SOURCE DATA  STATUS A  35 PERCENT TARGET";
         options.x_label = "SPATIAL FREQUENCY CYCLES/MM";
         options.y_label = "RESPONSE PERCENT";
 
@@ -1210,7 +1198,7 @@ DiagramWriter::write_print_stock_source_diagnostics(const std::string& output_im
                 { "GREEN", &m.green_response_percent, { { 0.25f, 1.0f, 0.25f } }, true, true, 2 },
                 { "BLUE", &m.blue_response_percent, { { 0.25f, 0.55f, 1.0f } }, true, true, 2 } };
 
-        success = write_plot(stem + "_2383_source_mtf.png", series, options) && success;
+        success = write_plot(stem + "_print_source_mtf.png", series, options) && success;
     }
 
     // ------------------------------------------------------------------
@@ -1223,7 +1211,7 @@ DiagramWriter::write_print_stock_source_diagnostics(const std::string& output_im
         PlotOptions options;
 
         options.title = stock.name() + " SOURCE GRANULARITY DENSITY TRACES";
-        options.subtitle = "LEFT AXIS OF THE KODAK DIFFUSE RMS GRANULARITY GRAPH";
+        options.subtitle = "LEFT AXIS OF THE SOURCE DIFFUSE RMS GRANULARITY GRAPH";
         options.x_label = "LOG EXPOSURE LUX-SECONDS";
         options.y_label = "DENSITY";
 
@@ -1243,7 +1231,7 @@ DiagramWriter::write_print_stock_source_diagnostics(const std::string& output_im
                 { "GREEN DENSITY", &g.green_density, { { 0.25f, 1.0f, 0.25f } }, true, true, 2 },
                 { "BLUE DENSITY", &g.blue_density, { { 0.25f, 0.55f, 1.0f } }, true, true, 2 } };
 
-        success = write_plot(stem + "_2383_source_granularity_density.png", series, options) && success;
+        success = write_plot(stem + "_print_source_granularity_density.png", series, options) && success;
     }
 
     // ------------------------------------------------------------------
@@ -1258,7 +1246,7 @@ DiagramWriter::write_print_stock_source_diagnostics(const std::string& output_im
         PlotOptions options;
 
         options.title = stock.name() + " SOURCE DIFFUSE RMS GRANULARITY";
-        options.subtitle = "RIGHT LOGARITHMIC AXIS OF THE KODAK GRANULARITY GRAPH";
+        options.subtitle = "RIGHT LOGARITHMIC AXIS OF THE SOURCE GRANULARITY GRAPH";
         options.x_label = "LOG EXPOSURE LUX-SECONDS";
         options.y_label = "DIFFUSE RMS GRANULARITY";
 
@@ -1279,7 +1267,7 @@ DiagramWriter::write_print_stock_source_diagnostics(const std::string& output_im
                                              { "GREEN RMS", &g.green_rms, { { 0.25f, 1.0f, 0.25f } }, true, true, 2 },
                                              { "BLUE RMS", &g.blue_rms, { { 0.25f, 0.55f, 1.0f } }, true, true, 2 } };
 
-        success = write_plot(stem + "_2383_source_granularity_rms.png", series, options) && success;
+        success = write_plot(stem + "_print_source_granularity_rms.png", series, options) && success;
     }
 
     return success;

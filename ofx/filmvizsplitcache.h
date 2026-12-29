@@ -10,7 +10,7 @@
  *
  * The split cache replaces three control-independent stages of the direct kernel with tables:
  * negative exposure over AP0 chromaticity, Status-M density calibration and Status-A print
- * coordinate calibration (2393/5386). See ofx/PERFORMANCE.md for the measured error bounds.
+ * coordinate calibration. See ofx/PERFORMANCE.md for the measured error bounds.
  */
 
 #include "filmdirectdata.h"

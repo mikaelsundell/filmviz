@@ -136,9 +136,8 @@ public:
 
 
     /**
-     * @brief Write validation plots directly from the five digitized Kodak Vision
-     * 2383/3383 source datasets. No print simulation or inferred dye model is
-     * involved.
+     * @brief Write validation plots directly from the print stock's published source
+     * datasets. No print simulation or inferred dye model is involved.
      */
     static bool write_print_stock_source_diagnostics(const std::string& output_image_filename,
                                                      const PrintFilmStock& stock);

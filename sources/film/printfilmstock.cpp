@@ -192,52 +192,52 @@ PrintFilmStock::validate_interpolation(float tolerance) const
     std::vector<CurveValidationResult> results;
 
     results.push_back(
-        validate_curve("2383 yellow-forming spectral sensitivity", sensitivity_.yellow_forming_log, tolerance));
+        validate_curve(name_ + " yellow-forming spectral sensitivity", sensitivity_.yellow_forming_log, tolerance));
 
     results.push_back(
-        validate_curve("2383 magenta-forming spectral sensitivity", sensitivity_.magenta_forming_log, tolerance));
+        validate_curve(name_ + " magenta-forming spectral sensitivity", sensitivity_.magenta_forming_log, tolerance));
 
     results.push_back(
-        validate_curve("2383 cyan-forming spectral sensitivity", sensitivity_.cyan_forming_log, tolerance));
+        validate_curve(name_ + " cyan-forming spectral sensitivity", sensitivity_.cyan_forming_log, tolerance));
 
     results.push_back(
-        validate_curve("2383 spectral sensitivity auxiliary A", sensitivity_.auxiliary_trace_a_log, tolerance));
+        validate_curve(name_ + " spectral sensitivity auxiliary A", sensitivity_.auxiliary_trace_a_log, tolerance));
 
     results.push_back(
-        validate_curve("2383 spectral sensitivity auxiliary B", sensitivity_.auxiliary_trace_b_log, tolerance));
+        validate_curve(name_ + " spectral sensitivity auxiliary B", sensitivity_.auxiliary_trace_b_log, tolerance));
 
-    results.push_back(validate_curve("2383 red sensitometric", characteristic_.red_density, tolerance));
+    results.push_back(validate_curve(name_ + " red sensitometric", characteristic_.red_density, tolerance));
 
-    results.push_back(validate_curve("2383 green sensitometric", characteristic_.green_density, tolerance));
+    results.push_back(validate_curve(name_ + " green sensitometric", characteristic_.green_density, tolerance));
 
-    results.push_back(validate_curve("2383 blue sensitometric", characteristic_.blue_density, tolerance));
+    results.push_back(validate_curve(name_ + " blue sensitometric", characteristic_.blue_density, tolerance));
 
     results.push_back(
-        validate_curve("2383 visual-neutral spectral dye density", dye_density_.visual_neutral_density, tolerance));
+        validate_curve(name_ + " visual-neutral spectral dye density", dye_density_.visual_neutral_density, tolerance));
 
-    results.push_back(validate_curve("2383 cyan spectral dye density", dye_density_.cyan_density, tolerance));
+    results.push_back(validate_curve(name_ + " cyan spectral dye density", dye_density_.cyan_density, tolerance));
 
-    results.push_back(validate_curve("2383 magenta spectral dye density", dye_density_.magenta_density, tolerance));
+    results.push_back(validate_curve(name_ + " magenta spectral dye density", dye_density_.magenta_density, tolerance));
 
-    results.push_back(validate_curve("2383 yellow spectral dye density", dye_density_.yellow_density, tolerance));
+    results.push_back(validate_curve(name_ + " yellow spectral dye density", dye_density_.yellow_density, tolerance));
 
-    results.push_back(validate_curve("2383 red MTF", mtf_.red_response_percent, tolerance));
+    results.push_back(validate_curve(name_ + " red MTF", mtf_.red_response_percent, tolerance));
 
-    results.push_back(validate_curve("2383 green MTF", mtf_.green_response_percent, tolerance));
+    results.push_back(validate_curve(name_ + " green MTF", mtf_.green_response_percent, tolerance));
 
-    results.push_back(validate_curve("2383 blue MTF", mtf_.blue_response_percent, tolerance));
+    results.push_back(validate_curve(name_ + " blue MTF", mtf_.blue_response_percent, tolerance));
 
-    results.push_back(validate_curve("2383 red granularity density", granularity_.red_density, tolerance));
+    results.push_back(validate_curve(name_ + " red granularity density", granularity_.red_density, tolerance));
 
-    results.push_back(validate_curve("2383 green granularity density", granularity_.green_density, tolerance));
+    results.push_back(validate_curve(name_ + " green granularity density", granularity_.green_density, tolerance));
 
-    results.push_back(validate_curve("2383 blue granularity density", granularity_.blue_density, tolerance));
+    results.push_back(validate_curve(name_ + " blue granularity density", granularity_.blue_density, tolerance));
 
-    results.push_back(validate_curve("2383 red diffuse RMS granularity", granularity_.red_rms, tolerance));
+    results.push_back(validate_curve(name_ + " red diffuse RMS granularity", granularity_.red_rms, tolerance));
 
-    results.push_back(validate_curve("2383 green diffuse RMS granularity", granularity_.green_rms, tolerance));
+    results.push_back(validate_curve(name_ + " green diffuse RMS granularity", granularity_.green_rms, tolerance));
 
-    results.push_back(validate_curve("2383 blue diffuse RMS granularity", granularity_.blue_rms, tolerance));
+    results.push_back(validate_curve(name_ + " blue diffuse RMS granularity", granularity_.blue_rms, tolerance));
 
     return results;
 }

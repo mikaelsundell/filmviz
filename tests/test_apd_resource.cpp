@@ -3,88 +3,28 @@
 // https://github.com/mikaelsundell/filmviz
 
 #include "test_common.h"
+#include "apdresponsivity.h"
 
 #include <array>
-#include <cmath>
-#include <fstream>
-#include <limits>
-#include <sstream>
-#include <string>
 
 int
 main()
 {
     bool passed = true;
 
-    const std::string filename = std::string(FILMVIZ_TEST_RESOURCE_DIR)
-                                 + "/densitometry/apd/aces_apd_scanner_responsivities.csv";
+    const auto samples = load_apd_responsivities(FILMVIZ_TEST_RESOURCE_DIR);
+    passed &= test::check(samples.size() == 186, "ACES APD resource contains the 186 SMPTE samples");
+    passed &= test::near(samples.front().wavelength, 360.0, 0.0, "ACES APD first wavelength");
+    passed &= test::near(samples.back().wavelength, 730.0, 0.0, "ACES APD last wavelength");
 
-    std::ifstream file(filename.c_str());
-
-    passed &= test::check(static_cast<bool>(file), "ACES APD scanner resource opens");
-
-    std::string line;
-
-    std::getline(file, line);
-
-    passed &= test::check(line == "wavelength_nm,red,green,blue", "ACES APD scanner resource has the canonical header");
-
-    int samples = 0;
-    double first_wavelength = 0.0;
-    double previous_wavelength = 0.0;
-
-    std::array<double, 3> peak = { { -std::numeric_limits<double>::infinity(), -std::numeric_limits<double>::infinity(),
-                                     -std::numeric_limits<double>::infinity() } };
-
-    std::array<double, 3> peak_wavelength = { { 0.0, 0.0, 0.0 } };
-
-    while (std::getline(file, line)) {
-        if (line.empty()) {
-            continue;
-        }
-
-        std::stringstream stream(line);
-
-        double wavelength = 0.0;
-        std::array<double, 3> response = { { 0.0, 0.0, 0.0 } };
-
-        char comma = 0;
-
-        const bool parsed = static_cast<bool>(stream >> wavelength >> comma >> response[0] >> comma >> response[1]
-                                              >> comma >> response[2]);
-
-        passed &= test::check(parsed, "every ACES APD row parses");
-
-        if (!parsed) {
-            continue;
-        }
-
-        if (samples == 0) {
-            first_wavelength = wavelength;
-        }
-        else {
-            passed &= test::near(wavelength - previous_wavelength, 2.0, 1e-12, "ACES APD wavelength spacing");
-        }
-
-        for (int channel = 0; channel < 3; ++channel) {
-            passed &= test::check(std::isfinite(response[channel]) && response[channel] >= 0.0,
-                                  "ACES APD response is finite and nonnegative");
-
-            if (response[channel] > peak[channel]) {
-                peak[channel] = response[channel];
-                peak_wavelength[channel] = wavelength;
+    std::array<double, 3> peak = {};
+    std::array<double, 3> peak_wavelength = {};
+    for (const auto& sample : samples)
+        for (std::size_t channel = 0; channel < peak.size(); ++channel)
+            if (sample.response[channel] > peak[channel]) {
+                peak[channel] = sample.response[channel];
+                peak_wavelength[channel] = sample.wavelength;
             }
-        }
-
-        previous_wavelength = wavelength;
-        ++samples;
-    }
-
-    passed &= test::check(samples == 181, "ACES APD resource contains 181 samples");
-
-    passed &= test::near(first_wavelength, 368.0, 0.0, "ACES APD first wavelength");
-
-    passed &= test::near(previous_wavelength, 728.0, 0.0, "ACES APD last wavelength");
 
     const std::array<double, 3> expected_peak_wavelength = { { 692.0, 550.0, 466.0 } };
 

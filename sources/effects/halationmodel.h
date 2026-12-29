@@ -46,7 +46,7 @@ public:
 
         // Relative backscatter into the negative records. The red-sensitive
         // record dominates, with smaller green and blue contributions. These
-        // are phenomenological process parameters, not measured Verita data.
+        // are phenomenological process parameters, not measured stock data.
         FilmExposure record_scatter = { 0.22f, 0.06f, 0.015f };
     };
 

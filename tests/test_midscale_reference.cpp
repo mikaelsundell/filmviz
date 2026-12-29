@@ -2,6 +2,10 @@
 // Copyright (c) 2026 - present Mikael Sundell
 // https://github.com/mikaelsundell/filmviz
 
+/**
+ * @file test_midscale_reference.cpp
+ * @brief Checks that every colour negative's dye basis reconstructs its own measured midscale neutral.
+ */
 #include "compactfilmprofile.h"
 #include "compactprofileadapter.h"
 #include "filmdyemodel.h"
@@ -20,7 +24,7 @@ main()
 
     for (const auto& stock : ProfileInventory::catalog(resources)) {
         for (const auto& variant : stock.variants) {
-            if (!variant.renderable || !variant.selection.source_midscale_reference)
+            if (!variant.renderable || stock.function != "negative" || stock.image_type != "color")
                 continue;
 
             ++checked;
@@ -62,13 +66,6 @@ main()
             }
 
             const auto target = StatusMDensitometer().measure(measured);
-            const SampledCurve* curves[] = { &data.characteristic.red_density, &data.characteristic.green_density,
-                                             &data.characteristic.blue_density };
-
-            for (int c = 0; c < 3; ++c)
-                passed &= test::near(curves[c]->sample(0), target[c], 2e-6,
-                                     "zero reference equals independently measured native Status-M");
-
             FilmStock film;
             FilmDyeModel dye;
 
@@ -77,30 +74,23 @@ main()
                                                                   380, 700, 5, 0),
                                   "measured dye model initializes");
 
-            FilmPipeline::Settings settings;
+            // Middle grey is an exposure placement; the spectral basis is anchored on the neutral's own
+            // Status M densities, whatever exposure reaches them.
+            const auto anchor = dye.diagnostics().calibration_record_density;
 
-            settings.resources_directory = resources;
-            settings.negative_profile = variant.identifier;
-            settings.print_profile = "none";
-            settings.color_density = -4;
+            passed &= test::near(anchor.red, target[0], 1e-6, "basis anchored at the neutral's Status M (R)");
+            passed &= test::near(anchor.green, target[1], 1e-6, "basis anchored at the neutral's Status M (G)");
+            passed &= test::near(anchor.blue, target[2], 1e-6, "basis anchored at the neutral's Status M (B)");
 
-            FilmPipeline pipeline;
-
-            if (!test::check(pipeline.initialize(settings), pipeline.error()))
-                return 1;
-
-            const auto result = pipeline.process({ .18f, .18f, .18f });
-            const auto spectrum = dye.synthesize_density(result.calibrated_negative_density);
-
-            passed &= test::check(result.valid, "midscale pipeline reference valid");
+            const auto spectrum = dye.synthesize_density(anchor);
 
             for (std::size_t i = 0; i < measured.x.size(); ++i)
                 passed &= test::near(spectrum.sample(measured.x[i]), measured.y[i], 1e-5,
-                                     "pipeline reference reconstructs native gross neutral spectrum");
+                                     "neutral Status M reconstructs native gross neutral spectrum");
         }
     }
 
-    passed &= test::check(checked == 7, "all seven measured-midscale stocks independently verified");
+    passed &= test::check(checked >= 30, "every colour negative independently verified");
 
-    return test::finish(passed, "source-measured midscale normalization, without manufacturer exposure claims");
+    return test::finish(passed, "colour negatives: the dye basis reconstructs the measured midscale neutral");
 }
