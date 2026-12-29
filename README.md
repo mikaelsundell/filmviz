@@ -11,6 +11,21 @@ The same C++ core powers the command-line application, Python API and desktop
 application, and OpenFX plug-in. All interfaces discover stocks from the same
 installed `.fvprofile` inventory.
 
+## Download packages
+
+The **0.2.2** packs contain **52 looks** generated from the 54-stock library.
+See the [package guide](catalogue/README.md) for generation, installation and
+host validation.
+
+| Package | Contents | Input and output | Download |
+| --- | --- | --- | --- |
+| LUT pack | 104 LUTs (52 per output) | 33³ AWG3 / LogC3 EI800 → Rec.709/Gamma 2.4 or linear AP0 | [LUT ZIP](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.2/filmviz-0.2.2-luts.zip) |
+| XMP pack | 52 creative profiles | 32³ Adobe RGB RGBTable (D65) for Camera Raw and Lightroom | [XMP ZIP](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.2/filmviz-0.2.2-xmp.zip) |
+| Capture One styles | 52 style and ICC pairs | Rendered Adobe RGB (1998) input (TIFF, PNG and JPEG tested) | [COSTYLEPACK](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.2/filmviz-0.2.2-captureone.costylepack) |
+
+Each look fixes the stock, development, print pairing and controls. Use the
+[OpenFX plug-in](#openfx-plug-in) for interactive controls, grain and spatial effects.
+
 ![Jonas — negative to print, reversal and black-and-white](docs/images/jonas-families.jpg)
 
 ![Horse in a dark environment — the same three film paths](docs/images/horse-families.jpg)
@@ -49,12 +64,11 @@ photographs made on the simulated film stocks.*
 
 ## Contents
 
+- [Download packages](#download-packages)
 - [Overview](#overview)
   - [Project status](#project-status)
   - [Main functionality](#main-functionality)
-- [Previews and downloads](#previews-and-downloads)
-  - [Download packages](#download-packages)
-  - [Supported stocks](#supported-stocks)
+- [Supported stocks](#supported-stocks)
 - [Using Filmviz](#using-filmviz)
   - [Resources](#resources)
   - [Basic use](#basic-use)
@@ -159,25 +173,7 @@ The active regression suite lives under `tests/`. Concise examples under
 `examples/` demonstrate the production API and Status-M calibration without
 depending on obsolete profile JSON files.
 
-## Previews and downloads
-
-### Download packages
-
-The links below point to the 0.2.0 release. The public endpoints returned
-HTTP 403 on the latest check. The current checkout can generate **52 looks
-covering 54 installed stocks**. See the [package guide](catalogue/README.md)
-for local generation, installation and host validation.
-
-| Package | Input and output | Download |
-| --- | --- | --- |
-| LUT pack | AWG3 / LogC3 EI800 → Rec.709/Gamma 2.4 or linear AP0; 33³ | [LUT ZIP](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.0/filmviz-0.2.0-luts.zip) |
-| XMP pack | Adobe RGB RGBTable, D65; 32³; Camera Raw / Lightroom | [XMP ZIP](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.0/filmviz-0.2.0-xmp.zip) |
-| Capture One styles | Paired ICCs and styles for rendered Adobe RGB (1998) TIFFs | [COSTYLEPACK](https://mikaelsundell.s3.eu-west-1.amazonaws.com/github/filmviz/0.2.0/filmviz-0.2.0-captureone.costylepack) |
-
-Each look fixes the stock, development, print pairing and controls. Use the
-[OpenFX plug-in](#openfx-plug-in) for interactive controls, grain and spatial effects.
-
-### Supported stocks
+## Supported stocks
 
 The current inventory contains 54 stocks and 64 selectable developments.
 The table shows the default development and pairing used by the current pack recipe.

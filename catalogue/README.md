@@ -17,7 +17,7 @@ conditions without characteristic curves are not developments and are not listed
 | --- | --- |
 | `filmviz-<version>-luts.zip` | 33³ AWG3/LogC3 EI800 input; separate Rec.709/Gamma 2.4 and linear AP0 outputs |
 | `filmviz-<version>-xmp.zip` | Adobe RGB primaries, D65, Adobe RGBTable gamma-2.2 toe; 32³ uint16 nodes |
-| `filmviz-<version>-captureone.costylepack` | ICC/style pairs for Adobe RGB (1998) TIFF input |
+| `filmviz-<version>-captureone.costylepack` | ICC/style pairs for rendered Adobe RGB (1998) input |
 
 The package version comes from CMake. Filenames identify the camera stock,
 print pairing or `no-print`, and transform domain. The [main README](../README.md#download-packages)
@@ -163,8 +163,10 @@ LittleCMS error against off-node samples of the native table.
 
 The shared adapter was tested in Capture One 16.9.3.21 with an Adobe RGB TIFF chart
 using VISION3 50D, Fuji F-64D and Fuji Reala 500D through Kodak 2383. The tests
-covered the viewer and normal Adobe RGB and sRGB TIFF export. Host validation
-covers those three looks and the rendered TIFF workflow. RAW input remains unverified.
+covered the viewer and normal Adobe RGB and sRGB TIFF export. With the 0.2.2
+VISION3 50D / Kodak 2383 style, Adobe RGB (1998) PNG and JPEG charts produced
+pixel-identical exports to TIFF controls with matching decoded pixels and
+embedded ICC profiles. Direct sRGB and RAW inputs remain unverified.
 
 ## Integrity and ownership
 
