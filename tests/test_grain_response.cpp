@@ -111,6 +111,25 @@ main()
     passed &= test::near(neutral[0] / rgb[0], neutral[1] / rgb[1], 1e-6, "neutral grain preserves colour ratios");
     passed &= test::near(neutral[1] / rgb[1], neutral[2] / rgb[2], 1e-6, "neutral grain preserves all colour ratios");
 
+    for (auto encoding : { ImageProcessor::Output::Rec709Gamma24, ImageProcessor::Output::AP0Linear }) {
+        const auto weights = encoding == ImageProcessor::Output::Rec709Gamma24
+                                 ? std::array<float, 3>{ { 0.2126f, 0.7152f, 0.0722f } }
+                                 : std::array<float, 3>{ { 0.34396645f, 0.72816610f, -0.07213255f } };
+        const auto luminance = [&](const std::array<float, 3>& color) {
+            return weights[0] * color[0] + weights[1] * color[1] + weights[2] * color[2];
+        };
+
+        for (const auto& baseline : { rgb, std::array<float, 3>{ { 0.0f, 0.06f, 0.52f } } }) {
+            const auto full = ImageProcessor::composite_grain(baseline, residual, 1.0f, true, 1, 1, 1, encoding);
+            for (float chroma : { 0.0f, 0.35f, 1.5f }) {
+                const auto mixed = ImageProcessor::composite_grain(baseline, residual, chroma, true, 1, 1, 1, encoding);
+
+                passed &= test::near(luminance(mixed), luminance(full), 1e-6,
+                                     "grain chroma preserves luminance on saturated output including a zero channel");
+            }
+        }
+    }
+
     SpatialResponseModel mtf;
     const std::string root = FILMVIZ_TEST_RESOURCE_DIR;
 

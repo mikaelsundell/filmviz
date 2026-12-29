@@ -90,12 +90,14 @@ public:
                                                 int y, float negative_strength, float print_strength);
 
     /**
-     * @brief Combines linear image RGB and grain residuals with luminance/chroma shaping.
+     * @brief Combines linear RGB and grain residuals, keeping pre-clipping luminance grain fixed across chroma settings.
+     *
+     * Use Rec709Gamma24 for linear Rec.709 working values and AP0Linear for linear AP0.
      */
     static std::array<float, 3> composite_grain(const std::array<float, 3>& linear,
                                                 const std::array<float, 3>& residual, float chroma,
                                                 bool tonal_enabled = true, float shadows = 1.0f, float midtones = 1.0f,
-                                                float highlights = 1.0f);
+                                                float highlights = 1.0f, Output output = Output::Rec709Gamma24);
 
     /**
      * @brief Empirical output look trim; does not modify measured density RMS.

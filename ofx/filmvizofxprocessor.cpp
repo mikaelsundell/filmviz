@@ -1144,7 +1144,8 @@ FilmvizOfxProcessor::render(const FilmvizOfxFrame& source, const FilmvizOfxFrame
                 const auto grained = ImageProcessor::composite_grain(linear, residual, settings.grain_chroma,
                                                                      settings.grain_tonal_enabled,
                                                                      settings.grain_shadows, settings.grain_midtones,
-                                                                     settings.grain_highlights);
+                                                                     settings.grain_highlights,
+                                                                     static_cast<ImageProcessor::Output>(settings.output_profile));
 
                 for (int c = 0; c < 3; ++c)
                     pixel[c] = clamp01(from_linear(grained[c], settings.output_profile));

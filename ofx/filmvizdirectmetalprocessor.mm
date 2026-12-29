@@ -1372,6 +1372,17 @@ kernel void filmviz_copy_dense(
         float3 base=p.output_profile==1?pow(max(pixel.xyz,0.0f),float3(2.4f)):pixel.xyz;
         float3 relative=(negative_residual[index].xyz+print_residual[index].xyz)/max(base,1e-6f);
         float neutral=dot(float3(0.2126f,0.7152f,0.0722f),relative);
+        if(p.grain_chroma!=1.0f) {
+            float3 luma=p.output_profile==1?float3(0.2126f,0.7152f,0.0722f)
+                :float3(0.34396645f,0.72816610f,-0.07213255f);
+            float3 contributions=luma*base;
+            float luminance=dot(contributions,float3(1.0f));
+            // Preserve the absolute luminance noise of the full-chroma composite.
+            if(luminance>1e-6f) {
+                relative=neutral+1.0f*(relative-neutral);
+                neutral=dot(contributions,relative)/luminance;
+            }
+        }
         relative=neutral+p.grain_chroma*(relative-neutral);
         // Match ImageProcessor's empirical, noise-free highlight trim.
         float peak=max(0.0f,max(base.x,max(base.y,base.z)));

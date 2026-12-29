@@ -507,6 +507,22 @@ resources, spectral calibration, and grain-free processing are unchanged.
 CPU conversion and GPU preview share the controls. New regression assertions
 cover bypass and zero gains; source only, not built or run.
 
+## Grain chroma and linear luminance
+
+Grain on/off comparisons on coloured footage showed that lowering grain chroma
+could also raise luminance-grain amplitude. The composite now projects the
+full-chroma absolute RGB residual onto linear luminance before calculating the
+shared neutral gain. The weights follow the working coordinates, linear Rec.709
+or linear AP0. At near-zero luminance it retains the existing relative blend to
+avoid an unstable division.
+
+The CPU, Metal and OpenCL composites use the same rule. Chroma one keeps the
+existing composite. This corrects the chroma control while keeping the measured
+density RMS curves, texture spectrum and tonal gains intact. Luminance
+preservation applies before transfer encoding and clipping. The grain-response
+regression checks saturated RGB values, including a zero channel, in both
+working spaces.
+
 ## Halation source weighting comparison
 
 User review at strength 1, radius 74px and threshold zero found excessive

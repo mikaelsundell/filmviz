@@ -205,14 +205,43 @@ ImageProcessor::grain_residuals(const std::array<float, 24>& response, const std
 
 std::array<float, 3>
 ImageProcessor::composite_grain(const std::array<float, 3>& linear, const std::array<float, 3>& residual, float chroma,
-                                bool tonal_enabled, float shadows, float midtones, float highlights)
+                                bool tonal_enabled, float shadows, float midtones, float highlights, Output output)
 {
     std::array<float, 3> relative;
 
     for (int c = 0; c < 3; ++c)
         relative[c] = residual[c] / std::max(1e-6f, linear[c]);
 
-    relative = mix_grain_chroma(relative, chroma);
+    if (chroma != 1.0f) {
+        const auto weights = output == Output::Rec709Gamma24
+                                 ? std::array<float, 3>{ { 0.2126f, 0.7152f, 0.0722f } }
+                                 : std::array<float, 3>{ { 0.34396645f, 0.72816610f, -0.07213255f } };
+        float luminance = 0.0f;
+
+        for (int c = 0; c < 3; ++c)
+            luminance += weights[c] * linear[c];
+
+        if (luminance > 1e-6f) {
+            // Project the same absolute residual used at chroma one onto
+            // luminance. Averaging relative gains reweights dark channels.
+            relative = mix_grain_chroma(relative, 1.0f);
+            float luminance_noise = 0.0f;
+
+            for (int c = 0; c < 3; ++c)
+                luminance_noise += (weights[c] * linear[c]) * relative[c];
+
+            const float neutral = luminance_noise / luminance;
+
+            for (float& channel : relative)
+                channel = neutral + chroma * (channel - neutral);
+        }
+        else {
+            relative = mix_grain_chroma(relative, chroma);
+        }
+    }
+    else {
+        relative = mix_grain_chroma(relative, chroma);
+    }
 
     const float visibility = grain_visibility(linear, tonal_enabled, shadows, midtones, highlights);
     std::array<float, 3> result;
@@ -861,7 +890,7 @@ ImageProcessor::process(const std::string& input_filename, const std::string& ou
 
             const auto grained = composite_grain(linear, residual, settings.grain_chroma, settings.grain_tonal_enabled,
                                                  settings.grain_shadows, settings.grain_midtones,
-                                                 settings.grain_highlights);
+                                                 settings.grain_highlights, settings.output);
 
             for (int c = 0; c < 3; ++c)
                 output_pixels[pixel * 3u + c] = from_linear(grained[c], settings.output);
